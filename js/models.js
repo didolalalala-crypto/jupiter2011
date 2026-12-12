@@ -1,0 +1,766 @@
+'use strict';
+/* Jüpiter 2011, low-poly models: crew, costumes, Keis, weapons, props. */
+(() => {
+const C = J.col;
+
+/* ---------- crew (names from the 2011 Jupiter Incident story) ---------- */
+J.CREW = {
+  mateo: { name: 'Mateo O. Algo', short: 'Mateo', role: 'Görev uzmanı', skin: 0xb8865e, hair: 0x18120e, hs: 'curly', b: 1, h: 1, cos: 'orange',
+    bio: 'Görev uzmanı. Kaset çalarını yanından ayırmıyor; fırlatmadan önceki gece kendi sokağının sesini kaydetti. Kara kutudaki ilk ses onun: cephaneliğin yanından yardım istiyor.' },
+  joe: { name: 'Joe Bartolozzi', short: 'Joe', role: 'Bilim sorumlusu', skin: 0xdcaa88, hair: 0x2a1d15, hs: 'side', b: 1, h: 1, beard: true, cos: 'blue',
+    bio: 'Bilim sorumlusu. Fırlatma gecesi kargodaki B-7 kasasından eski bir anahtar aldı ve "uğur getirir" deyip yanından ayırmadı. Annesine her ay mesaj yolluyor.' },
+  darren: { name: 'Darren Watkins Jr.', short: 'Darren', role: 'Uçuş mühendisi ve kameralar', skin: 0x5a3a26, hair: 0x0e0b09, hs: 'short', b: .93, h: 1.01, cos: 'night',
+    bio: 'Uçuş mühendisi ve kamera sorumlusu. Gemide ne olursa kayda alan o. 29 Ağustos gecesi istasyonun kamera odasında nöbet tuttu.' },
+  forrest: { name: 'Forrest Waldron', short: 'Forrest', role: 'Pilot', skin: 0xe2b894, hair: 0x6b4a2c, hs: 'side', b: .96, h: .99, cos: 'white',
+    bio: 'Pilot. Odyssey 9 Jüpiter\'e 72 saatte vardığında dümendeydi. Kara kutuda havalandırmadan gelen bir şeyi soruyor: "O bir Gubby miydi?"' },
+  case: { name: 'Case O.', short: 'Case', role: 'Komutan ve silah sorumlusu', skin: 0xe0b08e, hair: 0x5a3b22, hs: 'short', b: 1.38, h: 1.02, headset: true, cos: 'orange',
+    bio: 'Komutan ve cephaneliğin anahtarını taşıyan kişi. Kara kutuda "Silah bende!" diye bağırıyor, sonra şarjör değiştiriyor. Çoğu anlatımda tek kurtulan o.' },
+  parappa: { name: 'Parappa', short: 'Parappa', role: 'Makine mühendisi', skin: 0xc49870, hair: 0x18120e, hs: 'beanie', b: 1, h: .98, cos: 'blue',
+    bio: 'Gelmeyen John B. Lang\'in yerine son dakikada alınan makine mühendisi. Kaçış kapsülleri ve marş motorları ondan sorumlu. "Kimse geride kalmaz" diyor.' }
+};
+J.CREW_ORDER = ['mateo', 'joe', 'darren', 'forrest', 'case', 'parappa'];
+
+J.COS = [
+  { id: 'white', name: 'NASA beyazı', suit: 0xdedcd2, trim: 0x2d4f9e, glove: 0xd4d0c6, boot: 0x5a5a5a, pack: true },
+  { id: 'orange', name: 'Fırlatma turuncusu', suit: 0xd0602a, trim: 0x2a2a2a, glove: 0xe8e4da, boot: 0x2a2a2a, pack: false },
+  { id: 'blue', name: 'Uçuş tulumu', suit: 0x2b4a78, trim: 0xc8b98a, glove: 0x3a3a3a, boot: 0x1e1e1e, pack: false },
+  { id: 'night', name: 'Gece operasyonu', suit: 0x2b2d30, trim: 0x7a1c1c, glove: 0x1a1a1a, boot: 0x111111, pack: false },
+  { id: 'red', name: 'Kızıl alarm', suit: 0x8e1d1d, trim: 0xd8c9a0, glove: 0x2a2a2a, boot: 0x2a2a2a, pack: true, unlock: 'end', note: 'Oyunu bitirince açılır' },
+  { id: 'gold', name: 'Altın anahtar', suit: 0xc9a23a, trim: 0x4a2e0e, glove: 0x6a4a1a, boot: 0x3a2a10, pack: true, unlock: 'gold', note: 'Sekiz altın anahtarın hepsini bul' }
+];
+J.cosOf = (id) => J.COS.find(c => c.id === (J.save.cos[id] || J.CREW[id].cos)) || J.COS[0];
+J.cosUnlocked = (c) => !c.unlock || (c.unlock === 'end' ? !!J.save.done[J.TAPES.length] : Object.keys(J.save.gold).length >= (J.GOLD_TOTAL || 8));
+
+/* ---------- faces ---------- */
+function faceTex(cr) {
+  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d');
+  const s = new THREE.Color(cr.skin), hex = (k) => '#' + s.clone().multiplyScalar(k).getHexString();
+  x.fillStyle = hex(1); x.fillRect(0, 0, 32, 32);
+  x.fillStyle = hex(.85); x.fillRect(0, 26, 32, 6); x.fillRect(14, 15, 4, 5);
+  x.fillStyle = '#f2efe8'; x.fillRect(7, 12, 6, 3); x.fillRect(19, 12, 6, 3);
+  x.fillStyle = '#1a120c'; x.fillRect(9, 12, 3, 3); x.fillRect(21, 12, 3, 3);
+  x.fillStyle = '#' + new THREE.Color(cr.hair).getHexString(); x.fillRect(6, 9, 8, 2); x.fillRect(18, 9, 8, 2);
+  x.fillStyle = hex(.55); x.fillRect(11, 23, 10, 2);
+  if (cr.beard) { x.fillStyle = '#' + new THREE.Color(cr.hair).getHexString(); x.fillRect(4, 21, 24, 11); x.fillStyle = hex(.55); x.fillRect(11, 23, 10, 2); }
+  return J.canvasTex(c, false);
+}
+J.keisFace = (kind = 0) => {
+  const key = 'kf' + kind; if (J._tex[key]) return J._tex[key];
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 30, 4, 32, 32, 34); g.addColorStop(0, kind === 2 ? '#c9a14a' : '#ece6d6'); g.addColorStop(1, kind === 2 ? '#6e5219' : '#9b927c');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  x.fillStyle = 'rgba(170,20,20,.55)'; x.beginPath(); x.ellipse(15, 38, 8, 5, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(49, 38, 8, 5, 0, 0, 7); x.fill();
+  x.fillStyle = '#050303';
+  x.beginPath(); x.ellipse(20, 24, 8, 11, -.25, 0, 7); x.fill(); x.beginPath(); x.ellipse(44, 24, 8, 11, .25, 0, 7); x.fill();
+  x.fillStyle = '#ff2a1a'; x.fillRect(21, 26, 3, 3); x.fillRect(43, 26, 3, 3);
+  x.fillStyle = '#100606'; x.beginPath(); x.moveTo(6, 40); x.quadraticCurveTo(32, 66, 58, 40); x.quadraticCurveTo(32, 52, 6, 40); x.fill();
+  x.fillStyle = '#e8e0c4'; for (let i = 0; i < 9; i++) { const px = 10 + i * 5.2, py = 42 + Math.sin(i / 8 * Math.PI) * 7; x.fillRect(px, py, 3, 3 + (i % 2) * 2); }
+  x.strokeStyle = 'rgba(40,20,10,.5)'; x.beginPath(); x.moveTo(30, 2); x.lineTo(34, 14); x.lineTo(31, 20); x.stroke();
+  return (J._tex[key] = J.canvasTex(c, false));
+};
+
+/* ---------- humans ---------- */
+// returns {root, parts..., cr, cos}; root at the feet, facing +z
+J.makeHuman = (id, o = {}) => {
+  const cr = J.CREW[id] || J.CREW.mateo, cos = o.cos || J.cosOf(id), b = cr.b, H = cr.h;
+  const helmet = o.helmet !== undefined ? o.helmet : false;
+  const suit = J.col(cos.suit), trim = J.col(cos.trim), glove = J.col(cos.glove), boot = J.col(cos.boot), skin = J.col(cr.skin), hair = J.col(cr.hair);
+  const root = new THREE.Group(); const m = { root, cr, cos };
+  const body = new THREE.Group(); body.scale.set(1, H, 1); root.add(body);
+  m.hips = J.box(.36 * b, .2, .24 * Math.min(b, 1.15), suit, 0, .94, 0, body);
+  const leg = (s) => {
+    const hip = new THREE.Group(); hip.position.set(s * .1 * b, .9, 0); body.add(hip);
+    J.box(.16 * b, .46, .17, suit, 0, -.22, 0, hip);
+    const knee = new THREE.Group(); knee.position.y = -.45; hip.add(knee);
+    J.box(.14 * b, .4, .15, suit, 0, -.2, 0, knee);
+    J.box(.16 * b, .11, .27, boot, 0, -.42, .04, knee);
+    return [hip, knee];
+  };
+  [m.hipL, m.kneeL] = leg(-1); [m.hipR, m.kneeR] = leg(1);
+  const torso = m.torso = new THREE.Group(); torso.position.y = .98; body.add(torso);
+  const tg = new THREE.CylinderGeometry(.25 * b, .2 * b, .6, 6); tg.scale(1, 1, .68);
+  const tm = new THREE.Mesh(tg, suit); tm.position.y = .3; tm.rotation.y = Math.PI / 6; torso.add(tm);
+  J.box(.52 * b, .05, .3 * Math.min(b, 1.2), trim, 0, .42, 0, torso);
+  J.box(.07, .3, .02, trim, -.1 * b, .25, .175 * Math.min(b, 1.25), torso);
+  const tag = new THREE.Mesh(new THREE.PlaneGeometry(.18, .045), J.M('tag' + id + cos.id, { basic: true, po: true, tex: J.textTex(cr.short.toUpperCase(), 64, 16, '#' + new THREE.Color(cos.trim).getHexString(), '#f0ead8', 'bold 11px monospace') }));
+  tag.position.set(.1 * b, .4, .172 * Math.min(b, 1.25) + .015); torso.add(tag);
+  const flag = J.box(.08, .05, .01, J.col(0x9e2b25), -.17 * b, .48, .17 * Math.min(b, 1.25), torso); flag.rotation.y = 0;
+  if (cos.pack || helmet) J.box(.38 * b, .46, .18, J.col(cos.id === 'white' ? 0xcfcdc4 : cos.suit), 0, .3, -.24 * Math.min(b, 1.2), torso);
+  const arm = (s) => {
+    const sh = new THREE.Group(); sh.position.set(s * .29 * b, .55, 0); torso.add(sh);
+    J.box(.12 * Math.sqrt(b), .34, .13 * Math.sqrt(b), suit, 0, -.16, 0, sh);
+    const el = new THREE.Group(); el.position.y = -.33; sh.add(el);
+    J.box(.11 * Math.sqrt(b), .3, .12 * Math.sqrt(b), suit, 0, -.14, 0, el);
+    J.box(.11, .11, .12, glove, 0, -.33, 0, el);
+    return [sh, el];
+  };
+  [m.shL, m.elL] = arm(-1); [m.shR, m.elR] = arm(1);
+  m.shL.rotation.z = -.08; m.shR.rotation.z = .08;
+  const head = m.head = new THREE.Group(); head.position.y = .62; torso.add(head);
+  J.box(.1, .08, .1, skin, 0, .02, 0, head);
+  if (!helmet || o.helmetOff) {
+    const fm = J.M('face' + id, { tex: faceTex(cr), flat: true });
+    const hm = new THREE.Mesh(new THREE.BoxGeometry(.23, .27, .25), [skin, skin, hair, skin, fm, skin]);
+    hm.position.y = .19; head.add(hm);
+    if (cr.hs === 'curly') { for (let i = 0; i < 9; i++) J.box(.09, .08, .09, hair, (i % 3 - 1) * .075, .34 + (i % 2) * .02, ((i / 3 | 0) - 1) * .08, head); J.box(.24, .16, .06, hair, 0, .25, -.11, head); }
+    else if (cr.hs === 'beanie') { J.sph(.145, 7, 4, J.col(0xc85a1c), 0, .29, -.005, head).scale.set(1, .75, 1.05); J.box(.25, .05, .26, J.col(0x9a4414), 0, .27, 0, head); }
+    else if (cr.hs === 'side') { J.box(.25, .07, .27, hair, 0, .35, -.005, head); J.box(.25, .12, .06, hair, 0, .27, -.11, head); J.box(.09, .05, .1, hair, -.08, .33, .1, head); }
+    else { J.box(.245, .05, .265, hair, 0, .34, -.005, head); J.box(.245, .1, .05, hair, 0, .28, -.11, head); }
+    if (cr.headset) { J.box(.03, .12, .08, J.col(0x1a1a1a), -.13, .2, 0, head); J.box(.03, .12, .08, J.col(0x1a1a1a), .13, .2, 0, head); J.box(.27, .03, .04, J.col(0x1a1a1a), 0, .35, 0, head); J.box(.02, .02, .12, J.col(0x1a1a1a), -.12, .12, .08, head); }
+  }
+  if (helmet && !o.helmetOff) {
+    const h = J.makeHelmet(head, { visor: cos.id === 'gold' ? 0x8a6a1c : 0x5a4418, gold: true });
+    m.visor = h.visor; m.helm = h.g;
+  } else if (helmet) J.cyl(.2, .21, .06, 10, J.col(0xb8b6ae), 0, .03, 0, head);   // helmet off: only the neck ring stays on the suit
+  m.t = Math.random() * 10;
+  return m;
+};
+/* ---------- the space helmet: a round shell with a face opening, a visor that slides up over the top, a neck ring.
+   The shell is big enough to hold the head box and every hair style, so nothing pokes through it. ---------- */
+J.makeHelmet = (head, o = {}) => {
+  const g = new THREE.Group(); g.position.y = .2; head.add(g);
+  const R = .25, w = o.tall ? .46 : .62, t0 = o.tall ? .86 : 1.0, t1 = o.tall ? 2.25 : 2.18, SC = [1, 1.08, 1.06];
+  const shell = J.M('helmShell' + (o.shell || 0), { color: o.shell || 0xe6e3da, side: THREE.DoubleSide, flat: false, spec: 0x666666, shin: 24 });
+  const part = (geo) => { const m = new THREE.Mesh(geo, shell); m.scale.set(...SC); g.add(m); return m; };
+  const F = Math.PI / 2;
+  part(new THREE.SphereGeometry(R, 16, 11, F + w, Math.PI * 2 - 2 * w, 0, Math.PI));   // back and sides
+  part(new THREE.SphereGeometry(R, 5, 5, F - w, 2 * w, 0, t0));                        // brow over the opening
+  part(new THREE.SphereGeometry(R, 5, 3, F - w, 2 * w, t1, Math.PI - t1));             // chin
+  // a dark rim round the opening, so the edge reads at 270p
+  const rim = J.col(0x3a3a3c);
+  for (const [a, b] of [[t0, t0 + .07], [t1 - .07, t1]]) { const r = new THREE.Mesh(new THREE.SphereGeometry(R * 1.008, 6, 1, F - w, 2 * w, a, b - a), rim); r.scale.set(...SC); g.add(r); }
+  for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.SphereGeometry(R * 1.008, 1, 6, F + s * w - (s > 0 ? .06 : 0), .06, t0, t1 - t0), rim); r.scale.set(...SC); g.add(r); }
+  // neck ring and the two side lamps
+  J.cyl(.2, .22, .07, 12, J.col(0xa8a6a0, { spec: 0x888888, shin: 30 }), 0, -.24, 0, g);
+  for (const s of [-1, 1]) J.box(.05, .07, .09, J.col(0x9a9890), s * .255, .02, .02, g);
+  // the visor: the same curve as the shell, just outside it, covering the opening; it pivots at the shell's centre
+  const visor = new THREE.Group(); g.add(visor);
+  const vm = J.M('visor' + (o.visor || 0x2a2620), { color: o.visor || 0x2a2620, spec: 0x9a9a9a, shin: 40, emissive: o.gold ? 0x1a1004 : 0x050403, flat: false, side: THREE.DoubleSide });
+  const vg = new THREE.Mesh(new THREE.SphereGeometry(R * 1.025, 8, 6, F - w - .05, 2 * w + .1, t0 - .06, t1 - t0 + .12), vm); vg.scale.set(...SC); visor.add(vg);
+  if (o.visorUp) visor.rotation.x = -1.15;
+  return { g, visor, R, SC };
+};
+// procedural animation. mode: idle | walk | run | sit | float | dead | point | panic
+J.animHuman = (m, dt, spd = 0, mode) => {
+  m.t += dt * (spd > .1 ? 1.8 + spd * 1.6 : 1);
+  const t = m.t, sw = spd > .1 ? Math.sin(t * 2.4) * Math.min(.9, .3 + spd * .12) : 0;
+  mode = mode || (spd > .1 ? 'walk' : 'idle');
+  m.hipL.rotation.x = sw; m.hipR.rotation.x = -sw;
+  m.kneeL.rotation.x = Math.max(0, -Math.sin(t * 2.4 - .6)) * (spd > .1 ? .9 : 0);
+  m.kneeR.rotation.x = Math.max(0, Math.sin(t * 2.4 - .6)) * (spd > .1 ? .9 : 0);
+  m.shL.rotation.x = -sw * .8; m.shR.rotation.x = sw * .8;
+  m.elL.rotation.x = m.elR.rotation.x = spd > .1 ? -.35 : -.08;
+  m.torso.rotation.x = spd > 4 ? .2 : 0; m.torso.position.y = .98 + (spd > .1 ? Math.abs(Math.cos(t * 2.4)) * .03 : Math.sin(t) * .005);
+  m.head.rotation.y = Math.sin(t * .3) * .2;
+  if (mode === 'float') { m.hipL.rotation.x = .3 + Math.sin(t * .7) * .1; m.hipR.rotation.x = .1; m.kneeL.rotation.x = .4; m.shL.rotation.z = -.5; m.shR.rotation.z = .5; }
+  if (mode === 'sit') { m.hipL.rotation.x = m.hipR.rotation.x = -1.5; m.kneeL.rotation.x = m.kneeR.rotation.x = 1.5; m.torso.position.y = .98; m.shL.rotation.x = m.shR.rotation.x = -.5; m.elL.rotation.x = m.elR.rotation.x = -.6; }
+  if (mode === 'point') { m.shR.rotation.x = -1.5; m.elR.rotation.x = 0; }
+  if (mode === 'panic') { m.shL.rotation.x = m.shR.rotation.x = -2.6 + Math.sin(t * 9) * .2; m.head.rotation.y = Math.sin(t * 5) * .6; }
+  if (mode === 'aim') { m.shR.rotation.x = -1.45; m.shL.rotation.x = -1.3; m.shL.rotation.z = .4; m.elR.rotation.x = m.elL.rotation.x = 0; }
+};
+
+/* ---------- Keis (the keys) ---------- */
+J.KEIS = {
+  keis: { hp: 150, walk: 1.3, run: 4.0, dmg: 20, reach: 1.7, cd: 1.15, rad: .45, h: 2.5, hitR: .45 },
+  kucuk: { hp: 28, walk: 2.4, run: 5.6, dmg: 7, reach: 1.1, cd: .8, rad: .3, h: 1.1, hitR: .35, fly: true },
+  kilit: { hp: 520, walk: 1.2, run: 2.5, dmg: 34, reach: 2.2, cd: 1.6, rad: .8, h: 2.6, hitR: .85 },
+  ana: { hp: 3200, walk: 0, run: 0, dmg: 30, reach: 6, cd: 2.4, rad: 2.5, h: 9, hitR: 2.4 }
+};
+J.makeKeis = (type = 'keis', variant = 0) => {
+  const root = new THREE.Group(), m = { root, type };
+  const pale = J.M('kpale' + variant, { color: variant === 1 ? 0xb89a52 : 0xd9d2bd, spec: 0x554433, shin: 20 });
+  const dark = J.col(0x4a4234);
+  const faceM = J.M('kface' + (type === 'kucuk' ? 2 : 0), { tex: J.keisFace(type === 'kucuk' ? 2 : 0), flat: true, emissive: 0x2a1a10 });
+  const bow = (r, tube, parent, y) => {
+    const g = new THREE.Group(); g.position.y = y; parent.add(g);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 4, 10), pale); g.add(ring);
+    const f = new THREE.Mesh(new THREE.CircleGeometry(r * .92, 10), faceM); f.position.z = .015; g.add(f);
+    const back = new THREE.Mesh(new THREE.CircleGeometry(r * .92, 10), dark); back.rotation.y = Math.PI; back.position.z = -.015; g.add(back);
+    return g;
+  };
+  if (type === 'keis') {
+    // a giant antique skeleton key that walks: trefoil bow = head (with the face), collar, long shaft = body,
+    // a toothed key bit sticking out of the lower shaft, spindly legs and arms
+    const iron = J.M('kiron' + variant, { color: variant === 1 ? 0x6e6250 : 0xa8925e, spec: 0x776644, shin: 28 });
+    const rust = J.M('krust', { color: 0x5a3f28, spec: 0x221100, shin: 8 });
+    const body = m.body = new THREE.Group(); root.add(body);
+    const leg = (s) => {
+      const hip = new THREE.Group(); hip.position.set(s * .1, .95, 0); body.add(hip);
+      J.box(.07, .5, .07, iron, 0, -.25, 0, hip);
+      const k = new THREE.Group(); k.position.y = -.48; hip.add(k);
+      J.box(.06, .46, .06, iron, 0, -.23, 0, k);
+      J.box(.1, .05, .26, iron, 0, -.45, .07, k);
+      for (let i = 0; i < 2; i++) J.box(.04, .07, .09, rust, s * .05, -.1 - i * .15, 0, k);
+      return [hip, k];
+    };
+    [m.hipL, m.kneeL] = leg(-1); [m.hipR, m.kneeR] = leg(1);
+    m.torso = new THREE.Group(); m.torso.position.y = .95; body.add(m.torso);
+    J.cyl(.1, .12, 1.05, 7, iron, 0, .5, 0, m.torso);                 // the shaft
+    J.cyl(.13, .13, .06, 7, iron, 0, .02, 0, m.torso);                // shaft tip
+    // the bit: flat warded blade with teeth on the lower shaft
+    J.box(.34, .46, .05, iron, .26, .3, 0, m.torso);
+    for (const [y, h, d] of [[.12, .1, .1], [.26, .08, .16], [.4, .1, .06], [.5, .06, .13]]) J.box(d, h, .055, rust, .43 + d / 2 - .02, y, 0, m.torso);
+    J.box(.06, .2, .056, rust, .2, .3, 0, m.torso);
+    for (const y of [1.0, 1.08]) J.cyl(.17, .17, .05, 7, iron, 0, y, 0, m.torso);   // collar
+    m.head = bow(.32, .065, m.torso, 1.45);
+    m.head.children[0].material = iron;
+    for (const a of [-.95, 0, .95]) {                                  // trefoil lobes of an old key bow
+      const lb = new THREE.Mesh(new THREE.TorusGeometry(.13, .045, 4, 8), iron);
+      lb.position.set(Math.sin(a) * .4, Math.cos(a) * .4, 0); m.head.add(lb);
+    }
+    const arm = (s) => {
+      const sh = new THREE.Group(); sh.position.set(s * .17, 1.0, 0); m.torso.add(sh);
+      J.box(.06, .66, .06, iron, 0, -.33, 0, sh);
+      const el = new THREE.Group(); el.position.y = -.64; sh.add(el);
+      J.box(.05, .62, .05, iron, 0, -.31, 0, el);
+      for (let i = 0; i < 3; i++) { const f = J.box(.022, .24, .022, rust, (i - 1) * .032, -.72, .02, el); f.rotation.x = .2; }
+      return [sh, el];
+    };
+    [m.shL, m.elL] = arm(-1); [m.shR, m.elR] = arm(1);
+    m.shL.rotation.z = -.2; m.shR.rotation.z = .2;
+  } else if (type === 'kucuk') {
+    const body = m.body = new THREE.Group(); body.position.y = .7; root.add(body);
+    const gold = J.M('kgold', { color: 0xd1a83c, spec: 0xffeeaa, shin: 40, emissive: 0x1a1000 });
+    m.head = bow(.2, .045, body, .22);
+    m.head.children[0].material = gold;
+    J.cyl(.04, .04, .55, 5, gold, 0, -.15, 0, body);
+    J.box(.14, .06, .03, gold, .06, -.33, 0, body); J.box(.1, .06, .03, gold, .04, -.24, 0, body);
+    m.tail = body;
+  } else if (type === 'kilit') {
+    const body = m.body = new THREE.Group(); root.add(body);
+    const brass = J.M('kbrass', { color: 0x9a7a3a, spec: 0x665533, shin: 25 });
+    const legs = [];
+    for (const s of [-1, 1]) { const hip = new THREE.Group(); hip.position.set(s * .35, .75, 0); body.add(hip); J.box(.26, .75, .3, dark, 0, -.37, 0, hip); legs.push(hip); }
+    [m.hipL, m.hipR] = legs;
+    m.torso = new THREE.Group(); m.torso.position.y = .75; body.add(m.torso);
+    J.box(1.35, 1.25, .7, brass, 0, .62, 0, m.torso);
+    const sh = new THREE.Mesh(new THREE.TorusGeometry(.42, .11, 4, 8, Math.PI), J.M('kshackle', { color: 0xb8b8b0, spec: 0x999999, shin: 40 })); sh.position.y = 1.25; m.torso.add(sh);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(.95, .95), faceM); f.position.set(0, .62, .356); m.torso.add(f);
+    m.head = f;
+    const arm = (s) => { const a = new THREE.Group(); a.position.set(s * .8, 1.1, 0); m.torso.add(a); J.box(.28, .9, .3, brass, 0, -.45, 0, a); J.box(.34, .3, .36, dark, 0, -.95, 0, a); return a; };
+    m.shL = arm(-1); m.shR = arm(1);
+  } else if (type === 'ana') {
+    const body = m.body = new THREE.Group(); root.add(body);
+    const old = J.M('kana', { color: 0xc8bfa4, spec: 0x332211, shin: 10, emissive: 0x100804 });
+    J.cyl(.6, .8, 6, 7, old, 0, 3, 0, body);
+    for (const y of [1, 3.5, 5.5]) J.cyl(1, 1, .4, 7, old, 0, y, 0, body);
+    m.head = bow(2.4, .45, body, 8.4);
+    m.head.children[0].material = old;
+    m.arms = [];
+    for (let i = 0; i < 4; i++) {
+      const a = new THREE.Group(); a.position.set((i < 2 ? -1 : 1) * 1.1, 5 + (i % 2) * 1.5, 0); body.add(a);
+      let p = a; const segs = [];
+      for (let k = 0; k < 5; k++) { const s = new THREE.Group(); s.position.y = k ? -1.1 : 0; p.add(s); J.box(.32 - k * .04, 1.15, .32 - k * .04, old, 0, -.55, 0, s); if (k === 4) for (let t = 0; t < 3; t++) J.box(.12, .5, .12, dark, (t - 1) * .16, -1.2, 0, s); segs.push(s); p = s; }
+      a.rotation.z = (i < 2 ? -1 : 1) * 1.2; m.arms.push({ g: a, segs, side: i < 2 ? -1 : 1, ph: i * 1.3 });
+    }
+  }
+  root.traverse(o => { if (o.isMesh) o.userData.keis = true; });
+  m.t = Math.random() * 10;
+  return m;
+};
+J.animKeis = (m, dt, spd, mode) => {
+  m.t += dt * (1 + spd * .9);
+  const t = m.t;
+  if (m.type === 'keis') {
+    const sw = spd > .1 ? Math.sin(t * 2.8) * Math.min(.8, .25 + spd * .14) : Math.sin(t * .8) * .03;
+    m.hipL.rotation.x = sw; m.hipR.rotation.x = -sw;
+    m.kneeL.rotation.x = Math.max(0, -Math.sin(t * 2.8 - .5)) * .8 * (spd > .1); m.kneeR.rotation.x = Math.max(0, Math.sin(t * 2.8 - .5)) * .8 * (spd > .1);
+    m.torso.rotation.x = .12 + (spd > 3 ? .35 : 0) + Math.sin(t * 7.3) * .02;
+    m.torso.rotation.z = Math.sin(t * 1.3) * .06;
+    m.shL.rotation.x = -sw * .6 + (spd > 3 ? -.6 : 0); m.shR.rotation.x = sw * .6 + (spd > 3 ? -.6 : 0);
+    m.elL.rotation.x = m.elR.rotation.x = spd > 3 ? -.5 : -.1;
+    // twitch
+    m.head.rotation.z = Math.sin(t * .9) * .15 + (Math.sin(t * 13.7) > .96 ? .5 : 0);
+    if (mode === 'attack') { m.shR.rotation.x = -2.4; m.shL.rotation.x = -2.1; m.elR.rotation.x = -.2; }
+    if (mode === 'stun') { m.torso.rotation.x = -.3; m.head.rotation.z = Math.sin(t * 20) * .3; }
+    if (mode === 'still') { m.hipL.rotation.x = m.hipR.rotation.x = 0; m.kneeL.rotation.x = m.kneeR.rotation.x = 0; m.torso.rotation.x = .05; }
+  } else if (m.type === 'kucuk') {
+    m.body.position.y = .7 + Math.sin(t * 3) * .12;
+    m.body.rotation.z = Math.sin(t * 2) * .3; m.head.rotation.y = 0;
+    if (mode === 'attack') m.body.rotation.x = -.8; else m.body.rotation.x *= .9;
+  } else if (m.type === 'kilit') {
+    const sw = spd > .1 ? Math.sin(t * 2) * .45 : 0;
+    m.hipL.rotation.x = sw; m.hipR.rotation.x = -sw;
+    m.torso.rotation.z = Math.sin(t * 2) * (spd > .1 ? .08 : .02);
+    m.shL.rotation.x = -sw * .5; m.shR.rotation.x = sw * .5;
+    if (mode === 'attack') { m.shL.rotation.x = m.shR.rotation.x = -2.6; }
+  } else if (m.type === 'ana') {
+    m.head.rotation.z = Math.sin(t * .4) * .1;
+    for (const a of m.arms) {
+      a.segs.forEach((s, k) => { s.rotation.z = Math.sin(t * 1.1 + a.ph + k * .7) * .25 * a.side; s.rotation.x = Math.sin(t * .9 + a.ph + k) * .2; });
+      if (mode === 'attack') a.segs[0].rotation.x = -1.2;
+    }
+  }
+};
+
+/* ---------- weapons (view models) ---------- */
+J.WPN = {
+  wrench: { name: 'İngiliz anahtarı', melee: true, dmg: 38, rate: .55, range: 2.3 },
+  flare: { name: 'İşaret tabancası', ammo: 'flare', mag: 1, dmg: 25, rate: .9, proj: true, snd: 'flare' },
+  pistol: { name: 'Tabanca', ammo: 'pistol', mag: 12, dmg: 28, rate: .2, spread: .012, snd: 'pistol', rl: 1.3 },
+  shotgun: { name: 'Pompalı tüfek', ammo: 'shell', mag: 6, dmg: 15, pel: 9, rate: .85, spread: .075, snd: 'shotgun', rl: 2.2 },
+  cutter: { name: 'Plazma kesici', ammo: 'cell', mag: 50, dmg: 9, rate: .07, range: 6, beam: true, snd: 'cutter', auto: true, rl: 1.6, inf: true },
+  rifle: { name: 'Darbe tüfeği', ammo: 'rifle', mag: 30, dmg: 19, rate: .095, spread: .022, auto: true, snd: 'rifle', rl: 1.8 }
+};
+J.WORDER = ['wrench', 'flare', 'pistol', 'shotgun', 'cutter', 'rifle'];
+J.makeVM = (id, cos) => {
+  const g = new THREE.Group(), m = { g };
+  const sleeve = J.col(cos.suit), glove = J.col(cos.glove), trim = J.col(cos.trim);
+  const metal = J.col(0x3a3c40, { spec: 0x666666, shin: 30 }), dark = J.col(0x1c1d20, { spec: 0x444444, shin: 20 });
+  const hand = (x, y, z, rx = 0, parent = g) => {
+    const h = new THREE.Group(); h.position.set(x, y, z); h.rotation.x = rx; parent.add(h);
+    J.box(.08, .08, .1, glove, 0, 0, 0, h);
+    const sl = J.box(.09, .09, .3, sleeve, 0, -.07, .15, h); sl.rotation.x = .45;
+    const cf = J.box(.1, .1, .03, trim, 0, -.025, .06, h); cf.rotation.x = .45;
+    return h;
+  };
+  m.muzzle = new THREE.Object3D();
+  if (id === 'wrench') {
+    const w = new THREE.Group(); w.position.set(.24, -.2, -.42); w.rotation.set(.2, -.2, .3); g.add(w);
+    J.box(.04, .04, .36, J.col(0x8a8e94, { spec: 0xaaaaaa, shin: 40 }), 0, 0, -.12, w);
+    J.box(.1, .05, .05, J.col(0x8a8e94, { spec: 0xaaaaaa, shin: 40 }), .02, 0, -.32, w);
+    J.box(.04, .05, .06, J.col(0x8a8e94), .06, 0, -.36, w);
+    J.box(.045, .045, .14, J.col(0xb03020), 0, 0, .02, w);
+    hand(0, -.02, .05, 0, w);
+    m.swing = w;
+  } else if (id === 'flare') {
+    J.box(.07, .09, .26, J.col(0xd46a1c), .22, -.17, -.42, g);
+    J.cyl(.045, .045, .2, 7, J.col(0xd46a1c), .22, -.15, -.6, g).rotation.x = Math.PI / 2;
+    J.box(.05, .14, .07, J.col(0x2a2a2a), .22, -.26, -.34, g).rotation.x = .3;
+    hand(.22, -.27, -.3, .3);
+    m.muzzle.position.set(.22, -.15, -.72);
+  } else if (id === 'pistol') {
+    J.box(.05, .07, .26, metal, .21, -.16, -.44, g);
+    J.box(.045, .05, .22, dark, .21, -.205, -.42, g);
+    J.box(.045, .13, .07, dark, .21, -.26, -.35, g).rotation.x = .25;
+    hand(.21, -.28, -.31, .25);
+    m.muzzle.position.set(.21, -.15, -.59);
+  } else if (id === 'shotgun') {
+    J.cyl(.028, .028, .7, 6, metal, .18, -.15, -.62, g).rotation.x = Math.PI / 2;
+    J.cyl(.024, .024, .6, 6, dark, .18, -.2, -.58, g).rotation.x = Math.PI / 2;
+    J.box(.08, .1, .26, J.col(0x5a3a22), .18, -.18, -.2, g);
+    m.pump = J.box(.07, .07, .18, J.col(0x5a3a22), .18, -.2, -.6, g);
+    hand(.19, -.27, -.18, .2);
+    hand(.14, -.24, -.6, -.1);
+    m.muzzle.position.set(.18, -.15, -.98);
+  } else if (id === 'cutter') {
+    J.box(.12, .14, .38, J.col(0xc8a020), .2, -.2, -.45, g);
+    J.box(.13, .04, .3, J.col(0x222222), .2, -.11, -.45, g);
+    for (let i = 0; i < 3; i++) J.cyl(.05, .05, .03, 8, J.col(0x777777), .2, -.18, -.68 - i * .05, g).rotation.x = Math.PI / 2;
+    m.glow = J.sph(.035, 6, 4, J.M('cglow', { basic: true, color: 0x66ccff }), .2, -.18, -.8, g);
+    hand(.2, -.3, -.36, .25);
+    hand(.1, -.24, -.55, -.2);
+    m.muzzle.position.set(.2, -.18, -.82);
+  } else if (id === 'rifle') {
+    J.box(.08, .12, .62, J.col(0x4a4f52, { spec: 0x555555, shin: 20 }), .19, -.18, -.5, g);
+    J.box(.06, .06, .3, dark, .19, -.12, -.6, g);
+    J.box(.05, .16, .07, dark, .19, -.3, -.45, g).rotation.x = -.2;
+    m.strip = J.box(.085, .015, .4, J.M('rstrip', { basic: true, color: 0x55ddff }), .19, -.11, -.45, g);
+    J.box(.07, .1, .2, dark, .19, -.2, -.12, g);
+    hand(.19, -.28, -.3, .25);
+    hand(.13, -.24, -.7, -.1);
+    m.muzzle.position.set(.19, -.17, -.84);
+  } else { // empty hands (flashlight only)
+    m.fl = new THREE.Group(); m.fl.position.set(-.2, -.25, -.42); g.add(m.fl);
+    J.cyl(.03, .035, .2, 6, J.col(0x2a2a2a), 0, 0, 0, m.fl).rotation.x = Math.PI / 2;
+    J.cyl(.042, .035, .05, 6, J.col(0x555555), 0, 0, -.12, m.fl).rotation.x = Math.PI / 2;
+    hand(0, -.01, .04, 0, m.fl);
+  }
+  g.add(m.muzzle);
+  m.flash = J.sph(.06, 5, 3, J.M('mflash', { basic: true, color: 0xffd27a }), 0, 0, 0, m.muzzle); m.flash.visible = false;
+  // shrink around the grip so the weapon sits smaller in the frame
+  const s = id === 'cutter' || id === 'rifle' || id === 'shotgun' ? .56 : .66, an = id === 'none' || !id ? [-.2, -.25, -.42] : [.2, -.2, -.5];
+  g.scale.setScalar(s); m.base = an.map(v => v * (1 - s));
+  return m;
+};
+
+/* ---------- props ---------- */
+J.prop = {};
+const MP = () => J.worldMat('panel');
+J.prop.locker = (parent) => {
+  const g = new THREE.Group(); parent.add(g);
+  const body = J.col(0x6c7478, { spec: 0x333333, shin: 12 }), door = J.col(0x5f676b, { spec: 0x444444, shin: 16 }), dk = J.col(0x22262a);
+  J.box(.8, 2.0, .6, body, 0, 1.08, 0, g); J.box(.82, .04, .62, dk, 0, 2.1, 0, g);
+  for (const x of [-.36, .36]) for (const z of [-.26, .26]) J.box(.05, .08, .05, dk, x, .04, z, g);
+  for (const s of [-1, 1]) {
+    J.box(.37, 1.92, .02, door, s * .19, 1.08, .31, g);
+    for (let i = 0; i < 4; i++) J.box(.22, .018, .02, dk, s * .19, 1.82 - i * .05, .325, g);
+    J.box(.025, .16, .035, J.col(0xb8b4a8), s * .04, 1.1, .33, g);
+    J.box(.14, .05, .01, J.col(0xe8e2d0), s * .19, 1.5, .322, g);
+  }
+  J.box(.01, 1.92, .02, dk, 0, 1.08, .315, g);
+  return g;
+};
+J.prop.crate = (parent, w = 1.1, h = .9, d = 1.1, tex = 'crate') => {
+  const g = new THREE.Group(); parent.add(g);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w - .04, h - .02, d - .04), J.M('crate' + tex, { tex })); m.position.y = h / 2; g.add(m);
+  const fr = J.col(tex === 'rust' ? 0x3a2418 : 0x2e3424);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) J.box(.07, h, .07, fr, sx * (w / 2 - .03), h / 2, sz * (d / 2 - .03), g);
+  for (const y of [.035, h - .035]) { J.box(w, .07, .07, fr, 0, y, d / 2 - .03, g); J.box(w, .07, .07, fr, 0, y, -d / 2 + .03, g); J.box(.07, .07, d, fr, w / 2 - .03, y, 0, g); J.box(.07, .07, d, fr, -w / 2 + .03, y, 0, g); }
+  return g;
+};
+J.prop.console = (parent, red) => {
+  const g = new THREE.Group(); parent.add(g);
+  const body = J.col(0x4c5256, { spec: 0x222222, shin: 10 }), dk = J.col(0x24282c);
+  J.box(1.4, .85, .6, body, 0, .425, 0, g); J.box(1.42, .06, .62, dk, 0, .03, 0, g);
+  for (const s of [-1, 1]) J.box(.05, .95, .62, dk, s * .7, .5, 0, g);
+  // the sloped key deck sits on the body: low edge toward the operator, a riser behind it
+  J.box(1.36, .12, .16, body, 0, .91, -.2, g);
+  const kb = new THREE.Group(); kb.position.set(0, .85, .06); kb.rotation.x = .3; g.add(kb);
+  J.box(1.36, .05, .46, J.col(0x30343a), 0, .025, 0, kb);
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) J.box(.09, .025, .06, J.col(0x9a9c9e), -.56 + i * .14, .06, .1 - r * .1, kb);
+  for (let i = 0; i < 6; i++) J.box(.05, .03, .05, J.col([0xd03020, 0x30c040, 0xe0c030][i % 3], { emissive: [0x701010, 0x107010, 0x706010][i % 3] }), -.5 + i * .2, .065, -.14, kb);
+  // the screen on its bezel and stand
+  J.box(.08, .3, .08, dk, 0, 1.12, -.22, g);
+  J.box(1.06, .66, .07, dk, 0, 1.42, -.23, g);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(.94, .54), J.M(red ? 'scrR' : 'scr', { basic: true, po: true, tex: red ? 'screenR' : 'screen' })); s.position.set(0, 1.42, -.19); g.add(s);
+  J.box(.06, .03, .01, J.M('scrLed', { basic: true, color: red ? 0xff4030 : 0x40ff70 }), .44, 1.13, -.19, g);
+  g.userData.screen = s;
+  return g;
+};
+J.prop.bunk = (parent) => {
+  const g = new THREE.Group(); parent.add(g);
+  const fr = J.col(0x55595c, { spec: 0x333333, shin: 14 }), blank = J.col(0x40506a), sheet = J.col(0xd0ccc0);
+  for (const [x, z] of [[-.95, -.4], [.95, -.4], [-.95, .4], [.95, .4]]) J.box(.06, 2.05, .06, fr, x, 1.02, z, g);
+  for (const y of [.45, 1.45]) {
+    J.box(2, .08, .9, fr, 0, y, 0, g); J.box(1.92, .12, .84, sheet, 0, y + .1, 0, g);
+    J.box(1.45, .06, .86, blank, .22, y + .19, 0, g); J.box(.12, .1, .86, blank, -.5, y + .2, 0, g);
+    J.box(.42, .1, .58, sheet, -.72, y + .22, 0, g);
+  }
+  J.box(2, .05, .05, fr, 0, 1.75, .44, g); J.box(2, .05, .05, fr, 0, 1.75, -.44, g);
+  for (let i = 0; i < 4; i++) J.box(.05, .03, .26, fr, .95, .3 + i * .38, .3, g);
+  return g;
+};
+J.prop.table = (parent, w = 1.6, d = .9) => {
+  const g = new THREE.Group(); parent.add(g);
+  J.box(w, .05, d, J.col(0x8a8e90, { spec: 0x444444, shin: 20 }), 0, .765, 0, g);
+  J.box(w + .02, .04, d + .02, J.col(0x44484a), 0, .73, 0, g);
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) J.box(.05, .72, .05, J.col(0x44484a), x * (w / 2 - .08), .36, z * (d / 2 - .08), g);
+  J.box(w - .16, .04, .04, J.col(0x44484a), 0, .15, 0, g);
+  return g;
+};
+J.prop.chair = (parent) => {
+  const g = new THREE.Group(); parent.add(g);
+  const seat = J.col(0x2c3a52), fr = J.col(0x3a3e42);
+  J.box(.46, .06, .44, seat, 0, .46, 0, g); J.box(.44, .46, .05, seat, 0, .76, -.2, g);
+  J.box(.48, .04, .04, fr, 0, .99, -.2, g);
+  for (const [x, z] of [[-.19, -.18], [.19, -.18], [-.19, .18], [.19, .18]]) J.box(.035, .44, .035, fr, x, .22, z, g);
+  for (const x of [-.21, .21]) J.box(.03, .5, .03, fr, x, .72, -.22, g);
+  return g;
+};
+J.prop.barrel = (parent, c = 0x2f5a8a) => {
+  const g = new THREE.Group(); parent.add(g);
+  J.cyl(.32, .32, .95, 14, J.col(c, { spec: 0x333333, shin: 14 }), 0, .475, 0, g);
+  for (const y of [.12, .48, .84]) J.cyl(.335, .335, .045, 14, J.col(0x222222), 0, y, 0, g);
+  J.cyl(.3, .3, .02, 14, J.col(0x1a1a1a), 0, .955, 0, g); J.cyl(.05, .05, .03, 8, J.col(0x888888), .15, .97, .05, g);
+  const lb = J.box(.26, .18, .01, J.M('hzB', { tex: 'hazard' }), 0, .62, .325, g);
+  return g;
+};J.prop.plants = (parent) => {
+  const g = new THREE.Group(); parent.add(g);
+  for (const y of [.4, 1.1, 1.8]) {
+    J.box(2, .08, .7, J.col(0x5a5e60), 0, y, 0, g);
+    J.box(1.9, .1, .6, J.col(0x3a2a1c), 0, y + .08, 0, g);
+    for (let i = 0; i < 5; i++) { const p = J.box(.22, .25 + Math.random() * .15, .22, J.M('leaf', { tex: 'leaf' }), -.8 + i * .4, y + .25, 0, g); p.rotation.y = Math.random(); }
+    J.box(1.9, .03, .1, J.M('grow', { basic: true, color: 0xd070ff }), 0, y + .62, 0, g);
+  }
+  return g;
+};
+J.prop.pipe = (parent, len, r = .08, c = 0x6a6e70) => { const m = J.cyl(r, r, len, 6, J.col(c), 0, 0, 0, parent); return m; };
+J.prop.fusebox = (parent) => {
+  const g = new THREE.Group(); parent.add(g);
+  J.box(1.1, 1.2, .25, J.col(0x5a6066), 0, 1.4, 0, g);
+  J.box(1.0, .2, .02, J.M('hz', { tex: 'hazard' }), 0, 2.08, .145, g);
+  g.userData.slots = [];
+  for (let i = 0; i < 3; i++) { const s = J.box(.18, .4, .06, J.col(0x1a1a1a), -.32 + i * .32, 1.35, .14, g); g.userData.slots.push(s); }
+  return g;
+};
+J.prop.lightPanel = (parent, color = 0xfff2d8) => { const m = J.box(1.2, .06, .4, J.M('lp' + color, { basic: true, color }), 0, 0, 0, parent); return m; };
+J.prop.door = (parent, w = 2.5, h = 3.2, color = 0x6f767b) => {
+  const g = new THREE.Group(); parent.add(g);
+  const mat = J.M('doorTex', { tex: 'door', spec: 0x333333, shin: 20 }), hz = J.M('hz', { tex: 'hazard' }), fr = J.col(0x24282c, { spec: 0x444444, shin: 20 });
+  const l = new THREE.Group(), r = new THREE.Group(); g.add(l, r);
+  J.box(w / 2 - .12, h - .1, .16, mat, -w / 4 + .06, h / 2, 0, l); J.box(w / 2 - .12, h - .1, .16, mat, w / 4 - .06, h / 2, 0, r);
+  J.box(.06, h - .1, .18, hz, -.03, h / 2, 0, l); J.box(.06, h - .1, .18, hz, .03, h / 2, 0, r);
+  // the frame stays put while the leaves slide
+  for (const s of [-1, 1]) J.box(.16, h, .34, fr, s * (w / 2 - .08), h / 2, 0, g);
+  J.box(w, .18, .34, fr, 0, h - .09, 0, g); J.box(w - .3, .08, .36, hz, 0, h - .22, 0, g);
+  J.box(w - .2, .05, .3, fr, 0, .025, 0, g);
+  const light = J.box(.2, .12, .24, J.M('dl', { basic: true, color: 0x40ff60 }), 0, h - .3, 0, g); light.position.z = .0;
+  g.userData.l = l; g.userData.r = r; g.userData.light = light;
+  return g;
+};
+J.prop.tape = (parent) => { const g = new THREE.Group(); parent.add(g); J.box(.22, .04, .14, J.col(0x1a1a1a), 0, .02, 0, g); J.box(.16, .041, .06, J.col(0xe9e1cc), 0, .025, -.01, g); return g; };
+J.prop.goldKey = (parent) => {
+  const g = new THREE.Group(); parent.add(g);
+  const gm = J.M('gk', { color: 0xf0c040, emissive: 0x806010, spec: 0xffffff, shin: 60 });
+  const r = new THREE.Mesh(new THREE.TorusGeometry(.12, .035, 4, 8), gm); r.position.y = .25; g.add(r);
+  J.box(.035, .3, .035, gm, 0, -.0, 0, g); J.box(.1, .04, .035, gm, .05, -.12, 0, g); J.box(.07, .04, .035, gm, .035, -.05, 0, g);
+  g.position.y = .9;
+  return g;
+};
+J.prop.pickupModel = (kind, parent) => {
+  const g = new THREE.Group(); parent.add(g);
+  if (kind === 'med') { J.box(.4, .26, .3, J.col(0xe8e4da), 0, .13, 0, g); J.box(.2, .06, .02, J.col(0xc02020), 0, .15, .16, g); J.box(.06, .18, .02, J.col(0xc02020), 0, .15, .16, g); }
+  else if (kind === 'bat') { J.cyl(.06, .06, .2, 6, J.col(0xe0b830), 0, .1, 0, g); J.cyl(.03, .03, .03, 6, J.col(0x999999), 0, .215, 0, g); }
+  else if (kind === 'o2') { J.cyl(.12, .12, .6, 7, J.col(0x3a8ad0), 0, .3, 0, g); J.cyl(.05, .05, .1, 6, J.col(0xaaaaaa), 0, .65, 0, g); }
+  else if (kind === 'fuse' || kind === 'part') { J.cyl(.07, .07, .28, 6, J.M('fz', { color: 0x88ccff, emissive: 0x204060, op: .85 }), 0, .14, 0, g); J.cyl(.075, .075, .05, 6, J.col(0xbbaa66), 0, .02, 0, g); J.cyl(.075, .075, .05, 6, J.col(0xbbaa66), 0, .27, 0, g); }
+  else if (kind === 'tape') { J.prop.tape(g); }
+  else if (kind === 'weapon') { J.box(.8, .2, .3, J.col(0x3a4a34), 0, .1, 0, g); J.box(.7, .05, .25, J.col(0xd4a41e), 0, .22, 0, g); }
+  else { J.box(.36, .22, .24, J.col(0x4a5a3a), 0, .11, 0, g); J.box(.3, .04, .25, J.col(0xd4a41e), 0, .2, 0, g); }
+  return g;
+};
+
+/* ---------- sky / space ---------- */
+J.makeStars = (n = 1400, r = 700) => {
+  const p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u); p[i * 3] = Math.cos(a) * s * r; p[i * 3 + 1] = u * r; p[i * 3 + 2] = Math.sin(a) * s * r; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.5, sizeAttenuation: false, fog: false }));
+};
+J.makeJupiter = (r = 120) => {
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 56, 36), new THREE.MeshBasicMaterial({ map: J.jupTex(), fog: false }));
+  m.rotation.z = .05; g.add(m);
+  const h = new THREE.Mesh(new THREE.SphereGeometry(r * 1.03, 48, 32), new THREE.MeshBasicMaterial({ color: 0xd8a070, transparent: true, opacity: .12, fog: false, side: THREE.BackSide }));
+  g.add(h); g.userData.planet = m;
+  return g;
+};
+J.makeEuropa = (r = 30) => new THREE.Mesh(new THREE.SphereGeometry(r, 44, 30), new THREE.MeshBasicMaterial({ map: J.europaTex(), fog: false }));
+// Earth: oceans, rough continents, ice caps, a separate cloud shell and a thin blue atmosphere rim
+J.earthTex = () => {
+  if (J._tex.earth) return J._tex.earth;
+  const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = J.seed(2012);
+  const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#1a3f78'); gr.addColorStop(.5, '#1f5296'); gr.addColorStop(1, '#1a3f78'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  const P = (lon, lat) => [(lon + 180) / 360 * W, (90 - lat) / 180 * H];
+  const land = [
+    [[-165, 65], [-140, 70], [-95, 72], [-75, 62], [-60, 50], [-70, 43], [-80, 32], [-81, 25], [-97, 18], [-88, 15], [-80, 8], [-105, 22], [-118, 33], [-125, 48], [-150, 58]],
+    [[-55, 82], [-25, 82], [-20, 70], [-45, 60], [-55, 70]],
+    [[-80, 10], [-60, 10], [-35, -6], [-40, -22], [-58, -38], [-68, -55], [-75, -45], [-72, -18], [-81, -3]],
+    [[-17, 21], [-6, 35], [10, 37], [32, 31], [43, 12], [51, 11], [40, -15], [32, -28], [20, -35], [12, -18], [9, 4], [-8, 5], [-17, 14]],
+    [[-10, 36], [-9, 44], [-4, 48], [5, 52], [9, 58], [5, 62], [15, 70], [30, 71], [40, 66], [40, 45], [28, 41], [15, 38], [0, 40]],
+    [[40, 45], [40, 66], [60, 70], [100, 77], [140, 72], [180, 68], [160, 60], [140, 50], [130, 38], [121, 25], [108, 12], [100, 3], [95, 16], [80, 8], [72, 20], [58, 25], [50, 30], [43, 13], [35, 31]],
+    [[113, -22], [122, -14], [132, -11], [142, -11], [153, -25], [150, -37], [140, -38], [130, -32], [115, -34]],
+    [[95, 5], [105, -6], [120, -8], [140, -4], [130, 2], [110, 3]], [[44, -14], [50, -16], [48, -25], [44, -22]], [[130, 32], [140, 36], [142, 44], [136, 38]]
+  ];
+  for (const poly of land) {
+    x.beginPath(); poly.forEach(([lo, la], i) => { const [px, py] = P(lo, la); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.closePath();
+    x.fillStyle = '#3c6a32'; x.fill(); x.strokeStyle = '#5a7a3a'; x.lineWidth = 2; x.stroke();
+  }
+  // deserts and mountains as soft patches
+  for (const [lo, la, s, col] of [[10, 22, 30, '#b8a06a'], [25, 24, 22, '#c0a46e'], [45, 24, 16, '#b09a68'], [130, -25, 22, '#b88a58'], [-110, 35, 10, '#9a8a5a'], [90, 40, 20, '#8a8460'], [-68, -22, 8, '#8a7a5a']]) {
+    const [px, py] = P(lo, la), g2 = x.createRadialGradient(px, py, 1, px, py, s); g2.addColorStop(0, col); g2.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g2; x.fillRect(px - s, py - s, s * 2, s * 2);
+  }
+  x.fillStyle = '#eef4f8'; x.fillRect(0, 0, W, H * .06); x.fillRect(0, H * .9, W, H * .1);
+  return (J._tex.earth = J.smoothTex(c));
+};
+J.cloudTex = () => {
+  if (J._tex.cloud) return J._tex.cloud;
+  const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = J.seed(77);
+  for (let i = 0; i < 260; i++) {
+    const cx = r() * W, cy = H * (.12 + r() * .76), w = 6 + r() * 34, h = 3 + r() * 9, g2 = x.createRadialGradient(cx, cy, 1, cx, cy, w);
+    g2.addColorStop(0, `rgba(255,255,255,${.5 + r() * .4})`); g2.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g2;
+    x.save(); x.translate(cx, cy); x.scale(1, h / w); x.beginPath(); x.arc(0, 0, w, 0, 7); x.fill(); x.restore();
+  }
+  return (J._tex.cloud = J.smoothTex(c));
+};
+J.makeEarth = (r = 30) => {
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), new THREE.MeshBasicMaterial({ map: J.earthTex(), fog: false })); g.add(m);
+  const cl = new THREE.Mesh(new THREE.SphereGeometry(r * 1.012, 32, 20), new THREE.MeshBasicMaterial({ map: J.cloudTex(), transparent: true, depthWrite: false, fog: false })); g.add(cl);
+  const at = new THREE.Mesh(new THREE.SphereGeometry(r * 1.06, 32, 20), new THREE.MeshBasicMaterial({ color: 0x6ab0ff, transparent: true, opacity: .28, side: THREE.BackSide, depthWrite: false, fog: false })); g.add(at);
+  m.rotation.y = cl.rotation.y = -1.9 + Math.PI + .7;   // the Pacific faces the camera
+  g.userData.clouds = cl; g.userData.planet = m;
+  return g;
+};
+
+// the Odyssey 9 ship exterior (menu, launch, EVA views)
+// solar cells: dark blue cells in a silver grid
+J.solarTex = () => {
+  if (J._tex.solar) return J._tex.solar;
+  const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d');
+  x.fillStyle = '#9aa0a8'; x.fillRect(0, 0, 128, 64);
+  for (let i = 0; i < 16; i++) for (let j = 0; j < 8; j++) { const v = 34 + ((i * 7 + j * 3) % 5) * 4; x.fillStyle = `rgb(${v - 12},${v},${v + 52})`; x.fillRect(i * 8 + 1, j * 8 + 1, 6, 6); }
+  return (J._tex.solar = J.canvasTex(c));
+};
+J.makeShip = () => {
+  const g = new THREE.Group();
+  const hull = J.M('hullM', { tex: 'hull' }), pnl = J.M('shipPnl', { tex: 'panel' }), dark = J.col(0x2a2c30), grey = J.col(0x80848a), white = J.col(0xe4e2da);
+  const gold = J.col(0xc89a3a, { spec: 0xffdd88, shin: 40 }), red = J.col(0xa83a22), glass = J.col(0x18222e, { spec: 0x9ab8ff, shin: 90 });
+  const lit = J.M('shipWin', { basic: true, color: 0xffe2a8 }), solar = new THREE.MeshPhongMaterial({ map: J.solarTex(), specular: 0x8899ff, shininess: 60, side: THREE.DoubleSide });
+  const cz = (r1, r2, len, seg, m, z, x = 0, y = 0) => { const c = J.cyl(r1, r2, len, seg, m, x, y, z, g); c.rotation.x = Math.PI / 2; return c; };
+  // the spine: an open truss from the habitat back to the engines
+  for (const [x, y] of [[-.55, -.55], [.55, -.55], [-.55, .55], [.55, .55]]) J.box(.1, .1, 16, grey, x, y, -6, g);
+  for (let z = -13.5; z <= 1.5; z += 1.5) { J.box(1.2, .08, .08, grey, 0, .55, z, g); J.box(1.2, .08, .08, grey, 0, -.55, z, g); J.box(.08, 1.2, .08, grey, .55, 0, z, g); J.box(.08, 1.2, .08, grey, -.55, 0, z, g); const d = J.box(.06, 1.6, .06, grey, .55, 0, z + .75, g); d.rotation.x = .8; }
+  // command module and nose, with a band of cockpit glass
+  cz(1.25, 1.9, 2.8, 16, hull, 11.3); cz(.45, 1.25, 1.3, 16, hull, 13.35); cz(.12, .45, .5, 10, dark, 14.25);
+  for (let i = 0; i < 7; i++) { const a = -1.2 + i * .4, w = J.box(.55, .32, .06, glass, Math.sin(a) * 1.62, Math.cos(a) * 1.62, 11.6, g); w.rotation.z = -a; w.rotation.x = -.3; }
+  // the habitat: the long body, window rows, dark rings and the red stripe
+  cz(1.9, 1.9, .5, 16, dark, 9.7); cz(2.35, 2.35, 7.6, 18, hull, 5.6); cz(2.4, 2.4, .35, 18, dark, 9.2); cz(2.4, 2.4, .35, 18, dark, 2.0); cz(2.38, 2.38, .3, 18, red, 8.3);
+  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const w = J.box(.06, .26, .42, lit, s * 2.36, .55, 3 + i * .72, g); const w2 = J.box(.06, .26, .42, lit, s * 2.36, -.25, 3.36 + i * .72, g); if (i % 3 === 1) { w.visible = false; } }
+  for (const s of [-1, 1]) { const lb = new THREE.Mesh(new THREE.PlaneGeometry(3.6, .6), J.M('o9lbl', { basic: true, tex: J.textTex('ODYSSEY 9', 128, 22, '#e4e2da', '#1a1a1a', 'bold 18px monospace') })); lb.position.set(s * 2.37, 1.35, 5.6); lb.rotation.y = s * Math.PI / 2; g.add(lb); }
+  // the node with the three escape pods
+  cz(1.6, 1.6, 1.6, 14, pnl, 1.0);
+  for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + .5, p = new THREE.Group(); p.position.set(Math.cos(a) * 1.9, Math.sin(a) * 1.9, 1.0); p.rotation.z = a - Math.PI / 2; g.add(p); J.cyl(.55, .7, .9, 12, white, 0, .5, 0, p); J.cyl(.2, .55, .45, 12, white, 0, 1.17, 0, p); J.cyl(.72, .72, .08, 12, gold, 0, .05, 0, p); }
+  // radiators: white fins on both sides of the truss
+  for (const s of [-1, 1]) { J.box(3.6, .05, 4.2, white, s * 2.45, 0, -3.2, g); J.box(.6, .06, .06, grey, s * .9, 0, -3.2, g); for (let k = 0; k < 6; k++) J.box(3.6, .055, .04, grey, s * 2.45, 0, -5.1 + k * .76, g); }
+  // the solar wings: a boom, two panels a side, gold edges
+  J.box(26, .14, .14, grey, 0, 0, -7.4, g);
+  for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { const x = s * (4.6 + i * 5.6); J.box(5.2, .04, 3.0, solar, x, 0, -7.4, g); J.box(5.3, .07, .08, gold, x, 0, -5.9, g); J.box(5.3, .07, .08, gold, x, 0, -8.9, g); }
+  // propellant tanks in gold foil, the engine block and its bell
+  for (const [x, y] of [[1.25, 1.25], [-1.25, 1.25], [1.25, -1.25], [-1.25, -1.25]]) J.sph(1.05, 12, 9, gold, x, y, -10.6, g);
+  cz(1.9, 1.9, 2.2, 16, hull, -12.6); cz(2.0, 2.0, .25, 16, dark, -11.5);
+  cz(.7, 1.9, 2.3, 16, dark, -14.85);
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(1.5, 16), new THREE.MeshBasicMaterial({ color: 0xff9a40, transparent: true, opacity: .35, fog: false })); glow.position.set(0, 0, -15.9); glow.rotation.y = Math.PI; g.add(glow);
+  // the high-gain dish on its mast above the habitat
+  J.cyl(.08, .08, 2.2, 6, grey, 0, 3.4, 4.2, g);
+  const dish = J.cyl(1.7, .25, .55, 16, white, 0, 4.6, 4.2, g); dish.rotation.x = -.7; J.cyl(.03, .03, .9, 4, grey, 0, 4.95, 4.55, g).rotation.x = -.7;
+  // navigation lights
+  J.sph(.16, 6, 4, J.M('navR', { basic: true, color: 0xff3020 }), -13.1, 0, -7.4, g); J.sph(.16, 6, 4, J.M('navG', { basic: true, color: 0x30ff60 }), 13.1, 0, -7.4, g); J.sph(.12, 6, 4, J.M('navW', { basic: true, color: 0xffffff }), 0, 2.45, 9.7, g);
+  return g;
+};
+// Saturn-style launch rocket for tape 1
+J.makeRocket = () => {
+  const g = new THREE.Group(), w = J.M('rkt', { tex: 'white', flat: false }), blk = J.col(0x1e1e1e), org = J.col(0xc4692a);
+  // bands sit a little proud of the hull: at the same radius they z-fought and seemed to crawl over the rocket
+  J.cyl(2.6, 2.6, 34, 12, w, 0, 17, 0, g); J.cyl(2.67, 2.67, 2, 12, blk, 0, 10, 0, g); J.cyl(2.67, 2.67, 1, 12, blk, 0, 24, 0, g);
+  J.cyl(2, 2.6, 4, 12, w, 0, 36, 0, g); J.cyl(.3, 2, 6, 12, w, 0, 41, 0, g); J.cyl(.08, .3, 4, 6, blk, 0, 46, 0, g);
+  for (const s of [-1, 1]) { J.cyl(1.2, 1.2, 26, 8, w, s * 3.8, 14, 0, g); J.cyl(.1, 1.2, 3, 8, w, s * 3.8, 28.5, 0, g); J.cyl(1.3, 1, 1.5, 8, blk, s * 3.8, .75, 0, g); }
+  J.cyl(3, 3.5, 2, 12, J.col(0x333333), 0, 1, 0, g);
+  // ODYSSEY 9 runs up the hull on a curved strip that follows two of its facets (a flat plane floated off the
+  // round hull and flickered against it from the pad); its UVs are turned so the text reads bottom to top
+  const lg = new THREE.CylinderGeometry(2.64, 2.64, 10.6, 2, 1, true, -Math.PI / 6, Math.PI / 3), uv = lg.attributes.uv;
+  for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, v, 1 - u); }
+  const lbl = new THREE.Mesh(lg, J.M('usa', { basic: true, po: true, tex: J.textTex('ODYSSEY 9', 128, 20, '#ece9e0', '#1a1a1a', 'bold 16px monospace') }));
+  lbl.position.set(0, 17.2, 0); g.add(lbl);
+  J.cyl(2.7, 2.7, 6, 12, org, 0, 3.5, 0, g);
+  return g;
+};
+J.makeTower = () => {
+  const g = new THREE.Group(), r = J.col(0xa83a22, { flat: true }), d = J.col(0x3a3a3a);
+  for (const [x, z] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) J.box(.3, 52, .3, r, x, 26, z, g);
+  for (let y = 2; y < 52; y += 4) { J.box(4.3, .25, .25, r, 0, y, -2, g); J.box(4.3, .25, .25, r, 0, y, 2, g); J.box(.25, .25, 4.3, r, -2, y, 0, g); J.box(.25, .25, 4.3, r, 2, y, 0, g); const x1 = J.box(.15, 5.6, .15, r, 0, y + 2, -2, g); x1.rotation.z = .78; const x2 = J.box(.15, 5.6, .15, r, -2, y + 2, 0, g); x2.rotation.x = .78; }
+  for (const y of [8, 38]) { J.box(5.6, .2, 1.3, d, 4.4, y, 0, g); }
+  return g;
+};
+J.makeShuttle = () => {
+  const g = new THREE.Group(), w = J.M('shw', { tex: 'lander' }), d = J.col(0x2a2c30, { spec: 0x666666, shin: 20 }), m = J.col(0x8a8e92, { spec: 0xcccccc, shin: 40 });
+  const gold = J.M('ldFoil', { color: 0xc89a3a, spec: 0xffe6a0, shin: 70, flat: true }), wh = J.col(0xe6e4dc, { spec: 0x888888, shin: 30 }), blk = J.col(0x141416, { spec: 0x444444, shin: 20 });
+  const cg = J.M('cockpit', { color: 0x2a4a60, spec: 0xffffff, shin: 90, emissive: 0x0a1a28 });
+  const up = new THREE.Vector3(0, 1, 0);
+  const strut = (a, b, r, mat) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), dv = B.clone().sub(A), c = J.cyl(r, r, dv.length(), 6, mat, 0, 0, 0, g); c.position.copy(A).add(B).multiplyScalar(.5); c.quaternion.setFromUnitVectors(up, dv.normalize()); return c; };
+  const onHull = (mesh, x, y, z, nx, ny, nz) => { mesh.position.set(x, y, z); mesh.lookAt(x + nx, y + ny, z + nz); g.add(mesh); return mesh; };
+  // the cabin: a long pressure hull lying along z, seam rings, a gold-foil descent skirt underneath
+  const body = J.cyl(1.75, 1.85, 6, 16, w, 0, 2.2, 0, g); body.rotation.x = Math.PI / 2;
+  for (const z of [-2.3, -.75, .85, 2.45]) J.cyl(1.87, 1.87, .07, 16, d, 0, 2.2, z, g).rotation.x = Math.PI / 2;
+  const sk = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.95, 5.4, 16, 1, true, -1.05, 2.1), gold); sk.position.set(0, 2.2, -.2); sk.rotation.x = Math.PI / 2; g.add(sk);
+  J.box(3.2, .35, 4.6, gold, 0, .72, -.3, g); J.box(3.3, .06, 4.7, d, 0, .92, -.3, g);   // descent stage
+  // the nose: a cone with a docking ring and four framed cockpit windows
+  const n = J.cyl(.55, 1.75, 1.8, 16, w, 0, 2.2, 3.9, g); n.rotation.x = Math.PI / 2;
+  const dr = new THREE.Mesh(new THREE.TorusGeometry(.5, .07, 6, 16), d); dr.position.set(0, 2.2, 4.82); g.add(dr);
+  const dh = new THREE.Mesh(new THREE.CircleGeometry(.44, 16), blk); dh.position.set(0, 2.2, 4.81); g.add(dh);
+  J.box(.3, .02, .02, J.col(0xe8e6de), 0, 2.2, 4.83, g); J.box(.02, .3, .02, J.col(0xe8e6de), 0, 2.2, 4.83, g);   // docking target
+  const cs = Math.cos(.588), sn = Math.sin(.588);   // the cone's slope
+  for (const a of [-.95, -.32, .32, .95]) {
+    const z = 3.45, r = 1.75 - 1.2 * (z - 3) / 1.8, x = Math.sin(a) * r, y = 2.2 + Math.cos(a) * r, nx = Math.sin(a) * cs, ny = Math.cos(a) * cs;
+    onHull(J.box(.6, .4, .03, d), x, y, z, nx, ny, sn); onHull(J.box(.5, .3, .04, cg), x + nx * .02, y + ny * .02, z + sn * .02, nx, ny, sn);
+  }
+  // round portholes along the cabin, lit from inside
+  for (const z of [-1.5, .2, 1.8]) for (const s of [-1, 1]) { const ph = J.cyl(.17, .17, .06, 12, J.M('shipPort', { basic: true, color: 0xffd9a0 }), s * 1.83, 2.55, z, g); ph.rotation.z = Math.PI / 2; const fr = new THREE.Mesh(new THREE.TorusGeometry(.19, .035, 4, 12), d); fr.position.set(s * 1.85, 2.55, z); fr.rotation.y = Math.PI / 2; g.add(fr); }
+  // the stern: thrust plate, two gimballed main engines, glowing throats
+  J.cyl(1.7, 1.7, .12, 16, d, 0, 2.2, -3.05, g).rotation.x = Math.PI / 2;
+  for (const s of [-1, 1]) {
+    J.box(.4, .4, .3, m, s * .8, 2.2, -3.25, g);
+    const e = J.cyl(.3, .72, 1.1, 14, d, s * .8, 2.2, -3.95, g); e.rotation.x = Math.PI / 2;
+    const er = new THREE.Mesh(new THREE.TorusGeometry(.72, .03, 4, 14), m); er.position.set(s * .8, 2.2, -4.5); g.add(er);
+    const gl = J.cyl(.5, .5, .04, 12, J.M('engGlow', { basic: true, color: 0x302010 }), s * .8, 2.2, -4.45, g); gl.rotation.x = Math.PI / 2;
+  }
+  // RCS quads: a block with three little nozzles at each shoulder
+  for (const [x, y, z] of [[1.25, 3.45, 2.6], [-1.25, 3.45, 2.6], [1.3, 3.4, -2.6], [-1.3, 3.4, -2.6]]) {
+    J.box(.22, .22, .22, m, x, y, z, g);
+    for (const [dx, dy, dz] of [[Math.sign(x) * .16, 0, 0], [0, .16, 0], [0, 0, Math.sign(z) * .16]]) { const nz = J.cyl(.035, .06, .1, 6, blk, x + dx, y + dy, z + dz, g); if (dx) nz.rotation.z = -Math.sign(dx) * Math.PI / 2; if (dz) nz.rotation.x = Math.sign(dz) * Math.PI / 2; }
+  }
+  // landing legs: a shock strut from the hull, two side braces, a dished footpad
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const fx = sx * 1.95, fz = sz * 2.55, top = [sx * 1.45, 1.55, sz * 1.95];
+    strut(top, [fx, .32, fz], .07, m);
+    strut([sx * 1.45 + (fx - sx * 1.45) * .15, 1.55 - 1.23 * .15, sz * 1.95 + (fz - sz * 1.95) * .15], [sx * 1.45 + (fx - sx * 1.45) * .55, 1.55 - 1.23 * .55, sz * 1.95 + (fz - sz * 1.95) * .55], .11, d);   // the damper
+    strut([sx * 1.2, .9, sz * 1.1], [fx, .3, fz], .04, m); strut([sx * .9, .9, sz * 2.4], [fx, .3, fz], .04, m);
+    J.cyl(.36, .44, .08, 12, m, fx, .12, fz, g); J.cyl(.2, .36, .1, 12, d, fx, .03, fz, g); J.cyl(.06, .06, .14, 6, d, fx, .25, fz, g);
+  }
+  // the hatch on the starboard side: a framed door with a window and a handle, a grated ramp with rails
+  J.box(1.4, 1.9, .06, J.col(0x1a1c1e), 1.9, 1.75, -.2, g).rotation.y = Math.PI / 2;
+  for (const [y, h, z, w2] of [[2.74, .1, -.2, 1.6], [.8, .1, -.2, 1.6]]) J.box(.08, h, w2, wh, 1.92, y, z, g);
+  for (const z of [-.98, .58]) J.box(.08, 2.04, .1, wh, 1.92, 1.77, z, g);
+  J.box(.03, .3, .3, cg, 1.94, 2.15, -.2, g); J.box(.05, .05, .25, m, 1.95, 1.6, .2, g);
+  const ramp = J.box(1.3, .08, 2.2, J.M('grateR', { tex: 'grate' }), 2.4, .55, -.2, g); ramp.rotation.z = .42;
+  for (const z of [-1.25, .85]) { strut([1.95, 1.75, z], [2.95, .85, z], .025, m); strut([2.95, .85, z], [2.95, .1, z], .025, m); }
+  // top: the high-gain dish on its mast, a whip antenna, the beacon
+  J.cyl(.05, .05, .8, 6, m, 0, 4.3, -1.6, g);
+  const dish = J.cyl(.5, .08, .18, 14, wh, 0, 4.75, -1.6, g); dish.rotation.x = -.6; J.cyl(.015, .015, .35, 4, m, 0, 4.95, -1.45, g).rotation.x = -.6;
+  J.cyl(.012, .012, 1.1, 4, blk, .7, 4.35, -2.4, g);
+  J.sph(.08, 6, 4, J.M('navR', { basic: true, color: 0xff3020 }), 0, 4.05, 1.2, g);
+  for (const s of [-1, 1]) J.box(.18, .1, .06, J.M('ldLamp', { basic: true, color: 0xfff2d0 }), s * .7, 1.05, 3.35, g);   // landing lights
+  const lb = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .4), J.M('lndLbl', { basic: true, po: true, tex: J.textTex('ODYSSEY 9 · L-1', 128, 20, '#d6d4cc', '#1a1a1a', 'bold 14px monospace') })); lb.position.set(-1.83, 2.4, .2); lb.rotation.y = -Math.PI / 2; g.add(lb);
+  return g;
+};
+// Europa Research Station seen from outside: a hub, a ring of modules, a docking arm and solar wings
+J.makeStation = () => {
+  const g = new THREE.Group(), w = J.M('stw', { tex: 'hull' }), d = J.col(0x2a2c30), lit = J.M('stwin', { basic: true, color: 0xffd8a0 });
+  J.cyl(5, 5, 14, 10, w, 0, 0, 0, g).rotation.z = Math.PI / 2;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(16, 1.8, 6, 18), w); ring.rotation.y = Math.PI / 2; g.add(ring);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, sp = J.box(1, 14, 1, d, 0, Math.cos(a) * 8, Math.sin(a) * 8, g); sp.rotation.x = -a; }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; J.box(.6, .4, .6, lit, 1.85, Math.cos(a) * 16, Math.sin(a) * 16, g); }
+  J.cyl(2, 2, 10, 8, w, 12, 0, 0, g).rotation.z = Math.PI / 2;           // docking arm
+  J.cyl(2.6, 2.6, .8, 8, d, 17.2, 0, 0, g).rotation.z = Math.PI / 2;     // docking port
+  for (const s of [-1, 1]) J.box(2, .2, 30, J.M('solar', { color: 0x1c2a5a, spec: 0x8899ff, shin: 60 }), -4, 0, s * 26, g);
+  const lbl = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.6), J.M('stlbl', { basic: true, tex: J.textTex('EUROPA · 238', 128, 20, '#dedcd2', '#1a1a1a', 'bold 15px monospace') }));
+  lbl.position.set(0, 5.05, 0); lbl.rotation.x = -Math.PI / 2; g.add(lbl);
+  g.userData.port = new THREE.Vector3(17.6, 0, 0);
+  return g;
+};
+// an escape pod on its launch cradle: hull, orange band, round hatch with a porthole, rails into the wall, umbilicals, a status lamp
+J.makePod = (n) => {
+  const g = new THREE.Group();
+  const hull = J.M('podw', { tex: 'hull' }), white = J.col(0xd8d6ce, { spec: 0xffffff, shin: 30 }), dark = J.col(0x2a2d31, { spec: 0x888888, shin: 20 });
+  const metal = J.col(0x6a6e72, { spec: 0xcccccc, shin: 50 }), orange = J.col(0xd0602a, { spec: 0x664433, shin: 10 }), hz = J.M('hz', { tex: 'hazard' });
+  const RR = 1.25, LL = 3.0, cy = 1.55;
+  const body = J.cyl(RR, RR, LL, 16, hull, 0, cy, 0, g); body.rotation.x = Math.PI / 2;
+  for (const z of [-LL / 2 + .15, LL / 2 - .12]) { const r = new THREE.Mesh(new THREE.TorusGeometry(RR + .02, .07, 6, 20), dark); r.position.set(0, cy, z); g.add(r); }
+  const band = J.cyl(RR + .015, RR + .015, .32, 16, orange, 0, cy, -.25, g); band.rotation.x = Math.PI / 2;
+  const dome = J.sph(RR, 16, 8, hull, 0, cy, -LL / 2, g); dome.scale.z = .55;
+  const bell = J.cyl(.35, .62, .55, 12, dark, 0, cy, -LL / 2 - .9, g); bell.rotation.x = -Math.PI / 2;
+  const cap = J.cyl(RR, RR, .05, 16, white, 0, cy, LL / 2, g); cap.rotation.x = Math.PI / 2;
+  const frame = new THREE.Mesh(new THREE.TorusGeometry(.8, .09, 6, 22), metal); frame.position.set(0, cy - .05, LL / 2 + .04); g.add(frame);
+  const door = J.cyl(.76, .76, .08, 22, dark, 0, cy - .05, LL / 2 + .04, g); door.rotation.x = Math.PI / 2;
+  const win = J.cyl(.21, .21, .1, 14, J.M('podwin', { basic: true, color: 0xffcf80 }), 0, cy + .27, LL / 2 + .07, g); win.rotation.x = Math.PI / 2;
+  const wr = new THREE.Mesh(new THREE.TorusGeometry(.23, .03, 4, 14), metal); wr.position.set(0, cy + .27, LL / 2 + .1); g.add(wr);
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(.17, .025, 4, 12), metal); wheel.position.set(0, cy - .32, LL / 2 + .13); g.add(wheel);
+  J.box(.36, .025, .025, metal, 0, cy - .32, LL / 2 + .13, g); J.box(.025, .36, .025, metal, 0, cy - .32, LL / 2 + .13, g);
+  for (const s of [-1, 1]) J.box(.12, 1.5, .03, hz, s * 1.0, cy - .05, LL / 2 + .05, g);
+  for (const z of [-.9, .9]) { J.box(2.3, .24, .36, metal, 0, .2, z, g); for (const s of [-1, 1]) J.box(.24, .82, .36, metal, s * .96, .62, z, g); }
+  for (const x of [-.55, .55]) J.box(.12, .1, 4.4, dark, x, .06, -1.2, g);
+  for (const x of [-.72, .72]) { const c = J.cyl(.05, .05, 1.7, 6, dark, x, 2.55, -1.75, g); c.rotation.x = .95; }
+  g.userData.lamp = J.sph(.09, 8, 6, J.M('podLampR', { basic: true, color: 0xff3020 }), 0, cy + RR + .05, .6, g);
+  J.box(1.4, .18, .5, hz, 0, .09, LL / 2 + .5, g);
+  if (n) for (const s of [-1, 1]) {
+    const lb = new THREE.Mesh(new THREE.PlaneGeometry(.75, .75), J.M('podnum' + n, { basic: true, po: true, tex: J.textTex(String(n), 32, 32, '#d8d6ce', '#1a1a1a', 'bold 26px monospace') }));
+    lb.position.set(s * (RR + .012), cy + .32, .55); lb.rotation.y = s * Math.PI / 2; g.add(lb);
+  }
+  return g;
+};
+J.makeHangingKeys = (parent, n = 8, spread = 1.2, top = 3.1, rnd = Math.random, low = -1) => {
+  // low: the lowest a key may reach (e.g. the top of a bunk frame), so no key dips into furniture below
+  const g = new THREE.Group(); parent.add(g);
+  const m = J.M('hkey', { color: 0xb89a52, spec: 0xffeeaa, shin: 40 }), str = J.col(0x222222);
+  const maxL = Math.max(.06, top - low - .2);
+  for (let i = 0; i < n; i++) {
+    const x = (rnd() - .5) * spread * 2, z = (rnd() - .5) * spread * 2, len = low >= 0 ? .05 + rnd() * (maxL - .05) : .3 + rnd() * 1.2;
+    J.box(.01, len, .01, str, x, top - len / 2, z, g);
+    const k = new THREE.Group(); k.position.set(x, top - len - .1, z); g.add(k);
+    const r = new THREE.Mesh(new THREE.TorusGeometry(.05, .015, 3, 6), m); r.position.y = .06; k.add(r);
+    J.box(.015, .12, .015, m, 0, -.03, 0, k); J.box(.04, .015, .015, m, .02, -.08, 0, k);
+    k.rotation.y = rnd() * 6;
+  }
+  return g;
+};
+})();
