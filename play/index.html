@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050507">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Jüpiter 2011: Kara Kutu</title>
+<meta name="claude:search" content="A first-person low-poly horror game in a grainy security-camera look, played across 14 recovered tapes. You walk a spaceship, a Europa research station and Jupiter&#39;s moons, solve small tasks, hide from creatures and reach one of several endings. Plays with keyboard and mouse or on phones and tablets with a VCR-remote style touch stick and buttons. Fan game inspired by the 2011 Jupiter Incident internet story; Turkish and English.">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone))location.replace('../');</script>
+<link href="../fonts/fonts.css" rel="stylesheet">
+<style>
+/*
+VOICE: kayıp bir kara kutu kaseti; soğuk, tedirgin, az konuşan.
+IDEA: oyun bir VHS kaset oynatıcısı gibi davranır: her bölüm bir kaset, HUD bir kamera vizörü. Room Tone kasetleri 4:3 kayıt karesinde oynar.
+PICTURE: düşük poligonlu PS1 tarzı 3D sahne.
+COLOUR and TYPE: siyah zemin, fosfor beyazı metin, kayıt kırmızısı #e0262b, Jüpiter turuncusu #d8894a; VT323 ve Pixelify Sans.
+LAYOUT: tuval; menüler kaset etiketi kartları; HUD resim çerçevesinin (#frame) köşelerinde.
+*/
+:root{color-scheme:dark;--bg:#050507;--ink:#e9e4d8;--rec:#e0262b;--jup:#d8894a;--dim:#8d877b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:20px/1.3 'VT323',monospace;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;touch-action:manipulation}
+#c{position:fixed;left:0;top:0;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.hide{display:none!important}
+button{font:inherit;color:var(--ink);background:#0d0d10;border:2px solid #3a3730;padding:10px 18px;cursor:pointer;min-height:44px;letter-spacing:.02em}
+button:hover,button:focus-visible{border-color:var(--jup);color:#fff;outline:none;background:#17130f}
+button:disabled{opacity:.35;cursor:default}
+/* the picture frame: all in-game HUD lives inside it */
+#frame{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden;font-size:22px;text-shadow:0 0 3px #000,1px 1px 0 #000}
+body.rt #frame{font-size:clamp(14px,3.1vh,24px)}
+#frame > *,#hud > *{position:absolute}
+#hud{inset:0}
+#cctvb{inset:0}
+#cctvb i{position:absolute;width:44px;height:30px;border:2px solid rgba(233,228,216,.55)}
+#cctvb i:nth-child(1){left:12px;top:12px;border-right:0;border-bottom:0}#cctvb i:nth-child(2){right:12px;top:12px;border-left:0;border-bottom:0}
+#cctvb i:nth-child(3){left:12px;bottom:12px;border-right:0;border-top:0}#cctvb i:nth-child(4){right:12px;bottom:12px;border-left:0;border-top:0}
+body.nocctv #cctvb,body.rt #cctvb{display:none}
+#live{inset:0}
+body.rt #live{border:3px solid rgba(224,38,43,.55)}
+#live .r{position:absolute;top:18px;left:22px;display:flex;gap:10px;align-items:center}
+#live .r i{width:14px;height:14px;border-radius:50%;background:var(--rec);animation:bl 1s steps(2) infinite}
+#camName{color:#ddd}
+@keyframes bl{50%{opacity:0}}
+#tc{top:18px;right:22px;text-align:right}
+#play{top:18px;left:22px;right:22px;display:flex;gap:.6em;align-items:center;color:#d8a04a;background:#000}
+#play .reel{width:1.1em;height:1.1em;border-radius:50%;border:3px dotted #d8a04a;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#bars{left:22px;bottom:20px;width:min(300px,40vw)}
+.bar{height:10px;background:#0008;border:1px solid #fff4;margin-top:6px;position:relative}
+.bar b{position:absolute;inset:0;width:100%;background:var(--ink)}
+.bar.hp b{background:#c93b30}.bar.st b{background:#d9d3c2}.bar.o2 b{background:#5fb7e6}.bar.bat b{background:#e8c65a}
+.bl{display:flex;justify-content:space-between;font-size:18px;margin-top:4px;color:#ddd}
+#wpn{right:22px;bottom:20px;text-align:right}
+#wpn .n{font-size:22px}#wpn .a{font-size:40px;line-height:1}
+#obj{top:56px;left:22px;max-width:min(460px,62%);color:#f3e7c9}
+#obj:not(:empty)::before{content:'▸ ';color:var(--jup)}
+#gk{top:18px;left:50%;transform:translateX(-50%);color:#e8c65a;font-size:18px}
+#cross{left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff9;box-shadow:0 0 2px #000}
+#mark{left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--jup);font-size:.85em;will-change:transform}
+#mark i{width:14px;height:14px;border:3px solid var(--jup);transform:rotate(45deg);box-shadow:0 0 6px #000}
+#mark.edge i{background:var(--jup)}
+#prompt{left:50%;top:58%;transform:translateX(-50%);font-size:1.1em;padding:4px 12px;background:#000a;white-space:nowrap}
+#prompt:empty{display:none}
+#hold{left:50%;top:64%;transform:translateX(-50%);width:160px;height:6px;background:#0009;border:1px solid #fff5}
+#hold b{display:block;height:100%;width:0;background:var(--jup)}
+#toast{left:6%;right:6%;top:26%;font-size:1.15em;text-align:center;color:#f3e7c9;text-shadow:0 0 6px #000}
+#scope{left:30%;right:30%;bottom:9%;height:1.9em;border-top:1px solid #fff4;text-align:center;font-size:.75em;color:#cfc7b4}
+#scope i{position:absolute;top:-6px;width:3px;height:12px;margin-left:-1px;background:var(--jup)}
+#scope span{display:block;padding-top:4px}
+#tags{inset:0}
+#tags i{position:absolute;transform:translate(-50%,-50%);font-style:normal;width:1.3em;height:1.3em;line-height:1.3em;text-align:center;border:2px solid var(--jup);color:var(--jup);background:#000a;border-radius:50%;font-size:.8em;animation:pl 1.4s ease-in-out infinite}
+@keyframes pl{50%{opacity:.45}}
+#hkey{right:22px;top:46px;font-size:.75em;color:#cfc7b4;background:#0008;padding:1px 6px}
+#sub{left:50%;bottom:13%;transform:translateX(-50%);width:min(860px,92%);text-align:center;font-size:1.2em;line-height:1.25}
+#sub div{background:#000b;display:inline-block;padding:3px 12px;margin:2px 0}
+#sub span{color:var(--jup)}
+#sub em{font-style:normal;color:#8fbfa0;font-size:.8em}
+#title{inset:38% 0;background:#000;display:grid;place-items:center;font:400 clamp(28px,8vh,70px)/1 'Pixelify Sans',sans-serif;letter-spacing:.18em}
+#crt{left:3%;bottom:4%;width:30%;image-rendering:pixelated;border:3px solid #2a2a2a;border-radius:6px;background:#031006}
+#vf{top:0;left:50%;height:100%;width:auto;transform:translateX(-50%);image-rendering:pixelated;box-shadow:0 0 0 100vw #000}
+#hidev{inset:0;background:repeating-linear-gradient(0deg,#000 0 7vh,transparent 7vh 9vh)}
+#dmg{inset:0;box-shadow:inset 0 0 160px #a00;opacity:0}
+#kred{inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 38%,rgba(120,0,0,.45) 70%,rgba(190,0,0,.92) 100%)}
+#ktxt{inset:0;overflow:hidden}
+#ktxt b{position:absolute;font:400 60px/1 'Pixelify Sans',sans-serif;color:#d41212;text-shadow:4px 0 rgba(0,255,255,.45),-4px 0 rgba(255,0,0,.6),0 0 14px #000;white-space:nowrap;animation:kj .08s steps(2) infinite}
+@keyframes kj{0%{translate:0 0}50%{translate:5px -3px}100%{translate:-4px 2px}}
+#keyrain{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#keyrain i{position:absolute;top:-40px;width:34px;height:34px;background:#d9d4c7;border:2px solid #7c776c;border-bottom-width:5px;color:#222;font:20px/26px 'VT323';text-align:center;font-style:normal}
+#card{position:fixed;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;background:#000;transition:opacity 1.2s}
+#card h1{font:400 clamp(34px,6vw,64px)/1.05 'Pixelify Sans',sans-serif;margin:.2em 0;letter-spacing:.04em}
+#card p{margin:.2em;font-size:clamp(20px,2.6vw,28px);color:var(--dim)}
+#card .k{color:var(--rec);font-size:clamp(22px,3vw,32px)}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
+/* menus */
+.menu{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:auto;overflow:auto}
+#main{justify-content:center;padding:6vh 7vw;background:linear-gradient(90deg,#000d 0,#0007 45%,#0000 70%)}
+#main h1{font:400 clamp(44px,8vw,96px)/1 'Pixelify Sans',sans-serif;margin:0;letter-spacing:.03em}
+#main h1 em{font-style:normal;color:var(--jup)}
+#main .sub{color:var(--dim);font-size:clamp(20px,2.4vw,28px);margin:.3em 0 1.4em}
+#main nav{display:flex;flex-direction:column;gap:10px;width:min(380px,80vw)}
+#main nav button{text-align:left;font-size:26px}
+#main .foot{margin-top:2em;color:#6b665c;font-size:17px;max-width:540px}
+#endscr .demo{font:400 clamp(48px,9vw,110px)/1 'Pixelify Sans',sans-serif;color:var(--rec)}
+.panel{background:#000d;padding:4vh 5vw;gap:16px}
+.panel h2{font:400 clamp(30px,4vw,46px)/1.05 'Pixelify Sans',sans-serif;margin:0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#tapes .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.tape{position:relative;text-align:left;background:#15130f;border:2px solid #3a3730;padding:14px 16px 16px;display:flex;flex-direction:column;gap:2px}
+.tape.rtt{background:#0f1214;border-color:#2e3a3a}
+.tape .lab{background:#e9e1cc;color:#1b1814;padding:8px 8px;font-family:'Pixelify Sans',sans-serif;font-size:19px;line-height:1.1}
+.tape.rtt .lab{background:#d6dcd4}
+.tape .lab small{display:block;font-family:'VT323';font-size:18px;color:#5a5245}
+.tape .reels{display:flex;justify-content:space-around;margin:10px 0 4px}
+.tape .reels i{width:38px;height:38px;border-radius:50%;border:7px dotted #5a5245;background:#0c0b09}
+.tape .st{color:var(--dim);font-size:18px}
+.tape.lock{opacity:.4}
+.tape .tapeMain{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.tape .tapeMain:focus-visible{outline:2px solid var(--jup)}
+.tape .chaps{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.tape .chap{font-size:18px;padding:6px 10px;min-height:38px;text-align:left}
+.tape .g{color:#e8c65a}
+#crew{flex-direction:row;gap:0;padding:0;background:transparent}
+#crew .l{width:min(300px,34vw);background:#000d;padding:3vh 2vw;display:flex;flex-direction:column;gap:8px;overflow:auto}
+#crew .l button{text-align:left}
+#crew .l button.on{border-color:var(--jup);color:#fff}
+#crew .mid{flex:1;position:relative}
+#crew .r{width:min(360px,38vw);background:#000d;padding:3vh 2vw;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#crew .bio{color:#cfc7b4;font-size:20px}
+.cos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cos button{display:flex;align-items:center;gap:8px;font-size:19px;padding:8px}
+.cos button i{width:22px;height:22px;flex:none;border:2px solid #0008}
+.cos button.on{border-color:var(--jup)}
+label.set{display:flex;justify-content:space-between;gap:16px;align-items:center;font-size:22px;max-width:620px}
+select,input[type=range]{font:inherit;font-size:20px;background:#111;color:var(--ink);border:2px solid #3a3730;min-height:40px}
+.note{color:var(--dim);font-size:18px;max-width:620px;margin:0}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:22px;max-width:640px}
+.keys b{color:var(--jup);font-weight:400}
+#pause{justify-content:center;align-items:center;background:#000b}
+#pause nav{display:flex;flex-direction:column;gap:10px;width:280px}
+#endscr{justify-content:center;align-items:center;text-align:center;background:#000;padding:5vw}
+#endscr h2{font:400 clamp(30px,5vw,56px)/1.1 'Pixelify Sans',sans-serif;margin:0 0 .5em}
+#endscr p{max-width:760px;font-size:24px;color:#cfc7b4;margin:.3em auto}
+#choice{justify-content:center;align-items:center;background:#000a}
+#choice nav{display:flex;flex-direction:column;gap:12px;width:min(560px,90vw)}
+#choice h2{font:400 32px 'Pixelify Sans',sans-serif;margin:0 0 10px;text-align:center}
+#term{justify-content:center;align-items:center;background:#000c}
+#term .scr{width:min(640px,92vw);background:#031006;border:3px solid #234;padding:20px;color:#6dff8e;font-size:24px;text-shadow:0 0 6px #2f8}
+#term .in{font-size:34px;letter-spacing:.2em;margin:12px 0;min-height:40px}
+#camv{justify-content:flex-end;align-items:center;padding-bottom:6vh;background:transparent}
+#camv .bx{background:#000c;padding:10px 18px;font-size:24px;text-align:center}
+#dock .cr{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;background:linear-gradient(var(--ink),var(--ink)) center/2px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat;opacity:.8}
+#dock .ring{position:absolute;left:0;top:0;width:90px;height:90px;border:3px solid var(--rec);border-radius:50%;box-shadow:0 0 10px #000}
+#dock .ring.ok{border-color:#5fe08a}
+#dock .bx{position:absolute;left:50%;bottom:8vh;transform:translateX(-50%);background:#000c;padding:10px 18px;width:min(560px,90vw);text-align:center;font-size:22px}
+#dock .bar{height:10px;border:1px solid #fff5;margin-top:8px}#dock .bar b{display:block;height:100%;width:0;background:#5fe08a}
+#editor{justify-content:center;align-items:center;background:#000c}
+#editor .box{width:min(560px,94vw);background:#06090a;border:3px solid #2a3a30;padding:18px;display:flex;flex-direction:column;gap:12px}
+#editor canvas{width:100%;image-rendering:pixelated;background:#031006}
+#edB{display:flex;flex-direction:column;gap:8px}
+#log{justify-content:center;align-items:center;background:#000c}
+#log .box{width:min(560px,94vw);background:#031006;border:3px solid #234;padding:18px;color:#9fffb0;font-size:21px}
+#help{justify-content:center;align-items:center;background:#000c}
+#help .box{width:min(660px,94vw);background:#0d0c0a;border:3px solid var(--jup);padding:20px 24px;display:flex;flex-direction:column;gap:10px;font-size:22px}
+#help h3{margin:0;font:400 28px 'Pixelify Sans',sans-serif;color:var(--jup)}
+#help .now{color:#fff;font-size:24px}#help .k{color:var(--dim);font-size:19px}
+#credits{justify-content:flex-end;align-items:center;background:#000;overflow:hidden;cursor:pointer}
+#crRoll{text-align:center;animation:roll 44s linear forwards;padding-bottom:8vh;font-size:clamp(20px,2.6vw,28px)}
+#crRoll .h{font:400 clamp(30px,5vw,54px)/1.2 'Pixelify Sans',sans-serif;letter-spacing:.06em}
+#crRoll .s{color:var(--jup);letter-spacing:.2em;margin-top:.4em}
+#crRoll .d{color:var(--dim)}
+@keyframes roll{from{transform:translateY(100vh)}to{transform:translateY(-100%)}}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#000;font-size:28px;z-index:9}
+/* ---------- touch: a VCR remote laid over the picture ---------- */
+.tconly{display:none!important}
+body.tc .kbonly{display:none!important}
+body.tc span.tconly{display:inline!important}body.tc div.tconly,body.tc button.tconly,body.tc h3.tconly{display:block!important}body.tc .keys.tconly{display:grid!important}
+#tcSafe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#tcl{position:fixed;inset:0;display:none;pointer-events:none;touch-action:none;--u:calc(var(--ts,1)*1px);--sr:env(safe-area-inset-right,0px);--sl:env(safe-area-inset-left,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+body.tc #tcl{display:block}
+:where(#tcl)>*{display:none}
+#tcl.c-play,#tcl.c-dock,#tcl.c-ov,#tcl.c-cam{pointer-events:auto}
+#tcl>*{opacity:var(--to,.8)}
+:where(#tcl) button{position:absolute;min-height:0;padding:0;margin:0;display:grid;place-items:center;align-content:center;background:rgba(14,13,11,.62);border:2px solid rgba(233,228,216,.42);border-radius:calc(14*var(--u));color:var(--ink);font:400 calc(17*var(--u))/1 'VT323',monospace;letter-spacing:.06em;box-shadow:0 3px 0 rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);transition:background-color .08s,transform .08s;touch-action:none;width:calc(var(--w)*var(--u));height:calc(var(--h,var(--w))*var(--u))}
+:where(#tcl) button.dn{background:var(--jup);color:#120c06;border-color:var(--jup);transform:translateY(2px);box-shadow:0 1px 0 #000}
+#tcl s{text-decoration:none}#tcl b{font-weight:400;font-size:1.7em;line-height:.9}#tcl em{font-style:normal;font-size:1.35em;color:#f3e7c9;max-width:100%;overflow:hidden;white-space:nowrap}
+:where(#tcl) button.dn em{color:#120c06}
+/* the stick: shown at rest where the thumb lands, follows the first touch on its half */
+#tcStick{position:absolute;left:0;top:0;width:0;height:0}
+.c-play #tcStick,.c-dock #tcStick,.c-ov #tcStick{display:block}
+#tcStick .base{position:absolute;left:calc(-58*var(--u));top:calc(-58*var(--u));width:calc(116*var(--u));height:calc(116*var(--u));border-radius:50%;border:2px solid rgba(233,228,216,.38);background:radial-gradient(circle,rgba(0,0,0,.42) 0,rgba(0,0,0,.18) 70%)}
+#tcStick .base::after{content:'';position:absolute;inset:calc(-24*var(--u));border-radius:50%;border:2px dashed rgba(216,137,74,.0);transition:border-color .15s}
+#tcStick.on .base::after{border-color:rgba(216,137,74,.35)}
+#tcStick.run .base::after{border-color:var(--jup);border-style:solid}
+#tcStick .knob{position:absolute;left:50%;top:50%;width:calc(50*var(--u));height:calc(50*var(--u));margin:calc(-25*var(--u));border-radius:50%;background:rgba(233,228,216,.78);box-shadow:0 3px 0 rgba(0,0,0,.5),inset 0 -4px 0 rgba(0,0,0,.18)}
+#tcStick.run .knob{background:var(--jup)}
+#tcStick .rl{position:absolute;left:-40px;width:80px;top:calc(-92*var(--u));text-align:center;color:var(--jup);font-size:20px;opacity:0;text-shadow:0 0 4px #000}
+#tcStick.run .rl{opacity:1}
+#tcl.rest #tcStick{opacity:calc(var(--to,.8)*.5)}
+#tcl.c-dock #tcStick .rl{display:none}
+/* the action keys, laid out from the corner; mirrored for the left hand */
+.tcAct{position:absolute;right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 14px);width:0;height:0}
+body.tcl .tcAct{right:auto;left:calc(var(--sl) + 14px)}
+.c-play .tcAct,.c-ov .tcAct{display:block}
+.tcAct button{right:calc(var(--x)*var(--u));bottom:calc(var(--y)*var(--u))}
+body.tcl .tcAct button{right:auto;left:calc(var(--x)*var(--u))}
+.tcAct .b-use{--x:0;--y:0;--w:92;font-size:calc(20*var(--u))}
+.tcAct .b-jump{--x:104;--y:8;--w:66}
+.tcAct .b-jump,.tcAct .b-light,.tcAct .b-reload,.tcAct .b-wpn{font-size:calc(15*var(--u))}
+.tcAct .b-light{--x:14;--y:104;--w:58}
+.tcAct .b-fire,.tcAct .b-reload,.tcAct .b-wpn{display:none}
+.w .tcAct .b-fire{display:grid;--x:0;--y:0;--w:92;border-color:rgba(224,38,43,.7);font-size:calc(20*var(--u))}
+.w .tcAct .b-use{--x:104;--y:10;--w:70;font-size:calc(17*var(--u))}
+.w .tcAct .b-jump{--x:186;--y:6;--w:62}
+.w .tcAct .b-reload{display:grid;--x:10;--y:106;--w:58}
+.w .tcAct .b-light{--x:80;--y:100;--w:54}
+.w.ws .tcAct .b-wpn{display:grid;--x:150;--y:96;--w:60;--h:54}
+.tcAct .b-wpn em{font-size:.9em;padding:0 3px;text-overflow:ellipsis}
+.nj .tcAct .b-jump,.c-ov .tcAct .b-jump,.c-ov .tcAct .b-light,.c-ov .tcAct .b-fire,.c-ov .tcAct .b-reload,.c-ov .tcAct .b-wpn{display:none!important}
+.c-ov .tcAct .b-use{--x:0;--y:0;--w:92}
+.can .tcAct .b-use{border-color:var(--jup);color:#fff;background:rgba(60,34,14,.72);animation:tcp 1.1s ease-in-out infinite}
+.hold .tcAct .b-use{animation:none;border-style:dashed}
+@keyframes tcp{50%{box-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(216,137,74,.75)}}
+.quiet .tcAct,.quiet #tcStick{opacity:calc(var(--to,.8)*.4)}
+/* top: help, pause, Room Tone keys */
+.tcTop{position:absolute;top:calc(var(--st) + 10px);right:calc(var(--sr) + 12px);gap:8px}
+.c-play .tcTop{display:flex}
+.tcTop button{position:relative;--w:48;--h:42}
+.tcTop .k-keys{--w:58}
+.tray .tcTop .k-keys{border-color:var(--jup)}
+.tcTray{position:absolute;top:calc(var(--st) + 10px);right:calc(var(--sr) + 196px);gap:4px}
+body.tc:has(#tcl.tray) #tc{visibility:hidden}
+.tray.c-play .tcTray,.tray.c-ov .tcTray{display:flex}
+.tcTray button{position:relative;--w:50;--h:44;gap:1px}
+.tcTray b{font-size:1.3em!important}
+.tcTray s{font-size:.72em;color:#cfc7b4}
+.tcTray button.dn s{color:#120c06}
+/* camera feeds */
+.c-cam .tcCam{display:block}
+.tcCam b{font-size:3em!important}
+.tcCam .b-prev{--w:72;--h:96;left:calc(var(--sl) + 14px);top:calc(50% - 48*var(--u))}
+.tcCam .b-next{--w:72;--h:96;right:calc(var(--sr) + 14px);top:calc(50% - 48*var(--u))}
+.tcCam .b-sel{--w:96;--h:64;right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 14px);border-color:var(--jup);font-size:calc(20*var(--u))}
+.tcCam .b-exit{--w:72;--h:64;left:calc(var(--sl) + 14px);bottom:calc(var(--sb) + 14px)}
+/* the HUD makes room for the keys */
+body.tc #frame{font-size:clamp(14px,4.4vh,22px)}
+body.tc #hkey,body.tc #wpn{display:none}
+body.tc #tc{right:calc(190px + env(safe-area-inset-right,0px))}
+body.tc #bars{left:auto;bottom:auto;right:calc(22px + env(safe-area-inset-right,0px));top:calc(60px + env(safe-area-inset-top,0px));width:min(170px,24vw)}
+body.tc .bl{font-size:15px}body.tc .bar{height:8px}
+body.tc #live .r{left:calc(22px + env(safe-area-inset-left,0px))}
+body.tc #obj{left:calc(22px + env(safe-area-inset-left,0px));max-width:min(420px,44%)}
+body.tc #sub{left:calc(200px + env(safe-area-inset-left,0px));right:calc(268px + env(safe-area-inset-right,0px));width:auto;transform:none;bottom:4%;font-size:1.05em}
+body.tc.tcl #sub{left:calc(268px + env(safe-area-inset-left,0px));right:calc(200px + env(safe-area-inset-right,0px))}
+body.tc #toast{left:22%;right:22%}
+body.tc #prompt{top:60%;font-size:1em}
+body.tc #camv{pointer-events:none}
+body.tc #camv{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+body.tc #camv .bx{max-width:60vw;font-size:20px}
+body.tc #dock .bx{bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(520px,60vw);font-size:19px}
+body.tc .menu{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+body.tc #main,body.tc .panel{padding-left:max(5vw,calc(16px + env(safe-area-inset-left,0px)));padding-right:max(5vw,calc(16px + env(safe-area-inset-right,0px)))}
+/* the terminal gets a keypad in its own green */
+#tmKb{display:none;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:12px}
+body.tc #tmKb{display:grid}
+#tmKb button{min-height:40px;padding:0;font-size:22px;background:#052010;border-color:#1d4a2a;color:#6dff8e;touch-action:manipulation}
+#tmKb button.dn,#tmKb button:active{background:#6dff8e;color:#031006}
+#tmKb .bs{grid-column:span 4}
+body.tc #term .scr{padding:12px 14px;font-size:20px}body.tc #term .in{font-size:30px;margin:6px 0;min-height:34px}
+/* first-time guide and the sideways hint */
+#tcCoach{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;flex-direction:row;flex-wrap:wrap;background:rgba(0,0,0,.82);padding:calc(14px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px));gap:12px;align-content:stretch}
+#tcCoach .cz{min-height:0;border:2px dashed rgba(233,228,216,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;text-align:center;font-size:clamp(16px,4.6vh,22px)}
+#tcCoach .cz p{margin:0;max-width:30ch}
+#tcCoach .ring{width:clamp(56px,16vh,96px);height:clamp(56px,16vh,96px);border-radius:50%;border:2px solid rgba(233,228,216,.6);display:grid;place-items:center;box-shadow:0 0 0 18px rgba(216,137,74,.14)}
+#tcCoach .ring i{width:40%;height:40%;border-radius:50%;background:var(--ink);animation:tcs 2.4s ease-in-out infinite}
+#tcCoach .drag{width:150px;height:4px;background:var(--jup);position:relative;animation:tcd 2.4s ease-in-out infinite}
+#tcCoach .drag::before,#tcCoach .drag::after{content:'';position:absolute;top:-8px;border:10px solid transparent}
+#tcCoach .drag::before{left:-14px;border-right-color:var(--jup);border-left:0}
+#tcCoach .drag::after{right:-14px;border-left-color:var(--jup);border-right:0}
+@keyframes tcs{25%{transform:translate(0,-40%)}50%{transform:translate(35%,0)}75%{transform:translate(0,35%)}}
+@keyframes tcd{50%{transform:translateX(24px)}}
+#tcCoach .cb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;font-size:clamp(15px,4.2vh,20px);color:#cfc7b4}
+#tcCoach .cb p{margin:0;flex:1 1 320px}
+#tcCoach.hide{display:none!important}
+#tcCoach .cb button{flex:none;border-color:var(--jup)}
+#tcRot{justify-content:center;align-items:center;text-align:center;background:#050507;padding:8vw;gap:16px}
+#tcRot .ph{width:70px;height:120px;border:3px solid var(--ink);border-radius:12px;animation:tcr 2.6s ease-in-out infinite;position:relative}
+#tcRot .ph::after{content:'';position:absolute;left:50%;bottom:8px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--rec)}
+@keyframes tcr{35%,70%{transform:rotate(-90deg)}}
+#tcRot h2{font:400 clamp(28px,8vw,40px)/1.1 'Pixelify Sans',sans-serif;margin:0}
+#tcRot p{margin:0;color:var(--dim);font-size:21px;max-width:28ch}
+@media(prefers-reduced-motion:reduce){.can .tcAct .b-use,#tcCoach .ring i,#tcCoach .drag,#tcRot .ph{animation:none}}
+body.tc #main{justify-content:flex-start}body.tc #main>:first-child{margin-top:auto}body.tc #main>:last-child{margin-bottom:auto}
+@media(max-width:600px){body.tc #main nav button{font-size:22px}}
+@media(max-height:420px){body.tc #main nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(680px,90vw)}body.tc #main h1{font-size:clamp(36px,12vh,64px)}body.tc #main .sub{margin:.2em 0 .7em}body.tc #main nav button{font-size:22px;padding:6px 14px;min-height:40px}body.tc #main nav{gap:6px}body.tc #main .foot{margin-top:1em}}
+@media(max-width:700px){#crew{flex-direction:column}#crew .l,#crew .r{width:100%}#crew .mid{min-height:40vh}}
+@media(prefers-reduced-motion:reduce){#live .r i,#play .reel{animation:none}}
+#bFull{display:none!important}
+</style>
+</head>
+<body>
+<div id="load">Kaset yükleniyor...</div>
+<canvas id="c"></canvas>
+<div id="frame">
+  <div id="hud" class="hide">
+    <div id="cctvb"><i></i><i></i><i></i><i></i></div>
+    <div id="live"><div class="r"><i></i><span>KAYIT</span><span id="camName"></span></div></div>
+    <div id="tc"></div>
+    <div id="play" class="hide"><span class="reel"></span><span>PLAY</span><span id="pbt">00:00</span></div>
+    <div id="gk"></div>
+    <div id="obj"></div>
+    <div id="hkey">H: ne yapmalıyım?</div>
+    <div id="cross"></div>
+    <div id="tags"></div>
+    <div id="mark" class="hide"><i></i><span></span></div>
+    <div id="prompt"></div>
+    <div id="hold" class="hide"><b></b></div>
+    <div id="toast"></div>
+    <div id="scope" class="hide"><i></i><span></span></div>
+    <div id="bars">
+      <div class="bl"><span>SAĞLIK</span></div><div class="bar hp"><b id="bhp"></b></div>
+      <div class="bar st"><b id="bst"></b></div>
+      <div id="o2w" class="hide"><div class="bl"><span>OKSİJEN</span></div><div class="bar o2"><b id="bo2"></b></div></div>
+      <div class="bl"><span>FENER</span></div><div class="bar bat"><b id="bbat"></b></div>
+    </div>
+    <div id="wpn"><div id="wl" style="font-size:16px;color:#bdb5a2"></div><div class="n" id="wn"></div><div class="a" id="wa"></div></div>
+  </div>
+  <div id="sub"></div>
+  <div id="hidev" class="hide"></div>
+  <div id="dmg"></div>
+  <div id="kred"></div>
+  <div id="ktxt"></div>
+  <canvas id="crt" class="hide" width="240" height="150"></canvas>
+  <canvas id="vf" class="hide" width="320" height="240"></canvas>
+  <div id="title" class="hide">ROOM TONE</div>
+</div>
+<div id="keyrain"></div>
+<div id="fade"></div>
+<div id="tcl" aria-hidden="true">
+  <div id="tcStick"><div class="base"><i class="knob"></i></div><span class="rl">KOŞ</span></div>
+  <div class="tcTop"><button type="button" data-a="keys" class="k-keys"><s>TUŞ</s></button><button type="button" data-a="help"><b>?</b></button><button type="button" data-a="pause"><b>II</b></button></div>
+  <div class="tcTray"><button type="button" data-a="k1"><b>1</b><s></s></button><button type="button" data-a="k2"><b>2</b><s></s></button><button type="button" data-a="k3"><b>3</b><s></s></button><button type="button" data-a="kl"><b>L</b><s></s></button><button type="button" data-a="kz"><b>Z</b><s></s></button><button type="button" data-a="kq"><b>Q</b><s></s></button></div>
+  <div class="tcAct"><button type="button" data-a="fire" class="b-fire"><s></s><em id="tcFireN"></em></button><button type="button" data-a="use" class="b-use"><s></s></button><button type="button" data-a="jump" class="b-jump"><s></s></button><button type="button" data-a="light" class="b-light"><s></s></button><button type="button" data-a="reload" class="b-reload"><s></s></button><button type="button" data-a="wpn" class="b-wpn"><s></s><em id="tcWpnN"></em></button></div>
+  <div class="tcCam"><button type="button" data-a="camPrev" class="b-prev"><b>‹</b></button><button type="button" data-a="camNext" class="b-next"><b>›</b></button><button type="button" data-a="camSel" class="b-sel"><s></s></button><button type="button" data-a="camExit" class="b-exit"><s></s></button></div>
+</div>
+<div id="tcSafe"></div>
+<div id="card" style="opacity:0"><div><p class="k" id="ck"></p><h1 id="ct"></h1><p id="cs"></p><p id="cd"></p></div></div>
+<div id="main" class="menu hide">
+  <h1>JÜPİTER <em>2011</em></h1>
+  <div class="sub">Odyssey 9 · Kara Kutu Kayıtları</div>
+  <nav>
+    <button id="bPlay">Devam et</button>
+    <button id="bTapes">Kasetler</button>
+    <button id="bCrew">Mürettebat ve kostümler</button>
+    <button id="bListen" class="hide">Kahvaltı kaydını tekrar dinle</button>
+    <button id="bSet">Ayarlar</button>
+    <button id="bKeys">Kontroller</button>
+    <button id="bFull" class="tconly">Tam ekran</button>
+  </nav>
+  <div class="foot">2011 Jüpiter Olayı internet hikâyesinden esinlenen bir hayran oyunu. Kurgudur; gerçek bir görev değildir. Fauw© için.<br><span class="kbonly">Oyunda takılırsan H tuşuna bas: o an ne yapman gerektiğini anlatır.</span><span class="tconly">Oyunda takılırsan sağ üstteki ? düğmesine dokun: o an ne yapman gerektiğini anlatır.</span></div>
+</div>
+<div id="tapes" class="menu panel hide">
+  <div class="row" style="justify-content:space-between"><h2>Kurtarılan kasetler</h2><button class="back">Geri</button></div>
+  <div class="list" id="tapeList"></div>
+</div>
+<div id="crew" class="menu hide">
+  <div class="l"><h2 style="font:400 30px 'Pixelify Sans',sans-serif;margin:0 0 6px">Mürettebat</h2><div id="crewList" style="display:flex;flex-direction:column;gap:8px"></div><button class="back" style="margin-top:auto">Geri</button></div>
+  <div class="mid"></div>
+  <div class="r"><h2 id="crName" style="font:400 32px 'Pixelify Sans',sans-serif;margin:0"></h2><div id="crRole" style="color:var(--jup)"></div><div class="bio" id="crBio"></div><div>Kostüm</div><div class="cos" id="cosList"></div><div id="cosNote" style="color:var(--dim);font-size:18px"></div></div>
+</div>
+<div id="settings" class="menu panel hide">
+  <div class="row" style="justify-content:space-between"><h2>Ayarlar</h2><button class="back">Geri</button></div>
+  <label class="set">Zorluk<select id="sDiff"><option value="easy">Kolay</option><option value="normal">Normal</option><option value="hard">Zor</option></select></label>
+  <p class="note" id="diffNote"></p>
+  <label class="set">Hedef işareti ve E işaretleri<select id="sMark"><option value="1">Açık</option><option value="0">Kapalı</option></select></label>
+  <label class="set">Basılı tutulan eylemler<select id="sHold"><option value="0">E (ya da tık) basılı tut</option><option value="1">Dokun: başlat / durdur</option></select></label>
+  <label class="set">Altyazı<select id="sSubs"><option value="1">Açık</option><option value="0">Kapalı</option></select></label>
+  <label class="set">Ses yönü göstergesi<select id="sScope"><option value="1">Açık</option><option value="0">Kapalı</option></select></label>
+  <label class="set">Altyazı hızı<select id="sTxt"><option value="0.85">Hızlı</option><option value="1.2">Normal</option><option value="1.6">Yavaş</option><option value="2.2">Çok yavaş</option></select></label>
+  <label class="set">Dil / Language<select id="sLang"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
+  <label class="set">Çözünürlük (PS1 piksel)<select id="sRes"><option value="200">Çok düşük (200p)</option><option value="270">PS1 (270p)</option><option value="360">Orta (360p)</option><option value="480">Yüksek (480p)</option></select></label>
+  <label class="set">Fare hassasiyeti<input id="sSens" type="range" min="0.3" max="2.5" step="0.1"></label>
+  <label class="set">Ses<input id="sVol" type="range" min="0" max="1" step="0.05"></label>
+  <label class="set">Görüş açısı<input id="sFov" type="range" min="60" max="95" step="1"></label>
+  <label class="set">Köşe titremesi (PS1)<select id="sJit"><option value="1">Açık</option><option value="0">Kapalı</option></select></label>
+  <label class="set">Renk taraması (dither)<select id="sDit"><option value="1">Açık</option><option value="0">Kapalı</option></select></label>
+  <label class="set">Güvenlik kamerası görüntüsü<select id="sCct"><option value="1">Açık</option><option value="0">Kapalı</option></select></label>
+  <label class="set">Azaltılmış bozulma<select id="sCalm"><option value="0">Kapalı</option><option value="1">Açık</option></select></label>
+  <label class="set">Parlaklık<input id="sBri" type="range" min="0.7" max="1.6" step="0.05"></label>
+  <h2 style="font-size:clamp(24px,3vw,32px);margin-top:10px">Dokunmatik ekran</h2>
+  <label class="set">Dokunmatik kontroller<select id="sTc"><option value="auto">Otomatik</option><option value="on">Açık</option><option value="off">Kapalı</option></select></label>
+  <p class="note">Otomatik: telefon ve tablette açılır; bağlı bir klavyeye bastığında ekrana yeniden dokunana kadar gizlenir.</p>
+  <label class="set">Düğme boyutu<select id="sTcSize"><option value="0.85">Küçük</option><option value="1">Normal</option><option value="1.2">Büyük</option><option value="1.4">Çok büyük</option></select></label>
+  <label class="set">Düğme görünürlüğü<input id="sTcOp" type="range" min="0.3" max="1" step="0.05"></label>
+  <label class="set">Bakış hassasiyeti (sürükleme)<input id="sTcLook" type="range" min="0.4" max="2.5" step="0.1"></label>
+  <label class="set">Düğmeler<select id="sTcLeft"><option value="0">Sağda, çubuk solda</option><option value="1">Solda, çubuk sağda</option></select></label>
+  <label class="set">Titreşim<select id="sTcVib"><option value="1">Açık</option><option value="0">Kapalı</option></select></label>
+</div>
+<div id="controls" class="menu panel hide">
+  <div class="row" style="justify-content:space-between"><h2>Kontroller</h2><button class="back">Geri</button></div>
+  <div class="keys tconly">
+    <b>Sol yarı</b><span>Başparmağını koy ve sürükle: yürü · halkanın dışına it: koş</span>
+    <b>Sağ yarı</b><span>Sürükle: etrafa bak · kısa dokun: baktığın şeyi kullan</span>
+    <b>KULLAN</b><span>Kullanılacak bir şey varken parlar · uzun eylemler için basılı tut</span>
+    <b>ATEŞ</b><span>Silah elindeyken çıkar · basılıyken sürükleyerek nişan al</span>
+    <b>ZIPLA · FENER</b><span>Zıpla · el feneri</span><b>ŞARJÖR · SİLAH</b><span>Şarjör değiştir · sıradaki silah</span>
+    <b>?</b><span>Ne yapmalıyım? (o anki görev ve ipucu)</span><b>II</b><span>Duraklat · son kontrol noktası</span>
+    <b>TUŞ</b><span>Room Tone tuşları: 1 ORTAK · 2 YAKIN · 3 · L olay kaydı · Z · Q</span>
+    <b>Terminal</b><span>Ekrandaki tuş takımıyla kodu yaz</span>
+  </div>
+  <h3 class="tconly" style="font:400 24px 'Pixelify Sans',sans-serif;margin:6px 0 0">Klavye ve fare</h3>
+  <div class="keys">
+    <b>H</b><span>Ne yapmalıyım? (o anki görev ve ipucu)</span>
+    <b>W A S D</b><span>Yürü</span><b>Shift</b><span>Koş (dayanıklılık harcar)</span><b>Boşluk</b><span>Zıpla</span>
+    <b>Fare</b><span>Bak · Sol tık: ateş / vur (silah yokken: kullan)</span><b>E</b><span>Kullan · uzun eylemler için basılı tut</span>
+    <b>F</b><span>El feneri</span><b>R</b><span>Şarjör değiştir</span><b>1–3 / tekerlek</b><span>Silah yuvası · Q: önceki silah</span>
+    <b>1 / 2 · L · Q</b><span>Room Tone: ORTAK / YAKIN · olay kaydı · vizörden çık</span>
+    <b>Esc</b><span>Duraklat · son kontrol noktası</span>
+  </div>
+  <p class="note">Turuncu elmas gideceğin yeri, daire içindeki E kullanabileceğin şeyleri gösterir. Keis'ler sesi duyar: koşmak ve ateş etmek onları çeker. Dolaplara saklanabilirsin. Her eski kasette gizli bir altın anahtar var.</p>
+</div>
+<div id="pause" class="menu hide"><nav><h2 style="font:400 40px 'Pixelify Sans',sans-serif;margin:0 0 10px;text-align:center">Duraklatıldı</h2><button id="pRes">Devam</button><button id="pCk">Son kontrol noktası</button><button id="pSet">Ayarlar</button><button id="pQuit">Kasetten çık</button></nav></div>
+<div id="choice" class="menu hide"><nav><h2 id="chT"></h2><div id="chB" style="display:flex;flex-direction:column;gap:12px"></div></nav></div>
+<div id="term" class="menu hide"><div class="scr"><div id="tmH"></div><div class="in" id="tmI"></div><div id="tmF" style="font-size:20px;opacity:.8"></div><div id="tmKb"></div></div></div>
+<div id="dock" class="menu hide" style="background:transparent;pointer-events:none"><div class="cr"></div><div class="ring"></div><div class="bx"><div class="t"></div><div class="bar"><b></b></div></div></div>
+<div id="camv" class="menu hide"><div class="bx"><div id="cvT"></div><div style="font-size:19px;opacity:.8" class="kbonly">A / D: kamera değiştir · E: seç · Esc: çık</div><div style="font-size:19px;opacity:.8" class="tconly">‹ ›: kamera değiştir · SEÇ · ÇIK</div></div></div>
+<div id="editor" class="menu hide"><div class="box"><div id="edT" style="font-size:24px"></div><canvas id="edScope" width="460" height="100"></canvas><div id="edB"></div></div></div>
+<div id="log" class="menu hide"><div class="box"><div style="color:#e8e2d0;margin-bottom:8px">OLAY KAYDI · kapatmak için L</div><div id="logB"></div></div></div>
+<div id="help" class="menu hide"><div class="box"><h3>Ne yapmalıyım?</h3><div class="now" id="hNow"></div><div id="hWhy"></div><div class="k tconly">Turuncu elmas = gideceğin yer. KULLAN düğmesi parlıyorsa baktığın şeyle etkileşebilirsin: KULLAN'a ya da resme kısaca dokun. Uzun eylemler: KULLAN'ı basılı tut. Sol yarıda sürükle: yürü; sağ yarıda sürükle: bak. II: duraklat / son kontrol noktası.</div><div class="k kbonly">Turuncu elmas = gideceğin yer. Daire içindeki E = kullanabileceğin şey: ona bak, E'ye bas ya da sol tıkla (silah elindeyken yalnızca E). Uzun eylemler: basılı tut. [KÖŞELİ] etiket, sesin hangi telsiz kanalından geldiğini söyler. Beklersen ipucu gelir. Esc: duraklat / son kontrol noktası.</div><button id="hOk">Anladım (H)</button></div></div>
+<div id="endscr" class="menu hide"><div><h2 id="enT"></h2><div id="enB"></div><button id="enOk" style="margin-top:24px">Devam</button></div></div>
+<div id="credits" class="menu hide"><div id="crRoll"></div></div>
+<div id="tcCoach" class="menu hide"><div class="cz"><div class="ring"><i></i></div><p id="tcCoachL"></p></div><div class="cz"><div class="drag"></div><p id="tcCoachR"></p></div><div class="cb"><p><span id="tcCoachB"></span><br><span id="tcCoachT"></span></p><button id="tcCoachOk" type="button"></button></div></div>
+<div id="tcRot" class="menu hide"><div class="ph"></div><h2 id="tcRotT"></h2><p id="tcRotS"></p><button id="tcRotOk" type="button"></button></div>
+<script>document.getElementById('load').textContent='Kaset yükleniyor... (3D motoru)';</script>
+<script src="../js/three.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n_en.js"></script>
+<script src="js/models.js"></script>
+<script src="js/rt_models.js"></script>
+<script src="js/game.js"></script>
+<script src="js/legacy/levels1.js"></script>
+<script src="js/legacy/levels2.js"></script>
+<script src="js/rt_world.js"></script>
+<script src="js/rt_scenes1.js"></script>
+<script src="js/rt_scenes2.js"></script>
+<script src="js/rt_flash.js"></script>
+<script src="js/rt_jupiter.js"></script>
+<script src="js/rt_bridge.js"></script>
+<script src="js/ext.js"></script>
+<script src="js/ext2.js"></script>
+<script src="js/ext3.js"></script>
+<script src="js/ext4.js"></script>
+<script src="js/main.js"></script>
+<script src="js/touch.js"></script>
+<script>if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,once=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!once++)location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script>
+</body>
+</html>

@@ -217,14 +217,8 @@ J.P_SPOT = {
     LV.buildShip(L, { calm: true, sky: { jup: [60, -14, 300, 190] } }); shipLight(L);
     unlockAll(L);
     const at = (a, b) => L.at(a, b);
-    // the Great Red Spot, on the face of the planet that looks into the observation deck
-    if (L.jup) {
-      const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d');
-      for (const [r, col] of [[60, 'rgba(170,70,40,.35)'], [52, 'rgba(180,74,44,.8)'], [40, 'rgba(196,92,56,.95)'], [24, 'rgba(214,120,80,.9)'], [10, 'rgba(230,150,110,.8)']]) { x.fillStyle = col; x.beginPath(); x.ellipse(64, 32, r, r * .5, 0, 0, 7); x.fill(); }
-      const eye = new THREE.Vector3(at(24, 13)[0], 1.6, at(24, 13)[1]), cen = L.jup.position.clone(), n = eye.clone().sub(cen).normalize();
-      const sp = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ map: J.canvasTex(c), transparent: true, depthWrite: false, fog: false }));
-      sp.position.copy(cen).addScaledVector(n, 191.5).add(new THREE.Vector3(6, 3, 0)); sp.lookAt(eye); sp.scale.set(30, 14, 1); L.root.add(sp);
-    }
+    // the Great Red Spot, painted on the planet, turned to face the observation deck
+    if (L.jup) J.faceSpot(L.jup, new THREE.Vector3(at(24, 13)[0], 1.6, at(24, 13)[1]));
     L.crew = [['mateo', 22, 15, 0], ['forrest', 26, 15, 0], ['parappa', 26, 12, -Math.PI / 2], ['joe', 22, 12, Math.PI * .8]].map(([id, cx, cz, y]) => LV.npc(L, id, ...at(cx, cz), y, { look: true }));
     L.darren = LV.npc(L, 'darren', ...at(19, 8), Math.PI, { look: true });
     L.pad = [at(25, 8)[0] + .8, 1.3, at(25, 8)[1]];

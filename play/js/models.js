@@ -360,16 +360,38 @@ J.makeVM = (id, cos) => {
     hand(.19, -.28, -.3, .25);
     hand(.13, -.24, -.7, -.1);
     m.muzzle.position.set(.19, -.17, -.84);
-  } else { // empty hands (flashlight only)
-    m.fl = new THREE.Group(); m.fl.position.set(-.2, -.25, -.42); g.add(m.fl);
-    J.cyl(.03, .035, .2, 6, J.col(0x2a2a2a), 0, 0, 0, m.fl).rotation.x = Math.PI / 2;
-    J.cyl(.042, .035, .05, 6, J.col(0x555555), 0, 0, -.12, m.fl).rotation.x = Math.PI / 2;
-    hand(0, -.01, .04, 0, m.fl);
+  } else { // empty hands: a metal flashlight held in a gloved fist, lens lit while it is on
+    m.fl = new THREE.Group(); m.fl.position.set(.17, -.2, -.44); m.fl.rotation.set(.06, .12, 0); g.add(m.fl);
+    const al = J.col(0x2b2e33, { spec: 0x9aa4b0, shin: 60 }), alL = J.col(0x4a4f56, { spec: 0xc0c8d0, shin: 70 }), rub = J.col(0x141516, { spec: 0x222222, shin: 8 });
+    const chrome = J.col(0xb8bec6, { spec: 0xffffff, shin: 90 }), yel = J.col(0xd8a21c, { spec: 0xffe080, shin: 40 });
+    const zc = (r1, r2, len, seg, mat, z, x = 0, y = 0) => { const c = J.cyl(r1, r2, len, seg, mat, x, y, z, m.fl); c.rotation.x = Math.PI / 2; return c; };
+    zc(.026, .026, .16, 12, al, .02);                                    // the tube
+    for (let i = 0; i < 6; i++) zc(.0275, .0275, .008, 12, rub, -.03 + i * .016);   // knurled grip rings
+    zc(.028, .026, .03, 12, alL, .115); zc(.02, .028, .012, 12, rub, .135);          // tail cap and its rubber
+    const sw = zc(.012, .012, .01, 8, rub, .13); sw.position.z = .142;                // tail switch
+    zc(.026, .042, .05, 14, al, -.085); zc(.044, .044, .03, 14, alL, -.125);         // head flaring out, the bezel
+    const bz = new THREE.Mesh(new THREE.TorusGeometry(.042, .005, 6, 16), chrome); bz.position.z = -.141; m.fl.add(bz);
+    const refl = new THREE.Mesh(new THREE.ConeGeometry(.04, .03, 14, 1, true), chrome); refl.rotation.x = Math.PI / 2; refl.position.z = -.128; m.fl.add(refl);
+    m.lensOn = new THREE.MeshBasicMaterial({ color: 0xfff4d8 }); m.lensOff = new THREE.MeshBasicMaterial({ color: 0x2c3036 });
+    m.lens = new THREE.Mesh(new THREE.CircleGeometry(.039, 16), m.lensOn); m.lens.position.z = -.14; m.lens.rotation.y = Math.PI; m.fl.add(m.lens);
+    m.glow = new THREE.Mesh(new THREE.CircleGeometry(.075, 16), new THREE.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: .22, depthWrite: false })); m.glow.position.z = -.145; m.glow.rotation.y = Math.PI; m.fl.add(m.glow);
+    // a faint beam out of the lens, so it reads as a light that is on
+    m.beam = new THREE.Mesh(new THREE.ConeGeometry(.34, 1.7, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe9c0, transparent: true, opacity: .05, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    m.beam.rotation.x = Math.PI / 2; m.beam.position.z = -.14 - .85; m.fl.add(m.beam);
+    J.box(.012, .016, .07, chrome, .028, 0, .05, m.fl);                    // pocket clip
+    J.box(.02, .012, .025, yel, 0, .027, -.04, m.fl);                       // the yellow switch band
+    const lan = new THREE.Mesh(new THREE.TorusGeometry(.012, .003, 4, 8), chrome); lan.position.set(0, -.026, .135); m.fl.add(lan);
+    // the fist: palm block, four curled fingers under the tube, the thumb along the top
+    const hg = new THREE.Group(); hg.position.set(.004, -.012, .055); m.fl.add(hg);
+    J.box(.07, .06, .085, glove, .02, -.008, 0, hg);
+    for (let i = 0; i < 4; i++) { const f = J.box(.022, .03, .02, glove, -.026, -.02 + (i === 0 ? .004 : 0), -.033 + i * .022, hg); f.rotation.z = .5; J.box(.02, .018, .019, glove, -.03, .012, -.033 + i * .022, hg).rotation.z = -.3; }
+    const th = J.box(.022, .02, .06, glove, -.006, .03, -.028, hg); th.rotation.set(.1, .25, 0);
+    const sl = J.box(.08, .075, .26, sleeve, .03, -.034, .2, hg); sl.rotation.x = .28; const cf = J.box(.084, .08, .018, trim, .03, -.016, .086, hg); cf.rotation.x = .28;
   }
   g.add(m.muzzle);
   m.flash = J.sph(.06, 5, 3, J.M('mflash', { basic: true, color: 0xffd27a }), 0, 0, 0, m.muzzle); m.flash.visible = false;
   // shrink around the grip so the weapon sits smaller in the frame
-  const s = id === 'cutter' || id === 'rifle' || id === 'shotgun' ? .56 : .66, an = id === 'none' || !id ? [-.2, -.25, -.42] : [.2, -.2, -.5];
+  const s = id === 'cutter' || id === 'rifle' || id === 'shotgun' ? .56 : .66, an = id === 'none' || !id ? [.17, -.2, -.44] : [.2, -.2, -.5];
   g.scale.setScalar(s); m.base = an.map(v => v * (1 - s));
   return m;
 };
@@ -517,13 +539,81 @@ J.makeStars = (n = 1400, r = 700) => {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
   return new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.5, sizeAttenuation: false, fog: false }));
 };
+// Jupiter: a painted 1024x512 cloud map (zones and belts bent by turbulence, festoons, white ovals, the Great Red Spot),
+// drawn with limb darkening and a thin warm haze at the edge. Every scene that shows the planet uses this one model.
+J.jupTexHD = () => {
+  if (J._tex.jupHD) return J._tex.jupHD;
+  const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), img = x.createImageData(W, H), d = img.data, r = J.seed(1610);
+  // latitude profile, north (0) to south (1): [edge, r, g, b]
+  const prof = [[0, 150, 140, 128], [.08, 172, 160, 140], [.16, 200, 182, 156], [.22, 178, 140, 108], [.27, 222, 208, 184], [.31, 190, 150, 112],
+    [.36, 232, 222, 200], [.40, 172, 108, 64], [.455, 152, 92, 54], [.48, 236, 226, 206], [.52, 240, 232, 214], [.555, 176, 120, 80],
+    [.6, 158, 104, 66], [.635, 230, 216, 192], [.68, 196, 158, 120], [.72, 224, 210, 186], [.78, 186, 156, 124], [.86, 196, 180, 156], [.93, 160, 148, 132], [1, 140, 132, 120]];
+  const col = (v) => { v = Math.min(.9999, Math.max(0, v)); let i = 0; while (prof[i + 1][0] < v) i++; const a = prof[i], b = prof[i + 1], f = (v - a[0]) / (b[0] - a[0]), e = f * f * (3 - 2 * f); return [a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e, a[3] + (b[3] - a[3]) * e]; };
+  // value noise that wraps around in x
+  const N = 64, g = new Float32Array(N * N); for (let i = 0; i < g.length; i++) g[i] = r();
+  const vn = (u, v) => { const X = Math.floor(u), Y = Math.floor(v), fx = u - X, fy = v - Y, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const at = (i, j) => g[((j % N + N) % N) * N + ((i % N + N) % N)]; const a = at(X, Y), b = at(X + 1, Y), cc = at(X, Y + 1), dd = at(X + 1, Y + 1);
+    return a + (b - a) * sx + (cc - a) * sy + (a - b - cc + dd) * sx * sy; };
+  const fbm = (u, v) => vn(u, v) * .5 + vn(u * 2, v * 2) * .25 + vn(u * 4, v * 4) * .125 + vn(u * 8, v * 8) * .0625;
+  const spot = { u: .63, v: .615, a: .085, b: .046 };
+  for (let y = 0; y < H; y++) {
+    const v = y / H, shear = Math.sin(v * 46) * .5;   // neighbouring bands drift in opposite directions
+    for (let xx = 0; xx < W; xx++) {
+      const u = xx / W, nu = u * 24 + shear * 3;
+      // two layers of domain-warped noise bend the band edges
+      const w1 = fbm(nu, v * 14), w2 = fbm(u * 56 + w1 * 4, v * 34 + shear);
+      let dv = (w1 - .47) * .03 + (w2 - .5) * .012;
+      // the spot's swirl drags the bands around it
+      const du = (u - spot.u) / spot.a, dw = (v - spot.v) / spot.b, rr = du * du + dw * dw;
+      if (rr < 5) { const k = Math.exp(-rr * .9); dv += Math.sin(Math.atan2(dw, du) * 2) * .01 * k; }
+      let [R, G, B] = col(v + dv);
+      const fine = (fbm(u * 140 + w2 * 6 + shear * 9, v * 70) - .5) * 30; R += fine; G += fine * .9; B += fine * .78;
+      // festoons: blue-grey plumes trailing south-west off the northern equatorial belt, irregularly spaced
+      if (v > .455 && v < .51) { const seed = fbm(u * 9, 3.7); if (seed > .52) { const lane = Math.abs(((u * 9 * 2 + (v - .455) * 18) % 1) - .5); const fe = Math.max(0, 1 - lane * 7) * (1 - (v - .455) / .055) * (seed - .52) * 6; R -= fe * 52; G -= fe * 38; B -= fe * 10; } }
+      // dark brown barges inside the belts
+      for (const [bu, bv] of [[.12, .43], [.37, .44], [.8, .435], [.55, .585], [.9, .59]]) { const q = ((u - bu) / .022) ** 2 + ((v - bv) / .006) ** 2; if (q < 1) { const k = (1 - q) * .55; R -= R * k * .45; G -= G * k * .55; B -= B * k * .6; } }
+      // the Great Red Spot: a pale ring (the hollow), a deep salmon oval with a spiral inside
+      if (rr < 2.2) {
+        const rad = Math.sqrt(rr), hollow = Math.exp(-((rad - 1.15) ** 2) * 30) * .6;
+        R += (246 - R) * hollow; G += (236 - G) * hollow; B += (220 - B) * hollow;
+        if (rad < 1) { const k = Math.min(1, (1 - rad) * 3), sp = Math.sin(Math.atan2(dw, du) * 2 + rad * 9) * .5 + .5, sR = 200 + sp * 22 - rad * 10, sG = 66 + sp * 20, sB = 44 + sp * 12; R += (sR - R) * k; G += (sG - G) * k; B += (sB - B) * k; }
+      }
+      const o = (y * W + xx) * 4; d[o] = R; d[o + 1] = G; d[o + 2] = B; d[o + 3] = 255;
+    }
+  }
+  x.putImageData(img, 0, 0);
+  // a few white ovals in the southern temperate belt
+  for (let i = 0; i < 6; i++) { const ox = (.1 + i * .15 + r() * .05) * W, oy = (.69 + r() * .02) * H, gr = x.createRadialGradient(ox, oy, 1, ox, oy, 10); gr.addColorStop(0, 'rgba(250,246,236,.9)'); gr.addColorStop(1, 'rgba(250,246,236,0)'); x.fillStyle = gr; x.beginPath(); x.ellipse(ox, oy, 12, 6, 0, 0, 7); x.fill(); }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4;
+  return (J._tex.jupHD = t);
+};
 J.makeJupiter = (r = 120) => {
   const g = new THREE.Group();
-  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 56, 36), new THREE.MeshBasicMaterial({ map: J.jupTex(), fog: false }));
+  // limb darkening: the disc dims toward its edge as a gas giant does
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { map: { value: J.jupTexHD() } }, fog: false,
+    vertexShader: 'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+    fragmentShader: 'uniform sampler2D map;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){float mu=clamp(dot(normalize(vN),normalize(vV)),0.,1.);vec3 c=texture2D(map,vUv).rgb;c*=.42+.58*pow(mu,.45);c=mix(c,vec3(.95,.78,.6),pow(1.-mu,5.)*.35);gl_FragColor=vec4(c,1.);}'
+  });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 64, 40), mat);
   m.rotation.z = .05; g.add(m);
-  const h = new THREE.Mesh(new THREE.SphereGeometry(r * 1.03, 48, 32), new THREE.MeshBasicMaterial({ color: 0xd8a070, transparent: true, opacity: .12, fog: false, side: THREE.BackSide }));
+  // the haze just outside the limb
+  const h = new THREE.Mesh(new THREE.SphereGeometry(r * 1.025, 48, 32), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.BackSide, fog: false, blending: THREE.AdditiveBlending,
+    vertexShader: 'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+    fragmentShader: 'varying vec3 vN;varying vec3 vV;void main(){float mu=abs(dot(normalize(vN),normalize(vV)));float a=smoothstep(.0,.22,mu);gl_FragColor=vec4(vec3(.85,.62,.42)*a*a*.4,1.);}'
+  }));
   g.add(h); g.userData.planet = m;
   return g;
+};
+// turn a Jupiter so its Great Red Spot faces a point (the spot is painted at u .63, v .615 of the map)
+J.faceSpot = (jup, eye) => {
+  const ph = .63 * Math.PI * 2, th = .615 * Math.PI, dx = -Math.cos(ph) * Math.sin(th), dz = Math.sin(ph) * Math.sin(th);
+  const p = jup.position, n = new THREE.Vector3().subVectors(eye, p);
+  jup.rotation.y = Math.atan2(n.x, n.z) - Math.atan2(dx, dz);
 };
 J.makeEuropa = (r = 30) => new THREE.Mesh(new THREE.SphereGeometry(r, 44, 30), new THREE.MeshBasicMaterial({ map: J.europaTex(), fog: false }));
 // Earth: oceans, rough continents, ice caps, a separate cloud shell and a thin blue atmosphere rim
