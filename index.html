@@ -456,6 +456,7 @@ body.app #bFull,body.app #tcRot{display:none!important}
 <script src="js/ext4.js"></script>
 <script src="js/main.js"></script>
 <script src="js/touch.js"></script>
-<script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator){let hadSW=!!navigator.serviceWorker.controller,once=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!once++)location.reload()})}
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));</script>
 </body>
 </html>

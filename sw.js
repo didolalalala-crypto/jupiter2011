@@ -1,5 +1,5 @@
 // keeps every game file on the phone so the app opens without internet
-const V = 'j2011-v2', FILES = [
+const V = 'j2011-v3', FILES = [
   "./",
   "fonts/fonts.css",
   "fonts/pixelify-sans-latin-400-normal.woff2",
@@ -34,6 +34,14 @@ const V = 'j2011-v2', FILES = [
   "js/touch.js",
   "manifest.webmanifest",
 ];
-self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+// install: fetch every file fresh from the server (never from the browser's HTTP cache)
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
-self.addEventListener('fetch', e => e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request))));
+// network first, so an update shows at once; the saved copy only when offline
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => {
+    if (r.ok && new URL(e.request.url).origin === location.origin) { const c = r.clone(); caches.open(V).then(k => k.put(e.request, c)); }
+    return r;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+});
