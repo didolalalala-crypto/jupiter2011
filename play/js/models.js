@@ -369,6 +369,23 @@ J.makeVM = (id, cos) => {
   return m;
 };
 
+// the flashlight on its own at the left edge of the screen: no hand, no arm, just the torch pointing ahead
+J.makeFlashVM = () => {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const dark = J.col(0x4a4e55, { spec: 0x888888, shin: 30 }), rib = J.col(0x2a2c31), steel = J.col(0x9a9ea4, { spec: 0xcccccc, shin: 60 });
+  const up = (o) => { o.rotation.x = Math.PI / 2; return o; };
+  up(J.cyl(.032, .032, .34, 10, dark, 0, 0, .05, body));
+  for (let i = 0; i < 5; i++) up(J.cyl(.035, .035, .014, 10, rib, 0, 0, .14 - i * .035, body));
+  up(J.cyl(.034, .032, .03, 10, steel, 0, 0, .23, body));
+  up(J.cyl(.055, .034, .09, 12, dark, 0, 0, -.16, body));
+  up(J.cyl(.058, .058, .025, 12, steel, 0, 0, -.215, body));
+  const lens = J.M('fllens', { basic: true, color: 0x5a5648 });
+  const ln = up(J.cyl(.05, .05, .006, 12, lens, 0, 0, -.229, body));
+  J.box(.018, .014, .05, J.col(0xb03020), 0, .036, .06, body);
+  g.lens = ln; g.lensMat = lens;
+  return g;
+};
+
 /* ---------- props ---------- */
 J.prop = {};
 const MP = () => J.worldMat('panel');

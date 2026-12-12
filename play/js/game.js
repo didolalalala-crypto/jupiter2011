@@ -9,8 +9,8 @@ J.hemi = new THREE.HemisphereLight(0x8090a0, 0x202020, .3); J.scene.add(J.hemi);
 J.sun = new THREE.DirectionalLight(0xffffff, 0); J.sun.position.set(30, 60, 20); J.scene.add(J.sun); J.scene.add(J.sun.target);
 J.scene.add(J.cam);
 J.flash = new THREE.SpotLight(0xfff1d6, 0, 26, .46, .55, 1.4);
-J.flash.position.set(.25, -.15, 0); J.cam.add(J.flash);
-J.flashT = new THREE.Object3D(); J.flashT.position.set(.1, -.2, -5); J.cam.add(J.flashT); J.flash.target = J.flashT;
+J.flash.position.set(-.25, -.15, 0); J.cam.add(J.flash);
+J.flashT = new THREE.Object3D(); J.flashT.position.set(-.1, -.2, -5); J.cam.add(J.flashT); J.flash.target = J.flashT;
 J.pool = [];
 for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xffffff, 0, 10, 1.6); J.scene.add(l); J.pool.push(l); }
 J.mLight = new THREE.PointLight(0xffc070, 0, 9, 2); J.scene.add(J.mLight);       // muzzle flash
@@ -317,7 +317,8 @@ G.give = (w, clip) => {
 };
 G.equip = (w) => {
   if (P.cur && P.cur !== w) P.prev = P.cur; P.cur = w; P.reload = 0; P.swing = 0;
-  while (J.vmRoot.children.length) J.vmRoot.remove(J.vmRoot.children[0]);
+  for (const c of [...J.vmRoot.children]) if (c !== J.flVM) J.vmRoot.remove(c);
+  if (!J.flVM) { J.flVM = J.makeFlashVM(); J.vmRoot.add(J.flVM); }
   const m = G.vm = J.makeVM(w || 'none', J.cosOf(P.crew));
   J.vmRoot.add(m.g); m.g.position.y = -.3;
   G.drawHud(true);
@@ -1142,6 +1143,14 @@ function placeCam(dt, speed) {
     if (G.vm.swing) { P.swing = Math.max(0, P.swing - dt); const s = P.swing > 0 ? Math.sin((1 - P.swing / .35) * Math.PI) : 0; G.vm.swing.rotation.x = .2 - s * 1.4; G.vm.swing.position.x = .24 - s * .15; }
     if (G.vm.glow) G.vm.glow.scale.setScalar(P.beam > 0 ? 1.5 + Math.random() : .8);
     if (G.vm.fl) G.vm.fl.visible = true;
+  }
+  // the torch sits at the left edge whatever the screen shape, lit while the flashlight is on
+  if (J.flVM) {
+    const f = J.flVM, d = .62, hh = d * Math.tan(J.vmCam.fov * Math.PI / 360), hw = hh * J.vmCam.aspect;
+    f.visible = !(G.L && G.L.cine);
+    f.position.set(-hw + .085 + bobX * .3, -hh * .12 + bobY * .4, -d);
+    f.rotation.set(.04, .22, 0); f.scale.setScalar(1.25);
+    f.lensMat.color.setHex(on ? 0xfff4d0 : 0x5a5648);
   }
 }
 
