@@ -944,7 +944,7 @@ J.ui.blip = (vo, md, ch, last) => {
   A.tone(f, .045, vo.w, vol, 0, last && md.end > 1 ? f * md.end : null, .003);
   if (vo.low) A.tone(f / 2, .05, 'sine', vol * vo.low * 1.6, 0, null, .003);
 };
-const G_ff = () => !!(J.G && (J.G.ff || J.G.ffTalk));
+const G_ff = () => !!(J.G && J.G.ff);
 J.ui.say = (who, text, dur, ch) => {
   text = String(text);
   const vo = J.voiceOf(who), md = J.moodOf(text), cps = vo.cps * md.spd / Math.max(.5, +J.set.textSpd || 1);
@@ -965,13 +965,15 @@ J.ui.typeTick = (dt) => {
   let ch = false;
   for (const s of J.ui.subs) {
     if (s.shown >= s.text.length) continue;
-    s.acc += dt;
+    s.acc += s.fast ? Math.max(dt * 80, .6) : dt;
     while (s.shown < s.text.length) {
       const c = s.text[s.shown], need = /[.!?…]/.test(c) ? .22 * s.md.pause : /[,;:—]/.test(c) ? .12 * s.md.pause : 1 / s.cps;
       if (s.acc < need) break;
       s.acc -= need; s.shown++; ch = true;
-      if (/[A-Za-z0-9ÇĞİÖŞÜçğıöşü]/.test(c) && (s.n++ % (s.md.mood === 'shout' ? 1 : 2) === 0)) J.ui.blip(s.vo, s.md, c, s.shown >= s.text.replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]+$/, '').length);
+      if (!s.fast && /[A-Za-z0-9ÇĞİÖŞÜçğıöşü]/.test(c) && (s.n++ % (s.md.mood === 'shout' ? 1 : 2) === 0)) J.ui.blip(s.vo, s.md, c, s.shown >= s.text.replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]+$/, '').length);
     }
+    // a tapped line that has finished typing stays only long enough to read
+    if (s.fast && s.shown >= s.text.length) { const r = Math.max(.6, s.text.length * .012); s.t = Math.min(s.t, r); if (s.timer) s.timer.t = Math.min(s.timer.t, r); }
   }
   if (ch) J.ui.drawSubs();
 };
