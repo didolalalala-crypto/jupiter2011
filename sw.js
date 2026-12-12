@@ -1,5 +1,5 @@
 // keeps every game file on the phone so the app opens without internet
-const V = 'j2011-v1', FILES = [
+const V = 'j2011-v2', FILES = [
   "./",
   "fonts/fonts.css",
   "fonts/pixelify-sans-latin-400-normal.woff2",
