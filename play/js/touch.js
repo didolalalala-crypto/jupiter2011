@@ -116,7 +116,11 @@ function endPtr(p, real) {
   else if (p.kind === 'btn') btnUp(p);
   else if (p.kind === 'look' && real) {
     // a short tap on the picture = a left click: use what you look at (without a weapon), zoom a viewfinder
-    if (performance.now() - p.t < 260 && Math.hypot(p.x - p.sx, p.y - p.sy) < 14 && !(J.WPN && J.WPN[P.cur])) J.mouse.click = true;
+    if (performance.now() - p.t < 260 && Math.hypot(p.x - p.sx, p.y - p.sy) < 14 && !(J.WPN && J.WPN[P.cur])) {
+      // nothing to use here and someone is talking: the tap runs the conversation fast to its end
+      if (!$('prompt').textContent && G.talkFast()) return;
+      J.mouse.click = true;
+    }
   }
 }
 layer.addEventListener('pointerdown', onDown, { passive: false });

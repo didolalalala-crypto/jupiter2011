@@ -944,7 +944,7 @@ J.ui.blip = (vo, md, ch, last) => {
   A.tone(f, .045, vo.w, vol, 0, last && md.end > 1 ? f * md.end : null, .003);
   if (vo.low) A.tone(f / 2, .05, 'sine', vol * vo.low * 1.6, 0, null, .003);
 };
-const G_ff = () => !!(J.G && J.G.ff);
+const G_ff = () => !!(J.G && (J.G.ff || J.G.ffTalk));
 J.ui.say = (who, text, dur, ch) => {
   text = String(text);
   const vo = J.voiceOf(who), md = J.moodOf(text), cps = vo.cps * md.spd / Math.max(.5, +J.set.textSpd || 1);

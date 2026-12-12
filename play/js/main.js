@@ -337,9 +337,17 @@ J.onKey = (e) => {
 /* ---------- skip button: shown while a line is on screen or a scene plays ---------- */
 $('skip').addEventListener('click', (e) => { e.stopPropagation(); G.skip(); $('skip').blur(); });
 $('skip').addEventListener('pointerdown', (e) => e.stopPropagation());
+// a click (or, during a scene, a tap) on the picture runs the conversation fast to its end; with a weapon in hand a click still fires
+addEventListener('pointerdown', (e) => {
+  if (G.mode !== 'game' || G.paused || e.button !== 0 || !G.L) return;
+  if (e.target.closest && e.target.closest('button, .menu:not(.hide), #tcl.c-play *, input, select')) return;
+  if (e.pointerType === 'touch' && !G.L.cine) return;   // taps in play are read by the touch controls
+  if (!G.L.cine && ((J.WPN && J.WPN[P.cur]) || $('prompt').textContent)) return;
+  G.talkFast();
+}, true);
 setInterval(() => {
   const L = G.L, can = G.canSkip(), cine = !!(L && L.cine && G.mode === 'game');
-  J.show('skip', can && !G.ff);
+  J.show('skip', can && !G.ff && !G.ffTalk);
   const t = cine ? T('Skip scene', 'Sahneyi atla') : T('Skip', 'Atla'); if ($('skipT').textContent !== t) $('skipT').textContent = t;
   document.body.classList.toggle('cine', cine);
 }, 120);

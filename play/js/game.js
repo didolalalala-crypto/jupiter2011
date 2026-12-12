@@ -301,6 +301,14 @@ G.skip = () => {
   if (L.cine) { G.ff = true; for (const sb of J.ui.subs) { sb.shown = sb.text.length; sb.t = Math.min(sb.t, .05); if (sb.timer) sb.timer.t = 0; } J.ui.drawSubs(); return; }
   J.ui.skipLine();
 };
+G.talkFast = () => {
+  const L = G.L; if (!L || G.paused) return false;
+  if (L.cine) { G.skip(); return true; }
+  if (!J.ui.subs.some(sb => sb.t > .15)) return false;
+  G.ffTalk = true; G.ffTalkIdle = 0;
+  for (const sb of J.ui.subs) { sb.shown = sb.text.length; sb.t = Math.min(sb.t, .05); if (sb.timer) sb.timer.t = 0; }
+  J.ui.drawSubs(); return true;
+};
 G.canSkip = () => !!(G.L && !G.paused && G.mode === 'game' && (G.L.cine || J.ui.subs.some(sb => sb.t > .15)));
 G.give = (w, clip) => {
   if (!P.weapons.includes(w)) P.weapons.push(w);
@@ -883,7 +891,9 @@ G.update = (dt) => {
   // scripting timers
   // skipping a scene runs its script fast until the scene hands control back to the player
   if (G.ff && !L.cine) { G.ff = false; J.ui.subs = []; J.ui.drawSubs(); }
-  const sdt = G.ff ? dt * 40 : dt;
+  // a tap during a conversation runs it at the same speed until nobody has spoken for half a second
+  if (G.ffTalk) { if (J.ui.subs.length) G.ffTalkIdle = 0; else if ((G.ffTalkIdle = (G.ffTalkIdle || 0) + dt) > .5) G.ffTalk = false; }
+  const sdt = G.ff || G.ffTalk ? dt * 40 : dt;
   for (let i = L.timers.length - 1; i >= 0; i--) { const t = L.timers[i]; t.t -= sdt; if (t.t <= 0) { L.timers.splice(i, 1); t.res(); } }
   for (let i = L.waits.length - 1; i >= 0; i--) { const w = L.waits[i]; let ok = false; try { ok = w.fn(); } catch (e) { ok = false; } if (ok) { L.waits.splice(i, 1); w.res(); } }
   for (const f of L.upd) f(dt);
