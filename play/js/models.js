@@ -361,7 +361,7 @@ J.makeVM = (id, cos) => {
     hand(.13, -.24, -.7, -.1);
     m.muzzle.position.set(.19, -.17, -.84);
   } else { // empty hands: a metal flashlight held in a gloved fist, lens lit while it is on
-    m.fl = new THREE.Group(); m.fl.position.set(.17, -.2, -.44); m.fl.rotation.set(.06, .12, 0); g.add(m.fl);
+    m.fl = new THREE.Group(); m.fl.position.set(-.2, -.25, -.42); m.fl.rotation.set(.06, -.08, 0); g.add(m.fl);
     const al = J.col(0x2b2e33, { spec: 0x9aa4b0, shin: 60 }), alL = J.col(0x4a4f56, { spec: 0xc0c8d0, shin: 70 }), rub = J.col(0x141516, { spec: 0x222222, shin: 8 });
     const chrome = J.col(0xb8bec6, { spec: 0xffffff, shin: 90 }), yel = J.col(0xd8a21c, { spec: 0xffe080, shin: 40 });
     const zc = (r1, r2, len, seg, mat, z, x = 0, y = 0) => { const c = J.cyl(r1, r2, len, seg, mat, x, y, z, m.fl); c.rotation.x = Math.PI / 2; return c; };
@@ -391,7 +391,7 @@ J.makeVM = (id, cos) => {
   g.add(m.muzzle);
   m.flash = J.sph(.06, 5, 3, J.M('mflash', { basic: true, color: 0xffd27a }), 0, 0, 0, m.muzzle); m.flash.visible = false;
   // shrink around the grip so the weapon sits smaller in the frame
-  const s = id === 'cutter' || id === 'rifle' || id === 'shotgun' ? .56 : .66, an = id === 'none' || !id ? [.17, -.2, -.44] : [.2, -.2, -.5];
+  const s = id === 'cutter' || id === 'rifle' || id === 'shotgun' ? .56 : .66, an = id === 'none' || !id ? [-.2, -.25, -.42] : [.2, -.2, -.5];
   g.scale.setScalar(s); m.base = an.map(v => v * (1 - s));
   return m;
 };

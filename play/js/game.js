@@ -1116,9 +1116,8 @@ function placeCam(dt, speed) {
   if (G.vm && G.vm.lens) { const lit = J.flash.intensity > .5; G.vm.lens.material = lit ? G.vm.lensOn : G.vm.lensOff; G.vm.glow.visible = lit; G.vm.beam.visible = lit; }
   // view model sway
   if (G.vm) {
-    // on touch screens the flashlight sits in the free strip between the stick, the subtitles and the buttons, whatever the screen's shape
-    if (G.vm.fl && document.body.classList.contains('tc')) { const s = G.vm.g.scale.x, zq = .44, hh = zq * Math.tan(Math.PI / 6), hw = hh * J.vmCam.aspect; G.vm.base = [.44 * hw - .17 * s, -.36 * hh + .2 * s, -zq + .44 * s]; }
-    else if (G.vm.fl) G.vm.base = [.17 * (1 - G.vm.g.scale.x), -.2 * (1 - G.vm.g.scale.x), -.44 * (1 - G.vm.g.scale.x)];
+    // the flashlight sits low on the left as on a computer; on touch screens it rises just above the move stick so the stick does not hide it
+    if (G.vm.fl) { const s = G.vm.g.scale.x; if (document.body.classList.contains('tc')) { const zq = .42, hh = zq * Math.tan(Math.PI / 6), hw = hh * J.vmCam.aspect; G.vm.base = [-.62 * hw + .2 * s, -.42 * hh + .25 * s, -zq + .42 * s]; } else G.vm.base = [-.2 * (1 - s), -.25 * (1 - s), -.42 * (1 - s)]; }
     const g = G.vm.g, b = G.vm.base || [0, 0, 0], tgtY = (P.reload > 0 ? -.3 : 0) + b[1];
     g.position.y = J.lerp(g.position.y, tgtY + bobY * .5, Math.min(1, dt * 10));
     g.position.x = b[0] + bobX * .4; g.position.z = b[2] + P.recoil * .6;
