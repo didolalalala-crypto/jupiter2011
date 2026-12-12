@@ -899,7 +899,7 @@ J.readTime = (text) => (String(text).length * .078 + 1.4) * (+J.set.textSpd || 1
 /* ---------- voices: every speaker blips in their own voice while the line types out ---------- */
 // f: base pitch (Hz), w: waveform, cps: letters per second, v: pitch wobble, vol: loudness, low: a second voice an octave down (weight)
 J.VOICES = {
-  case: { f: 150, w: 'square', cps: 30, v: .06, vol: .07 },
+  case: { f: 165, w: 'sawtooth', cps: 30, v: .06, vol: .14, low: .3 },
   forrest: { f: 112, w: 'triangle', cps: 24, v: .04, vol: .11, low: .35 },
   darren: { f: 178, w: 'square', cps: 32, v: .08, vol: .06 },
   joe: { f: 124, w: 'sawtooth', cps: 27, v: .05, vol: .05, low: .25 },
