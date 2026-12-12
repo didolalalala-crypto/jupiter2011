@@ -326,12 +326,23 @@ J.onKey = (e) => {
   if (G.termKey) { G.termKey(e); return; }
   if (G.mode === 'game' && G.L && G.L.onKey && G.L.onKey(e)) return;
   if (e.code === 'KeyH' && G.mode === 'game' && !G.camMode && $('pause').classList.contains('hide')) { toggleHelp(); return; }
+  if (e.code === 'Enter' && G.mode === 'game' && !G.paused && !G.camMode && G.canSkip()) { G.skip(); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') {
     if (G.camMode) return;
     if (!$('credits').classList.contains('hide')) { endCredits(); return; }
     if (G.mode === 'game') { if (G.paused && !$('pause').classList.contains('hide')) resume(); else pause(); }
   }
 };
+
+/* ---------- skip button: shown while a line is on screen or a scene plays ---------- */
+$('skip').addEventListener('click', (e) => { e.stopPropagation(); G.skip(); $('skip').blur(); });
+$('skip').addEventListener('pointerdown', (e) => e.stopPropagation());
+setInterval(() => {
+  const L = G.L, can = G.canSkip(), cine = !!(L && L.cine && G.mode === 'game');
+  J.show('skip', can && !G.ff);
+  const t = cine ? T('Skip scene', 'Sahneyi atla') : T('Skip', 'Atla'); if ($('skipT').textContent !== t) $('skipT').textContent = t;
+  document.body.classList.toggle('cine', cine);
+}, 120);
 
 /* ---------- tape flow (a tape = several parts, each part its own map) ---------- */
 function startFromMenu(n, part = 0) { A.init(); prepLock(); closeCrew(); J.startTape(n, part, 0, null); }

@@ -299,10 +299,17 @@ body.tc #main{justify-content:flex-start}body.tc #main>:first-child{margin-top:a
 @media(max-height:420px){body.tc #main nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(680px,90vw)}body.tc #main h1{font-size:clamp(36px,12vh,64px)}body.tc #main .sub{margin:.2em 0 .7em}body.tc #main nav button{font-size:22px;padding:6px 14px;min-height:40px}body.tc #main nav{gap:6px}body.tc #main .foot{margin-top:1em}}
 @media(max-width:700px){#crew{flex-direction:column}#crew .l,#crew .r{width:100%}#crew .mid{min-height:40vh}}
 @media(prefers-reduced-motion:reduce){#live .r i,#play .reel{animation:none}}
+#sub .subRest{visibility:hidden;font-style:normal}
+#skip{position:fixed;z-index:90;left:50%;top:calc(9% + env(safe-area-inset-top,0px));transform:translateX(-50%);pointer-events:auto;font:inherit;font-size:20px;min-height:40px;padding:4px 16px;color:#f3e7c9;background:rgba(14,13,11,.7);border:2px solid rgba(233,228,216,.45);cursor:pointer;text-shadow:none}
+#skip b{color:var(--jup);font-weight:400}#skip em{font-style:normal;opacity:.6;font-size:.8em}
+#skip:focus-visible{outline:2px solid #fff}
+body.cine #hud{opacity:0!important}
+body.cine #skip{top:auto;left:auto;transform:none;right:calc(3% + env(safe-area-inset-right,0px));bottom:calc(4% + env(safe-area-inset-bottom,0px))}
 #bFull{display:none!important}
 </style>
 </head>
 <body>
+<button id="skip" class="hide" type="button"><span id="skipT">Atla</span> <b>▸</b><em class="kbonly"> Enter</em></button>
 <div id="load">Kaset yükleniyor...</div>
 <canvas id="c"></canvas>
 <div id="frame">

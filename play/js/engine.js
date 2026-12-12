@@ -896,12 +896,91 @@ J.ui = {};
 J.ui.subs = [];
 J.CH = { COMMON: ['COMMON', 'ORTAK'], NEAR: ['NEAR', 'YAKIN'], CABIN: ['CABIN', 'KABİN'], GROUND: ['GROUND', 'YER'], PRIVATE: ['PRIVATE', 'ÖZEL'], TAPE: ['TAPE', 'KASET'], SUIT: ['SUIT', 'KIYAFET'], PA: ['PA', 'HOPARLÖR'], ROOM: ['', ''] };
 J.readTime = (text) => (String(text).length * .078 + 1.4) * (+J.set.textSpd || 1);
+/* ---------- voices: every speaker blips in their own voice while the line types out ---------- */
+// f: base pitch (Hz), w: waveform, cps: letters per second, v: pitch wobble, vol: loudness, low: a second voice an octave down (weight)
+J.VOICES = {
+  case: { f: 150, w: 'square', cps: 30, v: .06, vol: .07 },
+  forrest: { f: 112, w: 'triangle', cps: 24, v: .04, vol: .11, low: .35 },
+  darren: { f: 178, w: 'square', cps: 32, v: .08, vol: .06 },
+  joe: { f: 124, w: 'sawtooth', cps: 27, v: .05, vol: .05, low: .25 },
+  mateo: { f: 205, w: 'triangle', cps: 37, v: .1, vol: .1 },
+  parappa: { f: 262, w: 'sine', cps: 35, v: .12, vol: .13 },
+  nick: { f: 190, w: 'triangle', cps: 31, v: .07, vol: .1 },
+  mum: { f: 300, w: 'sine', cps: 26, v: .05, vol: .12 },
+  radio: { f: 230, w: 'square', cps: 34, v: .03, vol: .045 },          // control rooms, loudspeakers, soldiers
+  machine: { f: 520, w: 'square', cps: 44, v: 0, vol: .035 },          // simulator, recorders
+  strange: { f: 70, w: 'sawtooth', cps: 18, v: .3, vol: .06, low: .5 }, // ??? and the like
+  narrator: { f: 95, w: 'triangle', cps: 38, v: .02, vol: .035 }
+};
+J.voiceOf = (who) => {
+  const n = String(who || '').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü?]+/g, ' ').trim();
+  if (!n) return J.VOICES.narrator;
+  if (/^\?+$/.test(n.replace(/ /g, ''))) return J.VOICES.strange;
+  for (const k of ['case', 'forrest', 'darren', 'joe', 'mateo', 'parappa', 'nick']) if (n.startsWith(k)) return J.VOICES[k];
+  if (/^(mum|anne)/.test(n)) return J.VOICES.mum;
+  if (/simülatör|kayıt|kamera|bilgisayar|computer|system|sistem/.test(n)) return J.VOICES.machine;
+  if (/kontrol|control|ctl|hoparlör|houston|doktor|soldier|asker|chief|şef|pa\b|capcom/.test(n)) return J.VOICES.radio;
+  let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 997;   // anyone else: a steady voice from their name
+  return { f: 140 + h % 120, w: ['square', 'triangle'][h % 2], cps: 28 + h % 9, v: .06, vol: .08 };
+};
+// how a line is said, read from the line itself: shouting, asking, trailing off, stammering, whispering
+J.moodOf = (text) => {
+  const t = String(text), letters = t.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g, ''), caps = letters.replace(/[^A-ZÇĞİÖŞÜ]/g, '').length;
+  const m = { spd: 1, pitch: 1, vol: 1, end: 1, pause: 1 };
+  const bang = (t.match(/!/g) || []).length;
+  if (bang || (letters.length > 6 && caps / letters.length > .6)) { m.spd = 1.3 + Math.min(bang, 3) * .05; m.pitch = 1.07; m.vol = 1.45; m.pause = .7; m.mood = 'shout'; }
+  if (/(\.\.\.|…)/.test(t)) { m.spd *= .72; m.pitch *= .93; m.vol *= .75; m.pause *= 1.8; m.mood = m.mood || 'trail'; }
+  if (/\b(\w+)[,\s-]+\1\b/i.test(t) || /\b\w-\w/.test(t)) { m.spd *= 1.12; m.shake = .1; m.mood = m.mood || 'scared'; }
+  if (/\?\s*$/.test(t)) m.end = 1.18;
+  if (/^\(.*\)$/.test(t.trim())) { m.vol *= .5; m.spd *= .85; m.mood = 'whisper'; }
+  return m;
+};
+J.ui.blip = (vo, md, ch, last) => {
+  const A = J.A; if (!A || !A.on || G_ff()) return;
+  const code = ch.toLocaleLowerCase('tr').charCodeAt(0);
+  let f = vo.f * md.pitch * (1 + ((code * 37) % 11 - 5) / 50 * (vo.v * 8 + (md.shake || 0) * 6));
+  if (last) f *= md.end;
+  const vol = vo.vol * md.vol * (+J.set.blip === 0 ? 0 : 1); if (!vol) return;
+  A.tone(f, .045, vo.w, vol, 0, last && md.end > 1 ? f * md.end : null, .003);
+  if (vo.low) A.tone(f / 2, .05, 'sine', vol * vo.low * 1.6, 0, null, .003);
+};
+const G_ff = () => !!(J.G && J.G.ff);
 J.ui.say = (who, text, dur, ch) => {
-  dur = Math.max(dur || 0, J.readTime(text));
-  J.ui.subs.push({ who, text, t: dur, ch });
+  text = String(text);
+  const vo = J.voiceOf(who), md = J.moodOf(text), cps = vo.cps * md.spd / Math.max(.5, +J.set.textSpd || 1);
+  // time to type the line out (punctuation holds the voice a moment), then time to read it
+  let type = 0; for (const c of text) type += /[.!?…]/.test(c) ? .22 * md.pause : /[,;:—]/.test(c) ? .12 * md.pause : 1 / cps;
+  const read = Math.max(1.1, text.length * .028) * (+J.set.textSpd || 1);
+  dur = Math.max(dur || 0, type + read);
+  const s = { who, text, t: dur, ch, shown: 0, acc: 0, cps, md, vo, n: 0 };
+  if (G_ff()) { s.shown = text.length; s.t = .05; }
+  J.ui.subs.push(s);
   if (J.ui.subs.length > 3) J.ui.subs.shift();
   J.ui.drawSubs();
-  if (who && J.A.on && ch && ch !== 'ROOM' && ch !== 'NEAR') J.A.radio();
+  if (who && J.A.on && ch && ch !== 'ROOM' && ch !== 'NEAR' && !G_ff()) J.A.radio();
+  return s;
+};
+// one step of typing for every line still being written
+J.ui.typeTick = (dt) => {
+  let ch = false;
+  for (const s of J.ui.subs) {
+    if (s.shown >= s.text.length) continue;
+    s.acc += dt;
+    while (s.shown < s.text.length) {
+      const c = s.text[s.shown], need = /[.!?…]/.test(c) ? .22 * s.md.pause : /[,;:—]/.test(c) ? .12 * s.md.pause : 1 / s.cps;
+      if (s.acc < need) break;
+      s.acc -= need; s.shown++; ch = true;
+      if (/[A-Za-z0-9ÇĞİÖŞÜçğıöşü]/.test(c) && (s.n++ % (s.md.mood === 'shout' ? 1 : 2) === 0)) J.ui.blip(s.vo, s.md, c, s.shown >= s.text.replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]+$/, '').length);
+    }
+  }
+  if (ch) J.ui.drawSubs();
+};
+// skip: finish typing the newest line; if it is already written, end it (and anything waiting on it)
+J.ui.skipLine = () => {
+  const s = J.ui.subs[J.ui.subs.length - 1]; if (!s) return false;
+  if (s.shown < s.text.length) { s.shown = s.text.length; const r = Math.max(.9, s.text.length * .02); s.t = Math.min(s.t, r); if (s.timer) s.timer.t = Math.min(s.timer.t, r); }
+  else { s.t = 0; if (s.timer) s.timer.t = 0; }
+  J.ui.drawSubs(); return true;
 };
 J.ui.drawSubs = () => {
   const box = $('sub'); if (!J.set.subs) { box.innerHTML = ''; return; }
@@ -910,7 +989,9 @@ J.ui.drawSubs = () => {
     const d = document.createElement('div');
     if (s.ch && J.CH[s.ch] && J.CH[s.ch][0]) { const c = document.createElement('em'); c.textContent = '[' + J.tx(...J.CH[s.ch]) + '] '; d.appendChild(c); }
     if (s.who) { const sp = document.createElement('span'); sp.textContent = s.who + ': '; d.appendChild(sp); }
-    d.appendChild(document.createTextNode(s.text));
+    const shown = s.shown === undefined ? s.text : s.text.slice(0, s.shown);
+    d.appendChild(document.createTextNode(shown));
+    if (s.shown !== undefined && s.shown < s.text.length) { const rest = document.createElement('i'); rest.className = 'subRest'; rest.textContent = s.text.slice(s.shown); d.appendChild(rest); }
     box.appendChild(d);
   }
 };
@@ -920,6 +1001,7 @@ J.ui.scope = (pan, label) => {
   el.classList.remove('hide'); el.querySelector('i').style.left = (50 + J.clamp(pan || 0, -1, 1) * 46) + '%';
   el.querySelector('span').textContent = label || ''; clearTimeout(J.ui._scT); J.ui._scT = setTimeout(() => el.classList.add('hide'), 3500);
 };J.ui.tick = (dt) => {
+  J.ui.typeTick(dt);
   let ch = false;
   for (const s of J.ui.subs) { s.t -= dt; if (s.t <= 0) ch = true; }
   if (ch) { J.ui.subs = J.ui.subs.filter(s => s.t > 0); J.ui.drawSubs(); }

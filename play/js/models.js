@@ -360,34 +360,7 @@ J.makeVM = (id, cos) => {
     hand(.19, -.28, -.3, .25);
     hand(.13, -.24, -.7, -.1);
     m.muzzle.position.set(.19, -.17, -.84);
-  } else { // empty hands: a metal flashlight held in a gloved fist, lens lit while it is on
-    m.fl = new THREE.Group(); m.fl.position.set(-.2, -.25, -.42); m.fl.rotation.set(.06, -.08, 0); g.add(m.fl);
-    const al = J.col(0x2b2e33, { spec: 0x9aa4b0, shin: 60 }), alL = J.col(0x4a4f56, { spec: 0xc0c8d0, shin: 70 }), rub = J.col(0x141516, { spec: 0x222222, shin: 8 });
-    const chrome = J.col(0xb8bec6, { spec: 0xffffff, shin: 90 }), yel = J.col(0xd8a21c, { spec: 0xffe080, shin: 40 });
-    const zc = (r1, r2, len, seg, mat, z, x = 0, y = 0) => { const c = J.cyl(r1, r2, len, seg, mat, x, y, z, m.fl); c.rotation.x = Math.PI / 2; return c; };
-    zc(.026, .026, .16, 12, al, .02);                                    // the tube
-    for (let i = 0; i < 6; i++) zc(.0275, .0275, .008, 12, rub, -.03 + i * .016);   // knurled grip rings
-    zc(.028, .026, .03, 12, alL, .115); zc(.02, .028, .012, 12, rub, .135);          // tail cap and its rubber
-    const sw = zc(.012, .012, .01, 8, rub, .13); sw.position.z = .142;                // tail switch
-    zc(.026, .042, .05, 14, al, -.085); zc(.044, .044, .03, 14, alL, -.125);         // head flaring out, the bezel
-    const bz = new THREE.Mesh(new THREE.TorusGeometry(.042, .005, 6, 16), chrome); bz.position.z = -.141; m.fl.add(bz);
-    const refl = new THREE.Mesh(new THREE.ConeGeometry(.04, .03, 14, 1, true), chrome); refl.rotation.x = Math.PI / 2; refl.position.z = -.128; m.fl.add(refl);
-    m.lensOn = new THREE.MeshBasicMaterial({ color: 0xfff4d8 }); m.lensOff = new THREE.MeshBasicMaterial({ color: 0x2c3036 });
-    m.lens = new THREE.Mesh(new THREE.CircleGeometry(.039, 16), m.lensOn); m.lens.position.z = -.14; m.lens.rotation.y = Math.PI; m.fl.add(m.lens);
-    m.glow = new THREE.Mesh(new THREE.CircleGeometry(.075, 16), new THREE.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: .22, depthWrite: false })); m.glow.position.z = -.145; m.glow.rotation.y = Math.PI; m.fl.add(m.glow);
-    // a faint beam out of the lens, so it reads as a light that is on
-    m.beam = new THREE.Mesh(new THREE.ConeGeometry(.34, 1.7, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe9c0, transparent: true, opacity: .05, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
-    m.beam.rotation.x = Math.PI / 2; m.beam.position.z = -.14 - .85; m.fl.add(m.beam);
-    J.box(.012, .016, .07, chrome, .028, 0, .05, m.fl);                    // pocket clip
-    J.box(.02, .012, .025, yel, 0, .027, -.04, m.fl);                       // the yellow switch band
-    const lan = new THREE.Mesh(new THREE.TorusGeometry(.012, .003, 4, 8), chrome); lan.position.set(0, -.026, .135); m.fl.add(lan);
-    // the fist: palm block, four curled fingers under the tube, the thumb along the top
-    const hg = new THREE.Group(); hg.position.set(.004, -.012, .055); m.fl.add(hg);
-    J.box(.07, .06, .085, glove, .02, -.008, 0, hg);
-    for (let i = 0; i < 4; i++) { const f = J.box(.022, .03, .02, glove, -.026, -.02 + (i === 0 ? .004 : 0), -.033 + i * .022, hg); f.rotation.z = .5; J.box(.02, .018, .019, glove, -.03, .012, -.033 + i * .022, hg).rotation.z = -.3; }
-    const th = J.box(.022, .02, .06, glove, -.006, .03, -.028, hg); th.rotation.set(.1, .25, 0);
-    const sl = J.box(.08, .075, .26, sleeve, .03, -.034, .2, hg); sl.rotation.x = .28; const cf = J.box(.084, .08, .018, trim, .03, -.016, .086, hg); cf.rotation.x = .28;
-  }
+  }   // empty hands: nothing on screen, the flashlight is only its light
   g.add(m.muzzle);
   m.flash = J.sph(.06, 5, 3, J.M('mflash', { basic: true, color: 0xffd27a }), 0, 0, 0, m.muzzle); m.flash.visible = false;
   // shrink around the grip so the weapon sits smaller in the frame

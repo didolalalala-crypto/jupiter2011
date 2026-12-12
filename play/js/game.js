@@ -218,7 +218,8 @@ class Level {
   /* ---- scripting ---- */
   wait(s) { return new Promise(res => this.timers.push({ t: s, res })); }
   until(fn) { return new Promise(res => this.waits.push({ fn, res })); }
-  say(who, text, dur, ch) { dur = Math.max(dur || 0, J.readTime(text)); J.ui.say(who, text, dur, ch); return this.wait(dur); }
+  // the line types out in the speaker's voice; skipping it (J.ui.skipLine) also ends this wait
+  say(who, text, dur, ch) { const sub = J.ui.say(who, text, dur, ch); return new Promise(res => { const tm = { t: sub.t, res }; this.timers.push(tm); sub.timer = tm; }); }
   obj(t, goal) { J.ui.obj(t); if (goal !== undefined) this.goal(goal); }
   // objective marker: [x,z], [x,y,z], a function returning one of those, or null
   goal(v) { this.goalFn = typeof v === 'function' ? v : (v ? () => v : null); }
@@ -227,7 +228,7 @@ class Level {
     const c = J.cam, sp = c.position.clone(), sq = c.quaternion.clone();
     const tmp = new THREE.Object3D(); tmp.position.set(px, py, pz); tmp.lookAt(lx, ly, lz);
     let t = 0;
-    while (t < 1) { t = Math.min(1, t + 1 / 60 / dur); const k = t * t * (3 - 2 * t); c.position.lerpVectors(sp, tmp.position, k); c.quaternion.copy(sq).slerp(tmp.quaternion, k); await this.wait(1 / 60); }
+    while (t < 1) { t = G.ff ? 1 : Math.min(1, t + 1 / 60 / dur); const k = t * t * (3 - 2 * t); c.position.lerpVectors(sp, tmp.position, k); c.quaternion.copy(sq).slerp(tmp.quaternion, k); await this.wait(1 / 60); }
   }
   // BFS flow field (distance to target cell)
   flow(tx, tz) {
@@ -294,6 +295,13 @@ G.resetPlayer = (crew) => {
     bob: 0, stepD: 0, hurtT: 0, shake: 0, cool: 0, reload: 0, swing: 0, recoil: 0, noiseT: 0, lastNoise: 0, surf: 'metal', limp: 0, god: false, beam: 0
   });
 };
+// the skip button / Enter: in a scene, fast-forward to its end; otherwise finish or end the current line
+G.skip = () => {
+  const L = G.L; if (!L || G.paused) return;
+  if (L.cine) { G.ff = true; for (const sb of J.ui.subs) { sb.shown = sb.text.length; sb.t = Math.min(sb.t, .05); if (sb.timer) sb.timer.t = 0; } J.ui.drawSubs(); return; }
+  J.ui.skipLine();
+};
+G.canSkip = () => !!(G.L && !G.paused && G.mode === 'game' && (G.L.cine || J.ui.subs.some(sb => sb.t > .15)));
 G.give = (w, clip) => {
   if (!P.weapons.includes(w)) P.weapons.push(w);
   const d = J.WPN[w]; if (d.mag && P.clip[w] === undefined) P.clip[w] = clip !== undefined ? clip : d.mag;
@@ -873,7 +881,10 @@ function collect(p) {
 G.update = (dt) => {
   const L = G.L; if (!L || L.dead) return;
   // scripting timers
-  for (let i = L.timers.length - 1; i >= 0; i--) { const t = L.timers[i]; t.t -= dt; if (t.t <= 0) { L.timers.splice(i, 1); t.res(); } }
+  // skipping a scene runs its script fast until the scene hands control back to the player
+  if (G.ff && !L.cine) { G.ff = false; J.ui.subs = []; J.ui.drawSubs(); }
+  const sdt = G.ff ? dt * 40 : dt;
+  for (let i = L.timers.length - 1; i >= 0; i--) { const t = L.timers[i]; t.t -= sdt; if (t.t <= 0) { L.timers.splice(i, 1); t.res(); } }
   for (let i = L.waits.length - 1; i >= 0; i--) { const w = L.waits[i]; let ok = false; try { ok = w.fn(); } catch (e) { ok = false; } if (ok) { L.waits.splice(i, 1); w.res(); } }
   for (const f of L.upd) f(dt);
   if (!L.cine && !P.dead && !G.camMode && !(+$('card').style.opacity > .6)) updPlayer(dt);
@@ -1113,11 +1124,8 @@ function placeCam(dt, speed) {
   // flashlight
   const on = P.fl && P.bat > 0;
   J.flash.intensity = on ? (P.bat < 15 ? (Math.random() < .2 ? .2 : 1.2) : 1.5) : 0;
-  if (G.vm && G.vm.lens) { const lit = J.flash.intensity > .5; G.vm.lens.material = lit ? G.vm.lensOn : G.vm.lensOff; G.vm.glow.visible = lit; G.vm.beam.visible = lit; }
   // view model sway
   if (G.vm) {
-    // the flashlight sits low on the left as on a computer; on touch screens it rises just above the move stick so the stick does not hide it
-    if (G.vm.fl) { const s = G.vm.g.scale.x; if (document.body.classList.contains('tc')) { const zq = .42, hh = zq * Math.tan(Math.PI / 6), hw = hh * J.vmCam.aspect; G.vm.base = [-.62 * hw + .2 * s, -.42 * hh + .25 * s, -zq + .42 * s]; } else G.vm.base = [-.2 * (1 - s), -.25 * (1 - s), -.42 * (1 - s)]; }
     const g = G.vm.g, b = G.vm.base || [0, 0, 0], tgtY = (P.reload > 0 ? -.3 : 0) + b[1];
     g.position.y = J.lerp(g.position.y, tgtY + bobY * .5, Math.min(1, dt * 10));
     g.position.x = b[0] + bobX * .4; g.position.z = b[2] + P.recoil * .6;

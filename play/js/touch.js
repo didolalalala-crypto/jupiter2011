@@ -274,6 +274,7 @@ function tick() {
     if (vis('camv')) ctx = 'cam';
     else if (vis('dock')) ctx = 'dock';
     else if (G.camMode) ctx = 'ov';
+    else if (G.L && G.L.cine && !G.paused) ctx = 'cine';   // a scene plays: no controls on screen, only the skip button
     else if (!G.paused) ctx = 'play';
   }
   if (ctx !== TC.ctx) { TC.ctx = ctx; releaseAll(); if (ctx === 'none') TC.tray = false; }
