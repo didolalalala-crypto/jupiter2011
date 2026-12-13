@@ -82,6 +82,42 @@ RT.hands = (mode) => {   // Case's gloved hands appear only when he does somethi
   g.position.y = 0;
 };
 
+/* ---------- kit: many small parts merged into one mesh per material (trusses, rails, greebles) ---------- */
+RT.kit = () => {
+  const parts = new Map(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
+  const add = (mat, geo, x, y, z, rx = 0, ry = 0, rz = 0) => {
+    e.set(rx, ry, rz); q.setFromEuler(e); m4.compose(v.set(x, y, z), q, one);
+    const g = (geo.index ? geo.toNonIndexed() : geo); g.applyMatrix4(m4);
+    if (!parts.has(mat)) parts.set(mat, []); parts.get(mat).push(g);
+  };
+  const k = {
+    box: (mat, w, h, d, x, y, z, rx, ry, rz) => add(mat, new THREE.BoxGeometry(w, h, d), x, y, z, rx, ry, rz),
+    cyl: (mat, rt, rb, h, seg, x, y, z, rx, ry, rz) => add(mat, new THREE.CylinderGeometry(rt, rb, h, seg), x, y, z, rx, ry, rz),
+    // a bar from point a to point b with a square section
+    bar: (mat, a, b, t = .1) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], len = Math.hypot(dx, dy, dz); const g = new THREE.BoxGeometry(t, len, t).toNonIndexed(); q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.set(dx, dy, dz).normalize()); m4.compose(new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), q, one); g.applyMatrix4(m4); if (!parts.has(mat)) parts.set(mat, []); parts.get(mat).push(g); },
+    build: (parent) => {
+      for (const [mat, list] of parts) {
+        let n = 0; for (const g of list) n += g.attributes.position.count;
+        const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2); let o = 0;
+        for (const g of list) { const c = g.attributes.position.count; P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); if (g.attributes.uv) U.set(g.attributes.uv.array, o * 2); o += c; g.dispose(); }
+        const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(P, 3)); bg.setAttribute('normal', new THREE.BufferAttribute(N, 3)); bg.setAttribute('uv', new THREE.BufferAttribute(U, 2)); bg.computeBoundingSphere();
+        parent.add(new THREE.Mesh(bg, mat));
+      }
+      parts.clear();
+    }
+  };
+  return k;
+};
+// a square lattice truss from a to b along one axis ('x' or 'z'), section s
+RT.truss = (k, mat, axis, from, to, c1, c2, s = 2.4, t = .14) => {
+  const P = (u, a, b) => axis === 'x' ? [u, c1 + a, c2 + b] : [c1 + a, c2 + b, u];   // c1: y centre, c2: z (or x) centre
+  const h = s / 2, cs = [[-h, -h], [h, -h], [h, h], [-h, h]];
+  for (const [a, b] of cs) k.bar(mat, P(from, a, b), P(to, a, b), t);
+  const n = Math.max(1, Math.round(Math.abs(to - from) / s)), step = (to - from) / n;
+  for (let i = 0; i <= n; i++) { const u = from + i * step; for (let j = 0; j < 4; j++) k.bar(mat, P(u, ...cs[j]), P(u, ...cs[(j + 1) % 4]), t * .8);
+    if (i < n) for (let j = 0; j < 4; j++) { const a = cs[j], b = cs[(j + 1) % 4]; k.bar(mat, P(u, ...(i % 2 ? a : b)), P(u + step, ...(i % 2 ? b : a)), t * .6); } }
+};
+
 /* ---------- Odyssey 9: the one place the player learns ---------- */
 const SHIP_ROWS = (() => {
   const rows = [

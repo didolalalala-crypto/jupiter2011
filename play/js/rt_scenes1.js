@@ -363,63 +363,174 @@ J.SCENES.push({
 J.SCENES.push({
   n: 4, title: ['The service rail', 'Servis rayı'], date: '12.05.2011', clock: [14, 20, 0], place: ['In orbit · outer service rail', 'Yörüngede · dış servis rayı'],
   build(L) {
-    RT.env({ fog: null, hemi: [0x5a6070, 0x181818, .65], sun: [0xfff4e8, 1.1, [-20, 40, 60]] });
+    RT.env({ fog: null, hemi: [0x5a6070, 0x202020, .7], sun: [0xfff4e8, 1.15, [-20, 60, -14]] });
     RT.stars(L, 1600);
     const j = J.makeJupiter(160); j.position.set(-30, -60, -320); L.root.add(j); L.every((dt) => j.rotation.y += dt * .004);
-    // airlock interior (small room) and the hull outside it
-    const gb = new J.GB();
-    gb.box('pad', -2, 0, 8, 2, 2.6, 8.1); gb.box('pad', -2, 0, 4, -1.9, 2.6, 8); gb.box('pad', 1.9, 0, 4, 2, 2.6, 8); gb.box('panel', -2, 2.6, 4, 2, 2.7, 8); gb.box('floor', -2, -.1, 4, 2, 0, 8);
-    gb.box('hull', -12, -1, -4, 4, 0, 4);       // hull top outside
-    gb.box('hull', -12, 0, -4.2, -8.6, 3.2, -4); gb.box('hull', -6.4, 0, -4.2, -5, 3.2, -4); gb.box('hull', -8.6, 0, -4.2, -6.4, .95, -4); gb.box('hull', -8.6, 2.25, -4.2, -6.4, 3.2, -4);   // lab outer wall around the window
-    L.light(-4.2, 2.6, -1.8, 0xfff0d8, 1.3, 9, { always: true });
-    // the hatch wall: padded inside, hull plating outside, closed on both sides of the door and above it
-    for (const sx of [-1, 1]) { gb.box('pad', sx < 0 ? -2 : .75, 0, 4, sx < 0 ? -.75 : 2, 2.6, 4.12); gb.box('hull', sx < 0 ? -2.15 : .75, 0, 3.88, sx < 0 ? -.75 : 2.15, 2.85, 4); }
-    gb.box('pad', -.75, 2.15, 4, .75, 2.6, 4.12); gb.box('hull', -.75, 2.15, 3.88, .75, 2.85, 4);
-    // the module's outer skin, so from the rail it reads as a closed airlock and not a cut-away set
-    gb.box('hull', -2.15, 0, 8.1, 2.15, 2.85, 8.25); gb.box('hull', -2.15, 0, 4, -2, 2.85, 8.1); gb.box('hull', 2, 0, 4, 2.15, 2.85, 8.1); gb.box('hull', -2.15, 2.7, 4, 2.15, 2.85, 8.1);
-    gb.build(L.root);
+    const gb = new J.GB(), k = RT.kit(), C = J.col;
+    const dark = C(0x2a2c30), grey = C(0x6a6e74, { spec: 0x555555, shin: 20 }), metal = C(0x9a9da2, { spec: 0x888888, shin: 40 }), yel = C(0xd4a41e, { spec: 0x664422, shin: 20 }), wht = C(0xe6e4dc), bag = C(0xdcd8cc);
+    const lamp = (c) => J.M('lmp' + c, { basic: true, color: c });
+    const Q = (m, a, b, c, d, n, ts = 2) => gb.quadS(m, a, b, c, d, n, ts, 2.5);
+
+    /* ---------- the crewlock: interior, the open inner hatch, a short lit corridor behind it ---------- */
+    gb.box('pad', -2, 0, 4, -1.9, 2.6, 8); gb.box('pad', 1.9, 0, 4, 2, 2.6, 8); gb.box('panel', -2, 2.6, 4, 2, 2.7, 8); gb.box('floor', -2, -.1, 4, 2, 0, 8);
+    gb.box('pad', -2, 0, 8, -.55, 2.6, 8.1); gb.box('pad', .55, 0, 8, 2, 2.6, 8.1); gb.box('pad', -.55, 2.05, 8, .55, 2.6, 8.1);
+    gb.box('floor', -2, -.1, 8.1, 2, 0, 10.8); gb.box('panel', -2.1, 0, 8.1, -2, 2.6, 10.8); gb.box('panel', 2, 0, 8.1, 2.1, 2.6, 10.8); gb.box('panel', -2, 0, 10.8, 2, 2.6, 10.9); gb.box('panel', -2, 2.6, 8.1, 2, 2.7, 10.8);
+    for (const [w, h, x, y] of [[1.3, .12, 0, 2.11], [.12, 2.1, -.61, 1.05], [.12, 2.1, .61, 1.05]]) k.box(dark, w, h, .16, x, y, 7.96);
+    { const d = J.box(1.0, 2.0, .08, J.M('hatchDoor', { tex: 'door' }), .62, 1.0, 8.62, L.root); d.rotation.y = Math.PI / 2; }   // inner hatch, swung open
+    for (const s of [-1, 1]) { k.box(yel, .05, 1.4, .05, s * 1.82, 1.3, 5.2); k.box(yel, .05, 1.4, .05, s * 1.82, 1.3, 7.0); for (const z of [5.2, 7.0]) for (const y of [.62, 1.98]) k.box(dark, .1, .05, .05, s * 1.86, y, z); }
+    for (const z of [5.6, 6.6]) { k.box(C(0xcfcac0), .5, .9, .35, -1.65, 1.45, z); k.box(dark, .06, .06, .3, -1.85, 1.95, z); }   // two empty suit liners on hooks
+    L.light(0, 2.3, 6, 0xfff0d8, 1.1, 8, { always: true }); L.light(0, 2.3, 9.5, 0xffe8c8, .9, 5, { always: true });
+    // the hatch wall: padded inside, station skin outside
+    for (const sx of [-1, 1]) { gb.box('pad', sx < 0 ? -2 : .75, 0, 4, sx < 0 ? -.75 : 2, 2.6, 4.12); gb.box('skin', sx < 0 ? -2.3 : .75, 0, 3.86, sx < 0 ? -.75 : 2.3, 3.0, 4); }
+    gb.box('pad', -.75, 2.15, 4, .75, 2.6, 4.12); gb.box('skin', -.75, 2.15, 3.86, .75, 3.0, 4);
+    // the crewlock module's outer shell, joined to the habitat behind it, with a gold blanket over the roof
+    gb.box('skin', -2.3, 0, 4, -2.1, 2.7, 11.2, 2, 'n'); gb.box('skin', 2.1, 0, 4, 2.3, 2.7, 11.2, 2, 'n'); gb.box('skin', -2.0, 2.7, 3.86, 2.0, 3.0, 11.2);
+    for (const s of [-1, 1]) { const x0 = s * 2.3, x1 = s * 2.0; s < 0 ? gb.quad('skin', [x0, 2.7, 3.86], [x0, 2.7, 11.2], [x1, 3.0, 11.2], [x1, 3.0, 3.86], [-.7, .7, 0]) : gb.quad('skin', [x0, 2.7, 11.2], [x0, 2.7, 3.86], [x1, 3.0, 3.86], [x1, 3.0, 11.2], [.7, .7, 0]); }
+    gb.box('mli', -1.6, 3.0, 4.5, 1.6, 3.22, 8.6, 1);
     J.addCol(-2.2, 8, 2.2, 8.3); J.addCol(-2.2, 4, -1.9, 8.3); J.addCol(1.9, 4, 2.2, 8.3);
     J.addCol(-2.2, 3.85, -.72, 4.16); J.addCol(.72, 3.85, 2.2, 4.16);
     L.doorCol = J.addCol(-.75, 3.88, .75, 4.14);                       // the hatch itself: you go through it only when it is opened for you
     J.addCol(-12, 4.05, -2.2, 9); J.addCol(2.2, 4.05, 6, 9);            // no walking off the hull beside the module
-    // hull dressing: the plating drops away at the edges, a few handholds and a hazard strip along the walkway
-    { const sk = J.col(0x3a3d42), hz = J.M('hzS', { tex: 'hazard', po: true });
-      J.wbox(16, 3, .2, 'hull', -4, -2.5, -4.1, L.root).rotation.x = .5; J.wbox(.2, 3, 8, 'hull', 4.1, -2.5, 0, L.root).rotation.z = -.5; J.wbox(.2, 3, 8, 'hull', -12.1, -2.5, 0, L.root).rotation.z = .5;
-      for (let z = -3.2; z <= 3.2; z += 1.6) J.box(.3, .025, .9, hz, -2.2, .012, z, L.root);
-      for (const [x, z] of [[-4, 2.6], [-6.5, 1.2], [-9.5, -1], [-3.4, -2.6]]) { J.box(.5, .06, .06, sk, x, .16, z, L.root); for (const d of [-.22, .22]) J.box(.05, .16, .05, sk, x + d, .08, z, L.root); }
-      for (const [x, z, w, d] of [[-10.6, 2.4, 1.2, .9], [.4, -2.8, .9, .7], [-6, 3.3, .8, .5]]) { J.box(w, .28, d, J.col(0x6a6e72), x, .14, z, L.root); J.box(w * .6, .05, d * .5, sk, x, .3, z, L.root); } }
-    // floor arcs worn around the hatch
     for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.RingGeometry(.8 + i * .2, .84 + i * .2, 16, 1, 0, Math.PI), J.M('arc', { basic: true, color: 0x9a968a, po: true })); r.rotation.x = -Math.PI / 2; r.position.set(0, .01, 4.2); L.root.add(r); }
     L.hatchIn = [0, 1.2, 4.1];
-    J.box(1.2, 2, .1, J.M('hatchDoor', { tex: 'door' }), 0, 1, 4, L.root); L.hatchLamp = J.box(.12, .12, .05, J.M('hl', { basic: true, color: 0xff3020 }), .8, 2.1, 4.06, L.root);
-    for (const [w, h, x, y] of [[1.5, .14, 0, 2.07], [1.5, .14, 0, -.03], [.14, 2.2, -.67, 1], [.14, 2.2, .67, 1]]) J.box(w, h, .16, J.col(0x23262a), x, y, 3.98, L.root);
+    J.box(1.2, 2, .1, J.M('hatchDoor', { tex: 'door' }), 0, 1, 4, L.root); L.hatchLamp = J.box(.12, .12, .05, J.M('hl', { basic: true, color: 0xff3020 }), .8, 2.3, 3.84, L.root);
+    for (const [w, h, x, y] of [[1.5, .14, 0, 2.07], [1.5, .14, 0, -.03], [.14, 2.2, -.67, 1], [.14, 2.2, .67, 1]]) J.box(w, h, .16, J.col(0x23262a), x, y, 3.84, L.root);
     { const wh = new THREE.Mesh(new THREE.TorusGeometry(.22, .035, 6, 16), J.col(0xb8b4a8)); wh.position.set(0, 1.15, 3.93); L.root.add(wh); for (const a of [0, Math.PI / 2]) { const sp = J.box(.42, .03, .03, J.col(0xb8b4a8), 0, 1.15, 3.93, L.root); sp.rotation.z = a; } }
-    L.light(0, 2.3, 6, 0xfff0d8, 1.1, 8, { always: true });
-    // the rail: six metres, ending at the lab window
-    J.box(.06, .06, 6.5, J.col(0xd4a41e), -1.2, .9, .7, L.root);
-    for (let z = -2.2; z <= 3.8; z += 1.2) J.box(.05, .9, .05, J.col(0xd4a41e), -1.2, .45, z, L.root);
-    L.bounds = [-9.2, -3.6, 1.6, 7.6];
-    // the lab window and Darren behind the glass
+    // outside the hatch: handrails either side, two floodlights, the stencil, a tether reel and the umbilical panel
+    for (const s of [-1, 1]) { k.box(yel, .05, 1.7, .05, s * 1.15, 1.35, 3.72); for (const y of [.6, 2.1]) k.box(dark, .05, .05, .16, s * 1.15, y, 3.8); k.box(dark, .34, .22, .2, s * 1.2, 2.72, 3.78); k.box(lamp(0xfff6e0), .28, .16, .02, s * 1.2, 2.72, 3.67); }
+    L.light(0, 2.4, 2.4, 0xfff0d8, 1.0, 8, { always: true });
+    RT.label(L, ['CREWLOCK 2'], 0, 2.42, 3.835, 0, .9, .13, { tw: 128, th: 20, bg: '#d6d4cc', fg: '#1a1a1a', size: 13 });
+    { const r = J.cyl(.16, .16, .1, 12, C(0xd8d6ce), -1.7, 1.35, 3.8, L.root); r.rotation.x = Math.PI / 2; k.box(dark, .06, .3, .06, -1.7, 1.35, 3.86); }
+    k.box(grey, .08, .8, 1.0, 2.34, 1.1, 5.6); for (const [y, z] of [[.9, 5.3], [1.1, 5.8]]) k.bar(dark, [2.4, y, z], [2.95, .04, z - .9], .07);
+
+    /* ---------- the service deck: the walkable top of the service module ---------- */
+    Q('skin', [-11.2, 0, 3.86], [3.6, 0, 3.86], [3.6, 0, -4], [-11.2, 0, -4], [0, 1, 0]);
+    Q('skin', [-11.2, 0, 10.8], [-2.3, 0, 10.8], [-2.3, 0, 3.86], [-11.2, 0, 3.86], [0, 1, 0]);
+    Q('skin', [2.3, 0, 10.8], [3.6, 0, 10.8], [3.6, 0, 3.86], [2.3, 0, 3.86], [0, 1, 0]);
+    // edges fall away in a chamfer, then the module side runs down to the core
+    Q('skin', [3.6, 0, 10.8], [4.4, -.8, 10.8], [4.4, -.8, -4], [3.6, 0, -4], [.7, .7, 0]);
+    Q('skin', [4.4, -.8, 10.8], [4.4, -3.4, 10.8], [4.4, -3.4, -4.8], [4.4, -.8, -4.8], [1, 0, 0]);
+    Q('skin', [-11.2, 0, -4], [-12, -.8, -4], [-12, -.8, 10.8], [-11.2, 0, 10.8], [-.7, .7, 0]);
+    Q('skin', [-12, -.8, -4], [-12, -3.4, -4], [-12, -3.4, 10.8], [-12, -.8, 10.8], [-1, 0, 0]);
+    Q('skin', [-3.8, 0, -4], [3.6, 0, -4], [3.6, -.8, -4.8], [-3.8, -.8, -4.8], [0, .7, -.7]);
+    gb.quad('skin', [3.6, 0, -4], [4.4, -.8, -4], [4.4, -.8, -4.8], [3.6, -.8, -4.8], [.5, .7, -.5]);   // the corner between the two chamfers
+    Q('skin', [-3.8, -.8, -4.8], [4.4, -.8, -4.8], [4.4, -3.4, -4.8], [-3.8, -3.4, -4.8], [0, 0, -1]);
+    // the walkway: dark tread plates from the hatch to the window, yellow edge lines
+    Q('deck@po', [-.6, .005, 3.86], [.6, .005, 3.86], [.6, .005, -2.4], [-.6, .005, -2.4], [0, 1, 0], 1.2);
+    Q('deck@po', [-9.2, .005, -2.4], [.6, .005, -2.4], [.6, .005, -3.8], [-9.2, .005, -3.8], [0, 1, 0], 1.2);
+    for (const [w, d, x, z] of [[.05, 6.26, -.62, .73], [.05, 7.66, .62, .03], [8.6, .05, -4.9, -2.38], [.05, 1.4, -9.22, -3.1]]) k.box(yel, w, .012, d, x, .006, z);
+    // the service rail itself: yellow handrails on standoffs, along the walkway and along the lab face
+    const rail = (a, b, step = 1.2) => {
+      k.bar(yel, [a[0], .95, a[1]], [b[0], .95, b[1]], .06);
+      const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+      for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n; k.box(yel, .05, .95, .05, x, .475, z); k.box(dark, .16, .03, .16, x, .015, z); }
+    };
+    rail([.95, 3.6], [.95, -3.5]); rail([-.85, -2.15], [-9.0, -2.15]);
+    J.addCol(.88, -3.6, 1.02, 3.65, -1, 1.0); J.addCol(-9.05, -2.22, -.8, -2.08, -1, 1.0);
+    // gear where it would really be: a tool caddy clipped to the rail, foot restraints at the two work spots, a stowed cargo bag, avionics boxes on the deck edge, a floodlight on a stanchion
+    k.box(C(0x3a4250), .45, .36, .24, -3.4, .7, -2.0); k.box(yel, .06, .2, .06, -3.4, .92, -2.13); for (const [dx, dz] of [[-.12, 0], [.05, .03], [.14, -.04]]) k.box(grey, .04, .26, .04, -3.4 + dx, .98, -2.0 + dz);
+    for (const x of [-7.5, -5.0]) { k.box(grey, .55, .04, .42, x, .02, -3.15); for (const s of [-1, 1]) k.box(dark, .18, .09, .05, x + s * .13, .09, -3.02); }
+    k.box(bag, .95, .5, .62, 2.7, .25, -2.7); for (const dx of [-.25, .25]) k.box(dark, .05, .52, .64, 2.7 + dx, .25, -2.7);
+    for (const [x, z, w, d] of [[-10.3, 2.6, 1.0, .7], [-10.4, 6.4, .8, 1.1], [2.95, 7.4, .9, .7], [2.95, .8, .7, 1.2]]) { k.box(C(0x7a7e84), w, .34, d, x, .17, z); k.box(dark, w * .7, .04, d * .6, x, .36, z); k.box(dark, w + .1, .04, d + .1, x, .02, z); }
+    k.box(grey, .09, 2.3, .09, -10.6, 1.15, -1.2); k.box(dark, .36, .26, .28, -10.6, 2.3, -1.06); k.box(lamp(0xfff4d8), .3, .2, .02, -10.6, 2.3, -.91);
+    L.light(-9.6, 2.2, -1.6, 0xfff0d8, 1.0, 9, { always: true });
+
+    /* ---------- Lab A: the module with the window, and the room behind it ---------- */
+    const LZ = -4, X0 = -12.5, X1 = -3.8, ZB = -9.5, TOP = 3.0;
+    Q('skin', [X0, 0, LZ], [-8.6, 0, LZ], [-8.6, TOP, LZ], [X0, TOP, LZ], [0, 0, 1]);
+    Q('skin', [-6.4, 0, LZ], [X1, 0, LZ], [X1, TOP, LZ], [-6.4, TOP, LZ], [0, 0, 1]);
+    gb.quad('skin', [-8.6, 0, LZ], [-6.4, 0, LZ], [-6.4, .95, LZ], [-8.6, .95, LZ], [0, 0, 1]); gb.quad('skin', [-8.6, 2.25, LZ], [-6.4, 2.25, LZ], [-6.4, TOP, LZ], [-8.6, TOP, LZ], [0, 0, 1]);
+    Q('skin', [X0, -3.4, LZ], [-11.2, -3.4, LZ], [-11.2, 0, LZ], [X0, 0, LZ], [0, 0, 1]);
+    Q('skin', [X0, TOP, LZ], [X1, TOP, LZ], [X1, TOP + .45, LZ - .45], [X0, TOP + .45, LZ - .45], [0, .7, .7]);
+    Q('skin', [X0, TOP + .45, LZ - .45], [X1, TOP + .45, LZ - .45], [X1, TOP + .45, ZB], [X0, TOP + .45, ZB], [0, 1, 0]);
+    Q('skin', [X1, -3.4, LZ], [X1, -3.4, ZB], [X1, TOP, ZB], [X1, TOP, LZ], [1, 0, 0]); gb.quad('skin', [X1, TOP, LZ], [X1, TOP, ZB], [X1, TOP + .45, ZB], [X1, TOP + .45, LZ - .45], [1, 0, 0]);
+    Q('skin', [X0, -3.4, ZB], [X0, -3.4, LZ], [X0, TOP, LZ], [X0, TOP, ZB], [-1, 0, 0]); gb.quad('skin', [X0, TOP, ZB], [X0, TOP, LZ], [X0, TOP + .45, LZ - .45], [X0, TOP + .45, ZB], [-1, 0, 0]);
+    Q('skin', [X1, -3.4, ZB], [X0, -3.4, ZB], [X0, TOP + .45, ZB], [X1, TOP + .45, ZB], [0, 0, -1]);
+    // the room: a real floor (Darren stands on it), lab panels, a lit ceiling
+    Q('labfloor', [-10.4, 0, -4.25], [-4.6, 0, -4.25], [-4.6, 0, -8.8], [-10.4, 0, -8.8], [0, 1, 0]);
+    Q('panel', [-10.4, 2.9, -8.8], [-4.6, 2.9, -8.8], [-4.6, 2.9, -4.25], [-10.4, 2.9, -4.25], [0, -1, 0]);
+    Q('labwall', [-10.4, 0, -8.8], [-4.6, 0, -8.8], [-4.6, 2.9, -8.8], [-10.4, 2.9, -8.8], [0, 0, 1]);
+    Q('labwall', [-10.4, 0, -4.25], [-10.4, 0, -8.8], [-10.4, 2.9, -8.8], [-10.4, 2.9, -4.25], [1, 0, 0]);
+    Q('labwall', [-4.6, 0, -8.8], [-4.6, 0, -4.25], [-4.6, 2.9, -4.25], [-4.6, 2.9, -8.8], [-1, 0, 0]);
+    // window: a deep frame, the shutter rolled up in its housing, the pane
+    { const fr = C(0x585c62, { spec: 0x666666, shin: 25 }); k.box(fr, 2.5, .15, .4, -7.5, 2.325, -4.1); k.box(fr, 2.5, .15, .4, -7.5, .875, -4.1); k.box(fr, .15, 1.3, .4, -8.675, 1.6, -4.1); k.box(fr, .15, 1.3, .4, -6.325, 1.6, -4.1); }
+    k.box(grey, 2.7, .26, .22, -7.5, 2.55, -3.9); k.box(dark, 2.5, .04, .05, -7.5, 2.42, -3.8);
     J.box(2.2, 1.3, .04, J.M('glass2', { basic: true, color: 0x203040, op: .3, dw: false }), -7.5, 1.6, -4.1, L.root);
-    J.wbox(3.6, 3, .1, 'white', -7.5, 1.5, -6.6, L.root); J.wbox(.1, 3, 2.5, 'white', -9.3, 1.5, -5.3, L.root); J.wbox(.1, 3, 2.5, 'white', -5.7, 1.5, -5.3, L.root);
-    L.light(-7.5, 2.4, -5.2, 0xffffff, 1.2, 6, { always: true });
-    L.darren = RT.npc(L, 'darren', -7.5, -4.6, 0, { helmet: true, visorUp: true });
-    L.card = new THREE.Group(); L.root.add(L.card); L.card.position.set(-7.1, 1.5, -4.35); L.card.visible = false;
-    J.box(.5, .5, .02, J.col(0xf0eee6), 0, 0, 0, L.card); const circ = new THREE.Mesh(new THREE.CircleGeometry(.14, 12), J.M('circ', { basic: true, color: 0x0a0a0a, po: true })); circ.position.z = .012; L.card.add(circ);
-    L.cardPencil = J.box(.03, .4, .02, J.col(0xd4a41e), 0, 0, .03, L.card); L.cardPencil.rotation.z = .8; L.cardPencil.visible = false;
-    // the drifted camera on the outside of the lab
+    // inside: bench and cabinets on the back wall, screens, microscope, glovebox, sample shelves, stowage bags, the photo printer by the window, the light panels
+    k.box(wht, 4.2, .08, .72, -7.7, .92, -8.42); k.box(C(0x9aa2aa), 4.2, .86, .62, -7.7, .44, -8.48); for (const x of [-9.1, -7.7, -6.3]) k.box(dark, .04, .7, .01, x, .46, -8.165);
+    RT.label(L, ['ICE CORE 07', 'T  -41.2 C', 'O2  20.8 %', 'CAM-06  REC'], -8.7, 1.75, -8.78, 0, 1.0, .6, { bg: '#06141c', fg: '#6fe0ff', size: 15 });
+    RT.label(L, ['ORBIT 0412', 'JUPITER  LOS', 'PKT  08 s', 'LINK  OK'], -6.9, 1.75, -8.78, 0, 1.0, .6, { bg: '#06141c', fg: '#9cff9a', size: 15 });
+    for (const x of [-8.7, -6.9]) k.box(dark, 1.08, .68, .04, x, 1.75, -8.8);
+    RT.label(L, ['LAB A'], -7.8, 2.6, -8.78, 0, .7, .16, { tw: 96, th: 22, bg: '#2d4f9e', fg: '#fff', size: 14 });
+    k.box(dark, .26, .32, .3, -9.7, 1.12, -8.4); k.cyl(dark, .05, .05, .32, 8, -9.7, 1.36, -8.28, .5, 0, 0); k.box(grey, .3, .04, .3, -9.7, .98, -8.36);
+    k.box(C(0xc8ccd0), 1.1, .7, .6, -5.4, 1.31, -8.45); k.box(C(0x1a2630), .9, .42, .02, -5.4, 1.36, -8.14); for (const dx of [-.22, .22]) k.cyl(dark, .09, .09, .04, 10, -5.4 + dx, 1.3, -8.13, Math.PI / 2, 0, 0);
+    k.box(dark, .2, .13, .11, -7.1, 1.02, -8.3); k.cyl(dark, .045, .045, .1, 8, -7.1, 1.02, -8.22, Math.PI / 2, 0, 0);
+    for (const y of [1.3, 1.85]) { k.box(C(0x9aa2aa), .36, .04, 1.7, -4.8, y, -6.6); for (let i = 0; i < 5; i++) k.cyl(i % 2 ? C(0xd0602a) : wht, .07, .07, .26, 8, -4.82, y + .15, -7.3 + i * .34); }
+    for (const [y, z] of [[1.5, -5.4], [1.45, -6.2], [2.1, -5.8]]) { k.box(bag, .3, .5, .66, -10.22, y, z); k.box(dark, .32, .05, .68, -10.22, y + .1, z); }
+    k.box(dark, .42, .82, .34, -5.25, .41, -4.75); k.box(C(0xd0d0cc), .46, .2, .36, -5.25, .92, -4.75); k.box(wht, .2, .01, .14, -5.25, 1.03, -4.62);
+    for (const x of [-8.7, -6.4]) k.box(lamp(0xf2f6ff), 1.2, .03, .42, x, 2.88, -6.5);
+    L.light(-7.5, 2.5, -6.3, 0xf0f6ff, 1.3, 7, { always: true });
+    // Darren stands on the lab floor, a pace back from the glass; the card is in his right hand when he holds it up
+    L.darren = RT.npc(L, 'darren', -7.5, -4.95, 0, { helmet: true, visorUp: true });
+    L.card = new THREE.Group(); L.darren.m.elR.add(L.card); L.card.position.set(0, -.42, .02); L.card.rotation.x = 1.8; L.card.visible = false;
+    J.box(.4, .4, .02, J.col(0xf0eee6), 0, 0, 0, L.card); const circ = new THREE.Mesh(new THREE.CircleGeometry(.11, 12), J.M('circ', { basic: true, color: 0x0a0a0a, po: true })); circ.position.z = .012; L.card.add(circ);
+    L.cardPencil = J.box(.03, .34, .02, J.col(0xd4a41e), 0, 0, .03, L.card); L.cardPencil.rotation.z = .8; L.cardPencil.visible = false;
+    L.darren.pose = (m) => { if (L.card.visible) { m.shR.rotation.x = -1.45; m.elR.rotation.x = -.35; } };
+    // the lab face: handrails, the name stencil, the drifted camera on its pan-tilt mount with a floodlight over it
+    k.bar(yel, [-12.2, 2.85, -3.86], [-4.1, 2.85, -3.86], .05); for (let x = -12.2; x <= -4.05; x += 1.35) k.box(dark, .05, .05, .16, x, 2.85, -3.93);
+    for (const x of [-9.25, -5.75]) { k.bar(yel, [x, .5, -3.86], [x, 2.2, -3.86], .05); for (const y of [.5, 2.2]) k.box(dark, .05, .05, .16, x, y, -3.93); }
+    RT.label(L, ['LAB A  ·  ODYSSEY 9'], -10.9, 2.15, -3.985, 0, 2.3, .26, { tw: 256, th: 30, bg: '#d6d4cc', fg: '#2a2c30', size: 18 });
+    k.box(C(0x9e2b25), .5, .3, .01, -11.6, 1.6, -3.985); k.box(wht, .5, .1, .012, -11.6, 1.6, -3.984);
     L.camMount = [-5, 1.6, -3.7];
-    J.box(.3, .22, .4, J.col(0x2a2c30), ...L.camMount, L.root);
-    { const [cx, cy, cz] = L.camMount; J.box(.06, .06, .5, J.col(0x55595c), cx, cy - .05, cz - .42, L.root); J.box(.3, .3, .04, J.col(0x3a3e42), cx, cy - .05, cz - .68, L.root); const ln = J.cyl(.07, .09, .14, 10, J.col(0x111111), cx, cy, cz + .26, L.root); ln.rotation.x = Math.PI / 2; J.box(.04, .04, .02, J.M('camRec', { basic: true, color: 0xff3020 }), cx + .1, cy + .08, cz + .2, L.root); }
-    // the other three pass behind him in grey undershirts
-    L.passers = ['forrest', 'joe', 'mateo', 'parappa'].map((id, i) => RT.npc(L, id, -1.2 + i * .4, 9.5, Math.PI / 2, { dress: 'shirt' }));
+    { const [cx, cy, cz] = L.camMount;
+      k.box(grey, .34, .34, .04, cx, cy - .05, -3.98); k.box(C(0x55595c), .08, .08, .2, cx, cy - .05, -3.86); k.box(dark, .4, .06, .06, cx, cy - .14, -3.74); for (const s of [-1, 1]) k.box(dark, .05, .24, .06, cx + s * .19, cy - .03, -3.74);
+      k.box(C(0x2a2c30), .3, .22, .4, cx, cy, cz); const ln = J.cyl(.07, .09, .14, 10, J.col(0x111111), cx, cy, cz + .26, L.root); ln.rotation.x = Math.PI / 2; J.box(.04, .04, .02, J.M('camRec', { basic: true, color: 0xff3020 }), cx + .1, cy + .08, cz + .2, L.root);
+      k.box(dark, .34, .2, .2, cx, 2.5, -3.88); k.box(lamp(0xfff6e0), .28, .14, .02, cx, 2.48, -3.775); L.light(cx, 2.3, -2.9, 0xfff0d8, .9, 6, { always: true }); }
+    // on the roof: a radiator wing, a grapple fixture, an antenna with a red nav light
+    J.wbox(3.2, 3.2, .06, 'radiator', -10.6, 5.1, -6.6, L.root, 1.6); k.box(dark, .3, .5, .3, -10.6, 3.7, -6.6); k.box(grey, 3.3, .1, .1, -10.6, 3.5, -6.6); k.box(wht, .06, 3.3, .1, -12.25, 5.1, -6.6); k.box(wht, .06, 3.3, .1, -8.95, 5.1, -6.6);
+    k.cyl(grey, .26, .32, .2, 10, -6.2, 3.55, -7.2); k.cyl(metal, .06, .06, .35, 6, -6.2, 3.8, -7.2);
+    k.cyl(metal, .03, .03, 1.7, 6, -4.4, 4.3, -9.0); const navR = J.sph(.09, 6, 4, lamp(0xff2a20), -4.4, 5.2, -9.0, L.root);
+
+    /* ---------- the station around it: habitat behind the crewlock, the core under the deck, trusses, arrays, radiators ---------- */
+    const skinT = J.M('skinTube', { tex: 'skin', flat: false });
+    const tube = (r, len, x, y, z, axis = 'x', open = true) => {
+      const g = new THREE.CylinderGeometry(r, r, len, 22, 1, open), uv = g.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.PI * r, uv.getY(i) * len / 2);
+      const m = new THREE.Mesh(g, skinT); m.position.set(x, y, z); if (axis === 'x') m.rotation.z = Math.PI / 2; else if (axis === 'z') m.rotation.x = Math.PI / 2; L.root.add(m); return m;
+    };
+    tube(3.3, 36, -4, 1.4, 14.2);                                       // habitat
+    for (let x = -21; x <= 13; x += 4.25) k.cyl(grey, 3.38, 3.38, .28, 22, x, 1.4, 14.2, 0, 0, Math.PI / 2);
+    for (let x = -20; x <= 12; x += 2.6) if (Math.abs(x) > 2.8) { k.box(dark, .62, .5, .1, x, 2.5, 11.08, -.33, 0, 0); k.box(lamp(0xffd8a0), .5, .38, .02, x, 2.5, 11.02, -.33, 0, 0); }
+    for (const s of [-1, 1]) { k.cyl(wht, 3.3, 2.2, 1.4, 22, -4 + s * 18.7, 1.4, 14.2, 0, 0, s * Math.PI / 2); }
+    J.sph(3.0, 16, 12, skinT, 17.2, 1.4, 14.2, L.root); J.sph(3.0, 16, 12, skinT, -25.2, 1.4, 14.2, L.root);
+    k.cyl(grey, 1.3, 1.3, 1.2, 14, 17.2, 1.4, 10.9, Math.PI / 2, 0, 0); k.cyl(dark, 1.0, 1.0, .1, 14, 17.2, 1.4, 10.28, Math.PI / 2, 0, 0);
+    tube(4.0, 40, -4, -7.4, 3, 'x');                                     // the core module the deck sits on
+    for (let x = -22; x <= 14; x += 4.5) k.cyl(grey, 4.08, 4.08, .3, 22, x, -7.4, 3, 0, 0, Math.PI / 2);
+    // main truss both ways, with solar wings and a radiator bank
+    RT.truss(k, metal, 'x', 20, 74, 1.4, 14.2, 2.6); RT.truss(k, metal, 'x', -28, -80, 1.4, 14.2, 2.6);
+    const solarT = new THREE.CanvasTexture(J.tex('solar').image); solarT.wrapS = solarT.wrapT = THREE.RepeatWrapping; solarT.magFilter = THREE.LinearFilter; solarT.minFilter = THREE.LinearMipmapLinearFilter; solarT.anisotropy = 4;
+    const solarM = J.M('solarArr', { tex: solarT, color: 0x8a98c8, flat: false, spec: 0x334466, shin: 30, emissive: 0x0c1430 });
+    const wing = (X) => {
+      const g = new THREE.Group(); g.position.set(X, 1.4, 14.2); g.rotation.z = .4; L.root.add(g);
+      k.box(dark, 1.2, 1.2, 1.2, X, 1.4, 14.2);
+      for (const s of [-1, 1]) { const zc = s * 14.6; J.box(.12, .12, 26, dark, 0, 0, zc, g); const sg = new J.GB(); for (const dx of [-2.55, 2.55]) sg.box(solarM, dx - 2.3, -.025, zc - 12.5, dx + 2.3, .025, zc + 12.5, 1.5); sg.build(g); J.box(5.4, .1, .2, dark, 0, 0, s * 27.2, g); }
+    };
+    for (const X of [36, 58, -44, -66]) wing(X);
+    for (let i = 0; i < 3; i++) { J.wbox(3.4, 9, .06, 'radiator', 24.4 + i * 3.8, -4.4, 14.2, L.root, 1.7); k.box(dark, .2, .6, .2, 24.4 + i * 3.8, .2, 14.2); }
+    k.cyl(metal, .22, .22, 9, 8, 17.2, 8.9, 14.2); const dish = new THREE.Mesh(new THREE.SphereGeometry(2.2, 14, 5, 0, Math.PI * 2, 0, .85), C(0xe8e6e0, { side: THREE.DoubleSide })); dish.position.set(17.2, 13.6, 14.2); dish.rotation.x = Math.PI * .8; L.root.add(dish);
+    const navG = J.sph(.12, 6, 4, lamp(0x30ff60), 2.0, 3.3, 10.8, L.root), strobe = J.sph(.16, 6, 4, lamp(0xffffff), 17.2, 13.5, 14.2, L.root);
+    { let t = 0; L.every((dt) => { t += dt; navR.visible = t % 2 < 1; navG.visible = (t + 1) % 2 < 1; strobe.visible = t % 1.6 < .08; }); }
+    gb.build(L.root); k.build(L.root);
+    L.bounds = [-9.2, -3.6, .7, 7.6];
+    // the other three pass behind him in grey undershirts, through the corridor beyond the open inner hatch
+    L.passers = ['forrest', 'joe', 'mateo', 'parappa'].map((id) => RT.npc(L, id, -1.75, 9.5, Math.PI / 2, { dress: 'shirt' }));
     L.noJump = true;
   },
   stages: [
     async (L) => {
       RT.setPos(0, 6.6, 0);
       const dI = RT.npc(L, 'darren', .9, 6.2, Math.PI * 1.2, { helmet: true, visorUp: true }); L.dIn = dI;
-      L.passers.forEach((n, i) => n.path([[1.6, 9.5 - i * .2], [1.6, 9.5]], .9));
+      (async () => { for (const n of L.passers) { n.path([[1.75, 9.5]], .9).then(() => n.hide()); await L.wait(1.4); } })();
       await say(L, 'darren', 'The outside camera on the lab has drifted. You frame it, I\'ll watch from behind the glass.', 'Laboratuvarın dış kamerası kaymış. Sen dışarıdan hizala, ben camın arkasından bakarım.', 'COMMON', 4);
       L.obj(T('Go out through the hatch', 'Kapaktan dışarı çık'), L.hatchIn);
       let ok = false; ix(L, ...L.hatchIn, 'Open the outer hatch', 'Dış kapağı aç', () => { ok = true; }, { once: true, r: 2 });
@@ -478,7 +589,7 @@ J.SCENES.push({
       await say(L, 'darren', 'Perfect! That\'s going on the record. You\'re a natural out there, Case.', 'Tamamdır! Bu kayda geçiyor. Dışarıda doğmuşsun sanki, Case.', 'COMMON', 6);
       await say(L, 'case', 'Just don\'t make me come out twice.', 'İkinci kez çıkmamı isteme yeter.', 'COMMON', 2.2);
       await say(L, 'darren', 'No promises.', 'Söz vermiyorum.', 'COMMON', 3);
-      L.darren.go(-7.5, -4.3, .8);
+      L.darren.go(-7.5, -4.6, .8);
       J.ui.toast(T('Darren takes a photo of you through the glass.', 'Darren camdan senin bir fotoğrafını çekiyor.'), 5); A.tone(2200, .05, 'square', .06); J.post.uGl.value = .3; setTimeout(() => J.post.uGl.value = 0, 120);
       L.obj(T('Put your visor to the pane', 'Vizörünü cama daya'), [-7.5, 1.6, -4.0]);
       let ok = false; ix(L, -7.5, 1.6, -4.0, 'Visor to the pane', 'Vizörü cama daya', () => { ok = true; }, { once: true, r: 2.6 });
