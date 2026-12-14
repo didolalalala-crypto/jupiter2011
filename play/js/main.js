@@ -13,17 +13,17 @@ const showMenu = (id) => { MENUS.forEach(m => J.show(m, m === id)); };
   const [T1A, T1B] = old[1].parts, [T2A, T2E, T2B] = old[2].parts, T2C = old.station.parts[0], [T3A, T3B] = old[3].parts, [T4A, T4B, T4C] = old[4].parts;
   const H = (d, h) => { d.help = h; return d; };
   const CON = (...a) => J.CONNECTOR ? J.CONNECTOR(...a) : null;
-  H(T1A, 'Fırlatma gecesi. Dolabından kıyafetini al, basın odasına ve brifinge git (John B. Lang yerine Parappa gelecek), kontrol odasındaki terminale kodu gir (kâğıtta: ODYSSEY9), kargoda Joe\'nun başında durduğu B-7 kasasını aç, revirde kontrol ol, sonra rampaya ve kuleye.');
+  H(T1A, 'Fırlatma gecesi. Dolabından kıyafetini al, basın odasına ve brifinge git (John B. Lang yerine Pip gelecek), kontrol odasındaki terminale kodu gir (kâğıtta: ODYSSEY9), kargoda Joe\'nun başında durduğu B-7 kasasını aç, revirde kontrol ol, sonra rampaya ve kuleye.');
   H(T1B, 'Gün 3. Joe\'nun anahtarını ranzasının üstüne as, mürettebatla konuş (sarı elmas sıradakini gösterir), gece ranzana dön. Ses gelince takip et; Keis\'ler çıkınca kabine koş (Shift).');
   H(T2A, 'Güç kesildi. Alet çantasından İngiliz anahtarını al, üç yedek sigortayı bul (mutfak, sera, depo), mühendislikteki kutuya tak. Seni hava kilidine çağıran sese inanma. Sonra köprüye.');
   H(T2E, 'Dış gövdede üç arızayı onar; oksijen çubuğuna dikkat et (koşmak ve zıplamak harcar). Bitince hava kilidine dön.');
   H(T2B, 'Odyssey 9 Europa\'ya geldi. Gözlem güvertesinden bak, köprüdeki kenetlenme konsolunda A/D/W/S ile halkayı ortadaki artıya getir ve tut.');
   H(T2C, 'Sessiz istasyonu dolaş: kamera odası, yemekhane, revir, yatakhane (sarı elmas sıradakini gösterir). Sonra iskeleye dön.');
   H(T4A, 'Cephaneliğe gir ve silahlan (1–3: silahlar, R: şarjör), koridoru temizle, kargoda Mateo\'yu ara, kargodaki dev Keis\'i (Asma Kilit) durdur, sonra doğu kapısından kapsüllere git.');
-  H(T4C, 'Kapsül 2 ısınana kadar Parappa\'yı koru; yerden çıkan büyük anahtarın yüzüne ateş et. Sonra kimin bineceğine karar ver.');
+  H(T4C, 'Kapsül 2 ısınana kadar Pip\'i koru; yerden çıkan büyük anahtarın yüzüne ateş et. Sonra kimin bineceğine karar ver.');
   for (const [d, h] of [[T3A, 'Darren\'ın kaskındaki son kayıt. Kamera monitörlerini kontrol et, güvenlik dolabından işaret tabancasını al, Lab B\'deki buz çekirdeğini incele, sonra kamera odasına koş.'],
     [T3B, 'Joe\'nun kaskındaki son kayıt. Darren\'ı arıyorsun: kamera odasını incele, kayıtları geri sar, izini sür, Lab A\'ya git, sonra istasyon alarmını çalıştır.'],
-    [T4B, 'Parappa\'nın kaskındaki son kayıt. Biri marş motorlarını sökmüş: üç parçayı bul, Forrest için Kapsül 1\'e tak, sonra Kapsül 2\'nin ateşlemesini başlat.']]) { d.lr = true; d.help = h; }
+    [T4B, 'Pip\'in kaskındaki son kayıt. Biri marş motorlarını sökmüş: üç parçayı bul, Forrest için Kapsül 1\'e tak, sonra Kapsül 2\'nin ateşlemesini başlat.']]) { d.lr = true; d.help = h; }
   if (!T4C.stages.includes(J.RELIC_PARAPPA)) T4C.stages.push(J.RELIC_PARAPPA);
   if (!T3B.stages.includes(J.JOE_REVEAL)) T3B.stages.push(J.JOE_REVEAL);
   if (J.FB_MATEO) J.FB_MATEO.help = J.FB_MATEO.help;
@@ -67,7 +67,7 @@ const showMenu = (id) => { MENUS.forEach(m => J.show(m, m === id)); };
   B(S(8), '07:21. Darren laboratuvarda, biz kamera odasından izliyoruz.');
   B(T4A, '07:29:58. Cephaneliğin önündeyim.');
   B(T4C, '07:31. Kapsül hangarına ulaştım.');
-  B(S(11), '07:31:40. Kapsül 2\'deyim. Parappa kapının öbür tarafında.');
+  B(S(11), '07:31:40. Kapsül 2\'deyim. Pip kapının öbür tarafında.');
   B(J.P_HOUSTON, ['Houston, 29 August, 08:04 UTC. Everything from Jupiter reaches us thirty-five minutes late.', 'Houston, 29 Ağustos, 08:04 UTC. Jüpiter\'den gelen her şey bize otuz beş dakika geç ulaşıyor.']);
   B(J.P_DRIFT, ['Pod 2. The station is getting smaller in the window.', 'Kapsül 2. İstasyon pencerede küçülüyor.']);
   B(J.P_PACIFIC, ['The Pacific, April 2016. A salvage ship, four thousand metres of water.', 'Pasifik, Nisan 2016. Bir kurtarma gemisi, dört bin metre su.']);
@@ -263,7 +263,7 @@ const HELP_OLD = {
   1: 'Kaset 1 (Mateo): fırlatma hazırlığı ve yolculuğun ilk günleri. Görev yazısını izle; sarı elmas gideceğin yeri gösterir. Daire içindeki E olan her şeyle etkileşebilirsin.',
   2: 'Kaset 2 (Joe): güç kesintisi, dış gövde yürüyüşü, kenetlenme ve istasyon. Oksijen çubuğuna dikkat et; koşmak ve zıplamak oksijen harcar. Kenetlenmede A/D/W/S ile halkayı ortaya getir.',
   3: 'Kaset 3 (Darren, Joe): kamera odası. Kamera görüntülerinde A/D ile kamera değiştir, E ile seç. Keis\'ler sesi duyar: koşma, dolaplara (E) saklan.',
-  4: 'Kaset 4 (Case, Parappa): cephanelik ve kaçış kapsülleri. Silahlar 1–3 tuşlarında, R şarjör. Büyük Kies ışıktan kaçar: F ile feneri tut ya da işaret fişeği at.'
+  4: 'Kaset 4 (Case, Pip): cephanelik ve kaçış kapsülleri. Silahlar 1–3 tuşlarında, R şarjör. Büyük Kies ışıktan kaçar: F ile feneri tut ya da işaret fişeği at.'
 };
 const HELP_RT = {
   0: 'Fırlatma gecesi hangardasın. Dolabında kıyafetini giy ve doğu duvarındaki uçuş listesine bak (sarı elmas yolu gösterir). Altıncı isim, ordudan John B. Lang, hâlâ gelmedi. Sonra mürettebatla mekiğe yürü.',
@@ -438,7 +438,7 @@ const CREDITS = () => [
   ['JÜPİTER 2011', 'h'], ['KARA KUTU', 's'], ['Fauw© için', ''], ['', ''],
   ...(RT.f('route') === 'J' ? [[T('ENDING · JUPITER', 'SON · JÜPİTER'), 's'], [(() => { const e = RT.f('ending2'); return e && J.ENDINGS[e] ? T(...J.ENDINGS[e]) : '-'; })(), '']]
     : [[T('ENDING · EUROPA', 'SON · EUROPA'), 's'], [(() => { const e = RT.f('ending') || (J.endingOf && J.endingOf()) || 'ALONE', gold = Object.keys(J.save.gold || {}).length >= (J.GOLD_TOTAL || 8); return T(...J.ENDINGS[gold && e !== 'NOBODY' ? 'GOLD' : e]); })(), '']]), [T('Endings found: ', 'Bulunan sonlar: ') + Object.keys(J.save.endings || {}).length + '/' + Object.keys(J.ENDINGS).length, 'd'], ['', ''],
-  ['ODYSSEY 9', 's'], ['Case O. · Forrest Waldron · Darren Watkins Jr.', ''], ['Joe Bartolozzi · Mateo O. Algo · Parappa', ''], ['ve gelemeyen John B. Lang', 'd'], ['Nick Stewart · uçuş direktörü', ''], ['', ''],
+  ['ODYSSEY 9', 's'], ['Case O. · Forrest Waldron · Darren Watkins Jr.', ''], ['Joe Bartolozzi · Mateo O. Algo · Pip', ''], ['ve gelemeyen John B. Lang', 'd'], ['Nick Stewart · uçuş direktörü', ''], ['', ''],
   ['KIES SESİ', 's'], ['oyuncunun kendi kaydı', ''], ['', ''],
   ['ESİNLENME', 's'], ['2011 Jüpiter Olayı internet hikâyesi', ''], ['Kurgudur. Gerçek bir görev değildir.', ''], ['', ''],
   [(() => { const c = J.bond ? J.bond.close() : []; return c.length ? T('The ones you really knew: ', 'Gerçekten tanıdıkların: ') + c.map(id => J.CREW[id].short).join(', ') : T('You never really got to know them.', 'Onları hiç gerçekten tanıyamadın.'); })(), 'd'],

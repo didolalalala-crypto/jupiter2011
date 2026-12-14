@@ -677,7 +677,7 @@ J.SCENES.push({
       J.ui.toast(T('Through the window: the mast blister. Mateo\'s suit, three studs on the left sleeve, holds the pod guide. Mateo\'s helmet is at your feet.', 'Pencereden: direk kabarcığı. Mateo\'nun kıyafeti, sol kolunda üç çıtçıt, kapsül kılavuzunu tutuyor. Oysa Mateo\'nun kaskı ayağının dibinde.'), 5);
       await say(L, '', 'Are you past my hand? I can\'t see the end of the rail.', 'Elimi geçtin mi? Rayın sonunu göremiyorum.', 'SUIT', 4);
       await say(L, 'case', 'Yeah. I\'m past you.', 'Evet. Seni geçtim.', 'SUIT', 2.2);
-      await say(L, 'case', 'I heard Joe\'s helmet, Parappa. He pulled the Odyssey\'s starters. He kept this pod for himself.', 'Joe\'nun kaskını dinledim, Parappa. Odyssey\'nin marşlarını o sökmüş. Bu kapsülü de kendine ayırmış.', 'SUIT', 3.2);
+      await say(L, 'case', 'I heard Joe\'s helmet, Pip. He pulled the Odyssey\'s starters. He kept this pod for himself.', 'Joe\'nun kaskını dinledim, Pip. Odyssey\'nin marşlarını o sökmüş. Bu kapsülü de kendine ayırmış.', 'SUIT', 3.2);
       await say(L, 'parappa', 'I know. It doesn\'t matter now. The starter\'s primed from out here. The moment you send, I fire it. You get home, Case.', 'Biliyorum. Artık önemi yok. Marş buradan hazır. Gönderdiğin an ateşlerim. Sen eve dön, Case.', 'SUIT', 5);
       let mem = false, prev = null, commit = null;
       const memory = async () => {
@@ -714,14 +714,14 @@ J.SCENES.push({
       await L.wait(1.5);
     },
     async (L) => {
-      // Parappa fires the engine starter; the pod catches; he stays on the hangar side of the hatch
+      // Pip fires the engine starter; the pod catches; he stays on the hangar side of the hatch
       await say(L, 'parappa', 'Firing!', 'Ateşliyorum!', 'SUIT', 1.4);
       A.boom(.6); P.shake = .6;
-      // the flash of the starter: when it clears, the figure at the mast is gone (it was never Parappa; he is inside, at the starter)
+      // the flash of the starter: when it clears, the figure at the mast is gone (it was never Pip; he is inside, at the starter)
       J.post.uGl.value = .7; await L.wait(.15); J.post.uGl.value = 0; L.fig.root.visible = false;
       await L.wait(1.05);
       await say(L, 'parappa', 'It\'s catching... it\'s catching! Go, Case.', 'Tutuyor... tutuyor! Git, Case.', 'SUIT', 3);
-      J.ui.toast(T('Through the hatch window Parappa stays behind, his hand still on the starter.', 'Kapak penceresinden Parappa geride kalıyor, eli hâlâ marşın üstünde.'), 4.5);
+      J.ui.toast(T('Through the hatch window Pip stays behind, his hand still on the starter.', 'Kapak penceresinden Pip geride kalıyor, eli hâlâ marşın üstünde.'), 4.5);
       // separation: the spine windows pass, the bent stool in the last one, an empty glove in the light
       A.thud(.6); P.shake = .4; RT.roll();
       const pass = new THREE.Group(); L.root.add(pass);
@@ -739,7 +739,7 @@ J.SCENES.push({
       L.every((dt) => { if (away.visible) { away.position.z -= dt * 7; away.position.y -= dt * .6; } });
       await J.ui.card('29.08.2011 · 07:32', T('Pod 2', 'Kapsül 2'), 'Case O.', '', 2.5);
       await say(L, 'case', 'This is Case. Odyssey 9 crew. I\'m in the pod. Moving away from Europa.', 'Burası Case. Odyssey 9 mürettebatından. Kapsüldeyim. Europa\'dan uzaklaşıyorum.', 'SUIT', 4);
-      await say(L, 'case', 'Mateo, Darren, Joe, Forrest, Parappa... nobody answers.', 'Mateo, Darren, Joe, Forrest, Parappa... kimseden ses yok.', 'SUIT', 3.5);
+      await say(L, 'case', 'Mateo, Darren, Joe, Forrest, Pip... nobody answers.', 'Mateo, Darren, Joe, Forrest, Pip... kimseden ses yok.', 'SUIT', 3.5);
       await say(L, 'case', 'Nothing on the glass. No rattling. Just quiet.', 'Camda bir şey yok. Şıngırtı da yok. Sadece sessizlik.', 'SUIT', 3.5);
       await J.ui.fade(1, 1.4);
     }
@@ -820,8 +820,8 @@ J.SCENES.push({
       if (B.heard('mateo')) ep.push(['nick', 'Mateo\'s mother asked for his tape. Just the end. The eight seconds.', 'Mateo\'nun annesi kasetini istedi. Sadece sonunu. O sekiz saniyeyi.'], ['case', B.is('mateo_tell') ? 'Tell her there were no bakeries.' : 'Give her all of it.', B.is('mateo_tell') ? 'Ona orada fırın olmadığını söyleyin.' : 'Hepsini verin.']);
       if (B.is('darren_shot')) ep.push(['nick', 'There\'s a photo on Darren\'s card we never released. You and him, on the bridge, three in the morning.', 'Darren\'ın kartında hiç yayınlamadığımız bir fotoğraf var. Sen ve o, köprüde, sabahın üçünde.'], ['case', 'Release it. He\'s in it.', 'Yayınlayın. O da içinde.']);
       else if (B.heard('darren')) ep.push(['nick', 'Darren\'s mother asked if we have any footage with him in it.', 'Darren\'ın annesi içinde onun olduğu bir görüntü var mı diye sordu.'], ['case', 'He was always holding the camera.', 'Kamera hep ondaydı.']);
-      if (B.is('parappa_vow')) ep.push(['nick', 'Parappa\'s last pod log says "checked twice". Nothing else.', 'Parappa\'nın son kapsül kaydında "iki kez kontrol edildi" yazıyor. Başka bir şey yok.'], ['case', 'That was enough for him.', 'Ona yeterdi.']);
-      else if (B.heard('parappa')) ep.push(['nick', 'Parappa\'s phone records. The night before launch, a call from Lang\'s number. Forty seconds.', 'Parappa\'nın telefon kayıtları. Fırlatmadan önceki gece, Lang\'in numarasından bir arama. Kırk saniye.'], ['case', '...', '...']);
+      if (B.is('parappa_vow')) ep.push(['nick', 'Pip\'s last pod log says "checked twice". Nothing else.', 'Pip\'in son kapsül kaydında "iki kez kontrol edildi" yazıyor. Başka bir şey yok.'], ['case', 'That was enough for him.', 'Ona yeterdi.']);
+      else if (B.heard('parappa')) ep.push(['nick', 'Pip\'s phone records. The night before launch, a call from Lang\'s number. Forty seconds.', 'Pip\'in telefon kayıtları. Fırlatmadan önceki gece, Lang\'in numarasından bir arama. Kırk saniye.'], ['case', '...', '...']);
       if (!ep.length && !B.heard('joe')) ep.push(['nick', 'Five years, and you\'ve never told me one thing about them that wasn\'t in the log.', 'Beş yıl oldu, bana onlar hakkında kayıtta olmayan tek bir şey anlatmadın.'], ['case', 'Nothing to tell.', 'Anlatacak bir şey yok.']);
       for (const [w, en, tr] of ep) await say(L, w, en, tr, 'ROOM', 4);
     },

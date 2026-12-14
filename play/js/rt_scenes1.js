@@ -93,7 +93,7 @@ J.SCENES.push({
       let tapeHeard = false, playingT = false;
       L.interact(-1.6, 1.52, 3.3, () => T('Play back the recorder (the seven answers)', 'Kayıt cihazını geri dinle (yedi cevap)'), async () => {
         if (playingT) return; playingT = true; RT.playback(true); A.clip(.3);
-        const six = [['FORREST', 'Left front.', 'Sol ön.'], ['JOE', 'Behind your elbow.', 'Dirseğinin arkasında.'], ['DARREN', 'Best seat in the house.', 'Evin en iyi koltuğu.'], ['MATEO', 'Can\'t feel my left foot.', 'Sol ayağımı hissetmiyorum.'], ['PARAPPA', 'Right rear. Last-minute addition.', 'Arka sağ. Son dakika eklemesi.'], ['CASE', 'Here.', 'Burada.'], ['DARREN?', 'Best seat in the house. (identical, same tiny cough)', 'Evin en iyi koltuğu. (birebir aynı, aynı küçük öksürük)']];
+        const six = [['FORREST', 'Left front.', 'Sol ön.'], ['JOE', 'Behind your elbow.', 'Dirseğinin arkasında.'], ['DARREN', 'Best seat in the house.', 'Evin en iyi koltuğu.'], ['MATEO', 'Can\'t feel my left foot.', 'Sol ayağımı hissetmiyorum.'], ['PIP', 'Right rear. Last-minute addition.', 'Arka sağ. Son dakika eklemesi.'], ['CASE', 'Here.', 'Burada.'], ['DARREN?', 'Best seat in the house. (identical, same tiny cough)', 'Evin en iyi koltuğu. (birebir aynı, aynı küçük öksürük)']];
         for (const [w, en, tr] of six) { J.ui.say(w, T(en, tr), 1.6, 'TAPE'); await L.wait(1.7); }
         RT.playback(false); playingT = false; tapeHeard = true;
         J.ui.toast(T('Darren answered twice. One of them came over a circuit, not from his seat.', 'Darren iki kez cevap verdi. Biri koltuğundan değil, bir hattan geldi.'), 5);

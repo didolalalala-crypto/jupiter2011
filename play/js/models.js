@@ -15,7 +15,7 @@ J.CREW = {
     bio: 'Pilot. Odyssey 9 Jüpiter\'e 72 saatte vardığında dümendeydi. Kara kutuda havalandırmadan gelen bir şeyi soruyor: "O bir Gubby miydi?"' },
   case: { name: 'Case O.', short: 'Case', role: 'Komutan ve silah sorumlusu', skin: 0xe0b08e, hair: 0x5a3b22, hs: 'short', b: 1.38, h: 1.02, headset: true, cos: 'orange',
     bio: 'Komutan ve cephaneliğin anahtarını taşıyan kişi. Kara kutuda "Silah bende!" diye bağırıyor, sonra şarjör değiştiriyor. Çoğu anlatımda tek kurtulan o.' },
-  parappa: { name: 'Parappa', short: 'Parappa', role: 'Makine mühendisi', skin: 0xc49870, hair: 0x18120e, hs: 'beanie', b: 1, h: .98, cos: 'blue',
+  parappa: { name: 'Pip Navarro', short: 'Pip', role: 'Makine mühendisi', skin: 0xc49870, hair: 0x18120e, hs: 'beanie', b: 1, h: .98, cos: 'blue',
     bio: 'Gelmeyen John B. Lang\'in yerine son dakikada alınan makine mühendisi. Kaçış kapsülleri ve marş motorları ondan sorumlu. "Kimse geride kalmaz" diyor.' }
 };
 J.CREW_ORDER = ['mateo', 'joe', 'darren', 'forrest', 'case', 'parappa'];
@@ -32,16 +32,54 @@ J.cosOf = (id) => J.COS.find(c => c.id === (J.save.cos[id] || J.CREW[id].cos)) |
 J.cosUnlocked = (c) => !c.unlock || (c.unlock === 'end' ? !!J.save.done[J.TAPES.length] : Object.keys(J.save.gold).length >= (J.GOLD_TOTAL || 8));
 
 /* ---------- faces ---------- */
+// faces and kit: each crew member reads differently at 270p (brows, eyes, mouth, marks) and carries their own thing
+const FACE = {
+  mateo: { brow: 'worried', eye: 'tired', mouth: 'small', kit: 'tape' },
+  joe: { brow: 'thick', eye: 'narrow', mouth: 'flat', kit: 'key' },
+  darren: { brow: 'arched', eye: 'wide', mouth: 'smirk', kit: 'camera' },
+  forrest: { brow: 'flat', eye: 'round', mouth: 'smile', x: ['freckles'], kit: 'pencil' },
+  case: { brow: 'angled', eye: 'narrow', mouth: 'flat', nose: 'wide', x: ['stubble'] },
+  parappa: { brow: 'raised', eye: 'round', mouth: 'smile', x: ['cheeks'], kit: 'wrench' },
+  nick: { brow: 'flat', eye: 'round', mouth: 'flat', x: ['glasses'] },
+  mum: { brow: 'worried', eye: 'round', mouth: 'small', x: ['lines'] }
+};
+
 function faceTex(cr) {
   const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d');
-  const s = new THREE.Color(cr.skin), hex = (k) => '#' + s.clone().multiplyScalar(k).getHexString();
-  x.fillStyle = hex(1); x.fillRect(0, 0, 32, 32);
-  x.fillStyle = hex(.85); x.fillRect(0, 26, 32, 6); x.fillRect(14, 15, 4, 5);
-  x.fillStyle = '#f2efe8'; x.fillRect(7, 12, 6, 3); x.fillRect(19, 12, 6, 3);
-  x.fillStyle = '#1a120c'; x.fillRect(9, 12, 3, 3); x.fillRect(21, 12, 3, 3);
-  x.fillStyle = '#' + new THREE.Color(cr.hair).getHexString(); x.fillRect(6, 9, 8, 2); x.fillRect(18, 9, 8, 2);
-  x.fillStyle = hex(.55); x.fillRect(11, 23, 10, 2);
-  if (cr.beard) { x.fillStyle = '#' + new THREE.Color(cr.hair).getHexString(); x.fillRect(4, 21, 24, 11); x.fillStyle = hex(.55); x.fillRect(11, 23, 10, 2); }
+  const s = new THREE.Color(cr.skin), hex = (k) => '#' + s.clone().multiplyScalar(k).getHexString(), hairC = '#' + new THREE.Color(cr.hair).getHexString();
+  const f = cr.face || {}, R = (col, ...r) => { x.fillStyle = col; for (let i = 0; i < r.length; i += 4) x.fillRect(r[i], r[i + 1], r[i + 2], r[i + 3]); };
+  const both = (col, a, b, w, h) => R(col, a, b, w, h, 31 - a - w + 1, b, w, h);   // mirror across the face
+  R(hex(1), 0, 0, 32, 32); R(hex(.85), 0, 26, 32, 6);
+  // nose
+  f.nose === 'wide' ? R(hex(.82), 13, 15, 6, 5) : R(hex(.85), 14, 15, 4, 5);
+  // eyes
+  const e = f.eye || 'round';
+  if (e === 'narrow') { both('#f2efe8', 7, 13, 6, 2); both('#1a120c', 9, 13, 3, 2); both(hex(.7), 7, 12, 6, 1); }
+  else if (e === 'wide') { both('#f2efe8', 7, 11, 6, 4); both('#1a120c', 9, 12, 3, 3); }
+  else { both('#f2efe8', 7, 12, 6, 3); both('#1a120c', 9, 12, 3, 3); if (e === 'tired') both(hex(.72), 7, 15, 6, 1); }
+  // brows
+  const b = f.brow || 'flat';
+  if (b === 'thick') both(hairC, 6, 8, 8, 3);
+  else if (b === 'arched') { both(hairC, 7, 8, 5, 1); both(hairC, 6, 9, 1, 2); both(hairC, 12, 9, 1, 1); }
+  else if (b === 'angled') { both(hairC, 6, 8, 3, 2); both(hairC, 9, 9, 3, 2); both(hairC, 12, 10, 2, 1); }
+  else if (b === 'worried') { both(hairC, 6, 10, 3, 1); both(hairC, 9, 9, 3, 1); both(hairC, 12, 8, 2, 1); }
+  else if (b === 'raised') both(hairC, 6, 7, 8, 2);
+  else both(hairC, 6, 9, 8, 2);
+  // mouth
+  const m = f.mouth || 'flat', mc = hex(.55);
+  if (m === 'smirk') R(mc, 12, 23, 7, 1, 19, 22, 2, 1);
+  else if (m === 'smile') R(mc, 11, 22, 1, 1, 12, 23, 8, 1, 20, 22, 1, 1);
+  else if (m === 'small') R(mc, 13, 23, 6, 2);
+  else R(mc, 11, 23, 10, 2);
+  // marks
+  for (const k of f.x || []) {
+    if (k === 'freckles') R(hex(.72), 7, 17, 1, 1, 9, 18, 1, 1, 11, 17, 1, 1, 20, 17, 1, 1, 22, 18, 1, 1, 24, 17, 1, 1);
+    if (k === 'cheeks') R('rgba(200,80,70,.35)', 5, 17, 5, 2, 22, 17, 5, 2);
+    if (k === 'stubble') { x.fillStyle = 'rgba(20,14,10,.28)'; for (let yy = 20; yy < 32; yy++) for (let xx = 4; xx < 28; xx++) if ((xx * 7 + yy * 13) % 5 === 0) x.fillRect(xx, yy, 1, 1); R(mc, 11, 23, 10, 2); }
+    if (k === 'glasses') { x.strokeStyle = '#2a2a2a'; x.lineWidth = 1; x.strokeRect(6.5, 10.5, 7, 6); x.strokeRect(18.5, 10.5, 7, 6); R('#2a2a2a', 14, 12, 4, 1); }
+    if (k === 'lines') R(hex(.78), 5, 15, 1, 3, 26, 15, 1, 3, 10, 21, 1, 2, 21, 21, 1, 2);
+  }
+  if (cr.beard) { R(hairC, 4, 21, 24, 11); R(mc, 11, 23, 10, 2); }
   return J.canvasTex(c, false);
 }
 J.keisFace = (kind = 0) => {
@@ -62,7 +100,8 @@ J.keisFace = (kind = 0) => {
 /* ---------- humans ---------- */
 // returns {root, parts..., cr, cos}; root at the feet, facing +z
 J.makeHuman = (id, o = {}) => {
-  const cr = J.CREW[id] || J.CREW.mateo, cos = o.cos || J.cosOf(id), b = cr.b, H = cr.h;
+  const cr = J.CREW[id] || J.CREW.mateo; if (!cr.face && FACE[id]) cr.face = FACE[id];
+  const cos = o.cos || J.cosOf(id), b = cr.b, H = cr.h;
   const helmet = o.helmet !== undefined ? o.helmet : false;
   const suit = J.col(cos.suit), trim = J.col(cos.trim), glove = J.col(cos.glove), boot = J.col(cos.boot), skin = J.col(cr.skin), hair = J.col(cr.hair);
   const root = new THREE.Group(); const m = { root, cr, cos };
@@ -96,16 +135,24 @@ J.makeHuman = (id, o = {}) => {
   };
   [m.shL, m.elL] = arm(-1); [m.shR, m.elR] = arm(1);
   m.shL.rotation.z = -.08; m.shR.rotation.z = .08;
+
+  // what they carry: Joe's key on a cord, Mateo's headphones and tape deck, Darren's camera, Pip's spanner; Forrest's pencil goes behind his ear (below)
+  const kit = cr.face && cr.face.kit, fz = .172 * Math.min(b, 1.25), dk = J.col(0x1c1c1e);
+  if (kit === 'key') { J.box(.012, .2, .012, J.col(0x3a3020), 0, .46, fz + .012, torso); const k = J.box(.035, .07, .012, J.col(0xb8902a, { spec: 0x886622, shin: 40 }), 0, .34, fz + .016, torso); J.box(.055, .03, .012, J.col(0xb8902a), 0, .385, fz + .016, torso); k.rotation.z = .15; }
+  if (kit === 'tape') { J.box(.13, .09, .05, dk, .21 * b, .96, .1, body); J.box(.08, .03, .006, J.col(0xe8e0c8), .21 * b, .975, .128, body); for (const s2 of [-1, 1]) J.cyl(.045, .045, .03, 8, dk, s2 * .11, .6, .05, torso).rotation.z = Math.PI / 2; J.box(.24, .02, .02, dk, 0, .55, .1, torso); }
+  if (kit === 'camera') { const st = J.box(.025, .62, .012, dk, .02, .3, fz + .006, torso); st.rotation.z = .62; J.box(.16, .11, .09, dk, -.2 * b, .93, .1, body); J.cyl(.035, .04, .06, 8, J.col(0x333336), -.2 * b, .93, .17, body).rotation.x = Math.PI / 2; J.box(.03, .02, .01, J.M('camRed', { basic: true, color: 0xc02818 }), -.15 * b, .97, .146, body); }
+  if (kit === 'wrench') { const w = J.box(.03, .22, .02, J.col(0x8a8c90, { spec: 0x666666, shin: 30 }), .09, -.18, .07, m.hipR); J.box(.07, .04, .02, J.col(0x8a8c90), .09, -.07, .07, m.hipR); w.rotation.z = .05; }
   const head = m.head = new THREE.Group(); head.position.y = .62; torso.add(head);
   J.box(.1, .08, .1, skin, 0, .02, 0, head);
   if (!helmet || o.helmetOff) {
-    const fm = J.M('face' + id, { tex: faceTex(cr), flat: true });
+    const fm = J.M('face2' + id, { tex: faceTex(cr), flat: true });
     const hm = new THREE.Mesh(new THREE.BoxGeometry(.23, .27, .25), [skin, skin, hair, skin, fm, skin]);
     hm.position.y = .19; head.add(hm);
     if (cr.hs === 'curly') { for (let i = 0; i < 9; i++) J.box(.09, .08, .09, hair, (i % 3 - 1) * .075, .34 + (i % 2) * .02, ((i / 3 | 0) - 1) * .08, head); J.box(.24, .16, .06, hair, 0, .25, -.11, head); }
     else if (cr.hs === 'beanie') { J.sph(.145, 7, 4, J.col(0xc85a1c), 0, .29, -.005, head).scale.set(1, .75, 1.05); J.box(.25, .05, .26, J.col(0x9a4414), 0, .27, 0, head); }
     else if (cr.hs === 'side') { J.box(.25, .07, .27, hair, 0, .35, -.005, head); J.box(.25, .12, .06, hair, 0, .27, -.11, head); J.box(.09, .05, .1, hair, -.08, .33, .1, head); }
     else { J.box(.245, .05, .265, hair, 0, .34, -.005, head); J.box(.245, .1, .05, hair, 0, .28, -.11, head); }
+    if (cr.face && cr.face.kit === 'pencil') { const pc = J.box(.018, .018, .16, J.col(0xe0b020), .128, .24, .0, head); pc.rotation.x = .35; J.box(.02, .02, .02, J.col(0xe88aa0), .128, .27, -.075, head); }
     if (cr.headset) { J.box(.03, .12, .08, J.col(0x1a1a1a), -.13, .2, 0, head); J.box(.03, .12, .08, J.col(0x1a1a1a), .13, .2, 0, head); J.box(.27, .03, .04, J.col(0x1a1a1a), 0, .35, 0, head); J.box(.02, .02, .12, J.col(0x1a1a1a), -.12, .12, .08, head); }
   }
   if (helmet && !o.helmetOff) {

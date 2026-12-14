@@ -96,9 +96,9 @@ J.P_IO = {
     L.every((dt) => { L.io.rotation.y += dt * .01; L.io.userData.plume.material.opacity = .26 + Math.sin(J.T * .8) * .05; });
     L.forrest = LV.npc(L, 'forrest', at(2, 5)[0] + .3, at(2, 5)[1], -Math.PI / 2, { mode: 'sit', y: -.26 });
     L.darren = LV.npc(L, 'darren', ...at(24, 15), 0, { look: true });
-    L.mateo = LV.npc(L, 'mateo', at(21, 3)[0] - .2, at(21, 3)[1] + .2, -Math.PI / 2, { look: true });   // out of Parappa's way
+    L.mateo = LV.npc(L, 'mateo', at(21, 3)[0] - .2, at(21, 3)[1] + .2, -Math.PI / 2, { look: true });   // out of Pip's way
     L.joe = LV.npc(L, 'joe', ...at(24, 2), Math.PI, { look: true });
-    // Parappa's greenhouse: a row of potted flowers under the north wall; when the hull is holed he carries them out of the draught
+    // Pip's greenhouse: a row of potted flowers under the north wall; when the hull is holed he carries them out of the draught
     L.parappa = LV.npc(L, 'parappa', at(19, 3)[0] + .4, at(19, 3)[1] - .3, Math.PI, { look: true });
     { const potM = J.col(0xb5562a, { spec: 0x332211, shin: 8 }), soil = J.col(0x3a2a1c), stemM = J.col(0x3f7a2a), cols = [0xe8d040, 0xd84a6a, 0xf0f0e8, 0x9a5ad8, 0xe88a30, 0xd84a6a];
       L.pots = cols.map((c, i) => {
@@ -488,7 +488,7 @@ const NIGHT_TALK = {
       { t: ['Turn it off. Talk to me.', 'Kapat onu. Konuş benimle.'], bond: 1, then: [{ run: () => A.clip(.2) }, ['them', '...Off. Feels weird.', '...Kapalı. Tuhaf geliyor.']] },
       { t: ['You\'re not your dad.', 'Sen baban değilsin.'], bond: 1, then: [['them', 'No. He\'d have used a tripod.', 'Değilim. O tripod kullanırdı.']] }] }],
   parappa: () => [
-    { toast: ['Parappa\'s on the bridge, a mug gone cold in his hands.', 'Parappa köprüde, elinde soğumuş bir kupa.'] },
+    { toast: ['Pip\'s on the bridge, a mug gone cold in his hands.', 'Pip köprüde, elinde soğumuş bir kupa.'] },
     ['them', 'Checked the pods. Both. Twice.', 'Kapsüllere baktım. İkisine de. İki kez.'],
     ['them', 'Lang rang me the night before he pulled out. Said "don\'t go". That was all. Then the line went.', 'Lang çekilmeden önceki gece beni aradı. "Gitme" dedi. O kadar. Sonra hat kesildi.'],
     ['them', 'I thought he was sore about the seat.', 'Koltuk yüzünden bozulduğunu sandım.'],

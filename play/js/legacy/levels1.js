@@ -2,7 +2,7 @@
 /* Jüpiter 2011, shared level helpers, maps, tapes 1–2.
    Chronology (fan lore of the 2011 Jupiter Incident): Odyssey 9 launches 23 March 2011 → seven months of travel →
    arrives at the Europa Research Station (238 staff, silent) → night of 2 November 2011: camera room (Darren, then Joe),
-   near the armory (Mateo's call, Case "I got a gun", scratch, reloading), escape pods (Parappa's engine starter, Forrest's
+   near the armory (Mateo's call, Case "I got a gun", scratch, reloading), escape pods (Pip's engine starter, Forrest's
    failed pod, comms die) → Case is the only survivor. */
 (() => {
 const G = J.G, P = G.P, A = J.A, CS = J.CS;
@@ -103,11 +103,11 @@ LV.crewItems = (L) => {
     draw: (x, w, h) => { x.fillStyle = '#f2ead8'; x.fillRect(0, 0, w, h); J.tx('Joey - the mug\'s|on the shelf. I\'m|using the small one|till you\'re back.|6 yrs Tuesday. Mum', 'Joey - kupa rafta.|Sen dönene kadar|küçüğünü|kullanıyorum. Salı|6 yıl. Annen').split('|').forEach((l, i) => hand(x, l, 3, 9 + i * 8)); },
     label: ['Look: a postcard', 'Bak: bir kartpostal'],
     look: [['me', '"Joey. The mug\'s on the shelf. I\'m using the small one till you\'re back. Six years Tuesday. Mum."', '"Joey. Kupa rafta. Sen dönene kadar küçüğünü kullanıyorum. Salı altı yıl. Annen."'], ['me', 'Six years of what?', 'Altı yıl. Neyin?']] });
-  // Parappa: the name plate on his locker, still Lang's under a strip of tape
+  // Pip: the name plate on his locker, still Lang's under a strip of tape
   LV.item(L, 'parappa_item', { pw: 64, ph: 20, w: .4, h: .125, x: at(19, 1)[0], y: 1.7, z: at(19, 1)[1] - 1.22, cond: early,
-    draw: (x, w, h) => { x.fillStyle = '#9aa0a4'; x.fillRect(0, 0, w, h); hand(x, 'J. B. LANG', 6, 14, 12, '#2a2c30'); x.fillStyle = '#ecebe4'; x.fillRect(2, 3, 50, 13); x.fillStyle = '#d8d6ce'; x.fillRect(46, 3, 6, 5); hand(x, 'PARAPPA', 5, 13, 11, '#1a1a1a'); },
+    draw: (x, w, h) => { x.fillStyle = '#9aa0a4'; x.fillRect(0, 0, w, h); hand(x, 'J. B. LANG', 6, 14, 12, '#2a2c30'); x.fillStyle = '#ecebe4'; x.fillRect(2, 3, 50, 13); x.fillStyle = '#d8d6ce'; x.fillRect(46, 3, 6, 5); hand(x, 'PIP', 5, 13, 11, '#1a1a1a'); },
     label: ['Look: a locker name plate', 'Bak: bir dolap etiketi'],
-    look: [['me', 'Parappa\'s locker. His name\'s on a strip of tape. Under the peeling corner, the plate still says J. B. LANG.', 'Parappa\'nın dolabı. Adı bir bant parçasının üstünde yazıyor. Kalkan köşenin altında plaka hâlâ J. B. LANG diyor.']] });
+    look: [['me', 'Pip\'s locker. His name\'s on a strip of tape. Under the peeling corner, the plate still says J. B. LANG.', 'Pip\'in dolabı. Adı bir bant parçasının üstünde yazıyor. Kalkan köşenin altında plaka hâlâ J. B. LANG diyor.']] });
   // Darren: the crew photo he took at the pad, with himself not in it
   LV.item(L, 'darren_item', { pw: 64, ph: 48, w: .4, h: .3, x: at(20, 7)[0], y: 2.05, z: at(20, 7)[1] - 1.22, cond: early,
     draw: (x, w, h) => { x.fillStyle = '#f0ece0'; x.fillRect(0, 0, w, h); x.fillStyle = '#9cc0e0'; x.fillRect(3, 3, w - 6, 24); x.fillStyle = '#c8b898'; x.fillRect(3, 27, w - 6, 10); x.fillStyle = '#8a8c90'; x.fillRect(46, 6, 6, 22); const cs = ['#d0602a', '#2b4a78', '#dedcd2', '#d0602a', '#2b4a78']; cs.forEach((c, i) => { x.fillStyle = c; x.fillRect(8 + i * 7, 20, 4, 9); x.fillStyle = '#d8b090'; x.fillRect(8 + i * 7, 16, 4, 4); }); hand(x, 'PAD 39-B  21.03', 4, 45, 8, '#3a3a3a'); },
@@ -668,8 +668,8 @@ const T1A = {
       p.show(); p.path([[dr[0] + 1.6, dr[1] - .3], [tc[0] - 4.6, tc[1] - 1]], 1.4).then(() => { p.look = true; });
       await say('Asker', 'Son dakika emri. Onun yerine o geliyor.', 2.6);
       shot(tc[0] - 2.2, 1.6, tc[1] - 1.4, tc[0] - 4.6, 1.5, tc[1] - 1);
-      await say('Asker', 'Bu Parappa. Makine mühendisi. Kaçış kapsülleri ve marş motorları ondan sorumlu. Evrakı tam, imza yukarıdan.', 4.5);
-      await say('Parappa', 'Merhaba. Lang\'in koltuğu ısınmadan oturayım dedim.', 3);
+      await say('Asker', 'Bu Pip. Makine mühendisi. Kaçış kapsülleri ve marş motorları ondan sorumlu. Evrakı tam, imza yukarıdan.', 4.5);
+      await say('Pip', 'Merhaba. Lang\'in koltuğu ısınmadan oturayım dedim.', 3);
       await say('Case O.', 'Bu ismi hiç duymadım.', 2.2);
       await say('Asker', 'Emir yukarıdan, komutanım. Benim de tek bildiğim bu.', 3);
       s.look = false; s.path([[dr[0] + 1.6, dr[1]], [dr[0] - 2.5, dr[1]]], 4.2).then(() => { s.hide(); A.door(.4); });
@@ -679,8 +679,8 @@ const T1A = {
       p.hide(); L.briefCrew.parappa.show();
       shot(tc[0] + 5.2, 2.0, tc[1] + .1, tc[0] - 2, .8, tc[1]);
       await say('Darren Watkins Jr.', 'Kayda girdin dostum. Odyssey 9\'a hoş geldin.', 3);
-      await say('Parappa', 'Sağ ol. Kapsüllerin planlarını yolda okudum: üç kapsül, her birinin ayrı marş motoru var. Onlara ben bakarım. Kimse geride kalmaz.', 5.5);
-      await say('Case O.', 'Hoş geldin, Parappa.', 2.2);
+      await say('Pip', 'Sağ ol. Kapsüllerin planlarını yolda okudum: üç kapsül, her birinin ayrı marş motoru var. Onlara ben bakarım. Kimse geride kalmaz.', 5.5);
+      await say('Case O.', 'Hoş geldin, Pip.', 2.2);
       await say('Joe Bartolozzi', 'Lang\'in gelmemesi... iyi oldu belki. Kalabalık olmaz.', 3.2);
       await say('Mateo O. Algo', 'Joe, bu ne biçim laf?', 2.2);
       await say('Joe Bartolozzi', 'Şaka. Şaka yapıyorum.', 2);
@@ -750,7 +750,7 @@ const T1A = {
       for (const k in L.padCrew) L.padCrew[k].show();
       for (const k in L.briefCrew) L.briefCrew[k].hide();
       L.cargoMateo.hide();
-      await L.say('Parappa', 'Komutanım, neredesiniz? Herkes rampada. Jeneratör de saçmaladı, gördünüz mü?');
+      await L.say('Pip', 'Komutanım, neredesiniz? Herkes rampada. Jeneratör de saçmaladı, gördünüz mü?');
       L.obj('Hangardan çık, fırlatma rampasına git', [0, -149]);
       await L.until(() => P.z < -140);
       const c = L.padCrew;
@@ -799,7 +799,7 @@ const T1A = {
       LV.setPos(7, -165, Math.PI / 2, L.armY);
     },
     async (L) => {      // 6: the access arm at 38 m
-      await L.say('Parappa', 'Yukarıdan manzara güzel, değil mi? Herkes içeride, kapak seni bekliyor.');
+      await L.say('Pip', 'Yukarıdan manzara güzel, değil mi? Herkes içeride, kapak seni bekliyor.');
       L.obj('Erişim kolunda yürü, kapsül kapağından gir', [2.9, L.armY + 1, -165]);
       L.every(() => { if (P.y > L.armY - 2 && Math.random() < .01) A.nz(2, .05, 400, 2, 0); });
       let go = false;
@@ -1032,8 +1032,8 @@ const T2A = {
       L.power = false;
       A.tone(660, 1.5, 'square', .05); A.tone(440, 1.5, 'square', .05, 0, null, .01, 1.6);
       L.qCrew.parappa.look = true;
-      await L.say('Parappa', 'Case... uyandın mı? Işıklar az önce gitti. Ben zaten uyuyamıyordum.');
-      await L.say('Parappa', 'Joe\'nun anahtarları bütün gece şıngırdadı. Yedi tane oldular. Kimse dokunmadı.');
+      await L.say('Pip', 'Case... uyandın mı? Işıklar az önce gitti. Ben zaten uyuyamıyordum.');
+      await L.say('Pip', 'Joe\'nun anahtarları bütün gece şıngırdadı. Yedi tane oldular. Kimse dokunmadı.');
       await L.say('Case O.', 'Mateo\'yla Joe\'yu uyandırma. Ben hallederim.');
       await L.say('Darren Watkins Jr.', 'Case! Ana güç gitti. Yaşam desteği yedekte, ama uzun dayanmaz.');
       await L.say('Darren Watkins Jr.', 'Mühendislikte üç sigorta yanmış. Yedekleri mutfağa, seraya ve depoya dağıtmıştık.');
@@ -1056,8 +1056,8 @@ const T2A = {
       await L.wait(1.5);
       A.jingle(.5, .8); await L.wait(.6); A.jingle(.4, .7);
       L.qCrew.mateo.hide(); L.keyHook.visible = false;
-      await L.say('Parappa', 'Case... Joe\'nun yatağı boş. Az önce buradaydı, uyuyordu. Anahtarlar da yok.');
-      await L.say('Case O.', 'Kapıyı kilitle Parappa. Ben sigortaları getiriyorum.');
+      await L.say('Pip', 'Case... Joe\'nun yatağı boş. Az önce buradaydı, uyuyordu. Anahtarlar da yok.');
+      await L.say('Case O.', 'Kapıyı kilitle Pip. Ben sigortaları getiriyorum.');
       await L.until(() => n() >= 2);
       await L.wait(3);
       // the keys borrow a voice over the intercom
@@ -1199,7 +1199,7 @@ const T2C = {
       await L.say('Darren Watkins Jr.', 'Gece vardiyası bende. Kamera odasından her yeri görürüm.');
       await L.say('Joe Bartolozzi', 'Ben iskelede kalırım. Odyssey\'yle bağlantıyı biri tutmalı.');
       await L.say('Case O.', 'Sabah ilk iş cephaneliğe bakarım.');
-      await L.say('Parappa', 'Forrest\'la ben kapsül hangarına. Marş motorları sağlam mı görelim.');
+      await L.say('Pip', 'Forrest\'la ben kapsül hangarına. Marş motorları sağlam mı görelim.');
       await L.say('Mateo O. Algo', 'Ben istasyonun kargosuna bakarım. Şıngırtı oradan geliyor, Joe.');
       await L.say('Joe Bartolozzi', 'Kapıları ben kilitlerim. Siz yatın.', 2.6);
       await L.say('Forrest Waldron', 'Herkes Odyssey\'ye. Darren kamera odasında nöbette, Joe iskelede. Saat 22:40.');

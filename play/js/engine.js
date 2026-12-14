@@ -931,6 +931,7 @@ J.voiceOf = (who) => {
   if (!n) return J.VOICES.narrator;
   if (/^\?+$/.test(n.replace(/ /g, ''))) return J.VOICES.strange;
   for (const k of ['case', 'forrest', 'darren', 'joe', 'mateo', 'parappa', 'nick']) if (n.startsWith(k)) return J.VOICES[k];
+  if (n.startsWith('pip')) return J.VOICES.parappa;
   if (/^(mum|anne)/.test(n)) return J.VOICES.mum;
   if (/simülatör|kayıt|kamera|bilgisayar|computer|system|sistem/.test(n)) return J.VOICES.machine;
   if (/kontrol|control|ctl|hoparlör|houston|doktor|soldier|asker|chief|şef|pa\b|capcom/.test(n)) return J.VOICES.radio;

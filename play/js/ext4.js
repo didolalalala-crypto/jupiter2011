@@ -151,7 +151,7 @@ J.P_JPREP = {
       await say(L, 'parappa', 'Shield, ballast, beacon. She\'ll go down. I stay up here with the ship and the radio. Nobody gets left behind.', 'Kalkan, safra, işaret. İner. Ben burada gemiyle ve telsizle kalıyorum. Kimse geride kalmaz.');
       await say(L, 'joe', 'I\'ve wanted to see this since launch night.', 'Fırlatma gecesinden beri bunu görmek istiyordum.');
       await say(L, 'mateo', 'That\'s what worries me, Joe.', 'Beni endişelendiren de bu, Joe.');
-      await fadeCard('22:30', 'L-1 separates', 'L-1 ayrılıyor', ['Five of us, into Jupiter. Parappa stays with the ship.', 'Beş kişi, Jüpiter\'in içine. Parappa gemide kalıyor.']);
+      await fadeCard('22:30', 'L-1 separates', 'L-1 ayrılıyor', ['Five of us, into Jupiter. Pip stays with the ship.', 'Beş kişi, Jüpiter\'in içine. Pip gemide kalıyor.']);
     }
   ]
 };
@@ -518,7 +518,7 @@ J.P_JST = {
 const EPI = {
   KEY: ['The key turns. The red in the ice goes out. Far below Europa and deep inside Jupiter, the knocking stops. Odyssey 9 leaves Europa with everyone who is still alive.', 'Anahtar dönüyor. Buzdaki kırmızı sönüyor. Europa\'nın çok altında ve Jüpiter\'in derinlerinde vurma kesiliyor. Odyssey 9 hâlâ hayatta olan herkesle Europa\'dan ayrılıyor.'],
   NORETURN: ['The lock needs someone on the inside to hold it. Case stays with the key in his hand. The others fly home. Nobody knocks again.', 'Kilidin içeriden tutulması gerekiyor. Case, anahtar elinde, kalıyor. Diğerleri eve uçuyor. Kimse bir daha vurmuyor.'],
-  FORTYONE: ['Darren and Forrest call from the dock, in their own voices. Parappa and Mateo take the lander back down into Jupiter to find them. Forty-one helmets become forty-three. Then forty-five.', 'Darren ve Forrest iskeleden, kendi sesleriyle sesleniyor. Parappa ve Mateo onları bulmak için iniş aracıyla Jüpiter\'e geri iniyor. Kırk bir kask kırk üç oluyor. Sonra kırk beş.'],
+  FORTYONE: ['Darren and Forrest call from the dock, in their own voices. Pip and Mateo take the lander back down into Jupiter to find them. Forty-one helmets become forty-three. Then forty-five.', 'Darren ve Forrest iskeleden, kendi sesleriyle sesleniyor. Pip ve Mateo onları bulmak için iniş aracıyla Jüpiter\'e geri iniyor. Kırk bir kask kırk üç oluyor. Sonra kırk beş.'],
   NEWCREW: ['Odyssey 9 reports home every day: all crew healthy, morale good. Houston plays the tapes backwards. Every report ends with the same word.', 'Odyssey 9 her gün eve rapor veriyor: mürettebat sağlıklı, moral iyi. Houston kasetleri tersten çalıyor. Her rapor aynı kelimeyle bitiyor.'],
   STATION: ['The lights go out one deck at a time. The crew survived Jupiter. They do not survive the station. In the morning, Case is the only heat signature on Europa.', 'Işıklar güverte güverte sönüyor. Mürettebat Jüpiter\'den sağ çıktı. İstasyondan çıkamıyor. Sabah Europa\'daki tek ısı izi Case.'],
   CLOUDS: ['The pod climbs out of Europa\'s shadow. On the radio, from very deep in Jupiter, Darren and Forrest are still talking to each other. They sound happy.', 'Kapsül Europa\'nın gölgesinden çıkıyor. Telsizde, Jüpiter\'in çok derinlerinden, Darren ve Forrest hâlâ birbirleriyle konuşuyor. Mutlu görünüyorlar.'],

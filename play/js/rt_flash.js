@@ -168,8 +168,8 @@ RT.relicFront = (id, en, tr) => async (L) => { const f = 1.7; await RT.relicStag
 J.RELIC_JOE = RT.relicFront('joe', 'Examine Joe\'s helmet', 'Joe\'nun kaskını incele');
 J.RELIC_PARAPPA = async (L) => {
   await J.ui.fade(0, .6);
-  J.ui.toast('Kapak kapanmadan önce Parappa kaskını içeri attı. Ayağının dibinde duruyor.', 4);
-  await RT.relicFront('parappa', 'Examine Parappa\'s helmet', 'Parappa\'nın kaskını incele')(L);
+  J.ui.toast('Kapak kapanmadan önce Pip kaskını içeri attı. Ayağının dibinde duruyor.', 4);
+  await RT.relicFront('parappa', 'Examine Pip\'s helmet', 'Pip\'in kaskını incele')(L);
 };
 // Joe's helmet keeps recording after his radio goes quiet: 07:30:11, "tries twice to greet or contact something"
 J.JOE_REVEAL = async (L) => {
@@ -183,7 +183,7 @@ J.JOE_REVEAL = async (L) => {
   await say('Tamam. Alarm çaldı, herkes dışarıda. İstediğiniz gibi.', 3.2);
   await say('B-7\'yi rampaya ben koydum. Kimse bakmadan önce. Anahtarı ben aldım, dün gece de kuyuya ben geri verdim.', 3.8);
   await say('Lang o gece kasayı gördü. Ona da söz vermiştiniz. Nerede şimdi?', 3.8);
-  await say('Havalandırma kapaklarını ben söktüm. Odyssey\'nin kapsül marşlarını da. İstasyonunkileri sizden önce sökmüşlerdi zaten. Parappa hiçbir şey bilmiyor.', 4.2);
+  await say('Havalandırma kapaklarını ben söktüm. Odyssey\'nin kapsül marşlarını da. İstasyonunkileri sizden önce sökmüşlerdi zaten. Pip hiçbir şey bilmiyor.', 4.2);
   await say('İstasyonun kapısını ben açtım. Odyssey\'ninkini de.', 3.2);
   await say('Söz vermiştiniz. Beni almayacaktınız.', 3);
   for (const [e, a] of ring) e.goal = [P.x + Math.sin(a) * 1.6, P.z + Math.cos(a) * 1.6, .9];

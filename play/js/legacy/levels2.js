@@ -1,6 +1,6 @@
 'use strict';
 /* Jüpiter 2011, tapes 3–4: the night of 2 November 2011, in the order of the 79-second black-box cut:
-   camera room (Darren, then Joe) → near the armory (Mateo, Case) → escape pods (Parappa, Forrest) → the survivor (Case). */
+   camera room (Darren, then Joe) → near the armory (Mateo, Case) → escape pods (Pip, Forrest) → the survivor (Case). */
 (() => {
 const G = J.G, P = G.P, A = J.A, LV = J.LV, CS = J.CS;
 
@@ -182,7 +182,7 @@ const T3B = {
       await L.wait(.6); L.flickAll = false;
       await L.say('Joe Bartolozzi', 'Herkes dinlesin! Darren gitti! Bir şey istasyonda!', 3);
       await L.say('Case O.', 'Ne oluyor Joe?! İskeleden geçiyorum!');
-      await L.say('Parappa', 'Forrest\'la kapsül hangarına gidiyoruz. Gerekirse tahliye!');
+      await L.say('Pip', 'Forrest\'la kapsül hangarına gidiyoruz. Gerekirse tahliye!');
       await L.say('Joe Bartolozzi', 'Mateo nerede? Telsize cevap vermiyor!');
       await L.say('Case O.', 'Kargoya gitti... seni arıyordu, Joe. Cephaneliğin yanında.');
       A.radio(); await L.wait(.6);
@@ -205,7 +205,7 @@ const T3B = {
 J.LATER = J.LATER || []; J.LATER.push({ n: 3, title: 'Kamera Odası', date: '02.11.2011 · 01:17', place: 'Europa İstasyonu', parts: [T3A, T3B] });
 
 /* ======================================================================
-   TAPE 4, CEPHANELİK VE KAPSÜLLER · Case O. → Parappa → Case O. · 2 Kasım 2011
+   TAPE 4, CEPHANELİK VE KAPSÜLLER · Case O. → Pip → Case O. · 2 Kasım 2011
    ====================================================================== */
 const ARM = LV.carve(34, 22, (c) => {
   c.rect(2, 9, 30, 10, '.');                         // main corridor
@@ -317,8 +317,8 @@ const T4A = {
     },
     async (L) => {
       P.limp = 1;
-      await L.say('Parappa', 'Case! Burası Parappa. Kapsül hangarındayız. Marşları birisi sökmüş, arıyorum!');
-      await L.say('Parappa', 'Forrest Kapsül 1\'le çıktı, sonra sesi kesildi. Case, çabuk gel!');
+      await L.say('Pip', 'Case! Burası Pip. Kapsül hangarındayız. Marşları birisi sökmüş, arıyorum!');
+      await L.say('Pip', 'Forrest Kapsül 1\'le çıktı, sonra sesi kesildi. Case, çabuk gel!');
       L.unlock(L.doors.findIndex(d => d.locked));
       L.obj('Kaçış kapsüllerine git (doğu kapısı)', L.at(32, 10));
       const [px, pz] = L.at(32, 10);
@@ -369,7 +369,7 @@ const buildPods = (L) => {
 };
 const T4B = {
   crew: 'parappa', cam: 5, date: '29.08.2011', clock: [7, 29, 40], amb: 'station', place: 'Europa İstasyonu · kapsül hangarı',
-  card: ['KASET 4 · BÖLÜM 2', 'Kaçış Kapsülleri', 'Parappa · Makine mühendisi', '29 Ağustos 2011 · 07:29 · kapsül hangarı'],
+  card: ['KASET 4 · BÖLÜM 2', 'Kaçış Kapsülleri', 'Pip · Makine mühendisi', '29 Ağustos 2011 · 07:29 · kapsül hangarı'],
   build(L) {
     buildPods(L);
     const at = (a, b) => L.at(a, b);
@@ -386,8 +386,8 @@ const T4B = {
   stages: [
     async (L) => {
       LV.setPos(L.at(16, 10)[0], L.at(16, 10)[1], 0);
-      await L.say('Forrest Waldron', 'Parappa, Kapsül 1\'deyim. Marş motoru yok, ateşleme ölü.', 3);
-      await L.say('Parappa', 'Biri sökmüş. Üç parça lazım: makine dairesi, depo, reaktör. Bul, getiriyorum.');
+      await L.say('Forrest Waldron', 'Pip, Kapsül 1\'deyim. Marş motoru yok, ateşleme ölü.', 3);
+      await L.say('Pip', 'Biri sökmüş. Üç parça lazım: makine dairesi, depo, reaktör. Bul, getiriyorum.');
       await L.say('Forrest Waldron', 'Acele et. Gövdeye bir şeyler vuruyor.', 2.5);
       LV.knock(L.pods[0].x, L.pods[0].z - 3, 5);
     },
@@ -402,7 +402,7 @@ const T4B = {
       L.spawn('kilit', ...L.at(28, 21), { sight: 12 });
       L.spawn('kucuk', ...L.at(15, 19), {}); L.spawn('kucuk', ...L.at(26, 17), {}); L.spawn('kucuk', ...L.at(8, 17), {});
       await L.until(() => n() >= 3);
-      await L.say('Parappa', 'Hepsi bende. Forrest, geliyorum!');
+      await L.say('Pip', 'Hepsi bende. Forrest, geliyorum!');
     },
     async (L) => {
       const pod = L.pods[0];
@@ -411,7 +411,7 @@ const T4B = {
       L.interact(pod.x, 1.4, pod.z - .6, 'Marş motorunu tak (basılı tut)', () => { ok = true; }, { hold: 3, r: 2.6 });
       await L.until(() => ok);
       A.boom(.4); await L.wait(.5);
-      await L.say('Parappa', 'Motor çalıştı! Çalıştı Forrest!', 2.5);
+      await L.say('Pip', 'Motor çalıştı! Çalıştı Forrest!', 2.5);
       await L.say('Forrest Waldron', 'Teşekkürler dostum. Siz de hemen arkamdan gelin.', 3);
       await L.forrest.go(pod.x, pod.z - 1.6, 1.4); L.forrest.hide();
       await LV.cine(L, true);
@@ -431,11 +431,11 @@ const T4B = {
       J.ui.toast('Kapsül 1 · iletişim kesildi · 07:30:15', 3.5);
       await LV.cine(L, false);
       LV.setPos(pod.x, pod.z + 2, Math.PI);
-      await L.say('Parappa', 'Forrest? ...Forrest!', 2.5);
-      await L.say('Parappa', 'İstasyon tamamen sessiz.', 2.5);
+      await L.say('Pip', 'Forrest? ...Forrest!', 2.5);
+      await L.say('Pip', 'İstasyon tamamen sessiz.', 2.5);
     },
     async (L) => {
-      await L.say('Parappa', 'Kapsül 2. Kendi ateşlemesi var ama ısınması lazım. Elle başlatacağım.');
+      await L.say('Pip', 'Kapsül 2. Kendi ateşlemesi var ama ısınması lazım. Elle başlatacağım.');
       const pod = L.pods[1];
       L.obj('Kapsül 2\'nin ateşlemesini başlat', [pod.x, 1.4, pod.z - .6]);
       let ok = false;
@@ -447,8 +447,8 @@ const T4B = {
       const boss = L.spawn('ana', bx, bz, { drop: false, scale: .78, state: 'script' }); boss.cd = 999;
       boss.y = -9; L.every((dt) => { if (boss.y < -4) boss.y = Math.min(-4, boss.y + dt * 2); });
       await L.wait(2);
-      await L.say('Parappa', 'Yerden bir şey çıkıyor... dev bir anahtar...', 3);
-      await L.say('Parappa', 'Case! Kapsül hangarına gel! Kapsül 2 ısınıyor, beni koru!', 3);
+      await L.say('Pip', 'Yerden bir şey çıkıyor... dev bir anahtar...', 3);
+      await L.say('Pip', 'Case! Kapsül hangarına gel! Kapsül 2 ısınıyor, beni koru!', 3);
       await J.ui.fade(1, 1.2);
     }
   ]
@@ -478,8 +478,8 @@ const T4C = {
       boss.y = -6; L.every((dt) => { if (boss.y < 0) boss.y = Math.min(0, boss.y + dt * 3); });
       L.light(bx, 2, bz, 0xff2010, 1.6, 18, { always: true });
       L.boss = boss;
-      await L.say('Case O.', 'Parappa! Geldim! Bacağım berbat ama geldim!', 2.5);
-      await L.say('Parappa', 'Yüzüne ateş et! Kapsül ısınana kadar dayan!', 2.5);
+      await L.say('Case O.', 'Pip! Geldim! Bacağım berbat ama geldim!', 2.5);
+      await L.say('Pip', 'Yüzüne ateş et! Kapsül ısınana kadar dayan!', 2.5);
       let t = ({ easy: 45, normal: 60, hard: 75 })[J.set.diff] || 60;
       J.ui.toast('Yüzü parladığında ateş et: o an iki kat hasar alır. Turuncu halka gelince zıpla, sarı işaretlerden ve kırmızı çizgiden çekil.', 6);
       L.obj('Kapsül 2 ısınana kadar dayan · ' + t + ' sn', () => boss.alive && boss.y > -1 ? [boss.x, 6.5, boss.z] : null);
@@ -497,29 +497,29 @@ const T4C = {
       const pod = L.pods[1];
       G.ens.forEach(e => { if (e.type === 'kucuk' && e.alive) e.die(); });
       if (L.boss && L.boss.alive) L.boss.cd = 99;
-      await L.say('Parappa', 'Hazır. Ama bu kapsül tek kişilik, motor zor dayanıyor.', 3);
-      await L.say('Case O.', 'Ne yapıyoruz Parappa?', 2);
-      const ch = await G.choose('Kapsüle kim binecek?', ['Ben binerim, Parappa kapağı tutsun', 'İkimiz birlikte binelim']);
+      await L.say('Pip', 'Hazır. Ama bu kapsül tek kişilik, motor zor dayanıyor.', 3);
+      await L.say('Case O.', 'Ne yapıyoruz Pip?', 2);
+      const ch = await G.choose('Kapsüle kim binecek?', ['Ben binerim, Pip kapağı tutsun', 'İkimiz birlikte binelim']);
       await LV.cine(L, true);
       L.ending = ch === 0 ? 'A' : 'B';
       J.cam.position.set(pod.x + 4, 2.2, pod.z + 5); J.cam.lookAt(pod.x, 1.5, pod.z - 1);
       if (ch === 0) {
-        await L.say('Parappa', 'Sen bin. Biri bu kaydı dışarı çıkarmalı. Al, kaskımı da götür; her şey içinde. Ben kapağı tutarım.', 4.5);
-        await L.say('Case O.', 'Parappa... tamam. Seni unutmayacağım.', 3);
+        await L.say('Pip', 'Sen bin. Biri bu kaydı dışarı çıkarmalı. Al, kaskımı da götür; her şey içinde. Ben kapağı tutarım.', 4.5);
+        await L.say('Case O.', 'Pip... tamam. Seni unutmayacağım.', 3);
         J.cam.position.set(pod.x, 1.6, pod.z - 1.2); J.cam.lookAt(pod.x, 1.6, pod.z + 4);
         A.door(.6); await L.wait(.8);
-        await L.say('Parappa', 'Kapağı kapatıyorum. Burası Parappa. Kaskım sende, Case. Onlar... kapıdalar.', 3.5);
+        await L.say('Pip', 'Kapağı kapatıyorum. Burası Pip. Kaskım sende, Case. Onlar... kapıdalar.', 3.5);
         await L.wait(.8);
       } else {
-        await L.say('Parappa', 'Sığarız. Sığmak zorundayız.', 2.5);
+        await L.say('Pip', 'Sığarız. Sığmak zorundayız.', 2.5);
         J.cam.position.set(pod.x, 1.5, pod.z - .8); J.cam.lookAt(pod.x, 1.5, pod.z + 4);
         A.door(.6); A.boom(.8); P.shake = 1;
         await L.say('Case O.', 'Motor çalışıyor! Çalışıyor!', 2);
         await L.wait(1.5);
-        await L.say('Parappa', 'Hayır, hayır... basınç düşüyor... fazla ağırız...', 2.5);
+        await L.say('Pip', 'Hayır, hayır... basınç düşüyor... fazla ağırız...', 2.5);
       A.boom(.6);
-      await L.say('Parappa', 'Ben iniyorum. Al, kaskımı götür. Biri bu kaydı dışarı çıkarmalı.', 3.5);
-      await L.say('Case O.', 'Parappa!', 1.4);
+      await L.say('Pip', 'Ben iniyorum. Al, kaskımı götür. Biri bu kaydı dışarı çıkarmalı.', 3.5);
+      await L.say('Case O.', 'Pip!', 1.4);
       A.door(.6);
       }
       A.static(3, .6); L.glitch = 1; await J.ui.fade(1, .3);

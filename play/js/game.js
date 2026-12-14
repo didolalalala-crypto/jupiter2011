@@ -1203,7 +1203,7 @@ G.talk1 = (title, opts) => new Promise(res => {
    Every answer is stored under its own key, so replaying a conversation replaces the old answer instead of adding to it. */
 J.bond = {
   crew: ['joe', 'mateo', 'darren', 'forrest', 'parappa'],
-  dat: { forrest: 'Forrest\'e', joe: 'Joe\'ya', mateo: 'Mateo\'ya', darren: 'Darren\'a', parappa: 'Parappa\'ya', case: 'Case\'e' },
+  dat: { forrest: 'Forrest\'e', joe: 'Joe\'ya', mateo: 'Mateo\'ya', darren: 'Darren\'a', parappa: 'Pip\'e', case: 'Case\'e' },
   set(key, id, d) { J.save.flags['bd_' + key] = [id, d]; J.saveNow(); },
   of(id) { let s = 0; for (const k in J.save.flags) if (k.startsWith('bd_')) { const v = J.save.flags[k]; if (v && v[0] === id) s += v[1]; } return s; },
   know(k) { J.save.flags['kn_' + k] = 1; J.saveNow(); }, knows(k) { return !!J.save.flags['kn_' + k]; },
