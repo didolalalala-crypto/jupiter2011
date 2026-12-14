@@ -432,73 +432,70 @@ J.P_GANY = {
 /* ---------- night watch: what they tell you at three in the morning, if they trust you enough ---------- */
 const NIGHT_JOE = () => [
   { key: 'n9_joe_stay', pick: ['Joe tells you to go back to bed', 'Joe yatağına dönmeni söylüyor'], opts: [
-    { t: ['I\'m not going anywhere. Sit down, Joe.', 'Hiçbir yere gitmiyorum. Otur, Joe.'], bond: 1, then: [{ when: () => J.bond.of('joe') >= 2, then: [
-      ['them', 'You want the six years? Okay. Sit.', 'Altı yılı mı merak ediyorsun? Peki. Otur.'],
-      ['them', 'My father was a locksmith in Providence. Forty keys on his belt. You could hear him coming up the stairs.', 'Babam Providence\'ta çilingirdi. Kemerinde kırk anahtar. Merdivenden çıkarken sesini duyardın.'],
-      ['them', 'One night I heard him going down the stairs instead. I was eight. He never came back up.', 'Bir gece merdivenden indiğini duydum. Sekiz yaşındaydım. Bir daha yukarı çıkmadı.'],
-      ['them', 'After that, Mum drank. Not mean. Just gone, at the kitchen table, with the TV on.', 'Ondan sonra annem içmeye başladı. Kötü değildi. Sadece yoktu; mutfak masasında, televizyon açık.'],
-      ['them', 'I made the soup. I did my little sister\'s hair for school. I signed the forms.', 'Çorbayı ben yapardım. Kız kardeşimin saçını okul için ben örerdim. Okul kâğıtlarını ben imzalardım.'],
-      ['them', 'Six years ago she stopped. Six years sober. Every month I send her a message, so she has something to wait for that isn\'t a bottle.', 'Altı yıl önce bıraktı. Altı yıldır ağzına sürmüyor. Her ay ona bir mesaj yolluyorum ki bekleyecek bir şeyi olsun, şişe olmayan bir şey.'],
+    { t: ['Sit down, Joe. I\'m not tired.', 'Otur, Joe. Uykum yok.'], bond: 1, then: [{ when: () => J.bond.of('joe') >= 2, then: [
+      ['them', 'You asked about six years.', 'Altı yılı sormuştun.'],
+      ['them', 'Dad left when I was eight. Took the car and the good kettle.', 'Babam ben sekiz yaşındayken gitti. Arabayı ve iyi çaydanlığı aldı.'],
+      ['them', 'Mum started drinking after. Not loud. Just always a glass.', 'Annem ondan sonra içmeye başladı. Sesli değil. Elinde hep bir bardak.'],
+      ['them', 'So every morning I made her tea. Big ugly mug, full to the top. No room in her hand for anything else.', 'Ben de her sabah ona çay yaptım. Büyük çirkin kupa, ağzına kadar dolu. Elinde başka bir şeye yer kalmasın.'],
+      ['them', 'Six years Tuesday she\'s been off it.', 'Salı günü altı yıl oluyor, bıraktı.'],
+      ['them', 'That\'s what the monthly message is. The mug, the spoon, the cupboard. Someone making her tea.', 'Aylık mesaj bu. Kupa, kaşık, dolap. Biri ona çay yapıyor.'],
       { key: 'n9_joe_deep', opts: [
-        { t: ['(Say nothing. Stay.)', '(Bir şey deme. Yanında kal.)'], bond: 2, then: [{ wait: 2 }, ['them', 'Thanks for not saying anything. People always say something.', 'Bir şey söylemediğin için sağ ol. İnsanlar hep bir şey söyler.']] },
-        { t: ['She\'d be proud of you.', 'Seninle gurur duyuyordur.'], bond: 1, mark: 'joe_proud', then: [['them', 'She says that. Every month. I\'m trying to earn it from out here.', 'Her ay söylüyor. Buradan hak etmeye çalışıyorum.']] },
-        { t: ['And the key, Joe? The one from cargo.', 'Ya anahtar, Joe? Kargodaki.'], bond: 1, then: [
-          ['them', 'When I picked it up in B-7 it was warm. Like somebody had just let go of it.', 'B-7\'de elime aldığımda sıcaktı. Sanki biri az önce bırakmış gibi.'],
-          ['them', 'I know how that sounds. Don\'t take it from me, Case. Please.', 'Nasıl duyulduğunu biliyorum. Onu benden alma, Case. Lütfen.']] }] },
+        { t: ['(Say nothing.)', '(Bir şey deme.)'], bond: 2, then: [{ wait: 2 }, ['them', '...Kettle\'s in the galley, if you want one.', '...Çaydanlık mutfakta, istersen.']] },
+        { t: ['She\'d be proud of you.', 'Seninle gurur duyuyordur.'], bond: 1, mark: 'joe_proud', then: [['them', 'She tells me every month. I\'m working on it.', 'Her ay söylüyor. Üzerinde çalışıyorum.']] },
+        { t: ['And the key?', 'Ya anahtar?'], bond: 1, then: [
+          ['them', 'It was warm when I picked it up. Like someone had just put it down.', 'Elime aldığımda sıcaktı. Biri az önce bırakmış gibi.'],
+          ['them', 'Leave it with me, Case.', 'Bende kalsın, Case.']] }] },
       { run: () => J.bond.hear('joe') },
-      ['them', 'Go to bed, Case. For real this time. And... thanks.', 'Yatağına dön, Case. Bu sefer gerçekten. Ve... sağ ol.']],
-      else: [['them', 'Not tonight, Case. Good night.', 'Bu gece olmaz, Case. İyi geceler.']] }] },
-    { t: ['This goes in the log, Joe.', 'Bu kayda geçecek, Joe.'], bond: 0, then: [['them', 'Log it, then.', 'Geçir o zaman.']] },
-    { t: ['Whoever that was, it wasn\'t Houston.', 'Kiminle konuştuysan, Houston değildi.'], bond: -1, then: [['them', 'Good night, Commander.', 'İyi geceler, Komutan.']] }] }
+      ['them', 'Bed. Both of us.', 'Yatağa. İkimiz de.']],
+      else: [['them', 'Night, Case.', 'İyi geceler, Case.']] }] },
+    { t: ['This goes in the log.', 'Bu kayda geçiyor.'], bond: 0, then: [['them', 'Fine.', 'Peki.']] },
+    { t: ['That wasn\'t Houston.', 'O Houston değildi.'], bond: -1, then: [['them', 'Night, Commander.', 'İyi geceler, Komutan.']] }] }
 ];
 const NIGHT_TALK = {
   forrest: () => [
-    { toast: ['Forrest isn\'t asleep. He has headphones on, one ear off.', 'Forrest uyumuyor. Kulaklık takmış, bir kulağı açık.'] },
-    ['them', 'Junie left a message on the station relay last week. Forty minutes. Nine-year-olds don\'t care about light delay.', 'Junie geçen hafta istasyon hattına mesaj bırakmış. Kırk dakika. Dokuz yaşındakiler ışık gecikmesini umursamıyor.'],
-    ['them', 'Most of it is about her cat. Then the science fair. She tells them "my dad\'s driving the spaceship" like it\'s normal.', 'Çoğu kedisi hakkında. Sonra bilim fuarı. Herkese "babam uzay gemisini sürüyor" diyor, sanki sıradan bir şeymiş gibi.'],
-    ['them', 'Case. If it goes wrong out here, don\'t let them send her the official letter. Send her the drawing back. She\'ll know.', 'Case. Burada işler ters giderse ona resmi mektubu yollamalarına izin verme. Çizimi geri yolla. O anlar.'],
+    { toast: ['Forrest\'s awake. Headset half on.', 'Forrest uyanık. Kulaklık yarım takılı.'] },
+    ['them', 'Dad rang the relay. Cost him a fortune. Forty minutes.', 'Babam istasyon hattını aramış. Bir servet ödemiştir. Kırk dakika.'],
+    ['them', 'Mostly the weather. Then the dog. Then he asks if I\'m eating.', 'Çoğu hava durumu. Sonra köpek. Sonra yemek yiyor muyum diye soruyor.'],
+    ['them', 'He\'s eighty-one, Case. He shouldn\'t be up at that hour waiting on a picture.', 'Seksen bir yaşında, Case. O saatte oturup fotoğraf beklememeli.'],
+    ['them', 'If this goes wrong, don\'t let them send him a letter. Send him one of my pictures. A crooked one. He\'ll know.', 'Bu iş ters giderse ona mektup yollamasınlar. Fotoğraflarımdan birini yolla. Eğri birini. Anlar.'],
     { key: 'n9_forrest', opts: [
-      { t: ['I promise. The drawing goes home.', 'Söz. Çizim eve gidecek.'], bond: 1, mark: 'forrest_promise', then: [['them', 'Okay. That\'s all I needed.', 'Tamam. Tek istediğim buydu.']] },
-      { t: ['You\'ll hand it to her yourself.', 'Onu kendi elinle vereceksin.'], bond: 1, then: [['them', 'Yeah. Sure. October fourth.', 'Evet. Tabii. 4 Ekim.']] },
-      { t: ['Nothing\'s going to go wrong.', 'Hiçbir şey ters gitmeyecek.'], bond: 0, then: [['them', 'Sure. Nothing ever does.', 'Tabii. Hiçbir şey hiç ters gitmez zaten.']] }] }],
+      { t: ['I\'ll send it. A crooked one.', 'Yollarım. Eğri birini.'], bond: 1, mark: 'forrest_promise', then: [['them', 'Good. ...Good.', 'İyi. ...İyi.']] },
+      { t: ['You\'ll hand it to him yourself.', 'Kendi elinle vereceksin.'], bond: 1, then: [['them', 'Sure. With a ruler.', 'Tabii. Cetvelle.']] },
+      { t: ['Nothing\'s going wrong.', 'Hiçbir şey ters gitmeyecek.'], bond: 0, then: [['them', 'Course not.', 'Tabii ki.']] }] }],
   mateo: () => [
-    { toast: ['Mateo is on the bridge, sitting on the floor with his tape player.', 'Mateo köprüde, kasetçalarıyla yerde oturuyor.'] },
-    ['them', 'You couldn\'t sleep either? You asked once. Here. Two minutes fourteen.', 'Sen de mi uyuyamadın? Bir kere sormuştun. Al. İki dakika on dört.'],
-    { run: async () => { A.static(.5, .06); A.nz(3.2, .05, 900, 1.2, 0, 'bandpass'); await J.G.L.wait(1.6); } },
-    [J.tx('On the tape', 'Kasette'), '"Mateo! ¡A comer!"', '"Mateo! ¡A comer!"'],
-    ['them', 'That\'s her. "Mateo, come and eat." She said it ten thousand times. That\'s the last one with my name in it.', 'Bu o. "Mateo, gel yemeğe." On bin kere söylemiştir. Adımın geçtiği sonuncusu bu.'],
-    ['them', 'My mother died when I was four. My grandmother raised me on that street. When she started forgetting, the newest things went first. Me last.', 'Annem ben dört yaşındayken öldü. Beni o sokakta büyükannem büyüttü. Unutmaya başlayınca önce en yeni şeyler gitti. Ben en son.'],
-    ['them', 'I left before she got to me. Sometimes I think I picked the farthest place there is so I wouldn\'t have to watch.', 'O bana gelmeden gittim. Bazen izlemek zorunda kalmayayım diye dünyanın en uzak yerini seçtim diye düşünüyorum.'],
+    { toast: ['Mateo\'s on the bridge floor, headphones round his neck.', 'Mateo köprüde yerde oturuyor, kulaklık boynunda.'] },
+    ['them', 'Can\'t sleep either?', 'Sen de mi uyuyamadın?'],
+    ['them', 'Here. The eight seconds.', 'Al. O sekiz saniye.'],
+    { run: async () => { A.static(.5, .05); A.nz(3.2, .04, 700, 1.2, 0, 'bandpass'); A.tone(120, 3, 'sine', .03); await J.G.L.wait(1.6); } },
+    { toast: ['A fridge. A clock. A fan somewhere under the floor.', 'Bir buzdolabı. Bir saat. Yerin altında bir yerde bir vantilatör.'], dur: 3 },
+    ['them', 'Flat over the bakery. My mother\'s bakery. She starts the ovens at four.', 'Fırının üstündeki daire. Annemin fırını. Fırınları dörtte yakar.'],
+    ['them', 'She didn\'t want me to go. Said Jupiter doesn\'t need bread.', 'Gitmemi istemedi. Jüpiter\'in ekmeğe ihtiyacı yok dedi.'],
     { key: 'n9_mateo', opts: [
-      { t: ['(Listen to the rest of the tape with him.)', '(Kasetin kalanını onunla dinle.)'], bond: 2, then: [{ wait: 2.5 }, ['them', 'The bus at the end is the 612. I used to miss it on purpose.', 'Sondaki otobüs 612. Bilerek kaçırırdım onu.']] },
-      { t: ['Or so you\'d have something to tell her.', 'Ya da ona anlatacak bir şeyin olsun diye.'], bond: 1, mark: 'mateo_tell', then: [['them', '...Maybe that. Jupiter. She\'d like that it\'s orange.', '...Belki de bu. Jüpiter. Turuncu olmasını severdi.']] },
-      { t: ['She hasn\'t forgotten you. She\'s at the window.', 'Seni unutmadı. Pencerede bekliyor.'], bond: 1, then: [['them', 'You don\'t know that. But thank you for saying it.', 'Bunu bilemezsin. Ama söylediğin için sağ ol.']] }] }],
+      { t: ['(Listen to it again with him.)', '(Onunla bir kez daha dinle.)'], bond: 2, then: [{ wait: 2.5 }, ['them', 'Nobody ever listens to the room bit.', 'Oda kısmını kimse dinlemez.']] },
+      { t: ['You\'ll have plenty to tell her.', 'Ona anlatacak çok şeyin olacak.'], bond: 1, mark: 'mateo_tell', then: [['them', 'She\'ll ask if they have bakeries.', 'Orada fırın var mı diye soracak.']] },
+      { t: ['Get some sleep, Mateo.', 'Biraz uyu, Mateo.'], bond: 0, then: [['them', 'Yeah.', 'Olur.']] }] }],
   darren: () => [
-    { toast: ['Darren is on the bridge with a handheld camera, filming the dark.', 'Darren köprüde, elinde bir el kamerası, karanlığı çekiyor.'] },
-    ['them', 'Night shift footage. Somebody should.', 'Gece vardiyası görüntüsü. Biri çekmeli.'],
-    ['them', 'My dad called me Junior until the day he died. Never once Darren.', 'Babam ölene kadar bana Junior dedi. Bir kere bile Darren demedi.'],
-    ['them', 'When he got sick I filmed him. Hours of it. He told me to turn it off. I didn\'t.', 'Hastalandığında onu çektim. Saatlerce. Kapat şunu dedi. Kapatmadım.'],
-    ['them', 'After the funeral I watched all of it. He\'s looking at the lens the whole time, and I\'m not in a single frame. I became him.', 'Cenazeden sonra hepsini izledim. Baştan sona objektife bakıyor ve ben tek bir karede bile yokum. Ona dönüşmüşüm.'],
+    { toast: ['Darren\'s on the bridge with a handheld, filming nothing.', 'Darren köprüde, elinde el kamerası, boşluğu çekiyor.'] },
+    ['them', 'Night shift. Somebody should record it.', 'Gece vardiyası. Biri kaydetmeli.'],
+    ['them', 'Dad did weddings. Three on a Saturday, some weeks.', 'Babam düğün çekerdi. Bazı haftalar cumartesi günü üç düğün.'],
+    ['them', 'Thousands of people\'s best day. We\'ve got one picture of him. His passport.', 'Binlerce insanın en güzel günü. Bizde onun tek bir fotoğrafı var. Pasaportu.'],
+    ['them', 'Twelve hundred hours on this ship so far. I\'m in none of it.', 'Bu gemide şimdiye kadar bin iki yüz saat kayıt var. Hiçbirinde yokum.'],
     { key: 'n9_darren', opts: [
-      { t: ['Then get in the shot. Both of us.', 'O zaman sen de kadraja gir. İkimiz.'], bond: 2, mark: 'darren_shot', then: [
-        ['them', 'Timer. Ten seconds. Don\'t do the commander face.', 'Zamanlayıcı. On saniye. Komutan suratı yapma.'],
+      { t: ['Put it on a timer. Get in.', 'Zamanlayıcıya kur. Sen de gir.'], bond: 2, mark: 'darren_shot', then: [
+        ['them', 'Ten seconds. Don\'t do the commander face.', 'On saniye. Komutan suratı yapma.'],
         { run: async () => { const L = J.G.L; for (let i = 0; i < 4; i++) { A.beep(1500, .05); await L.wait(.5); } A.clip(.4); J.post.uGl.value = .5; await L.wait(.3); J.post.uGl.value = 0; } },
-        { toast: ['Click. The flash lights up the whole bridge for a moment.', 'Klik. Flaş bir anlığına bütün köprüyü aydınlatıyor.'], dur: 3 },
-        ['them', 'There. Eleventh of August, three fifty-two. Both of us in it.', 'İşte. 11 Ağustos, üç elli iki. İkimiz de içindeyiz.']] },
-      { t: ['Turn it off, Darren. Just talk to me.', 'Kapat şunu, Darren. Sadece konuş benimle.'], bond: 1, then: [{ run: () => A.clip(.2) }, ['them', '...Okay. Off. That\'s harder than it sounds.', '...Tamam. Kapalı. Göründüğünden zor.']] },
-      { t: ['You\'re not him.', 'Sen o değilsin.'], bond: 1, then: [['them', 'I\'m his tripod with legs, Case. But thanks.', 'Ben onun bacaklı tripoduyum, Case. Ama sağ ol.']] }] }],
+        ['them', 'There. Both of us. That\'s a first.', 'İşte. İkimiz. Bir ilk.']] },
+      { t: ['Turn it off. Talk to me.', 'Kapat onu. Konuş benimle.'], bond: 1, then: [{ run: () => A.clip(.2) }, ['them', '...Off. Feels weird.', '...Kapalı. Tuhaf geliyor.']] },
+      { t: ['You\'re not your dad.', 'Sen baban değilsin.'], bond: 1, then: [['them', 'No. He\'d have used a tripod.', 'Değilim. O tripod kullanırdı.']] }] }],
   parappa: () => [
-    { toast: ['Parappa is on the bridge, still holding a spanner.', 'Parappa köprüde, elinde hâlâ bir İngiliz anahtarı.'] },
-    ['them', 'Checked the pods again. Both of them. Twice.', 'Kapsülleri yine kontrol ettim. İkisini de. İki kez.'],
-    ['them', 'Nine months after that photo, a storm took my brother Teo off the deck. Dad turned the Marisol around and searched for six hours.', 'O fotoğraftan dokuz ay sonra bir fırtına ağabeyim Teo\'yu güverteden aldı. Babam Marisol\'ü geri çevirdi, altı saat aradı.'],
-    ['them', 'Everybody wanted to go home. He didn\'t. He found him, holding on to a crab trap.', 'Herkes eve dönmek istiyordu. O istemedi. Onu bir yengeç kapanına tutunurken buldu.'],
-    ['them', 'One more thing I never told the review board. John B. Lang called me the night before he withdrew.', 'İnceleme kuruluna hiç söylemediğim bir şey daha var. John B. Lang çekilmeden önceki gece beni aradı.'],
-    ['them', '"Don\'t go," he said. "Tell them you\'re sick." I thought he was jealous. Then he disappeared, and I\'m in his seat.', '"Gitme," dedi. "Hasta olduğunu söyle." Kıskandığını sandım. Sonra ortadan kayboldu, ben de onun koltuğundayım.'],
-    ['them', 'I need to hear somebody else say it, Case.', 'Bunu başka birinin söylediğini duymam lazım, Case.'],
+    { toast: ['Parappa\'s on the bridge, a mug gone cold in his hands.', 'Parappa köprüde, elinde soğumuş bir kupa.'] },
+    ['them', 'Checked the pods. Both. Twice.', 'Kapsüllere baktım. İkisine de. İki kez.'],
+    ['them', 'Lang rang me the night before he pulled out. Said "don\'t go". That was all. Then the line went.', 'Lang çekilmeden önceki gece beni aradı. "Gitme" dedi. O kadar. Sonra hat kesildi.'],
+    ['them', 'I thought he was sore about the seat.', 'Koltuk yüzünden bozulduğunu sandım.'],
     { key: 'n9_parappa', opts: [
-      { t: ['Nobody gets left behind.', 'Kimse geride kalmaz.'], bond: 2, mark: 'parappa_vow', then: [['them', 'Okay. Now I can sleep.', 'Tamam. Şimdi uyuyabilirim.']] },
-      { t: ['Lang told you not to come?', 'Lang sana gelme mi dedi?'], bond: 1, then: [['them', 'That was all. Then the line went dead. Like somebody else had hung up.', 'Hepsi buydu. Sonra hat kesildi. Sanki başka biri kapatmış gibi.']] },
-      { t: ['I can\'t promise that, Parappa.', 'Bunun sözünü veremem, Parappa.'], bond: 0, then: [['them', '...No. A commander can\'t. I know.', '...Hayır. Bir komutan veremez. Biliyorum.']] }] }]
+      { t: ['Nobody gets left behind.', 'Kimse geride kalmaz.'], bond: 2, mark: 'parappa_vow', then: [['them', 'That\'s my line. You can borrow it.', 'O benim lafım. Ödünç alabilirsin.']] },
+      { t: ['Did you tell anyone?', 'Kimseye söyledin mi?'], bond: 1, then: [['them', 'You. Just now.', 'Sana. Az önce.']] },
+      { t: ['Get some sleep.', 'Biraz uyu.'], bond: 0, then: [['them', 'One more check first.', 'Önce bir kontrol daha.']] }] }]
 };
 // the one you're closest to is awake when you get back to the bridge; nobody, if you kept them all at arm's length
 const nightTalk = async (L) => {

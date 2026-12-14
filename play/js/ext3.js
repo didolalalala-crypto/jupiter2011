@@ -312,7 +312,7 @@ J.P_BREAKFAST = {
         await say(L, 'case', 'Joe was in the cargo hold at three this morning, talking on a handheld radio.', 'Joe bu sabah saat üçte kargo ambarındaydı, el telsiziyle konuşuyordu.');
         await L.wait(1);
         await say(L, 'joe', 'I was talking to my mother. You want to listen to that too?', 'Annemle konuşuyordum. Onu da mı dinlemek istiyorsun?');
-        if (J.bond.heard('joe')) { await say(L, 'joe', 'I told you about her last night, Case. In the dark. I told you.', 'Dün gece sana onu anlattım, Case. Karanlıkta. Sana anlattım.'); J.bond.set('bf_joe', 'joe', -2); }
+        if (J.bond.heard('joe')) { await say(L, 'joe', 'I told you about Mum last night.', 'Dün gece sana annemi anlattım.'); J.bond.set('bf_joe', 'joe', -2); }
         await say(L, 'forrest', 'Give me the radio, Joe. Maintenance check.', 'Telsizi bana ver, Joe. Bakım kontrolü.');
         toast('Joe hands it over. The battery compartment is empty. The radio has no battery.', 'Joe telsizi uzatıyor. Pil yuvası boş. Telsizin pili yok.', 4.5);
         await say(L, 'mateo', 'Then what was he talking into?', 'O zaman neyin içine konuşuyordu?');
@@ -321,7 +321,7 @@ J.P_BREAKFAST = {
         await L.wait(1);
         L.joe.look = true;
         await say(L, 'joe', 'Thanks, Case.', 'Sağ ol, Case.');
-        if (J.bond.heard('joe')) { await say(L, 'joe', 'Soup\'s on me. When we\'re home.', 'Çorba benden. Eve dönünce.'); J.bond.set('bf_joe', 'joe', 1); }
+        if (J.bond.heard('joe')) { await say(L, 'joe', 'Kettle\'s on me. When we\'re home.', 'Eve dönünce çay benden.'); J.bond.set('bf_joe', 'joe', 1); }
         toast('Joe slides his mug across. Someone has drawn a key on it in marker. Seven teeth.', 'Joe kupasını sana doğru itiyor. Üstüne biri keçeli kalemle bir anahtar çizmiş. Yedi dişli.', 4.5);
       }
       await L.wait(1.5);

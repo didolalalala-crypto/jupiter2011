@@ -815,14 +815,14 @@ J.SCENES.push({
       }
       // what became of the people you got close to; if you never let anyone in, Nick notices that too
       const B = J.bond, ep = [];
-      if (B.is('forrest_promise')) ep.push(['nick', 'They found a folded drawing in Forrest\'s suit pocket. We sent it to his daughter, like you asked in your statement.', 'Forrest\'ın kıyafetinin cebinde katlanmış bir çizim buldular. İfadende istediğin gibi kızına gönderdik.'], ['case', 'He made me promise.', 'Bana söz verdirmişti.']);
-      else if (B.heard('forrest')) ep.push(['nick', 'Forrest\'s daughter writes to us every fourth of October. Every year.', 'Forrest\'ın kızı her 4 Ekim\'de bize yazıyor. Her yıl.'], ['case', 'Write back.', 'Cevap yazın.']);
-      if (B.heard('mateo')) ep.push(['nick', 'Mateo\'s grandmother\'s care home asked for a copy of his street tape. They play it at lunch. At two-fourteen she looks up.', 'Mateo\'nun büyükannesinin kaldığı bakımevi sokak kasetinin bir kopyasını istedi. Öğle yemeğinde çalıyorlar. İki on dörtte başını kaldırıyormuş.'], ['case', B.is('mateo_tell') ? 'Tell her it was orange. He wanted her to know.' : 'She remembers him.', B.is('mateo_tell') ? 'Ona turuncu olduğunu söyleyin. Bilmesini istiyordu.' : 'Onu hatırlıyor.']);
-      if (B.is('darren_shot')) ep.push(['nick', 'There\'s one picture on Darren\'s memory card we never released. You and him on the bridge, three in the morning. You\'re both in it.', 'Darren\'ın hafıza kartında hiç yayınlamadığımız bir fotoğraf var. Sen ve o, köprüde, sabahın üçünde. İkiniz de içindesiniz.'], ['case', 'Release it. He\'d want to be in one.', 'Yayınlayın. Birinde olmak isterdi.']);
-      else if (B.heard('darren')) ep.push(['nick', 'Darren\'s mother asked if there\'s any footage with him in it. There isn\'t.', 'Darren\'ın annesi içinde onun olduğu bir görüntü var mı diye sordu. Yok.'], ['case', 'There should have been.', 'Olmalıydı.']);
-      if (B.is('parappa_vow')) ep.push(['nick', 'Parappa\'s last pod log: "Checked them twice. Nobody gets left behind." It\'s the first line of the review now.', 'Parappa\'nın son kapsül kaydı: "İki kez kontrol ettim. Kimse geride kalmaz." Artık incelemenin ilk satırı bu.'], ['case', 'He meant it.', 'Ciddiydi.']);
-      else if (B.heard('parappa')) ep.push(['nick', 'We checked Parappa\'s phone records, the night before launch. A forty-second call from Lang\'s number. Lang\'s phone was already in an evidence bag.', 'Parappa\'nın fırlatmadan önceki geceye ait telefon kayıtlarına baktık. Lang\'in numarasından kırk saniyelik bir arama. Lang\'in telefonu o saatte çoktan delil torbasındaymış.'], ['case', '...', '...']);
-      if (!ep.length && !B.heard('joe')) ep.push(['nick', 'Five years, and I know more about the keys than about the people on that ship. You never told me much about them.', 'Beş yıl oldu ve o gemideki insanlardan çok anahtarlar hakkında bilgim var. Bana onlar hakkında pek bir şey anlatmadın.'], ['case', 'I didn\'t know much.', 'Pek bir şey bilmiyordum.']);
+      if (B.is('forrest_promise')) ep.push(['nick', 'We sent Forrest\'s father one of the ship photos, like you asked. A crooked one. He posted it back with a pencil line on it.', 'Forrest\'ın babasına gemi fotoğraflarından birini yolladık, istediğin gibi. Eğri birini. Üstüne kurşun kalemle çizgi çekip geri yolladı.'], ['case', 'Course he did.', 'Tabii çekti.']);
+      else if (B.heard('forrest')) ep.push(['nick', 'Forrest\'s father rings us every launch day. Asks if we\'re eating.', 'Forrest\'ın babası her fırlatma gününde arıyor. Yemek yiyor muyuz diye soruyor.'], ['case', 'Tell him yes.', 'Evet deyin.']);
+      if (B.heard('mateo')) ep.push(['nick', 'Mateo\'s mother asked for his tape. Just the end. The eight seconds.', 'Mateo\'nun annesi kasetini istedi. Sadece sonunu. O sekiz saniyeyi.'], ['case', B.is('mateo_tell') ? 'Tell her there were no bakeries.' : 'Give her all of it.', B.is('mateo_tell') ? 'Ona orada fırın olmadığını söyleyin.' : 'Hepsini verin.']);
+      if (B.is('darren_shot')) ep.push(['nick', 'There\'s a photo on Darren\'s card we never released. You and him, on the bridge, three in the morning.', 'Darren\'ın kartında hiç yayınlamadığımız bir fotoğraf var. Sen ve o, köprüde, sabahın üçünde.'], ['case', 'Release it. He\'s in it.', 'Yayınlayın. O da içinde.']);
+      else if (B.heard('darren')) ep.push(['nick', 'Darren\'s mother asked if we have any footage with him in it.', 'Darren\'ın annesi içinde onun olduğu bir görüntü var mı diye sordu.'], ['case', 'He was always holding the camera.', 'Kamera hep ondaydı.']);
+      if (B.is('parappa_vow')) ep.push(['nick', 'Parappa\'s last pod log says "checked twice". Nothing else.', 'Parappa\'nın son kapsül kaydında "iki kez kontrol edildi" yazıyor. Başka bir şey yok.'], ['case', 'That was enough for him.', 'Ona yeterdi.']);
+      else if (B.heard('parappa')) ep.push(['nick', 'Parappa\'s phone records. The night before launch, a call from Lang\'s number. Forty seconds.', 'Parappa\'nın telefon kayıtları. Fırlatmadan önceki gece, Lang\'in numarasından bir arama. Kırk saniye.'], ['case', '...', '...']);
+      if (!ep.length && !B.heard('joe')) ep.push(['nick', 'Five years, and you\'ve never told me one thing about them that wasn\'t in the log.', 'Beş yıl oldu, bana onlar hakkında kayıtta olmayan tek bir şey anlatmadın.'], ['case', 'Nothing to tell.', 'Anlatacak bir şey yok.']);
       for (const [w, en, tr] of ep) await say(L, w, en, tr, 'ROOM', 4);
     },
     async (L) => {
@@ -833,9 +833,9 @@ J.SCENES.push({
       const m = L.mum; m.show(); await m.go(-1.6, 1.4, 1.0);
       await say(L, 'mum', 'Is it really his voice? Can I hear it?', 'Gerçekten onun sesi mi? Dinleyebilir miyim?', 'ROOM', 4);
       if (J.bond.heard('joe')) {
-        await say(L, 'mum', 'You\'re Case. He wrote that you sat with him in the cargo hold until four in the morning.', 'Sen Case\'sin. Kargo ambarında sabahın dördüne kadar yanında oturduğunu yazmıştı.', 'ROOM', 4);
-        await say(L, 'case', J.bond.is('joe_proud') ? 'He was trying to earn what you told him every month.' : 'He told me about the soup.', J.bond.is('joe_proud') ? 'Her ay ona söylediğin şeyi hak etmeye çalışıyordu.' : 'Bana çorbayı anlattı.', 'ROOM', 3.2);
-        await say(L, 'mum', 'Eleven years now. I kept going because of his messages. I\'m still going.', 'On bir yıl oldu. Onun mesajları yüzünden devam ettim. Hâlâ ediyorum.', 'ROOM', 4);
+        await say(L, 'mum', 'You\'re Case. He wrote that you stayed up with him.', 'Sen Case\'sin. Seninle sabaha kadar oturduğunu yazmıştı.', 'ROOM', 3.5);
+        await say(L, 'case', J.bond.is('joe_proud') ? 'He said you tell him every month.' : 'He told me about the mug.', J.bond.is('joe_proud') ? 'Ona her ay söylediğini anlattı.' : 'Bana kupayı anlattı.', 'ROOM', 3);
+        await say(L, 'mum', 'Eleven years in March.', 'Martta on bir yıl oluyor.', 'ROOM', 3);
       }
       await m.go(1.7, 1.5, 1.0); await m.go(1.45, 0, 1.0);
       m.mode = 'sit'; m.yaw = -Math.PI / 2; m.yOff = -.03; m.x = 1.1; m.z = 0; J.addCol(.8, -.35, 1.45, .35, -1, 1.4);

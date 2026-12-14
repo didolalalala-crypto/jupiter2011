@@ -75,8 +75,8 @@ J.FB_DARREN = {
       await L.wait(1.6);
       if (cross === 'INNER') await say(L, 'darren', 'It held a second. Tell Forrest I\'ve made him three pencils.', 'Bir saniye dayandı. Forrest\'a söyle, ona üç kalem yaptım.', 'COMMON', 3.5);
       else await say(L, 'darren', 'Tea\'s everywhere. You should see it. Little planets.', 'Her yer çay. Görmen lazım. Küçük gezegenler.', 'COMMON', 3.5);
-      if (J.bond.is('darren_shot')) await say(L, 'darren', 'Case. The bridge photo. It\'s on the card. Both of us. Don\'t let them crop me out.', 'Case. Köprüdeki fotoğraf. Kartta. İkimiz. Beni kırpmalarına izin verme.', 'COMMON', 4);
-      else if (J.bond.heard('darren')) await say(L, 'darren', 'Still behind the camera, Dad. Sorry.', 'Hâlâ kameranın arkasındayım, baba. Kusura bakma.', 'COMMON', 3.2);
+      if (J.bond.is('darren_shot')) await say(L, 'darren', 'Case. The bridge photo\'s on the card. Don\'t let them crop me.', 'Case. Köprüdeki fotoğraf kartta. Beni kırpmasınlar.', 'COMMON', 3.5);
+      else if (J.bond.heard('darren')) await say(L, 'darren', 'Still holding the camera, Dad.', 'Kamera hâlâ bende, baba.', 'COMMON', 3.2);
       ringOfSeven(L);
       await say(L, 'darren', 'Joe? There\'s seven of them. Round me. Like a ring.', 'Joe? Yedi tane. Etrafımda. Halka gibi.', 'COMMON', 3);
       await RT.signalLoss(L, 'darren', T('I can see somebody wearing my...', 'Birini görüyorum, üstünde benim...'));
@@ -107,7 +107,7 @@ J.FB_JOE = {
       J.ui.say('DARREN', T('Did you hear my door?', 'Kapımı duydun mu?'), 2.4, 'COMMON');
       await L.wait(2.6);
       await say(L, 'joe', 'Hello? ... Hello?', 'Alo? ... Alo?', 'COMMON', 3);
-      if (J.bond.heard('joe')) await say(L, 'joe', 'Mum? It\'s Joey. Six years. Don\'t stop now. Keep going.', 'Anne? Benim, Joey. Altı yıl. Şimdi bırakma. Devam et.', 'COMMON', 4);
+      if (J.bond.heard('joe')) await say(L, 'joe', 'Mum? It\'s Joey. Put the kettle on.', 'Anne? Benim, Joey. Çaydanlığı koy.', 'COMMON', 3.5);
       J.ui.toast(T('The monitors show the camera room. There is someone in it, standing exactly where Joe is standing.', 'Monitörler kamera odasını gösteriyor. İçeride biri var, tam Joe\'nun durduğu yerde duruyor.'), 4.5);
       ringOfSeven(L, 2.2);
       await L.wait(2.5);
@@ -150,8 +150,8 @@ J.FB_FORREST = {
       A.thud(.6); J.ui.toast(T('POD AWAY. Through the side window a small light goes, straight as a ruler.', 'KAPSÜL AYRILDI. Yan pencereden küçük bir ışık gidiyor, cetvel gibi dümdüz.'), 4.5);
       await L.wait(1.5);
       await say(L, 'forrest', 'There. Straight. Dad would like that one.', 'İşte. Dümdüz. Babam bunu beğenirdi.', 'CABIN', 3.5);
-      if (J.bond.is('forrest_promise')) await say(L, 'forrest', 'Left pocket, Case. The drawing. You promised.', 'Sol cep, Case. Çizim. Söz vermiştin.', 'CABIN', 3.5);
-      else if (J.bond.heard('forrest')) await say(L, 'forrest', 'Tell Junie it wasn\'t angry. It was beautiful.', 'Junie\'ye söyle, kızgın değildi. Çok güzeldi.', 'CABIN', 3.5);
+      if (J.bond.is('forrest_promise')) await say(L, 'forrest', 'A crooked one, Case. You said.', 'Eğri birini, Case. Söz verdin.', 'CABIN', 3.5);
+      else if (J.bond.heard('forrest')) await say(L, 'forrest', 'Tell Dad it came out straight.', 'Babama söyle, düz çıktı.', 'CABIN', 3.5);
       await RT.signalLoss(L, 'forrest', T('Go anyway.', 'Yine de git.'));
     }
   ]

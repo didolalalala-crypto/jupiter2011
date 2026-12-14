@@ -87,32 +87,32 @@ LV.item = (L, key, o) => {
 const crayon = (x, col, pts, w = 2) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); };
 // the five personal things on Odyssey 9 (day 3)
 LV.crewItems = (L) => {
-  const at = (a, b) => L.at(a, b), early = () => L.stage <= 1;
-  // Forrest: his daughter's drawing, taped above the cockpit console
-  LV.item(L, 'forrest_item', { pw: 64, ph: 48, w: .5, h: .375, x: at(3, 2)[0], y: 1.55, z: at(3, 2)[1] - 1.22, cond: early,
-    draw: (x, w, h) => { x.fillStyle = '#f4f0e4'; x.fillRect(0, 0, w, h); x.fillStyle = '#e08a2a'; x.beginPath(); x.arc(22, 22, 14, 0, 7); x.fill(); crayon(x, '#a0441a', [[9, 17], [35, 17]]); crayon(x, '#a0441a', [[8, 25], [36, 26]]); x.fillStyle = '#c0301c'; x.fillRect(25, 26, 5, 3); crayon(x, '#2a4ab0', [[48, 30], [48, 40]]); crayon(x, '#2a4ab0', [[44, 34], [52, 34]]); x.strokeStyle = '#2a4ab0'; x.beginPath(); x.arc(48, 27, 3, 0, 7); x.stroke(); x.fillStyle = '#2a4ab0'; x.font = '9px VT323'; x.fillText(J.tx('DADDY', 'BABAM'), 38, 47); x.fillStyle = '#d0302a'; x.fillText('JUNIE 9', 2, 46); },
-    label: ['Look: a child\'s drawing', 'Bak: bir çocuk çizimi'],
-    look: [['me', 'Crayon. An angry orange planet with a red spot, and a stick man with a helmet. "Daddy".', 'Pastel boya. Kırmızı lekeli, kızgın turuncu bir gezegen ve kasklı bir çöp adam. "Babam".'], ['me', 'Signed "Junie, 9". Forrest\'s, then.', '"Junie, 9" diye imzalanmış. Forrest\'ınki demek.']] });
-  // Mateo: a cassette player and a tape on the barrel in engineering
+  const at = (a, b) => L.at(a, b), early = () => L.stage <= 1, hand = (x, t, a, b, s = 9, c = '#2a2a6a') => { x.fillStyle = c; x.font = s + 'px VT323'; x.fillText(t, a, b); };
+  // Forrest: a printout of Earth his dad posted back, with a pencil line ruled under the horizon
+  LV.item(L, 'forrest_item', { pw: 64, ph: 48, w: .46, h: .345, x: at(3, 2)[0], y: 1.55, z: at(3, 2)[1] - 1.22, cond: early,
+    draw: (x, w, h) => { x.fillStyle = '#f2efe6'; x.fillRect(0, 0, w, h); x.fillStyle = '#0b1220'; x.fillRect(3, 3, w - 6, 30); x.fillStyle = '#4a7ab8'; x.beginPath(); x.ellipse(32, 52, 46, 26, 0, Math.PI, 0); x.fill(); x.fillStyle = '#e8eef4'; x.fillRect(14, 28, 9, 2); x.fillRect(36, 27, 12, 2); x.strokeStyle = '#555'; x.lineWidth = 1; x.beginPath(); x.moveTo(3, 34.5); x.lineTo(61, 31.5); x.stroke(); hand(x, J.tx('Straight? -Dad', 'Düz mü? -Baban'), 4, 44, 9, '#444'); },
+    label: ['Look: a printed photo', 'Bak: basılı bir fotoğraf'],
+    look: [['me', 'Earth from orbit, printed and posted back. Somebody\'s ruled a pencil line under the horizon. "Straight? Dad."', 'Yörüngeden Dünya, basılıp geri yollanmış. Biri ufkun altına kurşun kalemle cetvel çekmiş. "Düz mü? Baban."']] });
+  // Mateo: his tape deck on the barrel in engineering
   LV.item(L, 'mateo_item', { pw: 64, ph: 40, w: .26, h: .16, x: at(26, 3)[0], y: 1.03, z: at(26, 3)[1] + .05, rx: -Math.PI / 2, cond: early, box: [.3, .08, .2, J.col(0x2a2c30), at(26, 3)[0] - .05, 1.0, at(26, 3)[1] + .05],
-    draw: (x, w, h) => { x.fillStyle = '#222'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8e0c8'; x.fillRect(4, 4, w - 8, 18); x.fillStyle = '#1a3a8a'; x.font = '10px VT323'; x.fillText('Calle Esperanza', 6, 13); x.fillText('21.03.11', 6, 20); x.fillStyle = '#888'; x.beginPath(); x.arc(20, 30, 5, 0, 7); x.arc(44, 30, 5, 0, 7); x.fill(); },
-    label: ['Look: a cassette', 'Bak: bir kaset'],
-    look: [['me', 'A cassette in a player, wound back to the start. "Calle Esperanza, 21.03.11." Mateo\'s handwriting.', 'Bir kasetçalarda, başa sarılmış bir kaset. "Calle Esperanza, 21.03.11." Mateo\'nun el yazısı.']] });
-  // Joe: a postcard pinned by his bunk
+    draw: (x, w, h) => { x.fillStyle = '#222'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8e0c8'; x.fillRect(4, 4, w - 8, 18); hand(x, J.tx('STREET 21.03', 'SOKAK 21.03'), 6, 12, 10, '#1a3a8a'); hand(x, J.tx('+8 s room', '+8 sn oda'), 6, 20, 8, '#1a3a8a'); x.fillStyle = '#888'; x.beginPath(); x.arc(20, 30, 5, 0, 7); x.arc(44, 30, 5, 0, 7); x.fill(); },
+    label: ['Look: a tape deck', 'Bak: bir teyp'],
+    look: [['me', 'Mateo\'s tape deck. "Street, 21.03." Under it, smaller: "+8 s room".', 'Mateo\'nun teybi. "Sokak, 21.03." Altında, daha küçük: "+8 sn oda".']] });
+  // Joe: a postcard from his Mum, pinned by his bunk
   LV.item(L, 'joe_item', { pw: 64, ph: 44, w: .34, h: .23, x: at(6, 2)[0] - 1.22, y: 1.35, z: at(6, 2)[1] + .3, ry: Math.PI / 2, cond: early,
-    draw: (x, w, h) => { x.fillStyle = '#f2ead8'; x.fillRect(0, 0, w, h); x.fillStyle = '#2a2a6a'; x.font = '9px VT323'; const ls = J.tx('Joey - six years|today. Same chair,|same window. Come|home, I\'ll make|the soup.  - Mum', 'Joey - bugün altı|yıl oldu. Aynı|sandalye, aynı|pencere. Eve gel,|çorba yaparım. -Annen').split('|'); ls.forEach((l, i) => x.fillText(l, 3, 9 + i * 8)); },
+    draw: (x, w, h) => { x.fillStyle = '#f2ead8'; x.fillRect(0, 0, w, h); J.tx('Joey - the mug\'s|on the shelf. I\'m|using the small one|till you\'re back.|6 yrs Tuesday. Mum', 'Joey - kupa rafta.|Sen dönene kadar|küçüğünü|kullanıyorum. Salı|6 yıl. Annen').split('|').forEach((l, i) => hand(x, l, 3, 9 + i * 8)); },
     label: ['Look: a postcard', 'Bak: bir kartpostal'],
-    look: [['me', '"Joey. Six years today. Same chair, same window. Come home and I\'ll make the soup. Mum."', '"Joey. Bugün altı yıl oldu. Aynı sandalye, aynı pencere. Eve gel, çorbayı yaparım. Annen."'], ['me', 'Six years of what?', 'Altı yıl... neyin?']] });
-  // Parappa: a photo of a fishing boat, taped up between the plant racks
-  LV.item(L, 'parappa_item', { pw: 64, ph: 48, w: .36, h: .27, x: at(19, 1)[0], y: 1.6, z: at(19, 1)[1] - 1.22, cond: early,
-    draw: (x, w, h) => { x.fillStyle = '#f0ece0'; x.fillRect(0, 0, w, h); x.fillStyle = '#7aa6c8'; x.fillRect(3, 3, w - 6, 22); x.fillStyle = '#2e5a7a'; x.fillRect(3, 25, w - 6, 12); x.fillStyle = '#6a4424'; x.fillRect(12, 20, 40, 7); x.fillRect(30, 9, 2, 12); x.fillStyle = '#1a1a1a'; for (let i = 0; i < 6; i++) x.fillRect(16 + i * 6, 15 - (i === 5 ? 0 : (i % 2)), 2, 5); x.fillStyle = '#3a3a3a'; x.font = '9px VT323'; x.fillText('MARISOL 1994', 8, 45); },
-    label: ['Look: a photo of a boat', 'Bak: bir tekne fotoğrafı'],
-    look: [['me', 'A fishing boat, the Marisol, 1994. A man and five boys on the deck. The smallest one at the back is grinning.', 'Bir balıkçı teknesi, Marisol, 1994. Güvertede bir adam ve beş oğlan. Arkadaki en küçüğü sırıtıyor.']] });
-  // Darren: a press photo above the camera console
+    look: [['me', '"Joey. The mug\'s on the shelf. I\'m using the small one till you\'re back. Six years Tuesday. Mum."', '"Joey. Kupa rafta. Sen dönene kadar küçüğünü kullanıyorum. Salı altı yıl. Annen."'], ['me', 'Six years of what?', 'Altı yıl. Neyin?']] });
+  // Parappa: the name plate on his locker, still Lang's under a strip of tape
+  LV.item(L, 'parappa_item', { pw: 64, ph: 20, w: .4, h: .125, x: at(19, 1)[0], y: 1.7, z: at(19, 1)[1] - 1.22, cond: early,
+    draw: (x, w, h) => { x.fillStyle = '#9aa0a4'; x.fillRect(0, 0, w, h); hand(x, 'J. B. LANG', 6, 14, 12, '#2a2c30'); x.fillStyle = '#ecebe4'; x.fillRect(2, 3, 50, 13); x.fillStyle = '#d8d6ce'; x.fillRect(46, 3, 6, 5); hand(x, 'PARAPPA', 5, 13, 11, '#1a1a1a'); },
+    label: ['Look: a locker name plate', 'Bak: bir dolap etiketi'],
+    look: [['me', 'Parappa\'s locker. His name\'s on a strip of tape. Under the peeling corner, the plate still says J. B. LANG.', 'Parappa\'nın dolabı. Adı bir bant parçasının üstünde yazıyor. Kalkan köşenin altında plaka hâlâ J. B. LANG diyor.']] });
+  // Darren: the crew photo he took at the pad, with himself not in it
   LV.item(L, 'darren_item', { pw: 64, ph: 48, w: .4, h: .3, x: at(20, 7)[0], y: 2.05, z: at(20, 7)[1] - 1.22, cond: early,
-    draw: (x, w, h) => { x.fillStyle = '#1a1a1a'; x.fillRect(0, 0, w, h); x.fillStyle = '#8a8a84'; x.fillRect(3, 3, w - 6, 28); x.fillStyle = '#2a2a2a'; x.fillRect(22, 12, 18, 11); x.fillRect(38, 15, 8, 5); x.fillRect(28, 23, 4, 6); x.fillStyle = '#e8e2d0'; x.font = '8px VT323'; x.fillText('WBAL-TV 11 BALTIMORE', 2, 39); x.fillText(J.tx('CAMERA: D.WATKINS SR', 'KAMERA: D.WATKINS SR'), 2, 46); },
-    label: ['Look: a press photo', 'Bak: bir basın fotoğrafı'],
-    look: [['me', 'An old press shot of a TV camera on a tripod. "WBAL-TV 11, Baltimore. Camera: D. Watkins Sr." Nobody standing behind it.', 'Tripod üstünde bir TV kamerasının eski bir basın fotoğrafı. "WBAL-TV 11, Baltimore. Kamera: D. Watkins Sr." Arkasında kimse yok.']] });
+    draw: (x, w, h) => { x.fillStyle = '#f0ece0'; x.fillRect(0, 0, w, h); x.fillStyle = '#9cc0e0'; x.fillRect(3, 3, w - 6, 24); x.fillStyle = '#c8b898'; x.fillRect(3, 27, w - 6, 10); x.fillStyle = '#8a8c90'; x.fillRect(46, 6, 6, 22); const cs = ['#d0602a', '#2b4a78', '#dedcd2', '#d0602a', '#2b4a78']; cs.forEach((c, i) => { x.fillStyle = c; x.fillRect(8 + i * 7, 20, 4, 9); x.fillStyle = '#d8b090'; x.fillRect(8 + i * 7, 16, 4, 4); }); hand(x, 'PAD 39-B  21.03', 4, 45, 8, '#3a3a3a'); },
+    label: ['Look: a crew photo', 'Bak: bir ekip fotoğrafı'],
+    look: [['me', 'The crew at the pad. Five of us squinting into the sun. No Darren. He\'s the one holding the camera.', 'Rampada ekip. Beşimiz güneşe gözlerimizi kısmışız. Darren yok. Kamera onda.']] });
 };
 // talk to an NPC (prompt follows them); resolves after the conversation
 LV.talk = (L, n, lines, label) => new Promise(res => {
@@ -877,7 +877,7 @@ const T1B = {
       const n = () => list.filter(x => x.talked).length;
       const upd = () => L.obj('Mürettebatla konuş (' + n() + '/' + list.length + ')', () => LV.nearestNpc(list));
       upd();
-      J.ui.toast(J.tx('Their things are around the ship: a drawing, a tape, a postcard, a photo. Look at them first and you\'ll have more to talk about.', 'Eşyaları geminin her yerinde: bir çizim, bir kaset, bir kartpostal, bir fotoğraf. Önce onlara bakarsan konuşacak daha çok şeyin olur.'), 6);
+      J.ui.toast(J.tx('Their things are all over the ship. Look before you talk.', 'Eşyaları geminin her yerinde. Konuşmadan önce bak.'), 5);
       // each of them says what they came to say, then you answer; what you noticed on the ship opens a more personal answer
       const K = (k) => () => J.bond.knows(k);
       const talks = [
@@ -886,72 +886,57 @@ const T1B = {
           ['them', 'Europa Station sends a routine signal every day. 238 people, all fine.', 'Europa İstasyonu\'ndan her gün rutin sinyal geliyor. 238 kişi, hepsi iyi.'],
           ['them', 'Want to hear something? Last night the radar showed an object stuck to the ship. Then it disappeared.', 'Bir şey diyeyim mi? Dün gece radar gemiye yapışık bir cisim gösterdi. Sonra kayboldu.'],
           { key: 't3_forrest', opts: [
-            { if: K('forrest_item'), t: ['That drawing over the console. Junie\'s?', 'Konsolun üstündeki çizim. Junie\'nin mi?'], bond: 2, then: [
-              ['them', 'She\'s nine. She says Jupiter\'s "just a big angry orange".', 'Dokuz yaşında. Jüpiter için "kocaman kızgın bir portakal" diyor.'],
-              ['them', 'I told her I\'d be back for her birthday. October fourth. Then we did seven months in seventy-two hours, and now I don\'t know what that promise means.', 'Doğum gününe döneceğim dedim ona. 4 Ekim. Sonra yedi aylık yolu yetmiş iki saatte geldik. Şimdi o sözün ne anlama geldiğini bilmiyorum.'],
-              ['me', 'It means you keep it.', 'Tutacağın anlamına geliyor.'],
-              ['them', '...Yeah. Okay. Thanks, Case.', '...Evet. Tamam. Sağ ol, Case.']] },
-            { t: ['And you? How are you holding up?', 'Ya sen? Sen nasılsın?'], bond: 1, then: [
-              ['them', 'Me? I fly. Flying\'s easy. It\'s the sitting still in between that gets me.', 'Ben mi? Uçuyorum. Uçmak kolay. Aradaki boş bekleyiş yoruyor.'],
-              ['them', 'Ask me again in a week.', 'Bir hafta sonra yine sor.']] },
-            { t: ['Send me the radar log. All of it.', 'Radar kaydını bana gönder. Hepsini.'], bond: 0, then: [['them', 'Already in your inbox, Commander.', 'Çoktan gelen kutunda, Komutan.']] },
-            { t: ['Fewer radar ghosts, more sleep, Forrest.', 'Daha az radar hayaleti, daha çok uyku, Forrest.'], bond: -1, then: [['them', '...Copy that.', '...Anlaşıldı.']] }] }]),
+            { if: K('forrest_item'), t: ['Your dad ruled a line on that photo.', 'Baban o fotoğrafa cetvelle çizgi çekmiş.'], bond: 2, then: [
+              ['them', 'He does that. Retired draughtsman. Can\'t leave a crooked line alone.', 'Hep yapar. Emekli teknik ressam. Eğri çizgiye dayanamaz.'],
+              ['them', 'Don\'t tell him about the seventy-two hours. He\'ll want it measured.', 'Ona yetmiş iki saati söyleme. Ölçmek ister.']] },
+            { t: ['How are you doing, Forrest?', 'Sen nasılsın, Forrest?'], bond: 1, then: [['them', 'Ask me after I\'ve slept.', 'Uyuduktan sonra sor.']] },
+            { t: ['Send me the radar log.', 'Radar kaydını bana gönder.'], bond: 0, then: [['them', 'It\'s in your inbox.', 'Gelen kutunda.']] },
+            { t: ['Radar ghosts. Get some sleep.', 'Radar hayaleti. Biraz uyu.'], bond: -1, then: [['them', 'Copy.', 'Anlaşıldı.']] }] }]),
         LV.talkTree(L, c.joe, [      // (Mateo, in engineering)
           ['them', 'Commander! Come sit down, the food\'s awful but it\'s hot.', 'Komutan! Gel otur, yemek berbat ama sıcak.'],
           ['them', 'Did you see the key over Joe\'s bunk? Last night he was whispering something to it.', 'Joe\'nun ranzasının üstündeki anahtarı gördün mü? Dün gece ona bir şey fısıldıyordu.'],
           ['me', 'What was he whispering?', 'Ne fısıldıyordu?'],
           ['them', 'Something like "we\'re coming". Maybe I heard wrong. Maybe.', '"Geliyoruz" gibi bir şey. Belki yanlış duydum. Belki.'],
           { key: 't3_mateo', opts: [
-            { if: K('mateo_item'), t: ['The tape on the barrel. "Calle Esperanza"?', 'Varilin üstündeki kaset. "Calle Esperanza"?'], bond: 2, then: [
-              ['them', 'My street. Valparaíso. Buses, dogs, the fan in the bakery window.', 'Benim sokağım. Valparaíso. Otobüsler, köpekler, fırının vitrinindeki vantilatör.'],
-              ['them', 'At two minutes fourteen my grandmother calls my name from the window. Most days she doesn\'t remember it any more. That day she did.', 'İki dakika on dördüncü saniyede büyükannem pencereden adımı sesleniyor. Artık çoğu gün hatırlamıyor. O gün hatırladı.'],
-              ['me', 'Play it for me sometime.', 'Bir gün bana da dinlet.'],
-              ['them', 'Maybe. Not here. Not with that key listening.', 'Belki. Burada değil. O anahtar dinlerken değil.']] },
-            { t: ['You look tired, Mateo. Are you sleeping?', 'Yorgun görünüyorsun, Mateo. Uyuyabiliyor musun?'], bond: 1, then: [
-              ['them', 'With headphones. Same tape every night. It\'s the only thing louder than that jingling.', 'Kulaklıkla. Her gece aynı kaset. O şıngırtıdan daha yüksek tek şey o.']] },
-            { t: ['Log it. Whatever that key does, I want it written down.', 'Kayda geç. O anahtar ne yaparsa yazılı olsun.'], bond: 0, then: [['them', 'Sí, Comandante.', 'Sí, Comandante.']] },
-            { t: ['Keys don\'t whisper, Mateo.', 'Anahtarlar fısıldamaz, Mateo.'], bond: -1, then: [['them', 'No. Of course they don\'t.', 'Hayır. Elbette fısıldamaz.']] }] }]),
+            { if: K('mateo_item'), t: ['You labelled the room tone.', 'Oda sesini de etiketlemişsin.'], bond: 2, then: [
+              ['them', 'Eight seconds of my kitchen. Fridge, clock, the bakery fan through the floor.', 'Mutfağımın sekiz saniyesi. Buzdolabı, saat, yerin altından fırının vantilatörü.'],
+              ['them', 'When I can\'t sleep I play just those.', 'Uyuyamadığımda sadece onları çalıyorum.']] },
+            { t: ['Are you sleeping, Mateo?', 'Uyuyabiliyor musun, Mateo?'], bond: 1, then: [['them', 'Headphones on. Tape loud. It helps.', 'Kulaklık takıyorum. Kaset yüksek. İşe yarıyor.']] },
+            { t: ['Write it down. Anything the key does.', 'Yaz. Anahtar ne yaparsa.'], bond: 0, then: [['them', 'Already am.', 'Yazıyorum zaten.']] },
+            { t: ['Keys don\'t whisper.', 'Anahtarlar fısıldamaz.'], bond: -1, then: [['them', 'No. Course not.', 'Yok. Tabii ki.']] }] }]),
         LV.talkTree(L, c.mateo, [    // (Joe, in the galley)
           ['them', 'Power systems are ticking along.', 'Güç sistemleri tıkır tıkır.'],
           ['them', 'There\'s a small current on the cargo shelf. Nothing important, I\'ll look at it.', 'Kargo rafında küçük bir akım var. Önemsiz, ben bakarım.'],
           ['me', 'Do you still have the key, Joe?', 'Anahtar hâlâ sende mi, Joe?'],
           ['them', 'What key?', 'Hangi anahtar?'],
           { key: 't3_joe', opts: [
-            { if: K('joe_item'), t: ['I saw the postcard by your bunk. "Six years today."', 'Ranzanın yanındaki kartpostalı gördüm. "Bugün altı yıl oldu."'], bond: 2, then: [
-              { wait: .8 },
-              ['them', 'You read my mail now, Commander?', 'Artık postamı mı okuyorsun, Komutan?'],
-              ['them', '...It\'s a good number. Six. I\'ll tell you about it one day. Not today.', '...İyi bir sayı. Altı. Bir gün anlatırım. Bugün değil.'],
-              ['me', 'I\'ll hold you to that.', 'Bu sözü unutmayacağım.']] },
-            { t: ['Joe. Whatever that key is, you can tell me.', 'Joe. O anahtar her neyse, bana söyleyebilirsin.'], bond: 1, then: [
-              ['them', 'It\'s luck, Case. Some people never had any. I\'m keeping this one.', 'Uğur, Case. Bazı insanların hiç olmadı. Ben bunu tutuyorum.']] },
-            { t: ['Put it in cargo. Personal item limit.', 'Kargoya ver. Kişisel eşya sınırı var.'], bond: 0, then: [['them', 'Sure. Tomorrow.', 'Tabii. Yarın.']] },
-            { t: ['Don\'t lie to me, Joe. I hung it over your bunk myself.', 'Bana yalan söyleme, Joe. Ranzanın üstüne kendim astım.'], bond: -1, then: [['them', 'Then you know where it is. Why ask?', 'O zaman nerede olduğunu biliyorsun. Niye soruyorsun?']] }] }]),
+            { if: K('joe_item'), t: ['Your Mum\'s postcard. Six years of what?', 'Annenin kartpostalı. Altı yıl neyin?'], bond: 2, then: [
+              ['them', 'You read my post now?', 'Artık postamı mı okuyorsun?'],
+              ['them', '...Another time. Not over the cargo log.', '...Başka zaman. Kargo kaydının başında değil.']] },
+            { t: ['Joe. The key. You can tell me.', 'Joe. Anahtar. Bana söyleyebilirsin.'], bond: 1, then: [['them', 'It\'s for luck, Case. I\'m owed some.', 'Uğur için, Case. Biraz uğuru hak ettim.']] },
+            { t: ['Personal item limit. Put it in cargo.', 'Kişisel eşya sınırı var. Kargoya koy.'], bond: 0, then: [['them', 'Tomorrow.', 'Yarın.']] },
+            { t: ['I hung it over your bunk myself, Joe.', 'Ranzanın üstüne kendim astım, Joe.'], bond: -1, then: [['them', 'Then you know where it is.', 'O zaman nerede olduğunu biliyorsun.']] }] }]),
         LV.talkTree(L, c.parappa, [
           ['them', 'The greenhouse is fine. The tomatoes are growing.', 'Sera iyi. Domatesler büyüyor.'],
           ['them', 'I checked the escape pods. The starters are fine.', 'Kaçış kapsüllerini kontrol ettim. Marş motorları sağlam.'],
           ['them', 'I hope we never need them.', 'Umarım hiç lazım olmaz.'],
           { key: 't3_parappa', opts: [
-            { if: K('parappa_item'), t: ['The boat in the photo. Your family?', 'Fotoğraftaki tekne. Ailen mi?'], bond: 2, then: [
-              ['them', 'My father\'s boat, the Marisol. Five boys and him. I\'m the small one at the back.', 'Babamın teknesi, Marisol. Beş oğlan ve o. Arkadaki küçük benim.'],
-              ['them', 'That was a good year. Everybody came home that year.', 'İyi bir yıldı. O yıl herkes eve döndü.'],
-              ['them', 'I check the pods twice because of that boat. Don\'t ask me why yet.', 'Kapsülleri o tekne yüzünden iki kez kontrol ediyorum. Nedenini henüz sorma.']] },
-            { t: ['How are you settling in? You only got the seat two weeks ago.', 'Nasıl alışıyorsun? Koltuğu daha iki hafta önce aldın.'], bond: 1, then: [
-              ['them', 'Everyone here trained together for three years. I\'m the new kid with the wrenches.', 'Buradaki herkes üç yıl birlikte eğitim aldı. Ben alet çantasıyla gelen yeni çocuğum.'],
-              ['them', 'But the tomatoes like me.', 'Ama domatesler beni seviyor.']] },
-            { t: ['Run the pod check again tomorrow. And the day after.', 'Kapsül kontrolünü yarın yine yap. Ertesi gün de.'], bond: 0, then: [['them', 'Every day, Commander.', 'Her gün, Komutan.']] },
-            { t: ['Nobody asked for a pod check, Parappa.', 'Kimse kapsül kontrolü istemedi, Parappa.'], bond: -1, then: [['them', '...Understood.', '...Anlaşıldı.']] }] }]),
+            { if: K('parappa_item'), t: ['Your locker still says Lang.', 'Dolabında hâlâ Lang yazıyor.'], bond: 2, then: [
+              ['them', 'Didn\'t want to peel it. Like moving into a man\'s house while he\'s out.', 'Sökmek istemedim. Adam dışarıdayken evine taşınmak gibi.'],
+              ['them', 'The pods, though. Those are mine.', 'Ama kapsüller. Onlar benim.']] },
+            { t: ['How are you settling in?', 'Nasıl alıştın?'], bond: 1, then: [['them', 'Everyone knows where the spoons are except me.', 'Kaşıkların yerini benden başka herkes biliyor.']] },
+            { t: ['Check the pods again tomorrow.', 'Kapsülleri yarın yine kontrol et.'], bond: 0, then: [['them', 'And the day after.', 'Ertesi gün de.']] },
+            { t: ['Nobody asked for a pod check.', 'Kimse kapsül kontrolü istemedi.'], bond: -1, then: [['them', '...Understood.', '...Anlaşıldı.']] }] }]),
         LV.talkTree(L, c.darren, [
           ['them', 'I\'m setting up the cameras. Everything gets recorded to the black box.', 'Kameraları kuruyorum. Her şey kara kutuya kaydediliyor.'],
           ['them', 'Last night I saw something on the corridor camera. A key on the floor. Crawling by itself.', 'Dün gece koridor kamerasında bir şey gördüm. Yerde bir anahtar. Kendi kendine sürünüyordu.'],
           ['them', 'Probably a glitch in the picture. Probably.', 'Muhtemelen görüntü hatası. Muhtemelen.'],
           { key: 't3_darren', opts: [
-            { if: K('darren_item'), t: ['"D. Watkins Sr." on that photo. Your father?', 'O fotoğraftaki "D. Watkins Sr." Baban mı?'], bond: 2, then: [
-              ['them', 'Thirty years of local news in Baltimore. Fires, floods, the Orioles.', 'Baltimore\'da otuz yıl yerel haber. Yangınlar, seller, Orioles maçları.'],
-              ['them', 'There are a thousand hours of that city on tape and not one frame of him. He was always behind the camera.', 'O şehrin binlerce saatlik görüntüsü var ve hiçbirinde o yok. Hep kameranın arkasındaydı.'],
-              ['them', 'So on this ship, everybody gets in the shot. Even you, Commander.', 'O yüzden bu gemide herkes kadraja girer. Sen bile, Komutan.']] },
-            { t: ['Get some sleep. The cameras can watch themselves for one night.', 'Biraz uyu. Kameralar bir gece kendi kendilerini izleyebilir.'], bond: 1, then: [
-              ['them', 'That\'s the thing, Case. I\'m not sure they can.', 'Mesele de bu, Case. Yapabileceklerinden emin değilim.']] },
-            { t: ['Pull that frame. I want to see it.', 'O kareyi çıkar. Görmek istiyorum.'], bond: 0, then: [['them', 'Already did. It\'s on your screen. Six frames, then nothing.', 'Çıkardım bile. Ekranında. Altı kare, sonra hiçbir şey.']] },
+            { if: K('darren_item'), t: ['You\'re not in your own crew photo.', 'Kendi ekip fotoğrafında yoksun.'], bond: 2, then: [
+              ['them', 'Somebody\'s got to hold it.', 'Birinin tutması lazım.'],
+              ['them', 'Dad shot weddings for thirty years. Not one of him either. Family business.', 'Babam otuz yıl düğün çekti. Onun da tek fotoğrafı yok. Aile mesleği.']] },
+            { t: ['Get some sleep. The cameras will keep.', 'Biraz uyu. Kameralar bekler.'], bond: 1, then: [['them', 'That\'s what worries me.', 'Beni korkutan da bu.']] },
+            { t: ['Pull that frame. I want to see it.', 'O kareyi çıkar. Görmek istiyorum.'], bond: 0, then: [['them', 'On your screen. Six frames, then nothing.', 'Ekranında. Altı kare, sonra hiçbir şey.']] },
             { t: ['Glitches, Darren. Don\'t scare the crew.', 'Görüntü hatası, Darren. Mürettebatı korkutma.'], bond: -1, then: [['them', 'Copy. Glitches.', 'Anlaşıldı. Görüntü hatası.']] }] }])
       ];
       talks.forEach(p => p.then(upd));
