@@ -14,11 +14,11 @@ const showMenu = (id) => { MENUS.forEach(m => J.show(m, m === id)); };
   const H = (d, h) => { d.help = h; return d; };
   const CON = (...a) => J.CONNECTOR ? J.CONNECTOR(...a) : null;
   H(T1A, 'Fırlatma gecesi. Dolabından kıyafetini al, basın odasına ve brifinge git (John B. Lang yerine Parappa gelecek), kontrol odasındaki terminale kodu gir (kâğıtta: ODYSSEY9), kargoda Joe\'nun başında durduğu B-7 kasasını aç, revirde kontrol ol, sonra rampaya ve kuleye.');
-  H(T1B, 'Gün 3. Joe\'nun anahtarını ranzasının üstüne as, mürettebatla konuş (turuncu elmas sıradakini gösterir), gece ranzana dön. Ses gelince takip et; Keis\'ler çıkınca kabine koş (Shift).');
+  H(T1B, 'Gün 3. Joe\'nun anahtarını ranzasının üstüne as, mürettebatla konuş (sarı elmas sıradakini gösterir), gece ranzana dön. Ses gelince takip et; Keis\'ler çıkınca kabine koş (Shift).');
   H(T2A, 'Güç kesildi. Alet çantasından İngiliz anahtarını al, üç yedek sigortayı bul (mutfak, sera, depo), mühendislikteki kutuya tak. Seni hava kilidine çağıran sese inanma. Sonra köprüye.');
   H(T2E, 'Dış gövdede üç arızayı onar; oksijen çubuğuna dikkat et (koşmak ve zıplamak harcar). Bitince hava kilidine dön.');
   H(T2B, 'Odyssey 9 Europa\'ya geldi. Gözlem güvertesinden bak, köprüdeki kenetlenme konsolunda A/D/W/S ile halkayı ortadaki artıya getir ve tut.');
-  H(T2C, 'Sessiz istasyonu dolaş: kamera odası, yemekhane, revir, yatakhane (turuncu elmas sıradakini gösterir). Sonra iskeleye dön.');
+  H(T2C, 'Sessiz istasyonu dolaş: kamera odası, yemekhane, revir, yatakhane (sarı elmas sıradakini gösterir). Sonra iskeleye dön.');
   H(T4A, 'Cephaneliğe gir ve silahlan (1–3: silahlar, R: şarjör), koridoru temizle, kargoda Mateo\'yu ara, kargodaki dev Keis\'i (Asma Kilit) durdur, sonra doğu kapısından kapsüllere git.');
   H(T4C, 'Kapsül 2 ısınana kadar Parappa\'yı koru; yerden çıkan büyük anahtarın yüzüne ateş et. Sonra kimin bineceğine karar ver.');
   for (const [d, h] of [[T3A, 'Darren\'ın kaskındaki son kayıt. Kamera monitörlerini kontrol et, güvenlik dolabından işaret tabancasını al, Lab B\'deki buz çekirdeğini incele, sonra kamera odasına koş.'],
@@ -260,13 +260,13 @@ const idb = (mode, fn) => new Promise((res, rej) => {
 
 /* ---------- help: H ---------- */
 const HELP_OLD = {
-  1: 'Kaset 1 (Mateo): fırlatma hazırlığı ve yolculuğun ilk günleri. Görev yazısını izle; turuncu elmas gideceğin yeri gösterir. Daire içindeki E olan her şeyle etkileşebilirsin.',
+  1: 'Kaset 1 (Mateo): fırlatma hazırlığı ve yolculuğun ilk günleri. Görev yazısını izle; sarı elmas gideceğin yeri gösterir. Daire içindeki E olan her şeyle etkileşebilirsin.',
   2: 'Kaset 2 (Joe): güç kesintisi, dış gövde yürüyüşü, kenetlenme ve istasyon. Oksijen çubuğuna dikkat et; koşmak ve zıplamak oksijen harcar. Kenetlenmede A/D/W/S ile halkayı ortaya getir.',
   3: 'Kaset 3 (Darren, Joe): kamera odası. Kamera görüntülerinde A/D ile kamera değiştir, E ile seç. Keis\'ler sesi duyar: koşma, dolaplara (E) saklan.',
   4: 'Kaset 4 (Case, Parappa): cephanelik ve kaçış kapsülleri. Silahlar 1–3 tuşlarında, R şarjör. Büyük Kies ışıktan kaçar: F ile feneri tut ya da işaret fişeği at.'
 };
 const HELP_RT = {
-  0: 'Fırlatma gecesi hangardasın. Dolabında kıyafetini giy ve doğu duvarındaki uçuş listesine bak (turuncu elmas yolu gösterir). Altıncı isim, ordudan John B. Lang, hâlâ gelmedi. Sonra mürettebatla mekiğe yürü.',
+  0: 'Fırlatma gecesi hangardasın. Dolabında kıyafetini giy ve doğu duvarındaki uçuş listesine bak (sarı elmas yolu gösterir). Altıncı isim, ordudan John B. Lang, hâlâ gelmedi. Sonra mürettebatla mekiğe yürü.',
   1: 'Kalkıştan önce koltuğa bağlısın. Yer kontrol ALTI ses duyuyor ama gemide beş kişi var. Her mürettebata bakıp E ile yokla, kayıt cihazını geri dinle, ORTAK ve YAKIN tuşlarını dene. Sahte ses yanan TEST RETURN tuşundan geliyor: kapat.',
   2: 'Yükseliş. Dolaplardan biri güç çekiyor: sol konsoldaki iki etiketten birini seç (denetime işaretle / özelden sor). Yörüngede kemerini çöz (aşağı bak) ve kalemi yakala.',
   3: 'Kahvaltı. Kayıt cihazını MASA ya da PENCERE klipsine tak, ikisini de dinle, KAYIT ve KAYDI TUT. Bu kayıt en sonda geri gelecek.',
@@ -441,6 +441,7 @@ const CREDITS = () => [
   ['ODYSSEY 9', 's'], ['Case O. · Forrest Waldron · Darren Watkins Jr.', ''], ['Joe Bartolozzi · Mateo O. Algo · Parappa', ''], ['ve gelemeyen John B. Lang', 'd'], ['Nick Stewart · uçuş direktörü', ''], ['', ''],
   ['KIES SESİ', 's'], ['oyuncunun kendi kaydı', ''], ['', ''],
   ['ESİNLENME', 's'], ['2011 Jüpiter Olayı internet hikâyesi', ''], ['Kurgudur. Gerçek bir görev değildir.', ''], ['', ''],
+  [(() => { const c = J.bond ? J.bond.close() : []; return c.length ? T('The ones you really knew: ', 'Gerçekten tanıdıkların: ') + c.map(id => J.CREW[id].short).join(', ') : T('You never really got to know them.', 'Onları hiç gerçekten tanıyamadın.'); })(), 'd'],
   [T('Your choices: Joe\'s message ', 'Senin seçimlerin: Joe\'nun mesajı ') + (RT.f('joeCut') === 'GOODBYE' ? T('goodbye', 'veda') : T('tea', 'çay')) + T(', last send ', ', son gönderim ') + (RT.f('lastSend') || '-') + ', Darren ' + (RT.f('crossing') === 'OUTER' ? T('took the outer rail', 'dış raydan geçti') : T('took the inner door', 'iç kapıdan geçti')), 'd']
 ];
 function finish() {

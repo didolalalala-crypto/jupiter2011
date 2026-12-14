@@ -168,7 +168,8 @@ J.SCENES.push({
     L.earth.scale.setScalar(1.6); L.earth.position.set(0, -60, -200);
     L.crew = crewSeated(L);
     L.noJump = true;
-    L.pencil = new THREE.Group(); L.root.add(L.pencil); J.box(.012, .16, .012, J.col(0xd4a41e), 0, 0, 0, L.pencil); J.box(.013, .02, .013, J.col(0x333333), 0, .08, 0, L.pencil);
+    // big enough to read at the camcorder's resolution: a thin pencil vanished below a pixel and only the marker showed
+    L.pencil = new THREE.Group(); L.root.add(L.pencil); J.box(.035, .22, .035, J.M('pencilY', { basic: true, color: 0xf0b820 }), 0, 0, 0, L.pencil); J.box(.037, .035, .037, J.M('pencilE', { basic: true, color: 0xe88aa0 }), 0, .125, 0, L.pencil); J.box(.02, .04, .02, J.col(0x2a2a2a), 0, -.13, 0, L.pencil);
     L.pencil.position.set(1.4, 1.0, 4.2); L.pencil.rotation.z = 1.2;
     L.tagSwitch = RT.label(L, ['MARK FOR', 'INSPECTION'], -2.5, 1.06, 3.3, 0, .34, .14, { tw: 96, th: 40, bg: '#8a6a10', fg: '#111', size: 12 });
     L.privSwitch = RT.label(L, ['ASK ON', 'PRIVATE'], -2.05, 1.06, 3.3, 0, .34, .14, { tw: 96, th: 40, bg: '#2d4f9e', fg: '#fff', size: 12 });
@@ -221,11 +222,14 @@ J.SCENES.push({
       await say(L, 'forrest', 'Engine cutoff.', 'Motor kesildi.', 'CABIN', 1.8);
       L.met = 537; drawBelts(L, T('ORBIT', 'YÖRÜNGE'), '#ffc040');
       if (RT.f('locker') === 'INSPECT') await say(L, 'mateo', 'Ask me yourself first, next time.', 'Bir dahaki sefere önce bana kendin sor.', 'CABIN', 2.8);
-      L.obj(T('Release your harness and catch the pencil', 'Emniyet kemerini çöz ve kalemi yakala'), [1.0, 2.3, 5.2]);
+      L.obj(T('Release your harness and catch the pencil', 'Emniyet kemerini çöz ve kalemi yakala'), [-1.3, .72, 4.0]);
       let caught = false, free = false;
-      L.every((dt) => { if (L.stage !== 2 || caught) return; L.pencil.position.lerp(new THREE.Vector3(1.0, 2.55, 5.2), dt * .7); L.pencil.rotation.z += dt * .6; L.pencil.rotation.x += dt * .3; });
-      ix(L, -1.3, .72, 4.0, 'Release harness', 'Kemeri çöz', () => { free = true; P.seat.range = 3.1; P.eye = 1.45; P.seat.up = 1.3; A.clip(.3); }, { r: 1.6, once: true });
-      L.interact(1.0, 2.5, 5.2, () => T('Catch the pencil', 'Kalemi yakala'), () => { caught = true; A.clip(.2); }, { r: 4, cond: () => free });
+      // it drifts up in front of your seat, where you can see it, and turns slowly in the air
+      L.pencil.position.set(.3, 1.05, 3.6); L.pencil.visible = true;
+      const goal = new THREE.Vector3(-.45, 2.0, 3.15); let tt = 0;
+      const grab = L.interact(goal.x, goal.y, goal.z, () => T('Catch the pencil', 'Kalemi yakala'), () => { caught = true; A.clip(.2); }, { r: 2.8, cond: () => free, noMark: true });
+      L.every((dt) => { if (L.stage !== 2 || caught) return; tt += dt; L.pencil.position.lerp(goal, Math.min(1, dt * .9)); L.pencil.position.y += Math.sin(tt * 1.3) * .0015; L.pencil.rotation.z += dt * .6; L.pencil.rotation.x += dt * .3; grab.x = L.pencil.position.x; grab.y = L.pencil.position.y; grab.z = L.pencil.position.z; });
+      ix(L, -1.3, .72, 4.0, 'Release harness', 'Kemeri çöz', () => { free = true; P.seat.range = 3.1; P.eye = 1.45; P.seat.up = 1.3; A.clip(.3); L.obj(T('Catch the pencil', 'Kalemi yakala'), null); }, { r: 1.6, once: true });
       let t = 0; await L.until(() => { t += 1 / 60; return caught || t > 22 * RT.mult() + 8; });
       if (!caught) J.ui.toast(T('Joe catches it.', 'Joe yakalıyor.'), 2.5);
       L.pencil.visible = false;

@@ -429,6 +429,91 @@ J.P_GANY = {
 };
 
 /* ---------- 11 August · night watch · Joe at the B-7 crate, talking to someone ---------- */
+/* ---------- night watch: what they tell you at three in the morning, if they trust you enough ---------- */
+const NIGHT_JOE = () => [
+  { key: 'n9_joe_stay', pick: ['Joe tells you to go back to bed', 'Joe yatağına dönmeni söylüyor'], opts: [
+    { t: ['I\'m not going anywhere. Sit down, Joe.', 'Hiçbir yere gitmiyorum. Otur, Joe.'], bond: 1, then: [{ when: () => J.bond.of('joe') >= 2, then: [
+      ['them', 'You want the six years? Okay. Sit.', 'Altı yılı mı merak ediyorsun? Peki. Otur.'],
+      ['them', 'My father was a locksmith in Providence. Forty keys on his belt. You could hear him coming up the stairs.', 'Babam Providence\'ta çilingirdi. Kemerinde kırk anahtar. Merdivenden çıkarken sesini duyardın.'],
+      ['them', 'One night I heard him going down the stairs instead. I was eight. He never came back up.', 'Bir gece merdivenden indiğini duydum. Sekiz yaşındaydım. Bir daha yukarı çıkmadı.'],
+      ['them', 'After that, Mum drank. Not mean. Just gone, at the kitchen table, with the TV on.', 'Ondan sonra annem içmeye başladı. Kötü değildi. Sadece yoktu; mutfak masasında, televizyon açık.'],
+      ['them', 'I made the soup. I did my little sister\'s hair for school. I signed the forms.', 'Çorbayı ben yapardım. Kız kardeşimin saçını okul için ben örerdim. Okul kâğıtlarını ben imzalardım.'],
+      ['them', 'Six years ago she stopped. Six years sober. Every month I send her a message, so she has something to wait for that isn\'t a bottle.', 'Altı yıl önce bıraktı. Altı yıldır ağzına sürmüyor. Her ay ona bir mesaj yolluyorum ki bekleyecek bir şeyi olsun, şişe olmayan bir şey.'],
+      { key: 'n9_joe_deep', opts: [
+        { t: ['(Say nothing. Stay.)', '(Bir şey deme. Yanında kal.)'], bond: 2, then: [{ wait: 2 }, ['them', 'Thanks for not saying anything. People always say something.', 'Bir şey söylemediğin için sağ ol. İnsanlar hep bir şey söyler.']] },
+        { t: ['She\'d be proud of you.', 'Seninle gurur duyuyordur.'], bond: 1, mark: 'joe_proud', then: [['them', 'She says that. Every month. I\'m trying to earn it from out here.', 'Her ay söylüyor. Buradan hak etmeye çalışıyorum.']] },
+        { t: ['And the key, Joe? The one from cargo.', 'Ya anahtar, Joe? Kargodaki.'], bond: 1, then: [
+          ['them', 'When I picked it up in B-7 it was warm. Like somebody had just let go of it.', 'B-7\'de elime aldığımda sıcaktı. Sanki biri az önce bırakmış gibi.'],
+          ['them', 'I know how that sounds. Don\'t take it from me, Case. Please.', 'Nasıl duyulduğunu biliyorum. Onu benden alma, Case. Lütfen.']] }] },
+      { run: () => J.bond.hear('joe') },
+      ['them', 'Go to bed, Case. For real this time. And... thanks.', 'Yatağına dön, Case. Bu sefer gerçekten. Ve... sağ ol.']],
+      else: [['them', 'Not tonight, Case. Good night.', 'Bu gece olmaz, Case. İyi geceler.']] }] },
+    { t: ['This goes in the log, Joe.', 'Bu kayda geçecek, Joe.'], bond: 0, then: [['them', 'Log it, then.', 'Geçir o zaman.']] },
+    { t: ['Whoever that was, it wasn\'t Houston.', 'Kiminle konuştuysan, Houston değildi.'], bond: -1, then: [['them', 'Good night, Commander.', 'İyi geceler, Komutan.']] }] }
+];
+const NIGHT_TALK = {
+  forrest: () => [
+    { toast: ['Forrest isn\'t asleep. He has headphones on, one ear off.', 'Forrest uyumuyor. Kulaklık takmış, bir kulağı açık.'] },
+    ['them', 'Junie left a message on the station relay last week. Forty minutes. Nine-year-olds don\'t care about light delay.', 'Junie geçen hafta istasyon hattına mesaj bırakmış. Kırk dakika. Dokuz yaşındakiler ışık gecikmesini umursamıyor.'],
+    ['them', 'Most of it is about her cat. Then the science fair. She tells them "my dad\'s driving the spaceship" like it\'s normal.', 'Çoğu kedisi hakkında. Sonra bilim fuarı. Herkese "babam uzay gemisini sürüyor" diyor, sanki sıradan bir şeymiş gibi.'],
+    ['them', 'Case. If it goes wrong out here, don\'t let them send her the official letter. Send her the drawing back. She\'ll know.', 'Case. Burada işler ters giderse ona resmi mektubu yollamalarına izin verme. Çizimi geri yolla. O anlar.'],
+    { key: 'n9_forrest', opts: [
+      { t: ['I promise. The drawing goes home.', 'Söz. Çizim eve gidecek.'], bond: 1, mark: 'forrest_promise', then: [['them', 'Okay. That\'s all I needed.', 'Tamam. Tek istediğim buydu.']] },
+      { t: ['You\'ll hand it to her yourself.', 'Onu kendi elinle vereceksin.'], bond: 1, then: [['them', 'Yeah. Sure. October fourth.', 'Evet. Tabii. 4 Ekim.']] },
+      { t: ['Nothing\'s going to go wrong.', 'Hiçbir şey ters gitmeyecek.'], bond: 0, then: [['them', 'Sure. Nothing ever does.', 'Tabii. Hiçbir şey hiç ters gitmez zaten.']] }] }],
+  mateo: () => [
+    { toast: ['Mateo is on the bridge, sitting on the floor with his tape player.', 'Mateo köprüde, kasetçalarıyla yerde oturuyor.'] },
+    ['them', 'You couldn\'t sleep either? You asked once. Here. Two minutes fourteen.', 'Sen de mi uyuyamadın? Bir kere sormuştun. Al. İki dakika on dört.'],
+    { run: async () => { A.static(.5, .06); A.nz(3.2, .05, 900, 1.2, 0, 'bandpass'); await J.G.L.wait(1.6); } },
+    [J.tx('On the tape', 'Kasette'), '"Mateo! ¡A comer!"', '"Mateo! ¡A comer!"'],
+    ['them', 'That\'s her. "Mateo, come and eat." She said it ten thousand times. That\'s the last one with my name in it.', 'Bu o. "Mateo, gel yemeğe." On bin kere söylemiştir. Adımın geçtiği sonuncusu bu.'],
+    ['them', 'My mother died when I was four. My grandmother raised me on that street. When she started forgetting, the newest things went first. Me last.', 'Annem ben dört yaşındayken öldü. Beni o sokakta büyükannem büyüttü. Unutmaya başlayınca önce en yeni şeyler gitti. Ben en son.'],
+    ['them', 'I left before she got to me. Sometimes I think I picked the farthest place there is so I wouldn\'t have to watch.', 'O bana gelmeden gittim. Bazen izlemek zorunda kalmayayım diye dünyanın en uzak yerini seçtim diye düşünüyorum.'],
+    { key: 'n9_mateo', opts: [
+      { t: ['(Listen to the rest of the tape with him.)', '(Kasetin kalanını onunla dinle.)'], bond: 2, then: [{ wait: 2.5 }, ['them', 'The bus at the end is the 612. I used to miss it on purpose.', 'Sondaki otobüs 612. Bilerek kaçırırdım onu.']] },
+      { t: ['Or so you\'d have something to tell her.', 'Ya da ona anlatacak bir şeyin olsun diye.'], bond: 1, mark: 'mateo_tell', then: [['them', '...Maybe that. Jupiter. She\'d like that it\'s orange.', '...Belki de bu. Jüpiter. Turuncu olmasını severdi.']] },
+      { t: ['She hasn\'t forgotten you. She\'s at the window.', 'Seni unutmadı. Pencerede bekliyor.'], bond: 1, then: [['them', 'You don\'t know that. But thank you for saying it.', 'Bunu bilemezsin. Ama söylediğin için sağ ol.']] }] }],
+  darren: () => [
+    { toast: ['Darren is on the bridge with a handheld camera, filming the dark.', 'Darren köprüde, elinde bir el kamerası, karanlığı çekiyor.'] },
+    ['them', 'Night shift footage. Somebody should.', 'Gece vardiyası görüntüsü. Biri çekmeli.'],
+    ['them', 'My dad called me Junior until the day he died. Never once Darren.', 'Babam ölene kadar bana Junior dedi. Bir kere bile Darren demedi.'],
+    ['them', 'When he got sick I filmed him. Hours of it. He told me to turn it off. I didn\'t.', 'Hastalandığında onu çektim. Saatlerce. Kapat şunu dedi. Kapatmadım.'],
+    ['them', 'After the funeral I watched all of it. He\'s looking at the lens the whole time, and I\'m not in a single frame. I became him.', 'Cenazeden sonra hepsini izledim. Baştan sona objektife bakıyor ve ben tek bir karede bile yokum. Ona dönüşmüşüm.'],
+    { key: 'n9_darren', opts: [
+      { t: ['Then get in the shot. Both of us.', 'O zaman sen de kadraja gir. İkimiz.'], bond: 2, mark: 'darren_shot', then: [
+        ['them', 'Timer. Ten seconds. Don\'t do the commander face.', 'Zamanlayıcı. On saniye. Komutan suratı yapma.'],
+        { run: async () => { const L = J.G.L; for (let i = 0; i < 4; i++) { A.beep(1500, .05); await L.wait(.5); } A.clip(.4); J.post.uGl.value = .5; await L.wait(.3); J.post.uGl.value = 0; } },
+        { toast: ['Click. The flash lights up the whole bridge for a moment.', 'Klik. Flaş bir anlığına bütün köprüyü aydınlatıyor.'], dur: 3 },
+        ['them', 'There. Eleventh of August, three fifty-two. Both of us in it.', 'İşte. 11 Ağustos, üç elli iki. İkimiz de içindeyiz.']] },
+      { t: ['Turn it off, Darren. Just talk to me.', 'Kapat şunu, Darren. Sadece konuş benimle.'], bond: 1, then: [{ run: () => A.clip(.2) }, ['them', '...Okay. Off. That\'s harder than it sounds.', '...Tamam. Kapalı. Göründüğünden zor.']] },
+      { t: ['You\'re not him.', 'Sen o değilsin.'], bond: 1, then: [['them', 'I\'m his tripod with legs, Case. But thanks.', 'Ben onun bacaklı tripoduyum, Case. Ama sağ ol.']] }] }],
+  parappa: () => [
+    { toast: ['Parappa is on the bridge, still holding a spanner.', 'Parappa köprüde, elinde hâlâ bir İngiliz anahtarı.'] },
+    ['them', 'Checked the pods again. Both of them. Twice.', 'Kapsülleri yine kontrol ettim. İkisini de. İki kez.'],
+    ['them', 'Nine months after that photo, a storm took my brother Teo off the deck. Dad turned the Marisol around and searched for six hours.', 'O fotoğraftan dokuz ay sonra bir fırtına ağabeyim Teo\'yu güverteden aldı. Babam Marisol\'ü geri çevirdi, altı saat aradı.'],
+    ['them', 'Everybody wanted to go home. He didn\'t. He found him, holding on to a crab trap.', 'Herkes eve dönmek istiyordu. O istemedi. Onu bir yengeç kapanına tutunurken buldu.'],
+    ['them', 'One more thing I never told the review board. John B. Lang called me the night before he withdrew.', 'İnceleme kuruluna hiç söylemediğim bir şey daha var. John B. Lang çekilmeden önceki gece beni aradı.'],
+    ['them', '"Don\'t go," he said. "Tell them you\'re sick." I thought he was jealous. Then he disappeared, and I\'m in his seat.', '"Gitme," dedi. "Hasta olduğunu söyle." Kıskandığını sandım. Sonra ortadan kayboldu, ben de onun koltuğundayım.'],
+    ['them', 'I need to hear somebody else say it, Case.', 'Bunu başka birinin söylediğini duymam lazım, Case.'],
+    { key: 'n9_parappa', opts: [
+      { t: ['Nobody gets left behind.', 'Kimse geride kalmaz.'], bond: 2, mark: 'parappa_vow', then: [['them', 'Okay. Now I can sleep.', 'Tamam. Şimdi uyuyabilirim.']] },
+      { t: ['Lang told you not to come?', 'Lang sana gelme mi dedi?'], bond: 1, then: [['them', 'That was all. Then the line went dead. Like somebody else had hung up.', 'Hepsi buydu. Sonra hat kesildi. Sanki başka biri kapatmış gibi.']] },
+      { t: ['I can\'t promise that, Parappa.', 'Bunun sözünü veremem, Parappa.'], bond: 0, then: [['them', '...No. A commander can\'t. I know.', '...Hayır. Bir komutan veremez. Biliyorum.']] }] }]
+};
+// the one you're closest to is awake when you get back to the bridge; nobody, if you kept them all at arm's length
+const nightTalk = async (L) => {
+  const who = J.bond.top(['forrest', 'mateo', 'darren', 'parappa'], 2);
+  if (!who) return;
+  let n = L.sleepers.find(s => s.id === who);
+  if (who !== 'forrest') { if (n) n.hide(); const [x, z] = L.at(3, 7); n = LV.npc(L, who, x + .4, z - .6, Math.PI, { look: true }); }
+  else n.look = true;
+  L.obj(T('Talk: ', 'Konuş: ') + J.CREW[who].short, [n.x, 1.5, n.z]);
+  await L.until(() => near(n.x, n.z, 2.6));
+  L.obj('', null);
+  await J.convo(L, NIGHT_TALK[who](), { them: who });
+  J.bond.hear(who);
+  if (who !== 'forrest') { await J.ui.fade(1, .5); n.hide(); await J.ui.fade(0, .5); }
+};
 J.P_NIGHT = {
   crew: 'case', cam: 9, date: '11.08.2011', clock: [3, 10], amb: 'ship', place: 'Odyssey 9',
   cardT: [['Night Watch', 'Gece Nöbeti'], ['Case O. · Commander', 'Case O. · Komutan'], ['11 August 2011 · 03:10 · everyone else is asleep', '11 Ağustos 2011 · 03:10 · diğer herkes uyuyor']],
@@ -477,6 +562,7 @@ J.P_NIGHT = {
       await say(L, 'joe', 'Houston. The night shift. They get lonely too.', 'Houston. Gece vardiyası. Onlar da yalnız kalıyor.');
       await say(L, 'case', 'Houston is thirty-five minutes away, Joe. Nobody answers that fast.', 'Houston otuz beş dakika uzakta, Joe. Kimse o kadar hızlı cevap vermez.');
       await say(L, 'joe', '...Go back to bed, Case.', '...Yatağına dön, Case.');
+      await J.convo(L, NIGHT_JOE(), { them: 'joe' });
     },
     async (L) => {
       const [kx, kz] = L.at(20, 5);
@@ -485,6 +571,7 @@ J.P_NIGHT = {
       L.every(() => { if (gone) return; if ((P.fl && LV.looking(k.x, 1, k.z, .9)) || J.T - t0 > 14) { gone = true; A.shriek(.35, 0); LV.remove(k); } });
       const [bx, bz] = L.at(3, 5); await walkTo(L, 'Go back to the bridge', 'Köprüye dön', bx, bz, 2.4);
       if (!gone) { gone = true; LV.remove(k); }
+      await nightTalk(L);
       await say(L, 'case', 'Night watch log. 03:40. Joe in the cargo hold. Something in the corridor. Logging it.', 'Gece nöbeti kaydı. 03:40. Joe kargo ambarında. Koridorda bir şey vardı. Kayda geçiyorum.');
       await fadeCard('07:00', 'Morning', 'Sabah', ['Six keys hang over Joe\'s bunk.', 'Joe\'nun ranzasının üstünde altı anahtar asılı.']);
     }

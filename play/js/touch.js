@@ -317,7 +317,7 @@ Object.assign(J.EN = J.EN || {}, {
   'Duraklat · son kontrol noktası': 'Pause · last checkpoint', 'TUŞ': 'KEYS',
   'Room Tone tuşları: {0} ORTAK · {1} YAKIN · {2} · L olay kaydı · Z · Q': 'Room Tone keys: {0} COMMON · {1} NEAR · {2} · L event log · Z · Q',
   'Terminal': 'Terminal', 'Ekrandaki tuş takımıyla kodu yaz': 'Type the code on the on-screen keypad', 'Klavye ve fare': 'Keyboard and mouse',
-  'Turuncu elmas = gideceğin yer. KULLAN düğmesi parlıyorsa baktığın şeyle etkileşebilirsin: KULLAN\'a ya da resme kısaca dokun. Uzun eylemler: KULLAN\'ı basılı tut. Sol yarıda sürükle: yürü; sağ yarıda sürükle: bak. II: duraklat / son kontrol noktası.': 'Orange diamond = where to go. When the USE button lights up you can use what you are looking at: tap USE or tap the picture. Long actions: hold USE. Drag on the left half to walk, on the right half to look. II: pause / last checkpoint.',
+  'Sarı elmas = gideceğin yer. KULLAN düğmesi parlıyorsa baktığın şeyle etkileşebilirsin: KULLAN\'a ya da resme kısaca dokun. Uzun eylemler: KULLAN\'ı basılı tut. Sol yarıda sürükle: yürü; sağ yarıda sürükle: bak. II: duraklat / son kontrol noktası.': 'Yellow diamond = where to go. When the USE button lights up you can use what you are looking at: tap USE or tap the picture. Long actions: hold USE. Drag on the left half to walk, on the right half to look. II: pause / last checkpoint.',
   '‹ ›: kamera değiştir · SEÇ · ÇIK': '‹ ›: switch camera · SELECT · EXIT'
 });
 if (J.i18nReset) { J.i18nReset(); J.i18nApply(); }

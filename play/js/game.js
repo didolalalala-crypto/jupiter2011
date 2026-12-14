@@ -659,7 +659,7 @@ class Enemy {
     if (this.ttl > 0 && !['peek', 'retreat', 'script'].includes(this.state)) { this.ttl -= dt; if (this.ttl <= 0) this.vanish(); }
     const dxp = P.x - this.x, dzp = P.z - this.z, dp = Math.hypot(dxp, dzp), toP = Math.atan2(dxp, dzp);
     // metallic footsteps
-    if (this.spd > .3) { this.stepD = (this.stepD || 0) + this.spd * dt; if (this.stepD > (this.type === 'kilit' ? 1.6 : this.type === 'kucuk' ? .9 : 1.15)) { this.stepD = 0; const [v, p] = A.at(this.x, this.z, 20); if (v > .01) A.enemyStep(this.type, v, p); } }
+    if (this.spd > .3) { this.stepD = (this.stepD || 0) + this.spd * dt; if (this.stepD > (this.type === 'kilit' ? 1.6 : this.type === 'kucuk' ? .9 : 1.15)) { this.stepD = 0; const [v, p] = A.at(this.x, this.z, 20); if (v > .01) A.enemyStep(this.type, Math.min(1, Math.sqrt(v) * 1.6), p); } }
     // it saw you get into a locker: walk over, rattle it, pull you out
     if (this.sawHide) {
       if (P.hidden !== this.sawHide || this.stun > 0) { this.sawHide = null; this.pullT = 0; }
@@ -679,7 +679,13 @@ class Enemy {
     if (this.burn > 0) { this.burn -= dt; this.hp -= dt * 8; if (Math.random() < .3) G.spark(this.x, this.y + 1.5, this.z, 0xff7030, 1, 1); if (this.hp <= 0) this.die(); }
     // jingle: the keys are heard before they are seen
     this.jT -= dt;
-    if (this.jT <= 0) { const [v, p] = A.at(this.x, this.z, 22); A.jingle(v * (this.state === 'chase' ? .5 : .3), p); this.jT = this.state === 'chase' ? J.rnd(.5, 1.1) : J.rnd(1.8, 4); }
+    if (this.jT <= 0) { const [v, p] = A.at(this.x, this.z, 22); A.jingle(Math.sqrt(v) * (this.state === 'chase' ? 1.1 : .75), p); this.jT = this.state === 'chase' ? J.rnd(.5, 1.1) : J.rnd(1.8, 4); }
+    // between the chases a Keis is not silent: a low throat rattle and, now and then, a whispered "keys"
+    this.vT = (this.vT === undefined ? J.rnd(2, 5) : this.vT) - dt;
+    if (this.vT <= 0 && this.state !== 'script' && this.state !== 'chase') {
+      const [v, p] = A.at(this.x, this.z, 20); this.vT = J.rnd(4, 8);
+      if (v > .003) { const k = Math.sqrt(v), low = this.type === 'kilit' || this.type === 'ana'; A.growl((low ? .55 : .35) * k, p); if (Math.random() < .45) A.kiesVoice(.22 * k, p, 1, this.type === 'kucuk' ? 1.45 : low ? .6 : 1, !J.los(J.cam.position.x, J.cam.position.y, J.cam.position.z, this.x, this.y + 1.5, this.z)); }
+    }
     // flashlight
     const lit = this.state !== 'script' && this.litBy();
     this.lit = lit ? this.lit + dt : Math.max(0, this.lit - dt * .6);
@@ -1026,7 +1032,7 @@ function drawTags(L) {
 function drawMark(L) {
   const el = $('mark');
   let g = J.set.marker && L.goalFn && !L.cine && !G.camMode && !P.hidden ? L.goalFn() : null;
-  if (!g && J.set.marker && !L.cine && !G.camMode && !P.hidden && L.ints) { let bd = 1e9; for (const it of L.ints) { if (!it.on || (it.cond && !it.cond())) continue; const d = Math.hypot(it.x - P.x, it.z - P.z); if (d < bd) { bd = d; g = [it.x, it.y, it.z]; } } }
+  if (!g && J.set.marker && !L.cine && !G.camMode && !P.hidden && L.ints) { let bd = 1e9; for (const it of L.ints) { if (!it.on || it.noMark || (it.cond && !it.cond())) continue; const d = Math.hypot(it.x - P.x, it.z - P.z); if (d < bd) { bd = d; g = [it.x, it.y, it.z]; } } }
   drawTags(L);
   if (!g) { el.classList.add('hide'); return; }
   if (g.length === 2) g = [g[0], J.groundFn(g[0], g[1]) + 1.2, g[1]];
@@ -1059,9 +1065,9 @@ function updPlayer(dt) {
     if (dot < (d < 1 ? .2 : .72)) continue;
     if (d < bd) { bd = d; best = it; }
   }
-  if (P.hidden) { $('prompt').textContent = '[E] Dolaptan çık'; if (J.pressed.KeyE) G.unhide(); }
+  if (P.hidden) { J.ui.prompt('E', 'Dolaptan çık'); if (J.pressed.KeyE) G.unhide(); }
   else if (best) {
-    $('prompt').textContent = (best.locked ? '' : (J.WPN[P.cur] ? '[E] ' : '[E / tık] ')) + (typeof best.label === 'function' ? best.label() : best.label);
+    J.ui.prompt(best.locked ? '' : 'E', typeof best.label === 'function' ? best.label() : best.label);
     if (best.hold) {
       J.show('hold', true);
       const clk = !J.WPN[P.cur];
@@ -1070,7 +1076,7 @@ function updPlayer(dt) {
       else best.prog = Math.max(0, best.prog - dt);
       $('hold').firstElementChild.style.width = (best.prog * 100) + '%';
     } else { J.show('hold', false); if (J.pressed.KeyE || (J.mouse.click && !J.WPN[P.cur])) { J.mouse.click = false; if (best.once) best.on = false; best.fn(best); } }
-  } else { $('prompt').textContent = ''; J.show('hold', false); }
+  } else { J.ui.prompt('', ''); J.show('hold', false); }
   if (P.hidden) { P.fl = false; placeCam(dt, 0); return; }
   if (P.seat || P.frozen) { P.vx = P.vz = 0; placeCam(dt, 0); return; }
   // weapons
@@ -1182,6 +1188,56 @@ G.choose = (title, opts) => new Promise(res => {
   opts.forEach((o, i) => { const bt = document.createElement('button'); bt.textContent = o; bt.onclick = () => { J.show('choice', false); G.paused = false; J.wantLock = true; J.lock(); res(i); }; b.appendChild(bt); });
   J.show('choice', true);
 });
+// a reply in the middle of a conversation: the line stays on screen, the answers sit under it (1/2/3, click or tap)
+G.talk = (title, opts) => (G._talkQ = (G._talkQ || Promise.resolve()).then(() => G.talk1(title, opts)));
+G.talk1 = (title, opts) => new Promise(res => {
+  G.quietUnlock = performance.now() + 600;
+  J.unlock(); G.paused = true; J.ui.prompt('', ''); J.show('hold', false); const ch = $('choice'); ch.classList.add('talk'); $('chT').textContent = title || ''; const b = $('chB'); b.innerHTML = '';
+  const done = (i) => { removeEventListener('keydown', kd, true); J.show('choice', false); ch.classList.remove('talk'); G.paused = false; G.quietUnlock = performance.now() + 600; J.wantLock = true; J.lock(); A.tone(1100, .03, 'square', .05); res(i); };
+  opts.forEach((o, i) => { const bt = document.createElement('button'); const k = document.createElement('kbd'); k.textContent = i + 1; const t = document.createElement('span'); t.textContent = J.trEN ? J.trEN(o) : o; bt.append(k, t); bt.onclick = () => done(i); b.appendChild(bt); });
+  const kd = (e) => { const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code); if (m && +m[1] <= opts.length) { e.preventDefault(); e.stopPropagation(); done(+m[1] - 1); } };
+  addEventListener('keydown', kd, true);
+  J.show('choice', true);
+});
+/* ---------- the crew and you: how close you are to each of them ----------
+   Every answer is stored under its own key, so replaying a conversation replaces the old answer instead of adding to it. */
+J.bond = {
+  crew: ['joe', 'mateo', 'darren', 'forrest', 'parappa'],
+  dat: { forrest: 'Forrest\'e', joe: 'Joe\'ya', mateo: 'Mateo\'ya', darren: 'Darren\'a', parappa: 'Parappa\'ya', case: 'Case\'e' },
+  set(key, id, d) { J.save.flags['bd_' + key] = [id, d]; J.saveNow(); },
+  of(id) { let s = 0; for (const k in J.save.flags) if (k.startsWith('bd_')) { const v = J.save.flags[k]; if (v && v[0] === id) s += v[1]; } return s; },
+  know(k) { J.save.flags['kn_' + k] = 1; J.saveNow(); }, knows(k) { return !!J.save.flags['kn_' + k]; },
+  hear(id) { J.save.flags['deep_' + id] = 1; J.saveNow(); }, heard(id) { return !!J.save.flags['deep_' + id]; },
+  mark(k, v = 1) { J.save.flags['bm_' + k] = v; J.saveNow(); }, is(k) { return J.save.flags['bm_' + k]; },
+  // the one you are closest to among ids, if at least min
+  top(ids, min = 2) { let best = null, bv = min - 1; for (const id of ids) { const v = J.bond.of(id) + (J.bond.knows(id + '_item') ? .5 : 0); if (v > bv) { bv = v; best = id; } } return best; },
+  close() { return J.bond.crew.filter(id => J.bond.heard(id) || J.bond.of(id) >= 3); }
+};
+// a conversation: lines ([who, en, tr, dur]), answers ({pick, opts}), branches ({when, then, else}), actions ({run})
+J.convo = async (L, nodes, ctx = {}) => {
+  const name = (w) => { const id = w === 'me' ? 'case' : w === 'them' ? ctx.them : w; return J.CREW[id] ? J.CREW[id].name : id; };
+  for (const n of nodes || []) {
+    if (L.dead) return;
+    if (Array.isArray(n)) { ctx.last = [name(n[0]), J.tx(n[1], n[2])]; await L.say(ctx.last[0], ctx.last[1], n[3], ctx.ch); continue; }
+    if (n.wait) { await L.wait(n.wait); continue; }
+    if (n.toast) { J.ui.toast(J.tx(...n.toast), n.dur || 4); continue; }
+    if (n.run) { await n.run(); continue; }
+    if (n.when) { await J.convo(L, n.when() ? n.then : n.else, ctx); continue; }
+    if (n.opts) {
+      const opts = n.opts.filter(o => !o.if || o.if());
+      const who = ctx.them && J.CREW[ctx.them] ? J.CREW[ctx.them].short : '';
+      const title = n.pick ? J.tx(...n.pick) : who ? J.tx('Answer ' + who, (J.bond.dat[ctx.them] || who) + ' cevap ver') : J.tx('Your answer', 'Cevabın');
+      // the line being answered stays on screen while you choose
+      let held = null; if (ctx.last) { held = J.ui.say(ctx.last[0], ctx.last[1], 999); held.shown = held.text.length; J.ui.drawSubs(); }
+      const i = await G.talk(title, opts.map(o => J.tx(...o.t)));
+      if (held) { held.t = 0; J.ui.subs = J.ui.subs.filter(x => x !== held); J.ui.drawSubs(); }
+      const o = opts[i];
+      if (o.bond !== undefined && n.key) J.bond.set(n.key, o.who || ctx.them, o.bond);
+      if (o.mark) J.bond.mark(o.mark);
+      await J.convo(L, o.then, ctx);
+    }
+  }
+};
 G.terminal = (head, code, foot, onKey) => new Promise(res => {
   J.show('term', true); $('tmH').textContent = head; $('tmF').textContent = foot || ''; let typed = '';
   $('tmI').textContent = '_';

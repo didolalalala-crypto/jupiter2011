@@ -69,12 +69,14 @@ J.FB_DARREN = {
         L.obj('Laboratuvarın dış kapağına git', [-12.2, 1.2, 47.5]);
         L.interact(-12.2, 1.2, 47.5, () => 'Dış kapağı aç', async () => { ok = true; A.door(.6); A.nz(.3, .25, 3500, 2); A.tone(2200, .3, 'triangle', .08, -.3, 900); }, { r: 2.4, once: true });
       }
-      RT.hint(L, 30, () => !ok, () => J.ui.toast('Turuncu elmas yolu gösteriyor. Yanlış yönden gelen sesi takip etme.', 4));
+      RT.hint(L, 30, () => !ok, () => J.ui.toast('Sarı elmas yolu gösteriyor. Yanlış yönden gelen sesi takip etme.', 4));
       await L.until(() => ok);
       L.obj('', null);
       await L.wait(1.6);
       if (cross === 'INNER') await say(L, 'darren', 'It held a second. Tell Forrest I\'ve made him three pencils.', 'Bir saniye dayandı. Forrest\'a söyle, ona üç kalem yaptım.', 'COMMON', 3.5);
       else await say(L, 'darren', 'Tea\'s everywhere. You should see it. Little planets.', 'Her yer çay. Görmen lazım. Küçük gezegenler.', 'COMMON', 3.5);
+      if (J.bond.is('darren_shot')) await say(L, 'darren', 'Case. The bridge photo. It\'s on the card. Both of us. Don\'t let them crop me out.', 'Case. Köprüdeki fotoğraf. Kartta. İkimiz. Beni kırpmalarına izin verme.', 'COMMON', 4);
+      else if (J.bond.heard('darren')) await say(L, 'darren', 'Still behind the camera, Dad. Sorry.', 'Hâlâ kameranın arkasındayım, baba. Kusura bakma.', 'COMMON', 3.2);
       ringOfSeven(L);
       await say(L, 'darren', 'Joe? There\'s seven of them. Round me. Like a ring.', 'Joe? Yedi tane. Etrafımda. Halka gibi.', 'COMMON', 3);
       await RT.signalLoss(L, 'darren', T('I can see somebody wearing my...', 'Birini görüyorum, üstünde benim...'));
@@ -105,6 +107,7 @@ J.FB_JOE = {
       J.ui.say('DARREN', T('Did you hear my door?', 'Kapımı duydun mu?'), 2.4, 'COMMON');
       await L.wait(2.6);
       await say(L, 'joe', 'Hello? ... Hello?', 'Alo? ... Alo?', 'COMMON', 3);
+      if (J.bond.heard('joe')) await say(L, 'joe', 'Mum? It\'s Joey. Six years. Don\'t stop now. Keep going.', 'Anne? Benim, Joey. Altı yıl. Şimdi bırakma. Devam et.', 'COMMON', 4);
       J.ui.toast(T('The monitors show the camera room. There is someone in it, standing exactly where Joe is standing.', 'Monitörler kamera odasını gösteriyor. İçeride biri var, tam Joe\'nun durduğu yerde duruyor.'), 4.5);
       ringOfSeven(L, 2.2);
       await L.wait(2.5);
@@ -147,6 +150,8 @@ J.FB_FORREST = {
       A.thud(.6); J.ui.toast(T('POD AWAY. Through the side window a small light goes, straight as a ruler.', 'KAPSÜL AYRILDI. Yan pencereden küçük bir ışık gidiyor, cetvel gibi dümdüz.'), 4.5);
       await L.wait(1.5);
       await say(L, 'forrest', 'There. Straight. Dad would like that one.', 'İşte. Dümdüz. Babam bunu beğenirdi.', 'CABIN', 3.5);
+      if (J.bond.is('forrest_promise')) await say(L, 'forrest', 'Left pocket, Case. The drawing. You promised.', 'Sol cep, Case. Çizim. Söz vermiştin.', 'CABIN', 3.5);
+      else if (J.bond.heard('forrest')) await say(L, 'forrest', 'Tell Junie it wasn\'t angry. It was beautiful.', 'Junie\'ye söyle, kızgın değildi. Çok güzeldi.', 'CABIN', 3.5);
       await RT.signalLoss(L, 'forrest', T('Go anyway.', 'Yine de git.'));
     }
   ]
@@ -206,7 +211,7 @@ J.RELIC_TWO = async (L) => {
   if (T4A) J.FB_MATEO = {
     lr: true, crew: 'mateo', cam: 4, date: '29.08.2011', clock: [7, 29, 50], amb: 'armory', place: 'Europa İstasyonu · kargo',
     card: ['SON KAYIT', 'Kargo', 'Mateo O. Algo', '29 Ağustos 2011 · 07:29:50'],
-    help: 'Mateo\'nun kaskındaki son kayıt. Kies\'ler peşinde: kargo bölümüne kaç (turuncu elmas gösterir). Koşmak onları çeker ama durursan yetişirler.',
+    help: 'Mateo\'nun kaskındaki son kayıt. Kies\'ler peşinde: kargo bölümüne kaç (sarı elmas gösterir). Koşmak onları çeker ama durursan yetişirler.',
     build(L) {
       T4A.build(L);
       for (const o of L.root.children) if (o.position && o.position.y < .5 && Math.hypot(o.position.x - L.helmet[0], o.position.z - L.helmet[1]) < .8) o.visible = false;   // his own helmet is still on his head

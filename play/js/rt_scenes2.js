@@ -813,6 +813,17 @@ J.SCENES.push({
         card.material = J.M('lblT' + J.set.lang, { basic: true, po: true, tex: RT.texLines([T('TESTIMONY', 'İFADE'), T('After the tape ends:', 'Kayıt bittikten sonra:'), T('TIRED', 'YORGUN')], 160, 110, '#f0ece4', '#1a1a1a', 13) });
         await say(L, 'nick', 'Something with Mateo\'s voice. That stays in this room.', 'Mateo\'nun sesiyle konuşan bir şey. Bu, bu odada kalacak.', 'ROOM', 3.5);
       }
+      // what became of the people you got close to; if you never let anyone in, Nick notices that too
+      const B = J.bond, ep = [];
+      if (B.is('forrest_promise')) ep.push(['nick', 'They found a folded drawing in Forrest\'s suit pocket. We sent it to his daughter, like you asked in your statement.', 'Forrest\'ın kıyafetinin cebinde katlanmış bir çizim buldular. İfadende istediğin gibi kızına gönderdik.'], ['case', 'He made me promise.', 'Bana söz verdirmişti.']);
+      else if (B.heard('forrest')) ep.push(['nick', 'Forrest\'s daughter writes to us every fourth of October. Every year.', 'Forrest\'ın kızı her 4 Ekim\'de bize yazıyor. Her yıl.'], ['case', 'Write back.', 'Cevap yazın.']);
+      if (B.heard('mateo')) ep.push(['nick', 'Mateo\'s grandmother\'s care home asked for a copy of his street tape. They play it at lunch. At two-fourteen she looks up.', 'Mateo\'nun büyükannesinin kaldığı bakımevi sokak kasetinin bir kopyasını istedi. Öğle yemeğinde çalıyorlar. İki on dörtte başını kaldırıyormuş.'], ['case', B.is('mateo_tell') ? 'Tell her it was orange. He wanted her to know.' : 'She remembers him.', B.is('mateo_tell') ? 'Ona turuncu olduğunu söyleyin. Bilmesini istiyordu.' : 'Onu hatırlıyor.']);
+      if (B.is('darren_shot')) ep.push(['nick', 'There\'s one picture on Darren\'s memory card we never released. You and him on the bridge, three in the morning. You\'re both in it.', 'Darren\'ın hafıza kartında hiç yayınlamadığımız bir fotoğraf var. Sen ve o, köprüde, sabahın üçünde. İkiniz de içindesiniz.'], ['case', 'Release it. He\'d want to be in one.', 'Yayınlayın. Birinde olmak isterdi.']);
+      else if (B.heard('darren')) ep.push(['nick', 'Darren\'s mother asked if there\'s any footage with him in it. There isn\'t.', 'Darren\'ın annesi içinde onun olduğu bir görüntü var mı diye sordu. Yok.'], ['case', 'There should have been.', 'Olmalıydı.']);
+      if (B.is('parappa_vow')) ep.push(['nick', 'Parappa\'s last pod log: "Checked them twice. Nobody gets left behind." It\'s the first line of the review now.', 'Parappa\'nın son kapsül kaydı: "İki kez kontrol ettim. Kimse geride kalmaz." Artık incelemenin ilk satırı bu.'], ['case', 'He meant it.', 'Ciddiydi.']);
+      else if (B.heard('parappa')) ep.push(['nick', 'We checked Parappa\'s phone records, the night before launch. A forty-second call from Lang\'s number. Lang\'s phone was already in an evidence bag.', 'Parappa\'nın fırlatmadan önceki geceye ait telefon kayıtlarına baktık. Lang\'in numarasından kırk saniyelik bir arama. Lang\'in telefonu o saatte çoktan delil torbasındaymış.'], ['case', '...', '...']);
+      if (!ep.length && !B.heard('joe')) ep.push(['nick', 'Five years, and I know more about the keys than about the people on that ship. You never told me much about them.', 'Beş yıl oldu ve o gemideki insanlardan çok anahtarlar hakkında bilgim var. Bana onlar hakkında pek bir şey anlatmadın.'], ['case', 'I didn\'t know much.', 'Pek bir şey bilmiyordum.']);
+      for (const [w, en, tr] of ep) await say(L, w, en, tr, 'ROOM', 4);
     },
     async (L) => {
       const s = L.r;
@@ -821,6 +832,11 @@ J.SCENES.push({
       await L.wait(2); A.door(.4); s.coat.visible = s.bag.visible = false;
       const m = L.mum; m.show(); await m.go(-1.6, 1.4, 1.0);
       await say(L, 'mum', 'Is it really his voice? Can I hear it?', 'Gerçekten onun sesi mi? Dinleyebilir miyim?', 'ROOM', 4);
+      if (J.bond.heard('joe')) {
+        await say(L, 'mum', 'You\'re Case. He wrote that you sat with him in the cargo hold until four in the morning.', 'Sen Case\'sin. Kargo ambarında sabahın dördüne kadar yanında oturduğunu yazmıştı.', 'ROOM', 4);
+        await say(L, 'case', J.bond.is('joe_proud') ? 'He was trying to earn what you told him every month.' : 'He told me about the soup.', J.bond.is('joe_proud') ? 'Her ay ona söylediğin şeyi hak etmeye çalışıyordu.' : 'Bana çorbayı anlattı.', 'ROOM', 3.2);
+        await say(L, 'mum', 'Eleven years now. I kept going because of his messages. I\'m still going.', 'On bir yıl oldu. Onun mesajları yüzünden devam ettim. Hâlâ ediyorum.', 'ROOM', 4);
+      }
       await m.go(1.7, 1.5, 1.0); await m.go(1.45, 0, 1.0);
       m.mode = 'sit'; m.yaw = -Math.PI / 2; m.yOff = -.03; m.x = 1.1; m.z = 0; J.addCol(.8, -.35, 1.45, .35, -1, 1.4);
     },

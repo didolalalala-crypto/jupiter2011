@@ -691,8 +691,9 @@ A.keyWord = (out, t, f0, vol, style = 'voice') => {
   if (!whisper) { const zl = C.createBiquadFilter(); zl.type = 'lowpass'; zl.frequency.value = 380; const zv = envGain([[t + .28, 0, 's'], [t + .32, vol * .9], [t + .5, 0]]); o.connect(zl); zl.connect(zv); zv.connect(out); }
   o.start(t); o.stop(t + .6); vib.start(t); vib.stop(t + .6);
 };
-// "Keys! Keys! Keys!", a choir of the same voice (normal, an octave down, a whisper), distorted, in a big room
-A.kiesChant = (vol = .4, pan = 0, n = 3, pitch = 1, muffled = false) => {
+// "Keys! Keys! Keys!", a choir of the same voice (normal, an octave down, a whisper), distorted, in a big room.
+// Kept under its own name: it is the Keis' voice whenever the recording (audio/kies_audio.js) is not in the build.
+A.kiesVoice = (vol = .4, pan = 0, n = 3, pitch = 1, muffled = false) => {
   if (!A.on || vol < .004) return;
   // the player's own Kies recording (Ayarlar → Kies sesi), if one was loaded
   if (A.userKiesRaw && !A.userKies && !A._dec) { A._dec = true; A.ctx.decodeAudioData(A.userKiesRaw.slice(0)).then(b => { A.userKies = b; }).catch(() => { A.userKiesRaw = null; }).finally(() => { A._dec = false; }); }
@@ -734,9 +735,9 @@ A.step = (surf = 'metal', vol = .14) => {
 };
 A.iceCrack = (vol = .3, pan = 0) => { A.nz(.06, vol, 5000, 1, pan, 'highpass'); A.nz(.5, vol * .5, 300, 3, pan, 'bandpass', .03); A.tone(90, .6, 'sine', vol * .4, pan, 50, .01, .02); };
 A.enemyStep = (type, v, pan) => {
-  if (type === 'kilit') { A.tone(55, .25, 'sine', .35 * v, pan, 38); A.nz(.12, .25 * v, 400, 1, pan, 'lowpass'); A.tone(1300, .15, 'square', .03 * v, pan, 900, .002, .05); }
-  else if (type === 'kucuk') A.tone(3200 + Math.random() * 1600, .08, 'sine', .06 * v, pan, null, .002);
-  else { const f = 2300 + Math.random() * 900; A.tone(f, .09, 'square', .045 * v, pan, f * .8, .001); A.tone(f * 1.33, .06, 'sine', .05 * v, pan, null, .001, .02); A.nz(.06, .16 * v, 500, 1.5, pan); }
+  if (type === 'kilit') { A.tone(55, .25, 'sine', .5 * v, pan, 38); A.nz(.12, .4 * v, 400, 1, pan, 'lowpass'); A.tone(1300, .15, 'square', .06 * v, pan, 900, .002, .05); }
+  else if (type === 'kucuk') A.tone(3200 + Math.random() * 1600, .08, 'sine', .14 * v, pan, null, .002);
+  else { const f = 2300 + Math.random() * 900; A.tone(f, .09, 'square', .1 * v, pan, f * .8, .001); A.tone(f * 1.33, .06, 'sine', .12 * v, pan, null, .001, .02); A.nz(.06, .4 * v, 500, 1.5, pan); A.tone(90 + Math.random() * 30, .1, 'sine', .25 * v, pan, 60); }
 };
 A.breath = (vol = .1, fast = false) => { A.nz(fast ? .35 : .6, vol, 900, .8, 0, 'bandpass'); A.nz(fast ? .3 : .5, vol * .8, 600, .8, 0, 'bandpass', fast ? .4 : .75); };
 // a much larger pool of ambient events per place, all in the reverb room
@@ -813,7 +814,7 @@ A.kies = (o = {}, pan2, pitch2, delay2) => {
   let vol = o.vol === undefined ? .6 : o.vol, pan = o.pan || 0;
   if (o.x !== undefined) { const r = A.at(o.x, o.z, o.range || 22); vol *= Math.max(.04, r[0]); pan = r[1]; }
   if (!A.kiesBuf) {   // no recording available: a short synthesised fallback
-    if (A.kiesChantSynth) A.kiesChantSynth(vol * .6, pan, 3, o.rate || 1, o.muffled); return null;
+    A.kiesVoice(vol * .8, pan, o.seg === 'B' ? 2 : 3, o.rate || 1, o.muffled); return null;
   }
   const seg = J.KIES_SEG[o.seg || 'A'];
   const out = o.dry ? A.out(vol, pan) : A.outAt(vol, pan, o.muffled);
@@ -824,7 +825,7 @@ A.kies = (o = {}, pan2, pitch2, delay2) => {
   J.ui.scope(pan, o.label);
   return s;
 };
-A.kiesChantSynth = (vol = .4, pan = 0, n = 3) => { if (!A.on) return; A.jingle(Math.min(.7, vol), pan); for (let i = 0; i < Math.min(3, n); i++) A.nz(.16, vol * .25, 2600 + Math.random() * 900, 2.5, pan, 'bandpass', i * .3); };
+A.kiesChantSynth = (vol = .4, pan = 0, n = 3, pitch = 1, muffled = false) => A.kiesVoice(vol, pan, n, pitch, muffled);
 A.kiesChant = (vol, pan, n, pitch, muffled) => A.kies({ vol, pan, seg: n > 2 ? 'A' : 'B', rate: J.clamp(pitch || 1, .7, 1.4), muffled, filter: muffled ? 'metal' : 'none' });
 // the score: two unequal notes rubbed out of the bent stool's hinge
 A.hinge = (vol = .25, reverse = false, pan = 0, delay = 0) => {
@@ -958,9 +959,21 @@ J.ui.blip = (vo, md, ch, last) => {
   if (vo.low) A.tone(f / 2, .05, 'sine', vol * vo.low * 1.6, 0, null, .003);
 };
 const G_ff = () => !!(J.G && J.G.ff);
+// the interact prompt: a yellow key cap and the action, written only when it changes
+J.ui.prompt = (key, label) => {
+  const el = document.getElementById('prompt'); if (!el) return;
+  label = label ? String(label) : ''; if (label && J.trEN) label = J.trEN(label);
+  const sig = key + '|' + label; if (el._sig === sig && (label ? el.firstChild : !el.firstChild)) return; el._sig = sig;
+  el.textContent = '';
+  if (!label) return;
+  if (key) { const k = document.createElement('kbd'); k.textContent = key; el.appendChild(k); }
+  const t = document.createElement('span'); t.textContent = label; el.appendChild(t);
+};
 J.ui.say = (who, text, dur, ch) => {
-  text = String(text);
-  const vo = J.voiceOf(who), md = J.moodOf(text), cps = vo.cps * md.spd / Math.max(.5, +J.set.textSpd || 1);
+  // translate the whole line before it is typed: translating the half-typed text on screen showed Turkish first, then English
+  text = J.trEN ? J.trEN(String(text)) : String(text);
+  const vo = J.voiceOf(who); if (who && J.trEN) who = J.trEN(String(who));
+  const md = J.moodOf(text), cps = vo.cps * md.spd / Math.max(.5, +J.set.textSpd || 1);
   // time to type the line out (punctuation holds the voice a moment), then time to read it
   let type = 0; for (const c of text) type += /[.!?…]/.test(c) ? .22 * md.pause : /[,;:—]/.test(c) ? .12 * md.pause : 1 / cps;
   const read = Math.max(1.1, text.length * .028) * (+J.set.textSpd || 1);
