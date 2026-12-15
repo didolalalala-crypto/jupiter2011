@@ -44,42 +44,50 @@ const FACE = {
   mum: { brow: 'worried', eye: 'round', mouth: 'small', x: ['lines'] }
 };
 
+// head profile (radius, height) from chin to crown, turned into 8 facets
+const HEAD = [[.05, 0], [.1, .04], [.124, .11], [.13, .18], [.125, .25], [.09, .3], [.001, .318]];
+// the face is painted, not drawn with shapes: a 64x32 wrap, front at the middle, flat shading baked in a few tones
 function faceTex(cr) {
-  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d');
-  const s = new THREE.Color(cr.skin), hex = (k) => '#' + s.clone().multiplyScalar(k).getHexString(), hairC = '#' + new THREE.Color(cr.hair).getHexString();
+  const c = document.createElement('canvas'); c.width = 64; c.height = 32; const x = c.getContext('2d');
+  const sk = new THREE.Color(cr.skin), tone = (k) => '#' + sk.clone().multiplyScalar(k).getHexString(), hairC = '#' + new THREE.Color(cr.hair).getHexString();
   const f = cr.face || {}, R = (col, ...r) => { x.fillStyle = col; for (let i = 0; i < r.length; i += 4) x.fillRect(r[i], r[i + 1], r[i + 2], r[i + 3]); };
-  const both = (col, a, b, w, h) => R(col, a, b, w, h, 31 - a - w + 1, b, w, h);   // mirror across the face
-  R(hex(1), 0, 0, 32, 32); R(hex(.85), 0, 26, 32, 6);
-  // nose
-  f.nose === 'wide' ? R(hex(.82), 13, 15, 6, 5) : R(hex(.85), 14, 15, 4, 5);
-  // eyes
-  const e = f.eye || 'round';
-  if (e === 'narrow') { both('#f2efe8', 7, 13, 6, 2); both('#1a120c', 9, 13, 3, 2); both(hex(.7), 7, 12, 6, 1); }
-  else if (e === 'wide') { both('#f2efe8', 7, 11, 6, 4); both('#1a120c', 9, 12, 3, 3); }
-  else { both('#f2efe8', 7, 12, 6, 3); both('#1a120c', 9, 12, 3, 3); if (e === 'tired') both(hex(.72), 7, 15, 6, 1); }
+  const both = (col, a, yy, w, h) => R(col, a, yy, w, h, 64 - a - w, yy, w, h);   // mirrored about the nose (x = 32)
+  // planes of the head: lit front, cooler sides, dark under the jaw
+  R(tone(.8), 0, 0, 64, 32); R(tone(.9), 12, 0, 40, 32); R(tone(1), 18, 0, 28, 32); R(tone(1.06), 24, 12, 16, 9);
+  R(tone(.86), 18, 26, 28, 6); R(tone(.74), 20, 30, 24, 2);
+  // hair over the crown and down the back; the hairline is uneven on purpose
+  if (cr.hs !== 'beanie') { R(hairC, 0, 0, 64, 6, 0, 6, 14, 16, 50, 6, 14, 16); R(hairC, 18, 6, 6, 2, 40, 6, 6, 2, 26, 6, 4, 1); }
+  // eye sockets, then the eyes
+  both(tone(.86), 23, 11, 7, 4);
+  const e = f.eye || 'round', iris = '#1e1410', white = '#ebe6dc';
+  if (e === 'narrow') { both(white, 25, 13, 4, 1); both(iris, 26, 13, 2, 1); both(tone(.7), 24, 12, 6, 1); }
+  else if (e === 'wide') { both(white, 24, 12, 5, 3); both(iris, 26, 12, 2, 3); }
+  else { both(white, 25, 12, 4, 2); both(iris, 26, 12, 2, 2); }
+  if (e === 'tired') both(tone(.74), 24, 15, 6, 1);
   // brows
   const b = f.brow || 'flat';
-  if (b === 'thick') both(hairC, 6, 8, 8, 3);
-  else if (b === 'arched') { both(hairC, 7, 8, 5, 1); both(hairC, 6, 9, 1, 2); both(hairC, 12, 9, 1, 1); }
-  else if (b === 'angled') { both(hairC, 6, 8, 3, 2); both(hairC, 9, 9, 3, 2); both(hairC, 12, 10, 2, 1); }
-  else if (b === 'worried') { both(hairC, 6, 10, 3, 1); both(hairC, 9, 9, 3, 1); both(hairC, 12, 8, 2, 1); }
-  else if (b === 'raised') both(hairC, 6, 7, 8, 2);
-  else both(hairC, 6, 9, 8, 2);
+  if (b === 'thick') both(hairC, 23, 9, 7, 2);
+  else if (b === 'arched') { both(hairC, 24, 9, 4, 1); both(hairC, 23, 10, 1, 1); both(hairC, 28, 10, 2, 1); }
+  else if (b === 'angled') { both(hairC, 23, 9, 3, 1); both(hairC, 26, 10, 4, 1); }
+  else if (b === 'worried') { both(hairC, 23, 10, 3, 1); both(hairC, 26, 9, 4, 1); }
+  else if (b === 'raised') both(hairC, 23, 8, 7, 1);
+  else both(hairC, 23, 10, 7, 1);
+  // nose ridge light and the shadow under it
+  R(tone(1.12), 31, 13, 2, 5); R(tone(.72), 29, 19, 6, 1);
   // mouth
-  const m = f.mouth || 'flat', mc = hex(.55);
-  if (m === 'smirk') R(mc, 12, 23, 7, 1, 19, 22, 2, 1);
-  else if (m === 'smile') R(mc, 11, 22, 1, 1, 12, 23, 8, 1, 20, 22, 1, 1);
-  else if (m === 'small') R(mc, 13, 23, 6, 2);
-  else R(mc, 11, 23, 10, 2);
-  // marks
+  const m = f.mouth || 'flat', lip = tone(.58), lo = tone(.84);
+  if (m === 'smirk') R(lip, 29, 23, 5, 1, 34, 22, 2, 1, lo, 29, 24, 5, 1);
+  else if (m === 'smile') R(lip, 28, 22, 1, 1, 29, 23, 6, 1, 35, 22, 1, 1, lo, 30, 24, 4, 1);
+  else if (m === 'small') R(lip, 30, 23, 4, 1, lo, 30, 24, 4, 1);
+  else R(lip, 28, 23, 8, 1, lo, 29, 24, 6, 1);
   for (const k of f.x || []) {
-    if (k === 'freckles') R(hex(.72), 7, 17, 1, 1, 9, 18, 1, 1, 11, 17, 1, 1, 20, 17, 1, 1, 22, 18, 1, 1, 24, 17, 1, 1);
-    if (k === 'cheeks') R('rgba(200,80,70,.35)', 5, 17, 5, 2, 22, 17, 5, 2);
-    if (k === 'stubble') { x.fillStyle = 'rgba(20,14,10,.28)'; for (let yy = 20; yy < 32; yy++) for (let xx = 4; xx < 28; xx++) if ((xx * 7 + yy * 13) % 5 === 0) x.fillRect(xx, yy, 1, 1); R(mc, 11, 23, 10, 2); }
-    if (k === 'glasses') { x.strokeStyle = '#2a2a2a'; x.lineWidth = 1; x.strokeRect(6.5, 10.5, 7, 6); x.strokeRect(18.5, 10.5, 7, 6); R('#2a2a2a', 14, 12, 4, 1); }
-    if (k === 'lines') R(hex(.78), 5, 15, 1, 3, 26, 15, 1, 3, 10, 21, 1, 2, 21, 21, 1, 2);
+    if (k === 'freckles') R(tone(.76), 24, 17, 1, 1, 26, 18, 1, 1, 28, 17, 1, 1, 36, 17, 1, 1, 38, 18, 1, 1, 40, 17, 1, 1);
+    if (k === 'cheeks') R('rgba(190,70,60,.35)', 22, 17, 5, 2, 37, 17, 5, 2);
+    if (k === 'stubble') { x.fillStyle = 'rgba(25,18,12,.3)'; for (let yy = 20; yy < 32; yy++) for (let xx = 16; xx < 48; xx++) if ((xx * 7 + yy * 13) % 4 === 0) x.fillRect(xx, yy, 1, 1); }
+    if (k === 'glasses') { x.strokeStyle = '#26262a'; x.lineWidth = 1; x.strokeRect(23.5, 10.5, 7, 5); x.strokeRect(33.5, 10.5, 7, 5); R('#26262a', 31, 12, 2, 1, 16, 12, 7, 1, 41, 12, 7, 1); }
+    if (k === 'lines') R(tone(.8), 22, 15, 1, 3, 41, 15, 1, 3, 27, 21, 1, 3, 36, 21, 1, 3);
   }
-  if (cr.beard) { R(hairC, 4, 21, 24, 11); R(mc, 11, 23, 10, 2); }
+  if (cr.beard) { R(hairC, 16, 20, 32, 12); R(lip, 28, 23, 8, 1); R(tone(.7), 29, 24, 6, 1); }
   return J.canvasTex(c, false);
 }
 J.keisFace = (kind = 0) => {
@@ -106,20 +114,23 @@ J.makeHuman = (id, o = {}) => {
   const suit = J.col(cos.suit), trim = J.col(cos.trim), glove = J.col(cos.glove), boot = J.col(cos.boot), skin = J.col(cr.skin), hair = J.col(cr.hair);
   const root = new THREE.Group(); const m = { root, cr, cos };
   const body = new THREE.Group(); body.scale.set(1, H, 1); root.add(body);
-  m.hips = J.box(.36 * b, .2, .24 * Math.min(b, 1.15), suit, 0, .94, 0, body);
+  // low-poly body: tapered 5-6 sided limbs, faceted hands and boots (flat shading does the rest)
+  const cyl = (rt, rb, h, seg, mat, x, y, z, par, sz = 1) => { const g = new THREE.CylinderGeometry(rt, rb, h, seg); g.scale(1, 1, sz); const me = new THREE.Mesh(g, mat); me.position.set(x, y, z); par.add(me); return me; };
+  m.hips = cyl(.19 * b, .17 * b, .2, 6, suit, 0, .94, 0, body, .7);
+  const bootGeo = (() => { const g = new THREE.BoxGeometry(.15 * b, .11, .27, 1, 1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { if (p.getZ(i) > 0 && p.getY(i) > 0) p.setY(i, p.getY(i) - .045); if (p.getZ(i) > 0) p.setX(i, p.getX(i) * .8); } g.computeVertexNormals(); return g; })();
   const leg = (s) => {
     const hip = new THREE.Group(); hip.position.set(s * .1 * b, .9, 0); body.add(hip);
-    J.box(.16 * b, .46, .17, suit, 0, -.22, 0, hip);
+    cyl(.088 * b, .07 * b, .46, 6, suit, 0, -.22, 0, hip);
     const knee = new THREE.Group(); knee.position.y = -.45; hip.add(knee);
-    J.box(.14 * b, .4, .15, suit, 0, -.2, 0, knee);
-    J.box(.16 * b, .11, .27, boot, 0, -.42, .04, knee);
+    cyl(.072 * b, .06 * b, .4, 6, suit, 0, -.2, 0, knee);
+    const bt = new THREE.Mesh(bootGeo, boot); bt.position.set(0, -.42, .04); knee.add(bt);
     return [hip, knee];
   };
   [m.hipL, m.kneeL] = leg(-1); [m.hipR, m.kneeR] = leg(1);
   const torso = m.torso = new THREE.Group(); torso.position.y = .98; body.add(torso);
   const tg = new THREE.CylinderGeometry(.25 * b, .2 * b, .6, 6); tg.scale(1, 1, .68);
   const tm = new THREE.Mesh(tg, suit); tm.position.y = .3; tm.rotation.y = Math.PI / 6; torso.add(tm);
-  J.box(.52 * b, .05, .3 * Math.min(b, 1.2), trim, 0, .42, 0, torso);
+  cyl(.262 * b, .255 * b, .05, 6, trim, 0, .42, 0, torso, .7).rotation.y = Math.PI / 6;
   J.box(.07, .3, .02, trim, -.1 * b, .25, .175 * Math.min(b, 1.25), torso);
   const tag = new THREE.Mesh(new THREE.PlaneGeometry(.18, .045), J.M('tag' + id + cos.id, { basic: true, po: true, tex: J.textTex(cr.short.toUpperCase(), 64, 16, '#' + new THREE.Color(cos.trim).getHexString(), '#f0ead8', 'bold 11px monospace') }));
   tag.position.set(.1 * b, .4, .172 * Math.min(b, 1.25) + .015); torso.add(tag);
@@ -127,10 +138,11 @@ J.makeHuman = (id, o = {}) => {
   if (cos.pack || helmet) J.box(.38 * b, .46, .18, J.col(cos.id === 'white' ? 0xcfcdc4 : cos.suit), 0, .3, -.24 * Math.min(b, 1.2), torso);
   const arm = (s) => {
     const sh = new THREE.Group(); sh.position.set(s * .29 * b, .55, 0); torso.add(sh);
-    J.box(.12 * Math.sqrt(b), .34, .13 * Math.sqrt(b), suit, 0, -.16, 0, sh);
+    const sb = Math.sqrt(b), cap = new THREE.Mesh(new THREE.IcosahedronGeometry(.075 * sb, 0), suit); cap.scale.set(1, .8, 1); sh.add(cap);
+    cyl(.062 * sb, .056 * sb, .34, 5, suit, 0, -.16, 0, sh);
     const el = new THREE.Group(); el.position.y = -.33; sh.add(el);
-    J.box(.11 * Math.sqrt(b), .3, .12 * Math.sqrt(b), suit, 0, -.14, 0, el);
-    J.box(.11, .11, .12, glove, 0, -.33, 0, el);
+    cyl(.056 * sb, .046 * sb, .3, 5, suit, 0, -.14, 0, el);
+    const hd = new THREE.Mesh(new THREE.IcosahedronGeometry(.056, 0), glove); hd.scale.set(.95, 1.15, .8); hd.position.y = -.33; el.add(hd);
     return [sh, el];
   };
   [m.shL, m.elL] = arm(-1); [m.shR, m.elR] = arm(1);
@@ -143,17 +155,24 @@ J.makeHuman = (id, o = {}) => {
   if (kit === 'camera') { const st = J.box(.025, .62, .012, dk, .02, .3, fz + .006, torso); st.rotation.z = .62; J.box(.16, .11, .09, dk, -.2 * b, .93, .1, body); J.cyl(.035, .04, .06, 8, J.col(0x333336), -.2 * b, .93, .17, body).rotation.x = Math.PI / 2; J.box(.03, .02, .01, J.M('camRed', { basic: true, color: 0xc02818 }), -.15 * b, .97, .146, body); }
   if (kit === 'wrench') { const w = J.box(.03, .22, .02, J.col(0x8a8c90, { spec: 0x666666, shin: 30 }), .09, -.18, .07, m.hipR); J.box(.07, .04, .02, J.col(0x8a8c90), .09, -.07, .07, m.hipR); w.rotation.z = .05; }
   const head = m.head = new THREE.Group(); head.position.y = .62; torso.add(head);
-  J.box(.1, .08, .1, skin, 0, .02, 0, head);
+  J.cyl(.052, .06, .1, 5, skin, 0, .02, 0, head);
   if (!helmet || o.helmetOff) {
-    const fm = J.M('face2' + id, { tex: faceTex(cr), flat: true });
-    const hm = new THREE.Mesh(new THREE.BoxGeometry(.23, .27, .25), [skin, skin, hair, skin, fm, skin]);
-    hm.position.y = .19; head.add(hm);
-    if (cr.hs === 'curly') { for (let i = 0; i < 9; i++) J.box(.09, .08, .09, hair, (i % 3 - 1) * .075, .34 + (i % 2) * .02, ((i / 3 | 0) - 1) * .08, head); J.box(.24, .16, .06, hair, 0, .25, -.11, head); }
-    else if (cr.hs === 'beanie') { J.sph(.145, 7, 4, J.col(0xc85a1c), 0, .29, -.005, head).scale.set(1, .75, 1.05); J.box(.25, .05, .26, J.col(0x9a4414), 0, .27, 0, head); }
-    else if (cr.hs === 'side') { J.box(.25, .07, .27, hair, 0, .35, -.005, head); J.box(.25, .12, .06, hair, 0, .27, -.11, head); J.box(.09, .05, .1, hair, -.08, .33, .1, head); }
-    else { J.box(.245, .05, .265, hair, 0, .34, -.005, head); J.box(.245, .1, .05, hair, 0, .28, -.11, head); }
-    if (cr.face && cr.face.kit === 'pencil') { const pc = J.box(.018, .018, .16, J.col(0xe0b020), .128, .24, .0, head); pc.rotation.x = .35; J.box(.02, .02, .02, J.col(0xe88aa0), .128, .27, -.075, head); }
-    if (cr.headset) { J.box(.03, .12, .08, J.col(0x1a1a1a), -.13, .2, 0, head); J.box(.03, .12, .08, J.col(0x1a1a1a), .13, .2, 0, head); J.box(.27, .03, .04, J.col(0x1a1a1a), 0, .35, 0, head); J.box(.02, .02, .12, J.col(0x1a1a1a), -.12, .12, .08, head); }
+    // a faceted head turned on a lathe: 8 sides, chin to crown; the face is painted on the front half of the wrap
+    const hg = new THREE.Group(); hg.position.y = .05; head.add(hg);
+    const lathe = (pts, mat, seg = 8, ps = Math.PI, pl = Math.PI * 2) => { const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg, ps, pl); const me = new THREE.Mesh(g, mat); hg.add(me); return me; };
+    const fm = J.M('face3' + id, { tex: faceTex(cr), flat: true });
+    lathe(HEAD, fm).scale.set(1, 1, 1.04);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(.026, .07, 3), skin); nose.rotation.set(Math.PI / 2 - .25, Math.PI, 0); nose.position.set(0, .15, .128); nose.scale.set(1, 1, .7); hg.add(nose);
+    for (const s of [-1, 1]) { const ear = J.box(.022, .055, .045, skin, s * .128, .17, -.01, hg); ear.rotation.y = s * .3; }
+    // hair: low caps and tufts over the painted hairline
+    const cap = (pts, mat, ps, pl) => lathe(pts, mat, 8, ps, pl);
+    if (cr.hs === 'curly') { cap([[.136, .2], [.137, .26], [.12, .31], [.07, .345], [.001, .355]], hair); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, t = new THREE.Mesh(new THREE.IcosahedronGeometry(.05, 0), hair); t.position.set(Math.sin(a) * .085, .335 + (i % 2) * .015, Math.cos(a) * .08 - .01); hg.add(t); } }
+    else if (cr.hs === 'beanie') { const bn = J.col(0xc85a1c); cap([[.142, .22], [.142, .27], [.12, .33], [.07, .375], [.001, .385]], bn); const cuff = J.cyl(.148, .148, .055, 8, J.col(0x9a4414), 0, .235, 0, hg); cuff.rotation.y = Math.PI / 8; }
+    else if (cr.hs === 'side') { cap([[.135, .22], [.136, .27], [.115, .32], [.065, .35], [.001, .358]], hair); cap([[.138, .1], [.138, .22]], hair, Math.PI / 2, Math.PI); const fr = J.box(.13, .04, .06, hair, -.04, .29, .1, hg); fr.rotation.z = .3; fr.rotation.x = -.3; }
+    else { cap([[.133, .24], [.13, .285], [.1, .325], [.05, .345], [.001, .35]], hair); cap([[.136, .13], [.136, .24]], hair, Math.PI / 2, Math.PI); }
+    if (cr.beard) cap([[.07, .005], [.112, .04], [.134, .1], [.134, .13]], hair, Math.PI * 1.5, Math.PI);
+    if (cr.face && cr.face.kit === 'pencil') { const pc = J.box(.018, .018, .16, J.col(0xe0b020), .132, .19, .0, hg); pc.rotation.x = .35; J.box(.02, .02, .02, J.col(0xe88aa0), .132, .22, -.075, hg); }
+    if (cr.headset) { const hs = J.col(0x1a1a1a); for (const s of [-1, 1]) J.cyl(.045, .045, .035, 6, hs, s * .14, .15, 0, hg).rotation.z = Math.PI / 2; const band = new THREE.Mesh(new THREE.TorusGeometry(.145, .012, 3, 8, Math.PI), hs); band.position.y = .15; hg.add(band); J.box(.015, .015, .12, hs, -.13, .08, .07, hg).rotation.y = -.3; }
   }
   if (helmet && !o.helmetOff) {
     const h = J.makeHelmet(head, { visor: cos.id === 'gold' ? 0x8a6a1c : 0x5a4418, gold: true });

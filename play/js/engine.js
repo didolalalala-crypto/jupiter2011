@@ -134,11 +134,18 @@ J.canvasTex = (c, rep = true) => {
   if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; if (c.width === c.height) { t.minFilter = THREE.NearestMipmapLinearFilter; t.generateMipmaps = true; } }
   return t;
 };
+// hand-painted, not grainy: soft wear patches on a coarse grid, posterised into a few tones, the odd single speck
 function noiseFill(x, rnd, w, h, base, v, a = 1) {
-  for (let i = 0; i < w * h; i++) {
-    const n = (rnd() - .5) * v;
+  const gw = Math.max(2, Math.round(w / 16)), gh = Math.max(2, Math.round(h / 16)), grid = [];
+  for (let i = 0; i < gw * gh; i++) grid.push(rnd() - .5);
+  const at = (i, j) => grid[((j % gh) + gh) % gh * gw + ((i % gw) + gw) % gw], sm = (t) => t * t * (3 - 2 * t), step = Math.max(1, v * .22);
+  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+    const fx = px / w * gw, fy = py / h * gh, i = Math.floor(fx), j = Math.floor(fy), tx = sm(fx - i), ty = sm(fy - j);
+    const val = (at(i, j) * (1 - tx) + at(i + 1, j) * tx) * (1 - ty) + (at(i, j + 1) * (1 - tx) + at(i + 1, j + 1) * tx) * ty;
+    let n = Math.round(val * v * .8 / step) * step;
+    const sp = rnd(); if (sp < .04) n += v * .3; else if (sp > .96) n -= v * .3;
     x.fillStyle = `rgba(${base[0] + n | 0},${base[1] + n | 0},${base[2] + n | 0},${a})`;
-    x.fillRect(i % w, (i / w) | 0, 1, 1);
+    x.fillRect(px, py, 1, 1);
   }
 }
 const P = {
