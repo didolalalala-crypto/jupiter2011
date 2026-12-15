@@ -47,6 +47,7 @@ LV.npc = (L, id, x, z, yaw = 0, o = {}) => {
   (L.npcs || (L.npcs = [])).push(n);
   m.root.rotation.order = 'YXZ';
   L.every((dt) => {
+    m.sleeping = n.lie && !n.awake;
     if (n.lie) { m.root.position.set(n.x, n.yOff, n.z); m.root.rotation.set(-Math.PI / 2, n.yaw, 0); n.col.on = false; J.animHuman(m, dt * .25, 0, 'idle'); m.head.rotation.y = Math.sin(m.t * .5) * .15; return; }
     if (n.goal) {
       const dx = n.goal[0] - n.x, dz = n.goal[1] - n.z, d = Math.hypot(dx, dz);

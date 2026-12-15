@@ -433,6 +433,7 @@ J.P_GANY = {
 const NIGHT_JOE = () => [
   { key: 'n9_joe_stay', pick: ['Joe tells you to go back to bed', 'Joe yatağına dönmeni söylüyor'], opts: [
     { t: ['Sit down, Joe. I\'m not tired.', 'Otur, Joe. Uykum yok.'], bond: 1, then: [{ when: () => J.bond.of('joe') >= 2, then: [
+      { mood: 'sad' },
       ['them', 'You asked about six years.', 'Altı yılı sormuştun.'],
       ['them', 'Dad left when I was eight. Took the car and the good kettle.', 'Babam ben sekiz yaşındayken gitti. Arabayı ve iyi çaydanlığı aldı.'],
       ['them', 'Mum started drinking after. Not loud. Just always a glass.', 'Annem ondan sonra içmeye başladı. Sesli değil. Elinde hep bir bardak.'],
@@ -446,6 +447,7 @@ const NIGHT_JOE = () => [
           ['them', 'It was warm when I picked it up. Like someone had just put it down.', 'Elime aldığımda sıcaktı. Biri az önce bırakmış gibi.'],
           ['them', 'Leave it with me, Case.', 'Bende kalsın, Case.']] }] },
       { run: () => J.bond.hear('joe') },
+      { mood: '' },
       ['them', 'Bed. Both of us.', 'Yatağa. İkimiz de.']],
       else: [['them', 'Night, Case.', 'İyi geceler, Case.']] }] },
     { t: ['This goes in the log.', 'Bu kayda geçiyor.'], bond: 0, then: [['them', 'Fine.', 'Peki.']] },

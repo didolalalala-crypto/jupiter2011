@@ -782,7 +782,7 @@ J.SCENES.push({
   build(L) {
     const s = RT.listeningRoom(L);
     L.nick = RT.npc(L, 'nick', -.2, -.8, 0, { mode: 'sit', y: -.03, dress: 'cardigan' });
-    L.mum = RT.npc(L, 'mum', -3.6, 1.4, Math.PI / 2, { dress: 'cardigan' }); L.mum.hide();
+    L.mum = RT.npc(L, 'mum', -3.6, 1.4, Math.PI / 2, { dress: 'cardigan' }); L.mum.hide(); L.mum.m.mood = 'sad';
     J.addCol(-.5, -1.15, .1, -.5, -1, 1.4);   // Nick in his chair
     L.noJump = true; L.bounds = [-2.7, -2.2, 2.7, 2.2];
   },

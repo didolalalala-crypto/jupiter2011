@@ -64,8 +64,7 @@ body.rt #live{border:3px solid rgba(224,38,43,.55)}
 #mark{left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--help);font-size:.85em;will-change:transform}
 #mark i{width:14px;height:14px;border:3px solid var(--help);transform:rotate(45deg);box-shadow:0 0 6px #000}
 #mark.edge i{background:var(--help)}
-#prompt{left:50%;top:58%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font:22px/1 'VT323',monospace;letter-spacing:.03em;color:#f4eedb;padding:5px 14px 5px 6px;background:#000b;border:1px solid rgba(242,201,76,.35);border-radius:4px;white-space:nowrap;text-shadow:0 1px 0 #000}
-#prompt kbd{font:400 15px/1 'Pixelify Sans',sans-serif;color:#141004;background:var(--help);min-width:24px;height:24px;padding:0 6px;display:inline-grid;place-items:center;border-radius:3px;box-shadow:0 2px 0 #8a6d14;text-shadow:none;letter-spacing:0}
+#prompt{left:50%;top:58%;transform:translateX(-50%);font-size:1.1em;padding:4px 12px;background:#000a;white-space:nowrap}
 #prompt:empty{display:none}
 #hold{left:50%;top:64%;transform:translateX(-50%);width:160px;height:6px;background:#0009;border:1px solid #fff5}
 #hold b{display:block;height:100%;width:0;background:var(--help)}
@@ -155,7 +154,7 @@ select,input[type=range]{font:inherit;font-size:20px;background:#111;color:var(-
 #choice.talk #chB{gap:7px!important}
 #choice.talk button{display:flex;align-items:center;gap:12px;text-align:left;min-height:42px;padding:6px 14px 6px 8px;background:rgba(11,10,8,.9);border:1px solid #3a3730;font-size:22px;line-height:1.15}
 #choice.talk button:hover,#choice.talk button:focus-visible{border-color:var(--help);background:rgba(34,28,10,.92)}
-#choice.talk button kbd{flex:none;font:400 15px/1 'Pixelify Sans',sans-serif;color:#141004;background:var(--help);min-width:24px;height:24px;display:inline-grid;place-items:center;border-radius:3px;box-shadow:0 2px 0 #8a6d14}
+#choice.talk button kbd{flex:none;font:600 15px/1 'Barlow Condensed',sans-serif;color:#141004;background:var(--help);min-width:24px;height:24px;display:inline-grid;place-items:center;border-radius:3px;box-shadow:0 2px 0 #8a6d14}
 #term{justify-content:center;align-items:center;background:#000c}
 #term .scr{width:min(640px,92vw);background:#031006;border:3px solid #234;padding:20px;color:#6dff8e;font-size:24px;text-shadow:0 0 6px #2f8}
 #term .in{font-size:34px;letter-spacing:.2em;margin:12px 0;min-height:40px}
@@ -256,8 +255,7 @@ body.tc:has(#tcl.tray) #tc{visibility:hidden}
 .tcCam .b-exit{--w:72;--h:64;left:calc(var(--sl) + 14px);bottom:calc(var(--sb) + 14px)}
 /* the HUD makes room for the keys */
 body.tc #frame{font-size:clamp(14px,4.4vh,22px)}
-body.tc #hkey,body.tc #wpn,body.tc #prompt kbd{display:none}
-body.tc #tc{right:calc(190px + env(safe-area-inset-right,0px))}
+body.tc #hkey,body.tc #wpn,body.tc body.tc #tc{right:calc(190px + env(safe-area-inset-right,0px))}
 body.tc #bars{left:auto;bottom:auto;right:calc(22px + env(safe-area-inset-right,0px));top:calc(60px + env(safe-area-inset-top,0px));width:min(170px,24vw)}
 body.tc .bl{font-size:15px}body.tc .bar{height:8px}
 body.tc #live .r{left:calc(22px + env(safe-area-inset-left,0px))}

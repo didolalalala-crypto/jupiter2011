@@ -1065,9 +1065,9 @@ function updPlayer(dt) {
     if (dot < (d < 1 ? .2 : .72)) continue;
     if (d < bd) { bd = d; best = it; }
   }
-  if (P.hidden) { J.ui.prompt('E', 'Dolaptan çık'); if (J.pressed.KeyE) G.unhide(); }
+  if (P.hidden) { $('prompt').textContent = '[E] Dolaptan çık'; if (J.pressed.KeyE) G.unhide(); }
   else if (best) {
-    J.ui.prompt(best.locked ? '' : 'E', typeof best.label === 'function' ? best.label() : best.label);
+    $('prompt').textContent = (best.locked ? '' : (J.WPN[P.cur] ? '[E] ' : '[E / tık] ')) + (typeof best.label === 'function' ? best.label() : best.label);
     if (best.hold) {
       J.show('hold', true);
       const clk = !J.WPN[P.cur];
@@ -1076,7 +1076,7 @@ function updPlayer(dt) {
       else best.prog = Math.max(0, best.prog - dt);
       $('hold').firstElementChild.style.width = (best.prog * 100) + '%';
     } else { J.show('hold', false); if (J.pressed.KeyE || (J.mouse.click && !J.WPN[P.cur])) { J.mouse.click = false; if (best.once) best.on = false; best.fn(best); } }
-  } else { J.ui.prompt('', ''); J.show('hold', false); }
+  } else { $('prompt').textContent = ''; J.show('hold', false); }
   if (P.hidden) { P.fl = false; placeCam(dt, 0); return; }
   if (P.seat || P.frozen) { P.vx = P.vz = 0; placeCam(dt, 0); return; }
   // weapons
@@ -1220,6 +1220,7 @@ J.convo = async (L, nodes, ctx = {}) => {
     if (L.dead) return;
     if (Array.isArray(n)) { ctx.last = [name(n[0]), J.tx(n[1], n[2])]; await L.say(ctx.last[0], ctx.last[1], n[3], ctx.ch); continue; }
     if (n.wait) { await L.wait(n.wait); continue; }
+    if (n.mood !== undefined) { const np = (L.npcs || []).find(q => q.id === (n.who || ctx.them)); if (np) np.m.mood = n.mood || null; continue; }
     if (n.toast) { J.ui.toast(J.tx(...n.toast), n.dur || 4); continue; }
     if (n.run) { await n.run(); continue; }
     if (n.when) { await J.convo(L, n.when() ? n.then : n.else, ctx); continue; }
