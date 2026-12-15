@@ -187,7 +187,7 @@ class Level {
   solid(obj, x, z, w, d, h = 2, ry = 0) { // place + add rotated AABB collision
     this.place(obj, x, z, ry);
     const r = Math.abs(Math.sin(ry)) > .5; const hw = (r ? d : w) / 2, hd = (r ? w : d) / 2;
-    return J.addCol(x - hw, z - hd, x + hw, z + hd, -1, h);
+    const col = J.addCol(x - hw, z - hd, x + hw, z + hd, -1, h); obj.userData.col = col; obj.userData.wd = [w, d]; return col;
   }
   pickup(x, z, kind, amt = 1, o = {}) {
     const id = o.id || ('p' + this.picks.length);
@@ -684,7 +684,7 @@ class Enemy {
     this.vT = (this.vT === undefined ? J.rnd(2, 5) : this.vT) - dt;
     if (this.vT <= 0 && this.state !== 'script' && this.state !== 'chase') {
       const [v, p] = A.at(this.x, this.z, 20); this.vT = J.rnd(4, 8);
-      if (v > .003) { const k = Math.sqrt(v), low = this.type === 'kilit' || this.type === 'ana'; A.growl((low ? .55 : .35) * k, p); if (Math.random() < .45) A.kiesVoice(.22 * k, p, 1, this.type === 'kucuk' ? 1.45 : low ? .6 : 1, !J.los(J.cam.position.x, J.cam.position.y, J.cam.position.z, this.x, this.y + 1.5, this.z)); }
+      if (v > .003) { const k = Math.sqrt(v), low = this.type === 'kilit' || this.type === 'ana'; A.growl((low ? .55 : .35) * k, p); if (Math.random() < .45) { const hid = !J.los(J.cam.position.x, J.cam.position.y, J.cam.position.z, this.x, this.y + 1.5, this.z); A.kies({ vol: .22 * k, pan: p, seg: 'B', rate: this.type === 'kucuk' ? 1.35 : low ? .75 : 1, muffled: hid, filter: hid ? 'metal' : 'none' }); } }
     }
     // flashlight
     const lit = this.state !== 'script' && this.litBy();
@@ -1026,7 +1026,7 @@ function drawTags(L) {
     if (n > 5 || !it.on || (it.cond && !it.cond())) continue;
     const d = Math.hypot(it.x - J.cam.position.x, it.y - J.cam.position.y, it.z - J.cam.position.z); if (d > Math.max(it.r * 1.8, 3.5)) continue;
     tagV.set(it.x, it.y, it.z).project(J.cam); if (tagV.z > 1 || Math.abs(tagV.x) > 1 || Math.abs(tagV.y) > 1) continue;
-    const b = document.createElement('i'); b.textContent = 'E'; b.style.left = ((tagV.x * .5 + .5) * fr.w) + 'px'; b.style.top = ((-tagV.y * .5 + .5) * fr.h) + 'px'; box.appendChild(b); n++;
+    const b = document.createElement('i'); b.style.left = ((tagV.x * .5 + .5) * fr.w) + 'px'; b.style.top = ((-tagV.y * .5 + .5) * fr.h) + 'px'; box.appendChild(b); n++;
   }
 }
 function drawMark(L) {
@@ -1067,7 +1067,7 @@ function updPlayer(dt) {
   }
   if (P.hidden) { $('prompt').textContent = '[E] Dolaptan çık'; if (J.pressed.KeyE) G.unhide(); }
   else if (best) {
-    $('prompt').textContent = (best.locked ? '' : (J.WPN[P.cur] ? '[E] ' : '[E / tık] ')) + (typeof best.label === 'function' ? best.label() : best.label);
+    $('prompt').textContent = (best.locked ? '' : '[E] ') + (typeof best.label === 'function' ? best.label() : best.label);
     if (best.hold) {
       J.show('hold', true);
       const clk = !J.WPN[P.cur];
@@ -1199,6 +1199,73 @@ G.talk1 = (title, opts) => new Promise(res => {
   addEventListener('keydown', kd, true);
   J.show('choice', true);
 });
+/* ---------- settling props after a level is built ----------
+   Hand-placed coordinates drift from the walls and tables they were meant for. Once the level exists, consoles back onto
+   the nearest wall (if one is close) and face into the room, recorders drop onto whatever is under them, and pictures sit
+   flat on the wall behind them. */
+J.settleProps = (L) => {
+  L.root.updateMatrixWorld(true);
+  const targets = [], statics = [];
+  const walk = (o) => { if (o.userData.rtScreen && !o.userData.settle && o.userData.rtScreen[0] * o.userData.rtScreen[1] > .12) o.userData.settle = 'screen'; if (o.userData.settle) { targets.push(o); return; } if (o.userData.noCol) return; if (o.isMesh && o.visible && !(o.material && o.material.transparent && o.material.opacity < .5)) statics.push(o); for (const ch of o.children) walk(ch); };
+  for (const ch of L.root.children) walk(ch);
+  if (!targets.length) return;
+  const rc = new THREE.Raycaster(), o = new THREE.Vector3(), d = new THREE.Vector3();
+  const withCons = statics.slice(); for (const t of targets) if (t.userData.settle === 'console') t.traverse(m => { if (m.isMesh) withCons.push(m); });
+  const big = statics.filter(m => { if (!m.geometry) return false; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const sc = m.getWorldScale(new THREE.Vector3()); return m.geometry.boundingSphere.radius * Math.max(sc.x, sc.y, sc.z) > 1.6; });   // walls, not chairs
+  let list = statics;
+  const cast = (ox, oy, oz, dx, dy, dz, far) => { o.set(ox, oy, oz); d.set(dx, dy, dz).normalize(); rc.set(o, d); rc.far = far; const h = rc.intersectObjects(list, false); return h.length ? h[0] : null; };
+  for (const t of targets) {
+    const k = t.userData.settle, p = t.position;
+    list = k === 'screen' ? withCons : k === 'console' ? big : statics;
+    if (k === 'console') {
+      // only fix what is wrong: a console facing a wall turns round, one with a wall behind it backs onto it, one cutting into a side wall steps out
+      const [w, dd] = t.userData.wd || [1.4, .6], half = dd / 2;
+      const f = () => [Math.sin(t.rotation.y), Math.cos(t.rotation.y)];
+      const dist = (dx, dz, far) => { let best = null; for (const y of [.45, 1.3]) { const h = cast(p.x, y, p.z, dx, 0, dz, far); if (h && (!best || h.distance < best)) best = h.distance; } return best; };
+      let [fx, fz] = f();
+      const dF = dist(fx, fz, 1.6), dB = dist(-fx, -fz, 1.6);
+      if (dF !== null && dF < 1.1 && (dB === null || dF < dB)) { t.rotation.y += Math.PI; [fx, fz] = f(); }
+      const back = dist(-fx, -fz, 1.6);
+      if (back !== null) { const m = back - (half + .04); p.x -= fx * m; p.z -= fz * m; }
+      for (const sgn of [1, -1]) { const sx = fz * sgn, sz = -fx * sgn, d = dist(sx, sz, w / 2 + .3); if (d !== null && d < w / 2 + .03) { const m = w / 2 + .04 - d; p.x -= sx * m; p.z -= sz * m; } }
+      const c = t.userData.col; if (c) { const r = Math.abs(fx) > .5, hw = r ? half : w / 2, hd = r ? w / 2 : half; c.x0 = p.x - hw; c.x1 = p.x + hw; c.z0 = p.z - hd; c.z1 = p.z + hd; }
+    } else if (k === 'screen') {
+      // a wall screen with something standing in front of its lower half moves up until it clears it
+      const [sw, sh] = t.userData.rtScreen, q = new THREE.Quaternion(); t.getWorldQuaternion(q); const n = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
+      if (Math.abs(n.y) < .3) { let top = null; for (const u of [-.35, 0, .35]) { const sxv = n.z * u * sw, szv = -n.x * u * sw, hy = p.y - sh / 2 + .04; const h = cast(p.x + sxv + n.x * .02, hy, p.z + szv + n.z * .02, n.x, 0, n.z, .7); if (h) { const d = cast(h.point.x + n.x * .03, 2.6, h.point.z + n.z * .03, 0, -1, 0, 2.6); if (d) top = Math.max(top || 0, d.point.y); } } if (top !== null && top < p.y + sh / 2 && top > p.y - sh / 2) p.y = top + sh / 2 + .06; }
+    } else if (k === 'down') {
+      const yo = t.userData.yOff || .004, u = t.userData.under, y0 = p.y, x0 = p.x, z0 = p.z;
+      const h = cast(p.x, p.y + .6, p.z, 0, -1, 0, 3);
+      if (h && p.y - h.point.y > .15) {
+        // it was meant to lie on a table: look for one close by, and if there is none, put a small table against the nearest wall
+        let got = null;
+        for (let r = .35; r <= 2.3 && !got; r += .35) for (let i = 0; i < 12 && !got; i++) {
+          const a = i / 12 * Math.PI * 2, qx = p.x + Math.sin(a) * r, qz = p.z + Math.cos(a) * r;
+          const s0 = cast(qx, 1.4, qz, 0, -1, 0, 1); if (!s0 || s0.point.y < .55 || s0.point.y > 1.15 || (s0.face && s0.face.normal.y < .8)) continue;
+          const ok = [[.13, 0], [-.13, 0], [0, .13], [0, -.13]].every(([ex, ez]) => { const s1 = cast(qx + ex, 1.4, qz + ez, 0, -1, 0, 1); return s1 && Math.abs(s1.point.y - s0.point.y) < .02; });
+          if (ok) got = s0.point;
+        }
+        if (got) { p.x = got.x; p.z = got.z; p.y = got.y + yo; }
+        else {
+          list = big; let best = null;
+          for (const [dx, dz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const w = cast(p.x, .5, p.z, dx, 0, dz, 3.5); if (w && (!best || w.distance < best.w.distance)) best = { w, dx, dz }; }
+          if (best) { p.x = best.w.point.x - best.dx * .3; p.z = best.w.point.z - best.dz * .3; }
+          L.solid(J.prop.table(L.root, .8, .5), p.x, p.z, best && best.dx ? .5 : .8, best && best.dx ? .8 : .5, .8, best && best.dx ? Math.PI / 2 : 0);
+          p.y = .79 + yo;
+        }
+      } else if (h) p.y = h.point.y + yo;
+      if (u) u.position.set(u.position.x + p.x - x0, p.y - yo + (u.geometry.parameters ? u.geometry.parameters.height / 2 : 0), u.position.z + p.z - z0);
+      if (t.userData.ix) { t.userData.ix.x += p.x - x0; t.userData.ix.y += p.y - y0; t.userData.ix.z += p.z - z0; }
+    } else if (k === 'sign') {
+      // a sign or label hanging in the air moves back onto whatever is behind it (wall, crate, door)
+      const q = new THREE.Quaternion(); t.getWorldQuaternion(q); const n = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
+      if (Math.abs(n.y) < .3) { const hb = cast(p.x + n.x * .05, p.y, p.z + n.z * .05, -n.x, 0, -n.z, .65); if (hb && hb.distance > .08) { p.x = hb.point.x + n.x * .015; p.z = hb.point.z + n.z * .015; } }
+    } else if (k === 'wall') {
+      const ry = t.rotation.y, nx = Math.sin(ry), nz = Math.cos(ry);
+      const h = cast(p.x + nx * .5, p.y, p.z + nz * .5, -nx, 0, -nz, 1.6); if (h) { p.x = h.point.x + nx * .012; p.z = h.point.z + nz * .012; if (t.userData.ix) { t.userData.ix.x = p.x; t.userData.ix.z = p.z; } }
+    }
+  }
+};
 /* ---------- the crew and you: how close you are to each of them ----------
    Every answer is stored under its own key, so replaying a conversation replaces the old answer instead of adding to it. */
 J.bond = {

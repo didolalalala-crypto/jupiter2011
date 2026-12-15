@@ -18,6 +18,7 @@
     if (/^K[İI]+ES!*$/.test(t)) return t.replace(/İ/g, 'I');   // the KIES chant drawn on screen
     const qe = /^"(.+)" kaydı burada bitiyor\.$/.exec(t); if (qe) return '"' + lookup(qe[1]) + '" ends here.';
     // "[E / tık] label", "▸ objective" and similar prefixes
+    const e1 = /^\[E\] (.+)$/.exec(t); if (e1) { const k2 = '[E / tık] ' + e1[1], v2 = lookup(k2); if (v2 !== k2) return v2.replace(/^\[E \/ click\]\s*/, '[E] '); }
     const br = /^(\[[^\]]+\])\s*(.+)$/.exec(t); if (br) { const x = lookup(br[1]), y = lookup(br[2]); if (x !== br[1] || y !== br[2]) return x + ' ' + y; }
     const pf = /^([▸◇◆•+]\s*)(.+)$/.exec(t); if (pf) { const y = lookup(pf[2]); if (y !== pf[2]) return pf[1] + y; }
     // "Speaker: " labels and "Title: text" pairs
@@ -26,8 +27,13 @@
     if (p) { const a = lookup(p[1]), b = lookup(p[2]); if (a !== p[1] || b !== p[2]) return a + ': ' + b; }
     // "A · B" composites
     if (t.includes(' · ')) { const parts = t.split(' · '), out = parts.map(lookup); if (out.some((v, i) => v !== parts[i])) return out.join(' · '); }
+    // dates written on signs and monitors: "22 MART 2011", "9 Mayıs"
+    const mo = t.replace(MON_RE, (all, d, m) => { const e = MON[m.toLocaleLowerCase('tr')]; return e ? d + (m === m.toLocaleUpperCase('tr') && m.length > 1 ? e.toUpperCase() : e) : all; });
+    if (mo !== t) return s.replace(t, mo);
     return s;
   };
+  const MON = { ocak: ' January', şubat: ' February', mart: ' March', nisan: ' April', mayıs: ' May', haziran: ' June', temmuz: ' July', ağustos: ' August', eylül: ' September', ekim: ' October', kasım: ' November', aralık: ' December' };
+  const MON_RE = /(\d{1,2})\s+(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık|OCAK|ŞUBAT|MART|NİSAN|MAYIS|HAZİRAN|TEMMUZ|AĞUSTOS|EYLÜL|EKİM|KASIM|ARALIK)(?![A-Za-zÇĞİÖŞÜçğıöşü])/g;
   const cache = new Map();
   J.trEN = (s) => {
     if (s === undefined || s === null || J.set.lang !== 'en') return s;

@@ -81,8 +81,9 @@ LV.item = (L, key, o) => {
   const c = document.createElement('canvas'); c.width = o.pw || 64; c.height = o.ph || 64; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; o.draw(x, c.width, c.height);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.h), J.M('item_' + key + J.set.lang, { basic: true, po: true, tex: J.canvasTex(c, false) }));
   m.position.set(o.x, o.y, o.z); m.rotation.set(o.rx || 0, o.ry || 0, 0); L.root.add(m);
-  if (o.box) J.box(...o.box, L.root);
-  L.interact(o.x, o.y, o.z, () => J.tx(...o.label), async (it) => { if (L.talking) return; it.on = false; J.bond.know(key); A.clip(.15); L.talking = true; try { await J.convo(L, o.look, {}); } finally { L.talking = false; } }, { r: 2.2, cond: () => !L.talking && (!o.cond || o.cond()) });
+  if (o.box) { const bx = J.box(...o.box, L.root); bx.userData.noCol = true; m.userData.under = bx; }
+  m.userData.lvItem = key; m.userData.settle = o.rx ? 'down' : 'wall'; if (o.rx) m.userData.yOff = o.box ? o.box[1] + .003 : .003;
+  m.userData.ix = L.interact(o.x, o.y, o.z, () => J.tx(...o.label), async (it) => { if (L.talking) return; it.on = false; J.bond.know(key); A.clip(.15); L.talking = true; try { await J.convo(L, o.look, {}); } finally { L.talking = false; } }, { r: 2.2, cond: () => !L.talking && (!o.cond || o.cond()) });
   return m;
 };
 const crayon = (x, col, pts, w = 2) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); };
@@ -128,7 +129,7 @@ LV.ground = (L, mat, x0, z0, x1, z1, y = 0, seg = 8, ts = 3) => { const gb = new
 LV.note = async (L, title, lines) => { J.ui.toast(title, 2.5); for (const l of lines) await L.say('Kayıt', l, Math.max(3, l.length * .06 + 1.2)); };
 LV.log = (L, x, y, z, title, lines, label) => {   // a little cassette recorder lying around: lore
   const m = J.prop.tape(L.root); m.position.set(x, y, z); m.rotation.y = Math.random() * 6;
-  return L.interact(x, y + .2, z, label || ('Kayıt: ' + title), () => { LV.note(L, title, lines); L.flags['log_' + title] = 1; }, { once: true, r: 2 });
+  return m.userData.ix = L.interact(x, y + .2, z, label || ('Kayıt: ' + title), () => { LV.note(L, title, lines); L.flags['log_' + title] = 1; }, { once: true, r: 2 });
 };
 LV.multiTex = (lines, w = 256, h = 128, bg = '#0b1a26', fg = '#cfe6ff', size = 16) => {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
@@ -138,7 +139,7 @@ LV.multiTex = (lines, w = 256, h = 128, bg = '#0b1a26', fg = '#cfe6ff', size = 1
 };
 LV.panel = (L, lines, x, y, z, ry, w = 2.4, h = 1.2, o = {}) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), J.M('pnl' + lines.join('|'), { basic: true, po: true, tex: LV.multiTex(lines, o.tw || 256, o.th || 128, o.bg, o.fg, o.size) }));
-  m.position.set(x, y, z); m.rotation.y = ry || 0; L.root.add(m); return m;
+  m.position.set(x, y, z); m.rotation.y = ry || 0; L.root.add(m); if (!o.parent && !o.free) m.userData.settle = 'sign'; return m;
 };
 LV.knock = (x, z, n = 3) => { const [v, p] = A.at(x, z, 30); for (let i = 0; i < n; i++) { A.tone(95, .18, 'sine', .3 * v + .03, p, 60, .002, i * .34); A.nz(.1, .2 * v + .02, 400, 1.5, p, 'lowpass', i * .34); } };
 // tape 2: small keys peek now and then; the big one comes rarely (after the 2nd fuse), walks to you, flees from light

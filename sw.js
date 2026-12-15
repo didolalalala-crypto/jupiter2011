@@ -1,5 +1,5 @@
 // keeps every file of the game on the phone: fresh from the network when online, the saved copy when offline
-const V = 'j2011-a3b252fad5', FILES = [
+const V = 'j2011-e8a87ab0ef', FILES = [
  "./",
  "play/",
  "fonts/barlow-condensed-OFL.txt",
@@ -19,6 +19,7 @@ const V = 'j2011-a3b252fad5', FILES = [
  "index.html",
  "js/three.min.js",
  "manifest.webmanifest",
+ "play/audio/kies_audio.js",
  "play/index.html",
  "play/js/engine.js",
  "play/js/ext.js",

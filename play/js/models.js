@@ -125,7 +125,10 @@ function faceTex(cr, st = {}) {
   const o = document.createElement('canvas'); o.width = 128; o.height = 64; const ox = o.getContext('2d'); ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high';
   const half = document.createElement('canvas'); half.width = 256; half.height = 128; const hx = half.getContext('2d'); hx.imageSmoothingQuality = 'high'; hx.drawImage(c, 0, 0, 256, 128);
   ox.drawImage(half, 0, 0, 128, 64);
-  return J.canvasTex(o, false);
+  const o2 = document.createElement('canvas'); o2.width = 64; o2.height = 32; const qx = o2.getContext('2d'); qx.imageSmoothingQuality = 'high'; qx.drawImage(o, 0, 0, 64, 32);
+  const id = qx.getImageData(0, 0, 64, 32), d = id.data; for (let i = 0; i < d.length; i += 4) for (let c2 = 0; c2 < 3; c2++) d[i + c2] = Math.round(d[i + c2] / 10) * 10;   // the same posterised steps as the walls
+  qx.putImageData(id, 0, 0);
+  return J.canvasTex(o2, false);
 }
 const FACE_TEX = {};
 J.faceTexOf = (id, cr, key) => FACE_TEX[id + key] || (FACE_TEX[id + key] = faceTex(cr, { mood: key.split('_')[0], open: key.includes('_open'), shut: key.includes('_shut') }));
@@ -536,7 +539,7 @@ J.prop.console = (parent, red) => {
   J.box(1.06, .66, .07, dk, 0, 1.42, -.23, g);
   const s = new THREE.Mesh(new THREE.PlaneGeometry(.94, .54), J.M(red ? 'scrR' : 'scr', { basic: true, po: true, tex: red ? 'screenR' : 'screen' })); s.position.set(0, 1.42, -.19); g.add(s);
   J.box(.06, .03, .01, J.M('scrLed', { basic: true, color: red ? 0xff4030 : 0x40ff70 }), .44, 1.13, -.19, g);
-  g.userData.screen = s;
+  g.userData.screen = s; g.userData.settle = 'console';
   return g;
 };
 J.prop.bunk = (parent) => {
@@ -610,7 +613,7 @@ J.prop.door = (parent, w = 2.5, h = 3.2, color = 0x6f767b) => {
   g.userData.l = l; g.userData.r = r; g.userData.light = light;
   return g;
 };
-J.prop.tape = (parent) => { const g = new THREE.Group(); parent.add(g); J.box(.22, .04, .14, J.col(0x1a1a1a), 0, .02, 0, g); J.box(.16, .041, .06, J.col(0xe9e1cc), 0, .025, -.01, g); return g; };
+J.prop.tape = (parent) => { const g = new THREE.Group(); parent.add(g); g.userData.settle = 'down'; J.box(.22, .04, .14, J.col(0x1a1a1a), 0, .02, 0, g); J.box(.16, .041, .06, J.col(0xe9e1cc), 0, .025, -.01, g); return g; };
 J.prop.goldKey = (parent) => {
   const g = new THREE.Group(); parent.add(g);
   const gm = J.M('gk', { color: 0xf0c040, emissive: 0x806010, spec: 0xffffff, shin: 60 });

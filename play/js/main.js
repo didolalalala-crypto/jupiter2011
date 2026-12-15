@@ -381,6 +381,7 @@ J.startTape = async (n, part = 0, stage = 0, cp = null) => {
     def.build(L);
     if (L.autoCols && !def.noAutoCol) L.autoCols();
     L.finalizeNav();
+    if (J.settleProps) J.settleProps(L);
     if (cpx) { G.restore(cpx.p); if (def.resume) def.resume(L, st0); }
     else { G.equip(null); if (def.setup) def.setup(L); if (st0 > 0 && def.resume) def.resume(L, st0); }
     if (!P.cur && P.weapons.length) G.equip(P.weapons[P.weapons.length - 1]); else if (!P.cur) G.equip(null);

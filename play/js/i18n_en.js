@@ -2,6 +2,7 @@
 /* Turkish → English for the text that was written only in Turkish. Numbers become {0}, {1}... */
 J.EN = {
   "JOE · ANNE": "JOE · MUM",
+  "sıradaki silah": "next weapon",
   "TAHLİYE: {0} KAPSÜL × {1} KİŞİ": "EVACUATION: {0} PODS × {1} PERSON",
   "KAPSÜL {0}": "POD {0}",
   "CEPHANELİK · İSTASYON GÜVENLİĞİ": "ARMORY · STATION SECURITY",

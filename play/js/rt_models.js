@@ -205,7 +205,8 @@ J.rtp.radioPanel = (parent, labels) => {
 J.rtp.screen = (parent, w, h, cw = 160, ch = 120) => {
   const c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d');
   const tex = J.canvasTex(c, false), m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
-  parent.add(m);
+  parent.add(m); m.userData.rtScreen = [w, h];
+  if (w * h > .05) J.box(w + .06, h + .06, .03, C(0x1c1f22), 0, 0, -.022, m);   // a bezel, so the picture is not a sheet of paper in the air
   return { m, c, x, tex, draw(fn) { fn(x, cw, ch); tex.needsUpdate = true; } };
 };
 J.rtp.mast = (parent) => {

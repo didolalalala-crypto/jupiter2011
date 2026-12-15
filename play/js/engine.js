@@ -134,19 +134,27 @@ J.canvasTex = (c, rep = true) => {
   if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; if (c.width === c.height) { t.minFilter = THREE.NearestMipmapLinearFilter; t.generateMipmaps = true; } }
   return t;
 };
-// hand-painted, not grainy: soft wear patches on a coarse grid, posterised into a few tones, the odd single speck
+// worn industrial surfaces, not static noise: soft wear patches posterised into a few tones, then grime that runs down
+// from the top, darker stains, scuffs and the odd scratch catching the light (seeded, so every tile is the same each run)
 function noiseFill(x, rnd, w, h, base, v, a = 1) {
   const gw = Math.max(2, Math.round(w / 16)), gh = Math.max(2, Math.round(h / 16)), grid = [];
   for (let i = 0; i < gw * gh; i++) grid.push(rnd() - .5);
   const at = (i, j) => grid[((j % gh) + gh) % gh * gw + ((i % gw) + gw) % gw], sm = (t) => t * t * (3 - 2 * t), step = Math.max(1, v * .22);
+  const lum = (base[0] + base[1] + base[2]) / 3, dk = lum > 60 ? 1 : .5;    // dark surfaces get lighter grime
   for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
     const fx = px / w * gw, fy = py / h * gh, i = Math.floor(fx), j = Math.floor(fy), tx = sm(fx - i), ty = sm(fy - j);
     const val = (at(i, j) * (1 - tx) + at(i + 1, j) * tx) * (1 - ty) + (at(i, j + 1) * (1 - tx) + at(i + 1, j + 1) * tx) * ty;
-    let n = Math.round(val * v * .8 / step) * step;
-    const sp = rnd(); if (sp < .04) n += v * .3; else if (sp > .96) n -= v * .3;
+    let n = Math.round(val * v * .9 / step) * step - (py / h) * v * .25 * dk;  // a little darker towards the bottom
+    const sp = rnd(); if (sp < .035) n -= v * .35; else if (sp > .975) n += v * .25;
     x.fillStyle = `rgba(${base[0] + n | 0},${base[1] + n | 0},${base[2] + n | 0},${a})`;
     x.fillRect(px, py, 1, 1);
   }
+  // grime runs down from the top edge (tiles stack, so streaks continue into the tile below)
+  const g = (al) => `rgba(${base[0] * .55 | 0},${base[1] * .5 | 0},${base[2] * .45 | 0},${al})`;
+  for (let i = 0; i < Math.round(w / 9); i++) { const sx = rnd() * w | 0, len = 6 + rnd() * h * .7; x.fillStyle = g(.18 + rnd() * .15); x.fillRect(sx, 0, 1, len); if (rnd() < .4) x.fillRect(sx + 1, 0, 1, len * .5); }
+  // stains and scuffs
+  for (let i = 0; i < 3; i++) { const cx = rnd() * w, cy = rnd() * h, r = 3 + rnd() * 6; for (let k = 0; k < r * 5; k++) { x.fillStyle = g(.12); x.fillRect(cx + (rnd() - .5) * r * 2 | 0, cy + (rnd() - .5) * r | 0, 2, 1); } }
+  for (let i = 0; i < 2; i++) { const sx = rnd() * w, sy = rnd() * h, l = 4 + rnd() * 10; x.fillStyle = `rgba(255,255,255,${.06 + rnd() * .06})`; for (let k = 0; k < l; k++) x.fillRect(sx + k | 0, sy + k * .3 | 0, 1, 1); }
 }
 const P = {
   panel(x, r) { noiseFill(x, r, 64, 64, [118, 120, 122], 18); x.fillStyle = '#4a4c50'; x.fillRect(0, 0, 64, 1); x.fillRect(0, 0, 1, 64); x.fillRect(0, 31, 64, 1); x.fillStyle = '#9a9c9f'; x.fillRect(0, 1, 64, 1); x.fillRect(1, 0, 1, 64); x.fillRect(0, 32, 64, 1); x.fillStyle = '#3c3e42'; for (const [a, b] of [[4, 4], [59, 4], [4, 27], [59, 27], [4, 36], [59, 36], [4, 59], [59, 59]]) x.fillRect(a, b, 2, 2); x.fillStyle = 'rgba(40,30,20,.25)'; for (let i = 0; i < 6; i++) x.fillRect(r() * 64, 40 + r() * 24, 1 + r() * 3, 8 + r() * 16); },
@@ -820,8 +828,8 @@ A.kies = (o = {}, pan2, pitch2, delay2) => {
   const C = A.ctx;
   let vol = o.vol === undefined ? .6 : o.vol, pan = o.pan || 0;
   if (o.x !== undefined) { const r = A.at(o.x, o.z, o.range || 22); vol *= Math.max(.04, r[0]); pan = r[1]; }
-  if (!A.kiesBuf) {   // no recording available: a short synthesised fallback
-    A.kiesVoice(vol * .8, pan, o.seg === 'B' ? 2 : 3, o.rate || 1, o.muffled); return null;
+  if (!A.kiesBuf) {   // the recording is still decoding: stay quiet; with no recording at all, a synthesised fallback
+    if (!window.KIES_B64) A.kiesVoice(vol * .8, pan, o.seg === 'B' ? 2 : 3, o.rate || 1, o.muffled); return null;
   }
   const seg = J.KIES_SEG[o.seg || 'A'];
   const out = o.dry ? A.out(vol, pan) : A.outAt(vol, pan, o.muffled);
@@ -974,11 +982,11 @@ const G_ff = () => !!(J.G && J.G.ff);
   const draw = () => {
     let t = src.textContent || ''; if (t && J.trEN) t = J.trEN(t);
     if (!t) { cv.classList.add('off'); return; }
-    const k = Math.max(2, Math.round(innerHeight / 300)), fs = Math.round(26 / k) + 2, x = cv.getContext('2d');
-    x.font = fs + 'px VT323, monospace'; const w = Math.ceil(x.measureText(t).width) + 8, h = fs + 4;
+    const k = 2, fs = innerHeight > 760 ? 10 : 9, x = cv.getContext('2d');
+    x.font = fs + 'px VT323, monospace'; const w = Math.ceil(x.measureText(t).width) + 6, h = fs + 3;
     cv.width = w; cv.height = h; x.font = fs + 'px VT323, monospace'; x.textBaseline = 'middle';
     x.fillStyle = 'rgba(0,0,0,.66)'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#000'; x.fillText(t, 4 + 1, h / 2 + 1); x.fillStyle = '#ece6d6'; x.fillText(t, 4, h / 2);
+    x.fillStyle = '#ece6d6'; x.fillText(t, 3, h / 2 + .5);
     cv.style.width = w * k + 'px'; cv.style.height = h * k + 'px'; cv.classList.remove('off');
   };
   new MutationObserver(draw).observe(src, { childList: true, characterData: true, subtree: true });

@@ -54,7 +54,7 @@ RT.texLines = (lines, w = 256, h = 128, bg = '#0b1a26', fg = '#cfe6ff', size = 1
 };
 RT.label = (L, lines, x, y, z, ry, w, h, o = {}) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), J.M('lbl' + lines.join('|') + (o.bg || ''), { basic: true, po: true, tex: RT.texLines(lines, o.tw || 256, o.th || Math.round(256 * h / w), o.bg, o.fg, o.size) }));
-  m.position.set(x, y, z); m.rotation.y = ry || 0; (o.parent || L.root).add(m); return m;
+  m.position.set(x, y, z); m.rotation.y = ry || 0; (o.parent || L.root).add(m); if (!o.parent && !o.free) m.userData.settle = 'sign'; return m;
 };
 RT.cine = (L, on) => { L.cine = on; if (on) J.ui.obj(''); J.vmRoot.visible = !on; $('prompt').textContent = ''; };
 RT.roll = () => { if (J.set.calm) return; let t = 0; const step = () => { t += .045; J.post.uRoll.value = t < 1 ? t : 0; if (t < 1) setTimeout(step, 16); }; step(); A.static(.25, .12); };
@@ -192,6 +192,7 @@ RT.ship = (L, o = {}) => {
   s.monA = J.rtp.screen(L.root, .7, .52, 160, 120); s.monA.m.position.set(-11.2, 1.65, 35.1);
   s.monB = J.rtp.screen(L.root, .7, .52, 160, 120); s.monB.m.position.set(-10.3, 1.65, 35.1);
   J.wbox(2.6, .85, .6, 'panel', -10.2, .42, 35.4, L.root); J.addCol(-11.5, 35.1, -8.9, 35.7, -1, .9);
+  for (const x of [-11.2, -10.3]) { J.box(.07, .5, .07, J.col(0x24282c), x, 1.12, 35.07, L.root); J.box(.3, .03, .2, J.col(0x24282c), x, .865, 35.2, L.root); }   // monitor stands on the desk
   J.wbox(2, .85, .7, 'white', -8.75, .42, 49, L.root); J.addCol(-9.75, 48.65, -7.75, 49.35, -1, .9);
   // outside the lab: the service rail
   J.wbox(.6, .1, 7.5, 'grate', -13.4, -.05, 48.75, L.root); J.box(.05, .05, 7.5, J.col(0xd4a41e), -13.65, 1.0, 48.75, L.root);
