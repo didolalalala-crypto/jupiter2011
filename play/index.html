@@ -66,6 +66,11 @@ body.rt #live{border:3px solid rgba(224,38,43,.55)}
 #mark.edge i{background:var(--help)}
 #prompt{left:50%;top:58%;transform:translateX(-50%);font-size:1.1em;padding:4px 12px;background:#000a;white-space:nowrap}
 #prompt:empty{display:none}
+/* the prompt is drawn small and scaled up with hard pixels, like the rest of the 270p picture; #prompt keeps the text for the game logic */
+#prompt{opacity:0}
+#promptPx{position:absolute;left:50%;top:58%;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;z-index:5}
+#promptPx.off{display:none}
+body.tc #promptPx{top:60%}
 #hold{left:50%;top:64%;transform:translateX(-50%);width:160px;height:6px;background:#0009;border:1px solid #fff5}
 #hold b{display:block;height:100%;width:0;background:var(--help)}
 #toast{left:6%;right:6%;top:26%;font-size:1.15em;text-align:center;color:#f3e7c9;text-shadow:0 0 6px #000}
@@ -330,7 +335,7 @@ body.cine #skip{top:auto;left:auto;transform:none;right:calc(3% + env(safe-area-
     <div id="cross"></div>
     <div id="tags"></div>
     <div id="mark" class="hide"><i></i><span></span></div>
-    <div id="prompt"></div>
+    <div id="prompt"></div><canvas id="promptPx" class="off"></canvas>
     <div id="hold" class="hide"><b></b></div>
     <div id="toast"></div>
     <div id="scope" class="hide"><i></i><span></span></div>

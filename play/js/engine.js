@@ -967,6 +967,23 @@ J.ui.blip = (vo, md, ch, last) => {
   if (vo.low) A.tone(f / 2, .05, 'sine', vol * vo.low * 1.6, 0, null, .003);
 };
 const G_ff = () => !!(J.G && J.G.ff);
+// the interact prompt, drawn at the game's own low resolution: whatever text the game puts in #prompt is redrawn
+// into a small canvas (VT323, dark box) and shown scaled up with hard pixels
+(() => {
+  const src = document.getElementById('prompt'), cv = document.getElementById('promptPx'); if (!src || !cv) return;
+  const draw = () => {
+    let t = src.textContent || ''; if (t && J.trEN) t = J.trEN(t);
+    if (!t) { cv.classList.add('off'); return; }
+    const k = Math.max(2, Math.round(innerHeight / 300)), fs = Math.round(26 / k) + 2, x = cv.getContext('2d');
+    x.font = fs + 'px VT323, monospace'; const w = Math.ceil(x.measureText(t).width) + 8, h = fs + 4;
+    cv.width = w; cv.height = h; x.font = fs + 'px VT323, monospace'; x.textBaseline = 'middle';
+    x.fillStyle = 'rgba(0,0,0,.66)'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#000'; x.fillText(t, 4 + 1, h / 2 + 1); x.fillStyle = '#ece6d6'; x.fillText(t, 4, h / 2);
+    cv.style.width = w * k + 'px'; cv.style.height = h * k + 'px'; cv.classList.remove('off');
+  };
+  new MutationObserver(draw).observe(src, { childList: true, characterData: true, subtree: true });
+  addEventListener('resize', draw); if (document.fonts) document.fonts.ready.then(draw);
+})();
 // the interact prompt: a yellow key cap and the action, written only when it changes
 J.ui.prompt = (key, label) => {
   const el = document.getElementById('prompt'); if (!el) return;

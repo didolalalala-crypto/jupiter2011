@@ -46,59 +46,86 @@ const FACE = {
 
 // head profile (radius, height) from chin to crown, turned into 8 facets
 const HEAD = [[.05, 0], [.1, .04], [.124, .11], [.13, .18], [.125, .25], [.09, .3], [.001, .318]];
-/* the face: a 64x32 wrap painted in muted tones, front at x = 32. No cartoon whites: small dark eyes under a lid line,
-   thin brows, a lip line. st = { mood: 'fear' | 'sad' | 'hurt' | 'sleep', open: mouth open (talking), shut: eyes closed (blink) } */
+/* the face is painted large (512x256 wrap, front at x = 256) with soft adult anatomy — sockets, brow ridge, nose shadow,
+   folds by the mouth, a jaw — then shrunk to 128x64. Shrinking is what gives it the low-res, photo-like PS1 look.
+   st = { mood: 'fear' | 'sad' | 'hurt' | 'sleep', open: talking, shut: blinking } */
 function faceTex(cr, st = {}) {
-  const c = document.createElement('canvas'); c.width = 64; c.height = 32; const x = c.getContext('2d');
-  const sk = new THREE.Color(cr.skin), tone = (k) => { const t = sk.clone().multiplyScalar(k); t.r = Math.min(1, t.r); t.g = Math.min(1, t.g); t.b = Math.min(1, t.b); return '#' + t.getHexString(); };
-  const hc = new THREE.Color(cr.hair), hairC = '#' + hc.getHexString(), browC = '#' + hc.clone().lerp(sk, .25).multiplyScalar(.85).getHexString();
-  const f = cr.face || {}, mood = st.mood || '', R = (col, ...r) => { x.fillStyle = col; for (let i = 0; i < r.length; i += 4) x.fillRect(r[i], r[i + 1], r[i + 2], r[i + 3]); };
-  const both = (col, a, yy, w, h) => R(col, a, yy, w, h, 64 - a - w, yy, w, h);
-  // planes: sides turn away from the light, cheekbones catch it, the jaw and eye sockets sit in shadow
-  R(tone(.78), 0, 0, 64, 32); R(tone(.88), 12, 0, 40, 32); R(tone(.96), 17, 0, 30, 32);
-  both(tone(1.02), 20, 15, 6, 3); R(tone(1.02), 28, 5, 8, 6);
-  both(tone(.88), 22, 11, 8, 3); R(tone(.85), 18, 25, 28, 5); R(tone(.74), 21, 30, 22, 2);
-  if (cr.hs !== 'beanie') { R(hairC, 0, 0, 64, 5, 0, 5, 14, 17, 50, 5, 14, 17); R(hairC, 17, 5, 5, 2, 42, 5, 5, 2, 27, 5, 3, 1); }
-  // brows: thin, in the hair colour; mood changes their tilt
-  let b = f.brow || 'flat';
-  if (mood === 'fear' || mood === 'sad') b = 'worried'; else if (mood === 'hurt') b = 'angled';
-  if (mood === 'fear') { both(browC, 23, 8, 3, 1); both(browC, 26, 7, 3, 1); }
-  else if (b === 'thick') both(browC, 23, 9, 7, 2);
-  else if (b === 'arched') { both(browC, 24, 8, 4, 1); both(browC, 23, 9, 1, 1); both(browC, 28, 9, 2, 1); }
-  else if (b === 'angled') { both(browC, 23, 9, 3, 1); both(browC, 26, 10, 4, 1); }
-  else if (b === 'worried') { both(browC, 23, 10, 3, 1); both(browC, 26, 9, 3, 1); }
-  else if (b === 'raised') both(browC, 23, 8, 7, 1);
-  else both(browC, 23, 10, 7, 1);
-  // eyes: a lid line, a dark iris, barely any white
-  const lid = tone(.55), iris = '#21170f', white = tone(1.15);
-  const e = mood === 'fear' ? 'wide' : mood === 'hurt' ? 'narrow' : f.eye || 'round';
-  if (st.shut || mood === 'sleep') both(lid, 24, 13, 5, 1);
-  else if (e === 'narrow') { both(lid, 24, 12, 5, 1); both(iris, 26, 13, 2, 1); }
-  else if (e === 'wide') { both(lid, 24, 11, 5, 1); both(white, 25, 12, 3, 2); both(iris, 26, 12, 2, 2); }
-  else { both(lid, 24, 12, 5, 1); both(white, 25, 13, 1, 1); both(iris, 26, 13, 2, 1); }
-  if (e === 'tired' || mood === 'sad') both(tone(.8), 24, 15, 5, 1);
-  // nose: a lit ridge and the shadow under it
-  R(tone(1.05), 31, 12, 2, 6); R(tone(.82), 30, 17, 1, 2, 33, 17, 1, 2); R(tone(.68), 29, 19, 6, 1);
+  // seeded, so every expression of one person has the same stubble and grain (no flicker when they blink or talk)
+  let sd = 0; for (const ch of cr.name) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const sk = new THREE.Color(cr.skin), hc = new THREE.Color(cr.hair);
+  const css = (col, a = 1) => `rgba(${Math.min(255, col.r * 255) | 0},${Math.min(255, col.g * 255) | 0},${Math.min(255, col.b * 255) | 0},${a})`;
+  const k = (m, tint) => { const t = sk.clone().multiplyScalar(m); if (tint) t.lerp(new THREE.Color(tint), .25); return t; };
+  const shadow = k(.68, 0x5a2a1a), hi = k(1.1), lipC = k(.78).lerp(new THREE.Color(0xa05048), .35), lidC = k(.38, 0x201008), hairC = hc, browC = hc.clone().lerp(sk, .15);
+  const f = cr.face || {}, mood = st.mood || '', mir = (fn) => { fn(1); x.save(); x.translate(W, 0); x.scale(-1, 1); fn(-1); x.restore(); };
+  const soft = (cx, cy, r, col, a) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, css(col, a)); g.addColorStop(1, css(col, 0)); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); };
+  const ell = (cx, cy, rx, ry, col, a = 1) => { x.fillStyle = css(col, a); x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.fill(); };
+  const line = (pts, col, w, a = 1) => { x.strokeStyle = css(col, a); x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(pts[0], pts[1]); if (pts.length === 6) x.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); else x.lineTo(pts[2], pts[3]); x.stroke(); };
+  // skin and the big planes
+  x.fillStyle = css(sk); x.fillRect(0, 0, W, H);
+  let g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, css(shadow, .6)); g.addColorStop(.3, css(shadow, .35)); g.addColorStop(.42, css(shadow, 0)); g.addColorStop(.58, css(shadow, 0)); g.addColorStop(.7, css(shadow, .35)); g.addColorStop(1, css(shadow, .6)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  g = x.createLinearGradient(0, 205, 0, H); g.addColorStop(0, css(shadow, 0)); g.addColorStop(1, css(shadow, .6)); x.fillStyle = g; x.fillRect(0, 205, W, H - 205);
+  soft(256, 62, 80, hi, .22); mir(() => { soft(204, 134, 30, hi, .16); soft(216, 104, 34, shadow, .42); soft(214, 80, 24, hi, .12); line([238, 148, 222, 166, 226, 196], shadow, 4, .28); });
+  // nose: lit bridge, tip, the shadow under it, nostrils
+  x.fillStyle = css(hi, .22); x.fillRect(251, 92, 10, 56); soft(256, 146, 15, hi, .3); ell(256, 160, 22, 6, shadow, .45); mir(() => ell(246, 157, 4.5, 2.5, k(.3), .55));
+  // eyes
+  const e = mood === 'fear' ? 'wide' : mood === 'hurt' ? 'narrow' : f.eye || 'round', shut = st.shut || mood === 'sleep';
+  mir(() => {
+    const ex = 212, ey = 108;
+    line([ex - 18, ey - 11, ex, ey - 18, ex + 17, ey - 11], k(.72), 2, .55);                    // lid crease
+    if (shut) { line([ex - 17, ey, ex, ey + 4, ex + 17, ey], lidC, 3.5); return; }
+    const ry = e === 'wide' ? 8.5 : e === 'narrow' ? 3.5 : 6;
+    ell(ex, ey, 16, ry, new THREE.Color(0xd6cfc2).lerp(sk, .2));
+    x.save(); x.beginPath(); x.ellipse(ex, ey, 16, ry, 0, 0, 7); x.clip(); ell(ex + 1, ey + (e === 'wide' ? 0 : 1), 7, 7, new THREE.Color(0x3a2618)); ell(ex + 1, ey + (e === 'wide' ? 0 : 1), 3, 3, new THREE.Color(0x0c0705)); x.restore();
+    line([ex - 18, ey + 1, ex, ey - ry - 5, ex + 17, ey], lidC, 3.5);                          // upper lid and lashes
+    line([ex - 15, ey + 2, ex, ey + ry + 3, ex + 15, ey + 1], k(.7), 2, .7);                // lower lid
+    if (e === 'tired' || mood === 'sad') soft(ex, ey + 12, 14, k(.6, 0x402040), .35);
+  });
+  // brows: inner end near the nose; mood tilts them
+  let b = f.brow || 'flat'; if (mood === 'fear' || mood === 'sad') b = 'worried'; else if (mood === 'hurt') b = 'angled';
+  const BR = { flat: [84, 82, 85], thick: [84, 81, 84], arched: [86, 77, 85], angled: [90, 84, 80], worried: [76, 80, 87], raised: [77, 74, 78] }[b] || [84, 82, 85];
+  if (mood === 'fear') BR[0] -= 4;
+  mir(() => { x.strokeStyle = css(browC, .92); x.lineWidth = b === 'thick' ? 9 : 6.5; x.lineCap = 'round'; x.beginPath(); x.moveTo(236, BR[0]); x.quadraticCurveTo(212, BR[1] - 3, 188, BR[2]); x.stroke(); });
   // mouth
-  const lip = tone(.6), lo = tone(.8), dark = '#2a1712';
-  const m = mood === 'sad' ? 'down' : mood === 'hurt' ? 'grit' : f.mouth || 'flat';
-  if (st.open || mood === 'fear') { R(lip, 29, 22, 6, 1); R(dark, 29, 23, 6, st.open && mood !== 'fear' ? 1 : 2); R(lo, 30, mood === 'fear' ? 25 : 24, 4, 1); }
-  else if (m === 'down') R(lip, 30, 23, 4, 1, 28, 24, 2, 1, 34, 24, 2, 1);
-  else if (m === 'grit') { R(lip, 28, 22, 8, 1); R(tone(1.1), 29, 23, 6, 1); R(lip, 28, 24, 8, 1); }
-  else if (m === 'smirk') R(lip, 29, 23, 5, 1, 34, 22, 2, 1, lo, 30, 24, 4, 1);
-  else if (m === 'smile') R(lip, 28, 22, 1, 1, 29, 23, 6, 1, 35, 22, 1, 1, lo, 30, 24, 4, 1);
-  else if (m === 'small') R(lip, 30, 23, 4, 1, lo, 30, 24, 4, 1);
-  else R(lip, 29, 23, 6, 1, lo, 30, 24, 4, 1);
-  for (const k of f.x || []) {
-    if (k === 'freckles') R(tone(.82), 24, 16, 1, 1, 26, 17, 1, 1, 37, 17, 1, 1, 39, 16, 1, 1);
-    if (k === 'cheeks') R('rgba(170,70,60,.22)', 21, 16, 5, 2, 38, 16, 5, 2);
-    if (k === 'stubble') { x.fillStyle = 'rgba(30,22,16,.22)'; for (let yy = 20; yy < 32; yy++) for (let xx = 16; xx < 48; xx++) if ((xx * 7 + yy * 13) % 3 === 0) x.fillRect(xx, yy, 1, 1); }
-    if (k === 'glasses') { x.strokeStyle = 'rgba(30,30,34,.9)'; x.lineWidth = 1; x.strokeRect(23.5, 10.5, 7, 4); x.strokeRect(33.5, 10.5, 7, 4); R('#26262a', 31, 11, 2, 1, 16, 11, 7, 1, 41, 11, 7, 1); }
-    if (k === 'lines') R(tone(.8), 22, 14, 1, 3, 41, 14, 1, 3, 27, 21, 1, 3, 36, 21, 1, 3);
+  const m = mood === 'sad' ? 'down' : mood === 'hurt' ? 'grit' : f.mouth || 'flat', open = st.open || mood === 'fear';
+  const cy = 188, cw = m === 'small' ? 23 : 31, up = m === 'smile' ? -4 : m === 'down' ? 5 : 0, upR = m === 'smirk' ? -5 : up;
+  ell(256, cy + 5, cw - 7, 4.5, lipC.clone().multiplyScalar(1.1), .9);                       // lower lip
+  x.fillStyle = css(lipC, .95); x.beginPath(); x.moveTo(256 - cw, cy + up); x.quadraticCurveTo(246, cy - 6, 256, cy - 3); x.quadraticCurveTo(266, cy - 6, 256 + cw, cy + upR); x.quadraticCurveTo(256, cy + 1, 256 - cw, cy + up); x.fill();
+  if (open) ell(256, cy + 2, mood === 'fear' ? 13 : 11, mood === 'fear' ? 8 : 5, new THREE.Color(0x2a1410));
+  else if (m === 'grit') { x.fillStyle = 'rgba(225,218,200,.9)'; x.fillRect(240, cy - 1, 32, 5); line([236, cy - 1, 276, cy - 1], lidC, 1.5); line([236, cy + 4, 276, cy + 4], lidC, 1.5); }
+  else line([256 - cw + 2, cy + up, 256, cy + 2, 256 + cw - 2, cy + upR], k(.42, 0x300808), 2.5);
+  soft(256, 206, 22, hi, .12); soft(256, 172, 8, shadow, .25);                                // chin light, philtrum
+  // marks
+  for (const kx of f.x || []) {
+    if (kx === 'freckles') for (let i = 0; i < 26; i++) { const a = (i * 2.399) % 6.28, r = 18 + (i * 7) % 26; ell(256 + Math.cos(a) * (40 + r), 132 + Math.sin(a) * 14, 1.6, 1.6, k(.75, 0x6a3010), .5); }
+    if (kx === 'cheeks') mir(() => soft(200, 140, 26, new THREE.Color(0xb04a40), .16));
+    if (kx === 'stubble') { x.save(); x.beginPath(); x.moveTo(166, 120); x.quadraticCurveTo(200, 168, 256, 166); x.quadraticCurveTo(312, 168, 346, 120); x.lineTo(352, 210); x.quadraticCurveTo(320, 256, 256, H); x.quadraticCurveTo(192, 256, 160, 210); x.closePath(); x.clip();
+      x.fillStyle = css(hc, .2); x.fillRect(0, 100, W, H); for (let i = 0; i < 3000; i++) { x.fillStyle = css(hc, .22); x.fillRect(150 + rnd() * 212, 110 + rnd() * 146, 1.5, 1.5); } x.restore();
+      ell(256, cy + 5, cw - 7, 4.5, lipC.clone().multiplyScalar(1.1), .9); line([256 - cw + 2, cy + up, 256, cy + 2, 256 + cw - 2, cy + upR], k(.42, 0x300808), 2.5); }
+    if (kx === 'glasses') { x.strokeStyle = 'rgba(28,28,32,.95)'; x.lineWidth = 3; mir(() => { x.strokeRect(198, 92, 36, 26); }); line([234, 100, 278, 100], new THREE.Color(0x1c1c20), 3); }
+    if (kx === 'lines') mir(() => { line([186, 112, 178, 120], k(.7), 1.5, .5); line([232, 176, 230, 196], k(.7), 2, .45); line([222, 62, 290, 60], k(.75), 1.5, .3); });
   }
-  if (mood === 'hurt' || mood === 'fear') R('rgba(255,255,255,.05)', 18, 6, 28, 4);
-  if (cr.beard) { R(hairC, 16, 21, 32, 11, 18, 20, 28, 1); R(tone(.7), 16, 20, 2, 1, 46, 20, 2, 1); x.fillStyle = 'rgba(255,255,255,.06)'; for (let yy = 22; yy < 32; yy += 2) for (let xx = 17 + (yy % 4); xx < 47; xx += 4) x.fillRect(xx, yy, 1, 1); R(tone(.55), 28, 22, 8, 1); if (st.open || mood === 'fear') R(dark, 29, 23, 6, 2); else R(tone(.62), 29, 23, 6, 1); }
-  return J.canvasTex(c, false);
+  // hair: crown and back with a ragged hairline; beard
+  if (cr.hs !== 'beanie') {
+    x.fillStyle = css(hairC); x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, 160); x.lineTo(380, 160);
+    x.quadraticCurveTo(352, 150, 350, 118); x.quadraticCurveTo(340, 66, 300, 48); x.quadraticCurveTo(256, 34, 212, 48); x.quadraticCurveTo(172, 66, 162, 118); x.quadraticCurveTo(160, 150, 132, 160);
+    x.lineTo(0, 160); x.closePath(); x.fill();
+    g = x.createLinearGradient(0, 30, 0, 70); g.addColorStop(0, css(hairC, 0)); g.addColorStop(1, css(shadow, .18)); x.fillStyle = g; x.fillRect(200, 40, 112, 30);   // the forehead under the hairline
+    for (let i = 0; i < 700; i++) { x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(rnd() * W, rnd() * 150, 1.5, 4); }
+  }
+  if (cr.beard) {
+    x.fillStyle = css(hairC, .97); x.beginPath(); x.moveTo(160, 112); x.quadraticCurveTo(176, 150, 214, 158); x.quadraticCurveTo(240, 164, 256, 170); x.quadraticCurveTo(272, 164, 298, 158); x.quadraticCurveTo(336, 150, 352, 112);
+    x.lineTo(360, 200); x.quadraticCurveTo(330, 256, 256, H); x.quadraticCurveTo(182, 256, 152, 200); x.closePath(); x.fill();
+    for (let i = 0; i < 1400; i++) { x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(160 + rnd() * 192, 150 + rnd() * 106, 1.5, 4); }
+    ell(256, cy + 4, cw - 6, 6, lipC.clone().multiplyScalar(1.05)); x.fillStyle = css(lipC); x.fillRect(256 - cw + 4, cy - 3, (cw - 4) * 2, 4);
+    if (open) ell(256, cy + 2, 11, 5, new THREE.Color(0x2a1410)); else line([256 - cw + 4, cy + 1, 256 + cw - 4, cy + 1], k(.42, 0x300808), 2.5);
+  }
+  // fine grain, then shrink
+  for (let i = 0; i < 5000; i++) { x.fillStyle = rnd() < .5 ? 'rgba(0,0,0,.035)' : 'rgba(255,255,255,.03)'; x.fillRect(rnd() * W, rnd() * H, 2, 2); }
+  const o = document.createElement('canvas'); o.width = 128; o.height = 64; const ox = o.getContext('2d'); ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high';
+  const half = document.createElement('canvas'); half.width = 256; half.height = 128; const hx = half.getContext('2d'); hx.imageSmoothingQuality = 'high'; hx.drawImage(c, 0, 0, 256, 128);
+  ox.drawImage(half, 0, 0, 128, 64);
+  return J.canvasTex(o, false);
 }
 const FACE_TEX = {};
 J.faceTexOf = (id, cr, key) => FACE_TEX[id + key] || (FACE_TEX[id + key] = faceTex(cr, { mood: key.split('_')[0], open: key.includes('_open'), shut: key.includes('_shut') }));
@@ -182,7 +209,7 @@ J.makeHuman = (id, o = {}) => {
   J.cyl(.052, .06, .1, 5, skin, 0, .02, 0, head);
   if (!helmet || o.helmetOff) {
     // a faceted head turned on a lathe: 8 sides, chin to crown; the face is painted on the front half of the wrap
-    const hg = new THREE.Group(); hg.position.y = .05; head.add(hg);
+    const hg = new THREE.Group(); hg.position.y = .03; hg.scale.setScalar(.84); head.add(hg);   // adult proportions: about 1 to 7
     const lathe = (pts, mat, seg = 8, ps = Math.PI, pl = Math.PI * 2) => { const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg, ps, pl); const me = new THREE.Mesh(g, mat); hg.add(me); return me; };
     const fm = J.M('face4' + id + '_' + (J._faceN = (J._faceN || 0) + 1), { tex: J.faceTexOf(id, cr, ''), flat: true }); m.faceMat = fm; m.id = id;
     lathe(HEAD, fm).scale.set(1, 1, 1.04);
