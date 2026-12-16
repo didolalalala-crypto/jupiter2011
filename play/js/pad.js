@@ -151,17 +151,17 @@ function play(ctx, gp, b, down, up, lx, ly, lm, rx, ry, dt) {
     else if ($('prompt').textContent || P.hidden || !(G.talkFast && G.talkFast())) kdown('KeyE');
   }
   if (!b[0]) kup('KeyE');
-  // B / ○: jump; in the camera screens and overlays, back
-  if (down(1)) { if (ctx === 'cam') tap('Escape'); else if (ctx === 'ov') tap('KeyQ'); else if (ctx !== 'cine') kdown('Space'); }
-  if (!b[1]) kup('Space');
+  // B / ○: flashlight; in the camera screens and overlays, back
+  if (down(1)) { if (ctx === 'cam') tap('Escape'); else if (ctx === 'ov') tap('KeyQ'); else if (ctx !== 'cine') tap('KeyF'); }
+  // Y / △: jump
+  if (down(3) && ctx !== 'cine' && ctx !== 'cam' && ctx !== 'ov') kdown('Space');
+  if (!b[3]) kup('Space');
   // X / □: reload; in a scene, skip it
   if (down(2)) { if (ctx === 'cine' || (G.canSkip && G.canSkip() && !(J.WPN && J.WPN[P.cur]))) tap('Enter'); else tap('KeyR'); }
-  // Y / △: flashlight
-  if (down(3)) tap('KeyF');
-  // bumpers: weapons (camera screens: switch feed)
-  if (ctx !== 'cam') { if (down(5)) J.mouse.wheel += 1; }
-  // LT: zoom / near-field (Room Tone), RT: fire
-  if (down(6)) tap('KeyZ');
+  // weapons: LT next, RB previous (camera screens: RB switches feed); in a close-up or viewfinder LT zooms
+  if (down(6)) { tap('KeyZ'); if (ctx === 'play') J.mouse.wheel += 1; }
+  if (ctx === 'play' && down(5)) J.mouse.wheel -= 1;
+  // RT: fire
   const rt = btnVal(gp, 7);
   if (rt > .35 && !PAD.fire) { PAD.fire = true; J.mouse.down = true; J.mouse.click = true; }
   else if (rt < .2 && PAD.fire) { PAD.fire = false; J.mouse.down = false; }
@@ -266,10 +266,10 @@ const RW = () => { const n = N(); return [
   [/A \/ D to switch cameras · press E/g, `${n.lb}/${n.rb} to switch cameras · press ${n.a}`], [/A \/ D ile kamera değiştir/g, `${n.lb}/${n.rb} ile kamera değiştir`],
   [/kamera değiştir, E ile seç/g, `kamera değiştir, ${n.a} ile seç`], [/use A\/D to switch cameras and E to select/g, `use ${n.lb}/${n.rb} to switch cameras and ${n.a} to select`],
   [/fare\/WASD: eğ/g, 'çubuklar: eğ'], [/mouse\/WASD: tilt/g, 'sticks: tilt'],
-  [/WASD: yürü · Fare: bak · E: etkileşim · F: fener/g, `Sol çubuk: yürü · Sağ çubuk: bak · ${n.a}: etkileşim · ${n.y}: fener`], [/WASD: walk · Mouse: look · E: interact · F: flashlight/g, `Left stick: walk · Right stick: look · ${n.a}: interact · ${n.y}: flashlight`],
-  [/\(Shift\)/g, `(${n.lb})`], [/\(Boşluk\)/g, `(${n.b})`], [/\(Space\)/g, `(${n.b})`],
-  [/Sol tık: vur · F: el feneri/g, `${n.rt}: vur · ${n.y}: el feneri`], [/Left click: hit · F: flashlight/g, `${n.rt}: hit · ${n.y}: flashlight`],
-  [/\d, \d, \d: silahlar · Q: önceki silah · R: şarjör/g, `${n.rb}: silahlar · ${n.rs}: önceki silah · ${n.x}: şarjör`], [/\d, \d, \d: weapons · Q: previous weapon · R: reload/g, `${n.rb}: weapons · ${n.rs}: previous weapon · ${n.x}: reload`],
+  [/WASD: yürü · Fare: bak · E: etkileşim · F: fener/g, `Sol çubuk: yürü · Sağ çubuk: bak · ${n.a}: etkileşim · ${n.b}: fener`], [/WASD: walk · Mouse: look · E: interact · F: flashlight/g, `Left stick: walk · Right stick: look · ${n.a}: interact · ${n.y}: flashlight`],
+  [/\(Shift\)/g, `(${n.lb})`], [/\(Boşluk\)/g, `(${n.y})`], [/\(Space\)/g, `(${n.y})`],
+  [/Sol tık: vur · F: el feneri/g, `${n.rt}: vur · ${n.b}: el feneri`], [/Left click: hit · F: flashlight/g, `${n.rt}: hit · ${n.b}: flashlight`],
+  [/\d, \d, \d: silahlar · Q: önceki silah · R: şarjör/g, `${n.lt}/${n.rb}: silahlar · ${n.rs}: önceki silah · ${n.x}: şarjör`], [/\d, \d, \d: weapons · Q: previous weapon · R: reload/g, `${n.lt}/${n.rb}: weapons · ${n.rs}: previous weapon · ${n.x}: reload`],
   [/1\/2: ORTAK\/YAKIN, L: kayıt/g, `${n.up}/${n.right}: ORTAK/YAKIN, ${n.down}: kayıt`], [/1\/2: COMMON\/NEAR, L: log/g, `${n.up}/${n.right}: COMMON/NEAR, ${n.down}: log`],
   [/Esc: çık/g, `${n.b}: çık`], [/Esc: leave/g, `${n.b}: leave`],
   [/kapatmak için L/g, `kapatmak için ${n.down}`], [/L to close/g, `${n.down} to close`],
@@ -401,11 +401,11 @@ function drawMap() {
     [n.lb, T('Basılı tut: koş · kameralarda: önceki', 'Hold: run · cameras: previous')],
     [T('Sağ çubuk', 'Right stick'), T('Bak', 'Look')],
     [n.a, T('Kullan · uzun eylemlerde basılı tut · menüde seç', 'Use · hold for long actions · select in menus')],
-    [n.b, T('Zıpla · menüde geri', 'Jump · back in menus')],
+    [n.b, T('El feneri · menüde geri', 'Flashlight · back in menus')],
     [n.x, T('Şarjör · sahnede: atla', 'Reload · in a scene: skip')],
-    [n.y, T('El feneri', 'Flashlight')],
-    [n.rt, T('Ateş / vur', 'Fire / hit')], [n.lt, T('Room Tone: yaklaştır', 'Room Tone: zoom')],
-    [n.rb, T('Silah değiştir · kameralarda: sonraki', 'Switch weapon · cameras: next')],
+    [n.y, T('Zıpla', 'Jump')],
+    [n.rt, T('Ateş / vur', 'Fire / hit')], [n.lt, T('Sonraki silah · Room Tone: yaklaştır', 'Next weapon · Room Tone: zoom')],
+    [n.rb, T('Önceki silah · kameralarda: sonraki', 'Previous weapon · cameras: next')],
     [n.rs, T('Önceki silah · vizörden çık', 'Previous weapon · leave the viewfinder')],
     ['↑ → ← ↓', T('Room Tone: ORTAK · YAKIN · GÖSTER · olay kaydı', 'Room Tone: COMMON · NEAR · SHOW · event log')],
     [n.back, T('Ne yapmalıyım?', 'What do I do?')], [n.start, T('Duraklat', 'Pause')]
