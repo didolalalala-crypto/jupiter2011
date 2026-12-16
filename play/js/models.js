@@ -125,10 +125,7 @@ function faceTex(cr, st = {}) {
   const o = document.createElement('canvas'); o.width = 128; o.height = 64; const ox = o.getContext('2d'); ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high';
   const half = document.createElement('canvas'); half.width = 256; half.height = 128; const hx = half.getContext('2d'); hx.imageSmoothingQuality = 'high'; hx.drawImage(c, 0, 0, 256, 128);
   ox.drawImage(half, 0, 0, 128, 64);
-  const o2 = document.createElement('canvas'); o2.width = 64; o2.height = 32; const qx = o2.getContext('2d'); qx.imageSmoothingQuality = 'high'; qx.drawImage(o, 0, 0, 64, 32);
-  const id = qx.getImageData(0, 0, 64, 32), d = id.data; for (let i = 0; i < d.length; i += 4) for (let c2 = 0; c2 < 3; c2++) d[i + c2] = Math.round(d[i + c2] / 10) * 10;   // the same posterised steps as the walls
-  qx.putImageData(id, 0, 0);
-  return J.canvasTex(o2, false);
+  return J.canvasTex(o, false);
 }
 const FACE_TEX = {};
 J.faceTexOf = (id, cr, key) => FACE_TEX[id + key] || (FACE_TEX[id + key] = faceTex(cr, { mood: key.split('_')[0], open: key.includes('_open'), shut: key.includes('_shut') }));
@@ -216,16 +213,21 @@ J.makeHuman = (id, o = {}) => {
   };
   [m.hipL, m.kneeL] = leg(-1); [m.hipR, m.kneeR] = leg(1);
   const torso = m.torso = new THREE.Group(); torso.position.y = .98; body.add(torso);
-  const tg = new THREE.CylinderGeometry(.25 * b, .2 * b, .6, 6); tg.scale(1, 1, .68);
-  const tm = new THREE.Mesh(tg, suit); tm.position.y = .3; tm.rotation.y = Math.PI / 6; torso.add(tm);
-  cyl(.262 * b, .255 * b, .05, 6, trim, 0, .42, 0, torso, .7).rotation.y = Math.PI / 6;
-  J.box(.07, .3, .02, trim, -.1 * b, .25, .175 * Math.min(b, 1.25), torso);
+  // turned a sixth first and only then squashed, so the barrel has an even, flat front (squashed first and turned after, it came out lopsided)
+  const tg = new THREE.CylinderGeometry(.25 * b, .2 * b, .6, 6); tg.rotateY(Math.PI / 6); tg.scale(1, 1, .68);
+  const tm = new THREE.Mesh(tg, suit); tm.position.y = .3; torso.add(tm);
+  // where the chest actually is: the torso is a six-sided barrel, flat at the front, squashed front to back,
+  // so badges, straps and the key sit on it instead of hanging in the air in front of it (or sinking into it)
+  const chestZ = (x, y) => { const r = (.2 + .05 * Math.min(1, Math.max(0, y / .6))) * b, ax = Math.abs(x); return (ax <= r * .5 ? .866 * r : Math.max(0, .866 * r - 1.732 * (ax - .5 * r))) * .68; };
+  const onChest = (me, x, y, lift = .003) => { me.position.set(x, y, chestZ(x, y) + lift); if (Math.abs(x) > (.2 + .05 * y / .6) * b * .5) me.rotation.y = Math.sign(x) * .867; me.rotation.x = .05; return me; };
+  { const rg = new THREE.CylinderGeometry(.262 * b, .255 * b, .05, 6); rg.rotateY(Math.PI / 6); rg.scale(1, 1, .7); const rm = new THREE.Mesh(rg, trim); rm.position.y = .42; torso.add(rm); }
+  onChest(J.box(.07, .3, .02, trim, 0, 0, 0, torso), -.1 * b, .25, -.004);
   const tag = new THREE.Mesh(new THREE.PlaneGeometry(.18, .045), J.M('tag' + id + cos.id, { basic: true, po: true, tex: J.textTex(cr.short.toUpperCase(), 64, 16, '#' + new THREE.Color(cos.trim).getHexString(), '#f0ead8', 'bold 11px monospace') }));
-  tag.position.set(.1 * b, .4, .172 * Math.min(b, 1.25) + .015); torso.add(tag);
-  const flag = J.box(.08, .05, .01, J.col(0x9e2b25), -.17 * b, .48, .17 * Math.min(b, 1.25), torso); flag.rotation.y = 0;
+  torso.add(tag); onChest(tag, .1 * b, .34, .004);   // under the chest band, not behind it
+  const flag = onChest(J.box(.08, .05, .01, J.col(0x9e2b25), 0, 0, 0, torso), -.17 * b, .48, .002);
   if (cos.pack || helmet) J.box(.38 * b, .46, .18, J.col(cos.id === 'white' ? 0xcfcdc4 : cos.suit), 0, .3, -.24 * Math.min(b, 1.2), torso);
   const arm = (s) => {
-    const sh = new THREE.Group(); sh.position.set(s * .29 * b, .55, 0); torso.add(sh);
+    const sh = new THREE.Group(); sh.position.set(s * .315 * b, .55, 0); torso.add(sh);
     const sb = Math.sqrt(b), cap = new THREE.Mesh(new THREE.IcosahedronGeometry(.075 * sb, 0), suit); cap.scale.set(1, .8, 1); sh.add(cap);
     cyl(.062 * sb, .056 * sb, .34, 5, suit, 0, -.16, 0, sh);
     const el = new THREE.Group(); el.position.y = -.33; sh.add(el);
@@ -238,9 +240,9 @@ J.makeHuman = (id, o = {}) => {
 
   // what they carry: Joe's key on a cord, Mateo's headphones and tape deck, Darren's camera, Pip's spanner; Forrest's pencil goes behind his ear (below)
   const kit = cr.face && cr.face.kit, fz = .172 * Math.min(b, 1.25), dk = J.col(0x1c1c1e);
-  if (kit === 'key') { J.box(.012, .2, .012, J.col(0x3a3020), 0, .46, fz + .012, torso); const k = J.box(.035, .07, .012, J.col(0xb8902a, { spec: 0x886622, shin: 40 }), 0, .34, fz + .016, torso); J.box(.055, .03, .012, J.col(0xb8902a), 0, .385, fz + .016, torso); k.rotation.z = .15; }
-  if (kit === 'tape') { J.box(.13, .09, .05, dk, .21 * b, .96, .1, body); J.box(.08, .03, .006, J.col(0xe8e0c8), .21 * b, .975, .128, body); for (const s2 of [-1, 1]) J.cyl(.045, .045, .03, 8, dk, s2 * .11, .6, .05, torso).rotation.z = Math.PI / 2; J.box(.24, .02, .02, dk, 0, .55, .1, torso); }
-  if (kit === 'camera') { const st = J.box(.025, .62, .012, dk, .02, .3, fz + .006, torso); st.rotation.z = .62; J.box(.16, .11, .09, dk, -.2 * b, .93, .1, body); J.cyl(.035, .04, .06, 8, J.col(0x333336), -.2 * b, .93, .17, body).rotation.x = Math.PI / 2; J.box(.03, .02, .01, J.M('camRed', { basic: true, color: 0xc02818 }), -.15 * b, .97, .146, body); }
+  if (kit === 'key') { onChest(J.box(.012, .2, .012, J.col(0x3a3020), 0, 0, 0, torso), 0, .46, .006); const k = onChest(J.box(.035, .07, .012, J.col(0xb8902a, { spec: 0x886622, shin: 40 }), 0, 0, 0, torso), 0, .34, .007); onChest(J.box(.055, .03, .012, J.col(0xb8902a), 0, 0, 0, torso), 0, .385, .007); k.rotation.z = .15; }
+  if (kit === 'tape') { J.box(.05, .09, .13, dk, .225 * b, .93, .02, body); J.box(.006, .03, .08, J.col(0xe8e0c8), .253 * b, .945, .02, body); for (const s2 of [-1, 1]) J.cyl(.045, .045, .03, 8, dk, s2 * .1, .675, .02, torso).rotation.z = Math.PI / 2; J.box(.2, .018, .018, dk, 0, .715, -.03, torso); }
+  if (kit === 'camera') { const st = onChest(J.box(.025, .62, .012, dk, 0, 0, 0, torso), .02, .3, .005); st.rotation.z = .62; J.box(.09, .11, .16, dk, -.25 * b, .9, .03, body); J.cyl(.035, .04, .06, 8, J.col(0x333336), -.25 * b, .9, .14, body).rotation.x = Math.PI / 2; J.box(.01, .02, .03, J.M('camRed', { basic: true, color: 0xc02818 }), -.297 * b, .94, .06, body); }
   if (kit === 'wrench') { const w = J.box(.03, .22, .02, J.col(0x8a8c90, { spec: 0x666666, shin: 30 }), .09, -.18, .07, m.hipR); J.box(.07, .04, .02, J.col(0x8a8c90), .09, -.07, .07, m.hipR); w.rotation.z = .05; }
   const head = m.head = new THREE.Group(); head.position.y = .62; torso.add(head);
   J.cyl(.052, .06, .1, 5, skin, 0, .02, 0, head);
@@ -250,10 +252,10 @@ J.makeHuman = (id, o = {}) => {
     const lathe = (pts, mat, seg = 8, ps = Math.PI, pl = Math.PI * 2) => { const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg, ps, pl); const me = new THREE.Mesh(g, mat); hg.add(me); return me; };
     const fm = J.M('face4' + id + '_' + (J._faceN = (J._faceN || 0) + 1), { tex: J.faceTexOf(id, cr, ''), flat: true }); m.faceMat = fm; m.id = id;
     lathe(HEAD, fm).scale.set(1, 1, 1.04);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(.026, .07, 3), skin); nose.rotation.set(Math.PI / 2 - .25, Math.PI, 0); nose.position.set(0, .15, .128); nose.scale.set(1, 1, .7); hg.add(nose);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(.024, .05, 4), skin); nose.rotation.set(Math.PI / 2 - .45, Math.PI / 4, 0); nose.position.set(0, .148, .128); nose.scale.set(1, 1, .75); hg.add(nose);
     for (const s of [-1, 1]) { const ear = J.box(.022, .055, .045, skin, s * .128, .17, -.01, hg); ear.rotation.y = s * .3; }
     // hair: low caps and tufts over the painted hairline
-    const cap = (pts, mat, ps, pl) => lathe(pts, mat, 8, ps, pl);
+    const cap = (pts, mat, ps, pl) => { const me = lathe(pts.map(([r, y]) => [r * 1.035 + .003, y]), mat, 8, ps, pl); me.scale.z = 1.04; return me; };
     if (cr.hs === 'curly') { cap([[.136, .2], [.137, .26], [.12, .31], [.07, .345], [.001, .355]], hair); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, t = new THREE.Mesh(new THREE.IcosahedronGeometry(.05, 0), hair); t.position.set(Math.sin(a) * .085, .335 + (i % 2) * .015, Math.cos(a) * .08 - .01); hg.add(t); } }
     else if (cr.hs === 'beanie') { const bn = J.col(0xc85a1c); cap([[.142, .22], [.142, .27], [.12, .33], [.07, .375], [.001, .385]], bn); const cuff = J.cyl(.148, .148, .055, 8, J.col(0x9a4414), 0, .235, 0, hg); cuff.rotation.y = Math.PI / 8; }
     else if (cr.hs === 'side') { cap([[.135, .22], [.136, .27], [.115, .32], [.065, .35], [.001, .358]], hair); cap([[.138, .1], [.138, .22]], hair, Math.PI / 2, Math.PI); const fr = J.box(.13, .04, .06, hair, -.04, .29, .1, hg); fr.rotation.z = .3; fr.rotation.x = -.3; }
