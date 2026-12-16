@@ -689,10 +689,18 @@ class Enemy {
     // flashlight
     const lit = this.state !== 'script' && this.litBy();
     this.lit = lit ? this.lit + dt : Math.max(0, this.lit - dt * .6);
+    this.cover = Math.max(0, (this.cover || 0) - dt); this.lightCd = Math.max(0, (this.lightCd || 0) - dt);
     if (this.o.lightFlee && this.lit > .55 && !['retreat', 'script', 'stun'].includes(this.state)) {
       A.shriek(.45, A.at(this.x, this.z)[1]); this.lit = 0;
-      if (this.o.lightDespawn) { this.stun = .6; this.state = 'stun'; this.afterStun = 'vanish'; if (this.o.onLight) this.o.onLight(this); }
-      else this.flee = 4;
+      if (this.o.lightDespawn) { this.stun = .6; this.state = 'stun'; this.afterStun = 'vanish'; this.cover = .9; if (this.o.onLight) this.o.onLight(this); }
+      else { this.flee = 4; this.cover = 4; }
+      if (J.hap) J.hap('flinch', this);
+    }
+    // the big ones cannot stand the light in their face: hands over it, and away, for a moment. Then the light only makes them flinch for a while.
+    else if (this.type === 'keis' && !this.o.lightFlee && this.lit > .5 && this.lightCd <= 0 && !['retreat', 'script', 'stun', 'peek'].includes(this.state)) {
+      A.shriek(.5, A.at(this.x, this.z)[1]); this.lit = 0; this.atk = 0;
+      this.flee = 2.8; this.cover = 2.8; this.lightCd = ({ easy: 5, normal: 7, hard: 10 })[J.set.diff] || 7;
+      if (J.hap) J.hap('flinch', this);
     }
     if (this.state === 'peek' && (this.lit > .25 || dp < 6)) this.vanish();
     // flare repels
@@ -781,6 +789,7 @@ class Enemy {
     m.root.position.set(this.x, this.y, this.z); m.root.rotation.y = this.yaw;
     if (this.type !== 'kucuk' && m.head && dp < 14 && this.state !== 'script') m.head.rotation.y = J.clamp(J.angDiff(this.yaw, toP), -1, 1) * .8;
     if (this.lit > .1 && this.o.lightFlee) mode = 'stun';
+    if (this.type === 'keis' && this.state !== 'script' && (this.cover > 0 || (this.lit > .15 && this.o.lightFlee))) mode = 'cover';
     J.animKeis(m, dt, this.spd, mode);
   }
   updChase(dt, sees, dp, toP, setMode) {

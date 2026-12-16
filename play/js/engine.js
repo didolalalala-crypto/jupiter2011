@@ -982,14 +982,19 @@ const G_ff = () => !!(J.G && J.G.ff);
   const draw = () => {
     let t = src.textContent || ''; if (t && J.trEN) t = J.trEN(t);
     if (!t) { cv.classList.add('off'); return; }
-    const k = 2, fs = innerHeight > 760 ? 10 : 9, x = cv.getContext('2d');
-    x.font = fs + 'px VT323, monospace'; const w = Math.ceil(x.measureText(t).width) + 6, h = fs + 3;
+    // with a controller in hand the [E] becomes that pad's own button, drawn in pixels
+    let glyph = false; const pm = J.PAD && J.PAD.active && J.padGlyph && /^\[E(?: \/ (?:tık|click))?\]\s*/.exec(t); if (pm) { glyph = true; t = t.slice(pm[0].length); }
+    const k = document.body.classList.contains('tv') ? 3 : 2, fs = innerHeight > 760 ? 10 : 9, x = cv.getContext('2d'), gw = glyph ? fs + 3 : 0;
+    x.font = fs + 'px VT323, monospace'; const w = Math.ceil(x.measureText(t).width) + 6 + gw, h = fs + 3;
     cv.width = w; cv.height = h; x.font = fs + 'px VT323, monospace'; x.textBaseline = 'middle';
     x.fillStyle = 'rgba(0,0,0,.66)'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#ece6d6'; x.fillText(t, 3, h / 2 + .5);
+    if (glyph) J.padGlyph(x, 'a', 2, h / 2, fs);
+    x.font = fs + 'px VT323, monospace'; x.textBaseline = 'middle'; x.textAlign = 'left';
+    x.fillStyle = '#ece6d6'; x.fillText(t, 3 + gw, h / 2 + .5);
     cv.style.width = w * k + 'px'; cv.style.height = h * k + 'px'; cv.classList.remove('off');
   };
   new MutationObserver(draw).observe(src, { childList: true, characterData: true, subtree: true });
+  J.promptRedraw = draw;
   addEventListener('resize', draw); if (document.fonts) document.fonts.ready.then(draw);
 })();
 // the interact prompt: a yellow key cap and the action, written only when it changes

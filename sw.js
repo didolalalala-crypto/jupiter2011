@@ -1,5 +1,5 @@
 // keeps every file of the game on the phone: fresh from the network when online, the saved copy when offline
-const V = 'j2011-e8a87ab0ef', FILES = [
+const V = 'j2011-1ee62f8196', FILES = [
  "./",
  "play/",
  "fonts/barlow-condensed-OFL.txt",
@@ -33,6 +33,7 @@ const V = 'j2011-e8a87ab0ef', FILES = [
  "play/js/legacy/levels2.js",
  "play/js/main.js",
  "play/js/models.js",
+ "play/js/pad.js",
  "play/js/rt_bridge.js",
  "play/js/rt_flash.js",
  "play/js/rt_jupiter.js",

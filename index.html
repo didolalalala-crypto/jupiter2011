@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050507">
 <title>Jüpiter 2011: Kara Kutu · Yükle</title>
-<script>if(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone)location.replace('play/');</script>
+<script>if(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone)location.replace('play/');else if(/Xbox|PlayStation|Nintendo|SMART-TV|SmartTV|Tizen|Web0S|webOS|CrKey|BRAVIA|AFT[A-Z]/i.test(navigator.userAgent))location.replace('play/?web=1');</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -28,6 +28,8 @@ button[hidden]{display:none}
 .how ol{margin:6px 0 0;padding-left:1.3em}
 .done{color:#9fd38a}
 .foot{margin-top:22px;color:#6b665c;font-size:17px}
+.web{display:inline-block;margin-top:14px;color:var(--jup);font-size:20px;text-decoration:none;border-bottom:1px dashed var(--jup)}
+.web:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -46,6 +48,7 @@ button[hidden]{display:none}
     iPhone'da: Safari'de <b>Paylaş</b> → <b>Ana Ekrana Ekle</b>.
   </div>
   <div class="foot">Oyun ana ekrandaki simgeden açılır: tam ekran, yatay, internetsiz de çalışır.</div>
+  <a id="web" class="web" href="play/?web=1">Konsolda ya da TV'de tarayıcıda oyna (kumandayla) ›</a>
 </main>
 <script>
 {

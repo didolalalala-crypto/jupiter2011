@@ -144,18 +144,52 @@ J.faceTick = (m, dt) => {
   const key = mood + (talk && (m._tk * 9 | 0) % 2 ? '_open' : '') + (m._bl < 0 && mood !== 'sleep' ? '_shut' : '');
   if (key !== m._fk) { m._fk = key; fm.map = J.faceTexOf(m.id, m.cr, key); }
 };
+/* ---------- Keis textures: pixel-drawn at 64 px, posterised, seeded (the same every run) ---------- */
+const kpost = (x, w, h, step = 18) => { const d = x.getImageData(0, 0, w, h), a = d.data; for (let i = 0; i < a.length; i += 4) for (let c = 0; c < 3; c++) a[i + c] = Math.min(255, Math.round(a[i + c] / step) * step); x.putImageData(d, 0, 0); };
+// tarnished metal for the bodies: patina blotches, dark grime in streaks, a few bright scratches
+J.keisMetal = (kind = 0) => {
+  const key = 'keisMetal' + kind; if (J._tex[key]) return key;
+  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), r = J.seed(4100 + kind);
+  const base = [[138, 120, 86], [96, 86, 70], [196, 156, 62]][kind] || [138, 120, 86];
+  for (let y = 0; y < 32; y++) for (let i = 0; i < 32; i++) { const n = (r() - .5) * 26; x.fillStyle = `rgb(${base[0] + n | 0},${base[1] + n | 0},${base[2] + n * .7 | 0})`; x.fillRect(i, y, 1, 1); }
+  for (let k = 0; k < 7; k++) { x.fillStyle = kind === 2 ? 'rgba(70,52,16,.45)' : 'rgba(58,74,58,.35)'; x.beginPath(); x.ellipse(r() * 32, r() * 32, 2 + r() * 5, 1 + r() * 3, r() * 3, 0, 7); x.fill(); }   // patina
+  for (let k = 0; k < 9; k++) { x.fillStyle = 'rgba(30,20,12,.4)'; const sx = r() * 32 | 0, sl = 4 + r() * 12 | 0; x.fillRect(sx, r() * 20 | 0, 1, sl); }                                    // grime runs
+  for (let k = 0; k < 5; k++) { x.fillStyle = kind === 2 ? 'rgba(255,236,170,.55)' : 'rgba(230,220,190,.45)'; x.fillRect(r() * 32 | 0, r() * 32 | 0, 2 + r() * 4 | 0, 1); }       // scratches
+  for (let k = 0; k < 4; k++) { x.fillStyle = 'rgba(110,50,24,.5)'; x.fillRect(r() * 32 | 0, r() * 32 | 0, 2, 2); }                                                                     // rust pits
+  kpost(x, 32, 32, 14);
+  J._tex[key] = J.canvasTex(c); return key;
+};
+// the face set in the key's bow: cracked, yellowed enamel, two deep sockets with a red point in each,
+// rust running down from the eyes, and a keyhole for a mouth with a row of key teeth along its top
 J.keisFace = (kind = 0) => {
-  const key = 'kf' + kind; if (J._tex[key]) return J._tex[key];
-  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
-  const g = x.createRadialGradient(32, 30, 4, 32, 32, 34); g.addColorStop(0, kind === 2 ? '#c9a14a' : '#ece6d6'); g.addColorStop(1, kind === 2 ? '#6e5219' : '#9b927c');
-  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
-  x.fillStyle = 'rgba(170,20,20,.55)'; x.beginPath(); x.ellipse(15, 38, 8, 5, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(49, 38, 8, 5, 0, 0, 7); x.fill();
-  x.fillStyle = '#050303';
-  x.beginPath(); x.ellipse(20, 24, 8, 11, -.25, 0, 7); x.fill(); x.beginPath(); x.ellipse(44, 24, 8, 11, .25, 0, 7); x.fill();
-  x.fillStyle = '#ff2a1a'; x.fillRect(21, 26, 3, 3); x.fillRect(43, 26, 3, 3);
-  x.fillStyle = '#100606'; x.beginPath(); x.moveTo(6, 40); x.quadraticCurveTo(32, 66, 58, 40); x.quadraticCurveTo(32, 52, 6, 40); x.fill();
-  x.fillStyle = '#e8e0c4'; for (let i = 0; i < 9; i++) { const px = 10 + i * 5.2, py = 42 + Math.sin(i / 8 * Math.PI) * 7; x.fillRect(px, py, 3, 3 + (i % 2) * 2); }
-  x.strokeStyle = 'rgba(40,20,10,.5)'; x.beginPath(); x.moveTo(30, 2); x.lineTo(34, 14); x.lineTo(31, 20); x.stroke();
+  const key = 'kf3_' + kind; if (J._tex[key]) return J._tex[key];
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), r = J.seed(5200 + kind);
+  const gold = kind === 2, B = gold ? [176, 138, 56] : [214, 204, 176];
+  for (let y = 0; y < 64; y++) for (let i = 0; i < 64; i++) {
+    const d = Math.hypot(i - 32, y - 31) / 32, v = 1 - Math.max(0, d - .45) * 1.1, n = (r() - .5) * 16;
+    x.fillStyle = `rgb(${B[0] * v + n | 0},${B[1] * v + n | 0},${B[2] * v + n * .6 | 0})`; x.fillRect(i, y, 1, 1);
+  }
+  // grime in the low parts and cracks
+  for (let k = 0; k < 40; k++) { x.fillStyle = `rgba(60,44,28,${.15 + r() * .25})`; x.fillRect(r() * 64 | 0, 40 + r() * 24 | 0, 1 + r() * 3 | 0, 1); }
+  x.strokeStyle = 'rgba(40,28,18,.8)'; x.lineWidth = 1;
+  const crack = (px, py, n) => { x.beginPath(); x.moveTo(px, py); for (let k = 0; k < n; k++) { px += (r() - .5) * 6; py += 1.5 + r() * 3; x.lineTo(px | 0, py | 0); } x.stroke(); };
+  crack(30, 1, 5); crack(52, 8, 4); crack(9, 30, 3);
+  // eye sockets
+  for (const [ex, tilt] of [[21, -.18], [43, .18]]) {
+    x.fillStyle = '#2a1c14'; x.beginPath(); x.ellipse(ex, 25, 8.5, 10, tilt, 0, 7); x.fill();
+    x.fillStyle = '#070404'; x.beginPath(); x.ellipse(ex, 26, 6.5, 8, tilt, 0, 7); x.fill();
+    x.fillStyle = '#5a0c08'; x.fillRect(ex - 2 + (ex < 32 ? 1 : -1), 28, 4, 3);
+    x.fillStyle = '#ff3a1c'; x.fillRect(ex - 1 + (ex < 32 ? 1 : -1), 29, 2, 2);
+    // rust tears
+    x.fillStyle = 'rgba(96,40,18,.75)'; for (let k = 0; k < 2; k++) { const tx = ex - 3 + k * 5 + (r() * 2 | 0); x.fillRect(tx, 35, 1, 6 + r() * 9 | 0); }
+  }
+  // the keyhole mouth
+  x.fillStyle = '#0a0605'; x.beginPath(); x.arc(32, 44, 5.5, 0, 7); x.fill();
+  x.beginPath(); x.moveTo(28.5, 46); x.lineTo(35.5, 46); x.lineTo(38, 60); x.lineTo(26, 60); x.closePath(); x.fill();
+  x.fillStyle = gold ? '#e8d08a' : '#e4dcc0';
+  for (let k = 0; k < 5; k++) { const tx = 27 + k * 2.2 | 0, th = 2 + (k % 2) * 2; x.fillRect(tx, 39 + (k === 0 || k === 4 ? 2 : 0), 2, th); }
+  x.fillStyle = 'rgba(90,10,6,.6)'; x.fillRect(30, 50, 4, 6);
+  kpost(x, 64, 64, 12);
   return (J._tex[key] = J.canvasTex(c, false));
 };
 
@@ -289,63 +323,86 @@ J.KEIS = {
 };
 J.makeKeis = (type = 'keis', variant = 0) => {
   const root = new THREE.Group(), m = { root, type };
-  const pale = J.M('kpale' + variant, { color: variant === 1 ? 0xb89a52 : 0xd9d2bd, spec: 0x554433, shin: 20 });
-  const dark = J.col(0x4a4234);
-  const faceM = J.M('kface' + (type === 'kucuk' ? 2 : 0), { tex: J.keisFace(type === 'kucuk' ? 2 : 0), flat: true, emissive: 0x2a1a10 });
-  const bow = (r, tube, parent, y) => {
+  const dark = J.col(0x2e2822);
+  const faceM = J.M('kface3_' + (type === 'kucuk' ? 2 : 0), { tex: J.keisFace(type === 'kucuk' ? 2 : 0), flat: true, emissive: 0x1a0c06 });
+  const tcyl = (rt, rb, h, seg, mat, x, y, z, par) => { const me = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); me.position.set(x, y, z); par.add(me); return me; };
+  // the bow of a key with a face set into it: a chunky ring, a recessed face plate with a rim, a plain back
+  const bow = (r, tube, ring, parent, y) => {
     const g = new THREE.Group(); g.position.y = y; parent.add(g);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 4, 10), pale); g.add(ring);
-    const f = new THREE.Mesh(new THREE.CircleGeometry(r * .92, 10), faceM); f.position.z = .015; g.add(f);
-    const back = new THREE.Mesh(new THREE.CircleGeometry(r * .92, 10), dark); back.rotation.y = Math.PI; back.position.z = -.015; g.add(back);
+    const rg = new THREE.TorusGeometry(r, tube, 4, 12); const rm = new THREE.Mesh(rg, ring); rm.scale.set(1, 1.1, 1.35); rm.rotation.z = Math.PI / 12; g.add(rm);
+    const fr = r * .9;
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(fr, fr, tube * 1.1, 12, 1, true), dark); rim.rotation.x = Math.PI / 2; rim.scale.y = 1; rim.scale.z = 1.1; g.add(rim);
+    const f = new THREE.Mesh(new THREE.CircleGeometry(fr, 12), faceM); f.position.z = tube * .5; f.scale.y = 1.1; g.add(f);
+    const back = new THREE.Mesh(new THREE.CircleGeometry(fr, 12), ring); back.rotation.y = Math.PI; back.position.z = -tube * .5; back.scale.y = 1.1; g.add(back);
+    g.userData.face = f;
     return g;
   };
   if (type === 'keis') {
-    // a giant antique skeleton key that walks: trefoil bow = head (with the face), collar, long shaft = body,
-    // a toothed key bit sticking out of the lower shaft, spindly legs and arms
-    const iron = J.M('kiron' + variant, { color: variant === 1 ? 0x6e6250 : 0xa8925e, spec: 0x776644, shin: 28 });
-    const rust = J.M('krust', { color: 0x5a3f28, spec: 0x221100, shin: 8 });
+    // a giant antique key that walks: the bow is the head, the barrel is the spine, the warded bit hangs as a pelvis,
+    // the limbs are thin rods and the fingers are three small keys on each hand
+    const iron = J.M('kiron3_' + variant, { tex: J.keisMetal(variant === 1 ? 1 : 0), color: 0xffffff, spec: 0x554433, shin: 18 });
+    const band = J.M('kband3', { tex: J.keisMetal(1), color: 0xb0a490, spec: 0x332211, shin: 10 });
+    const rust = J.col(0x5a3a22, { spec: 0x110800, shin: 4 });
     const body = m.body = new THREE.Group(); root.add(body);
     const leg = (s) => {
-      const hip = new THREE.Group(); hip.position.set(s * .1, .95, 0); body.add(hip);
-      J.box(.07, .5, .07, iron, 0, -.25, 0, hip);
+      const hip = new THREE.Group(); hip.position.set(s * .11, .95, 0); body.add(hip);
+      hip.add(new THREE.Mesh(new THREE.IcosahedronGeometry(.06, 0), iron));
+      tcyl(.05, .04, .48, 5, iron, 0, -.24, 0, hip);
       const k = new THREE.Group(); k.position.y = -.48; hip.add(k);
-      J.box(.06, .46, .06, iron, 0, -.23, 0, k);
-      J.box(.1, .05, .26, iron, 0, -.45, .07, k);
-      for (let i = 0; i < 2; i++) J.box(.04, .07, .09, rust, s * .05, -.1 - i * .15, 0, k);
+      k.add(new THREE.Mesh(new THREE.IcosahedronGeometry(.048, 0), band));
+      tcyl(.04, .032, .44, 5, iron, 0, -.22, 0, k);
+      // a foot cut like a key bit: a flat blade with two teeth at the toe
+      J.box(.085, .045, .24, iron, 0, -.45, .06, k); J.box(.03, .05, .05, rust, s * .02, -.47, .19, k); J.box(.03, .035, .04, rust, -s * .02, -.475, .15, k);
       return [hip, k];
     };
     [m.hipL, m.kneeL] = leg(-1); [m.hipR, m.kneeR] = leg(1);
     m.torso = new THREE.Group(); m.torso.position.y = .95; body.add(m.torso);
-    J.cyl(.1, .12, 1.05, 7, iron, 0, .5, 0, m.torso);                 // the shaft
-    J.cyl(.13, .13, .06, 7, iron, 0, .02, 0, m.torso);                // shaft tip
-    // the bit: flat warded blade with teeth on the lower shaft
-    J.box(.34, .46, .05, iron, .26, .3, 0, m.torso);
-    for (const [y, h, d] of [[.12, .1, .1], [.26, .08, .16], [.4, .1, .06], [.5, .06, .13]]) J.box(d, h, .055, rust, .43 + d / 2 - .02, y, 0, m.torso);
-    J.box(.06, .2, .056, rust, .2, .3, 0, m.torso);
-    for (const y of [1.0, 1.08]) J.cyl(.17, .17, .05, 7, iron, 0, y, 0, m.torso);   // collar
-    m.head = bow(.32, .065, m.torso, 1.45);
-    m.head.children[0].material = iron;
-    for (const a of [-.95, 0, .95]) {                                  // trefoil lobes of an old key bow
-      const lb = new THREE.Mesh(new THREE.TorusGeometry(.13, .045, 4, 8), iron);
-      lb.position.set(Math.sin(a) * .4, Math.cos(a) * .4, 0); m.head.add(lb);
-    }
+    // pelvis: the bit, with its wards cut out of the lower edge
+    J.box(.32, .22, .055, iron, .02, -.05, .01, m.torso);
+    for (const [px, h] of [[-.11, .09], [-.03, .05], [.05, .1], [.13, .06]]) J.box(.05, h, .06, rust, px, -.16 - h / 2 + .02, .01, m.torso);
+    tcyl(.085, .105, 1.0, 8, iron, 0, .5, 0, m.torso);                                    // the barrel
+    tcyl(.112, .112, .07, 8, band, 0, .03, 0, m.torso);
+    for (const y of [.36, .7]) tcyl(.11, .11, .035, 8, band, 0, y, 0, m.torso);
+    for (const [y, h, d] of [[.22, .07, .07], [.42, .05, .1], [.58, .08, .06], [.8, .05, .09]]) J.box(.05, h, d, rust, 0, y, -.1 - d / 2 + .02, m.torso);   // teeth down the back
+    for (const [y, r] of [[1.0, .15], [1.06, .13], [1.11, .1]]) tcyl(r, r, .045, 8, band, 0, y, 0, m.torso);   // collar
+    J.box(.5, .055, .07, iron, 0, .95, 0, m.torso);                                        // shoulder bar
+    m.head = bow(.3, .065, iron, m.torso, 1.44);
+    m.faceT = m.head.userData.face;
+    // a gothic finial on top and two short barbs at the sides, like the bow of a church key
+    const fin = new THREE.Mesh(new THREE.OctahedronGeometry(.07, 0), band); fin.scale.set(1, 1.6, .8); fin.position.y = .46; m.head.add(fin);
+    tcyl(.025, .035, .1, 4, iron, 0, .38, 0, m.head);
+    for (const sd of [-1, 1]) { const b = new THREE.Mesh(new THREE.ConeGeometry(.04, .16, 4), iron); b.rotation.z = -sd * Math.PI / 2; b.position.set(sd * .4, .05, 0); m.head.add(b); }
     const arm = (s) => {
-      const sh = new THREE.Group(); sh.position.set(s * .17, 1.0, 0); m.torso.add(sh);
-      J.box(.06, .66, .06, iron, 0, -.33, 0, sh);
-      const el = new THREE.Group(); el.position.y = -.64; sh.add(el);
-      J.box(.05, .62, .05, iron, 0, -.31, 0, el);
-      for (let i = 0; i < 3; i++) { const f = J.box(.022, .24, .022, rust, (i - 1) * .032, -.72, .02, el); f.rotation.x = .2; }
+      const sh = new THREE.Group(); sh.position.set(s * .24, .95, 0); m.torso.add(sh);
+      sh.add(new THREE.Mesh(new THREE.IcosahedronGeometry(.055, 0), band));
+      tcyl(.042, .036, .62, 5, iron, 0, -.31, 0, sh);
+      const el = new THREE.Group(); el.position.y = -.62; sh.add(el);
+      el.add(new THREE.Mesh(new THREE.IcosahedronGeometry(.042, 0), band));
+      tcyl(.036, .028, .56, 5, iron, 0, -.28, 0, el);
+      const hand = new THREE.Group(); hand.position.y = -.58; el.add(hand); m['hand' + (s < 0 ? 'L' : 'R')] = hand;
+      J.box(.11, .08, .04, iron, 0, -.02, 0, hand);
+      for (let i = 0; i < 3; i++) {                                                           // fingers: three small keys
+        const f = new THREE.Group(); f.position.set((i - 1) * .032, -.03, 0); f.rotation.set(.18, 0, (i - 1) * .14); hand.add(f);
+        tcyl(.014, .01, .23, 4, iron, 0, -.115, 0, f); J.box(.03, .032, .012, rust, .017, -.21, 0, f);
+      }
       return [sh, el];
     };
     [m.shL, m.elL] = arm(-1); [m.shR, m.elR] = arm(1);
-    m.shL.rotation.z = -.2; m.shR.rotation.z = .2;
+    m.shL.rotation.z = -.16; m.shR.rotation.z = .16;
   } else if (type === 'kucuk') {
+    // a small flying key: bow with its face, collar, a short barrel and a bit that chatters like a jaw
     const body = m.body = new THREE.Group(); body.position.y = .7; root.add(body);
-    const gold = J.M('kgold', { color: 0xd1a83c, spec: 0xffeeaa, shin: 40, emissive: 0x1a1000 });
-    m.head = bow(.2, .045, body, .22);
-    m.head.children[0].material = gold;
-    J.cyl(.04, .04, .55, 5, gold, 0, -.15, 0, body);
-    J.box(.14, .06, .03, gold, .06, -.33, 0, body); J.box(.1, .06, .03, gold, .04, -.24, 0, body);
+    const gold = J.M('kgold3', { tex: J.keisMetal(2), color: 0xffffff, spec: 0xffeeaa, shin: 36, emissive: 0x120a00 });
+    const dk = J.col(0x3a2c12);
+    m.head = bow(.17, .04, gold, body, .12);
+    for (const y of [-.07, -.1]) tcyl(.05, .05, .025, 6, gold, 0, y, 0, body);
+    tcyl(.026, .03, .4, 6, gold, 0, -.31, 0, body);
+    m.bit = new THREE.Group(); m.bit.position.set(.03, -.44, 0); body.add(m.bit);
+    J.box(.1, .11, .024, gold, .05, -.04, 0, m.bit);
+    for (const [px, h] of [[.02, .05], [.06, .03], [.09, .06]]) J.box(.022, h, .026, dk, px, -.1 - h / 2 + .01, 0, m.bit);
+    // two links of the ring it once hung from
+    const l1 = new THREE.Mesh(new THREE.TorusGeometry(.04, .01, 3, 8), gold); l1.position.y = .33; body.add(l1);
+    const l2 = new THREE.Mesh(new THREE.TorusGeometry(.04, .01, 3, 8), gold); l2.position.y = .4; l2.rotation.y = Math.PI / 2; body.add(l2);
     m.tail = body;
   } else if (type === 'kilit') {
     const body = m.body = new THREE.Group(); root.add(body);
@@ -365,8 +422,7 @@ J.makeKeis = (type = 'keis', variant = 0) => {
     const old = J.M('kana', { color: 0xc8bfa4, spec: 0x332211, shin: 10, emissive: 0x100804 });
     J.cyl(.6, .8, 6, 7, old, 0, 3, 0, body);
     for (const y of [1, 3.5, 5.5]) J.cyl(1, 1, .4, 7, old, 0, y, 0, body);
-    m.head = bow(2.4, .45, body, 8.4);
-    m.head.children[0].material = old;
+    m.head = bow(2.4, .45, old, body, 8.4);
     m.arms = [];
     for (let i = 0; i < 4; i++) {
       const a = new THREE.Group(); a.position.set((i < 2 ? -1 : 1) * 1.1, 5 + (i % 2) * 1.5, 0); body.add(a);
@@ -383,21 +439,36 @@ J.animKeis = (m, dt, spd, mode) => {
   m.t += dt * (1 + spd * .9);
   const t = m.t;
   if (m.type === 'keis') {
+    const cover = mode === 'cover';
     const sw = spd > .1 ? Math.sin(t * 2.8) * Math.min(.8, .25 + spd * .14) : Math.sin(t * .8) * .03;
     m.hipL.rotation.x = sw; m.hipR.rotation.x = -sw;
     m.kneeL.rotation.x = Math.max(0, -Math.sin(t * 2.8 - .5)) * .8 * (spd > .1); m.kneeR.rotation.x = Math.max(0, Math.sin(t * 2.8 - .5)) * .8 * (spd > .1);
     m.torso.rotation.x = .12 + (spd > 3 ? .35 : 0) + Math.sin(t * 7.3) * .02;
     m.torso.rotation.z = Math.sin(t * 1.3) * .06;
     m.shL.rotation.x = -sw * .6 + (spd > 3 ? -.6 : 0); m.shR.rotation.x = sw * .6 + (spd > 3 ? -.6 : 0);
+    m.shL.rotation.z = -.16; m.shR.rotation.z = .16; m.shL.rotation.y = m.shR.rotation.y = 0;
     m.elL.rotation.x = m.elR.rotation.x = spd > 3 ? -.5 : -.1;
+    m.head.rotation.x = 0;
+    if (m.handL) { m.handL.rotation.set(0, 0, 0); m.handR.rotation.set(0, 0, 0); }
     // twitch
     m.head.rotation.z = Math.sin(t * .9) * .15 + (Math.sin(t * 13.7) > .96 ? .5 : 0);
     if (mode === 'attack') { m.shR.rotation.x = -2.4; m.shL.rotation.x = -2.1; m.elR.rotation.x = -.2; }
     if (mode === 'stun') { m.torso.rotation.x = -.3; m.head.rotation.z = Math.sin(t * 20) * .3; }
     if (mode === 'still') { m.hipL.rotation.x = m.hipR.rotation.x = 0; m.kneeL.rotation.x = m.kneeR.rotation.x = 0; m.torso.rotation.x = .05; }
+    if (cover) {
+      // the light hurts it: both hands over the face, head down and away, shaking; it can still run like that
+      const sh = Math.sin(t * 31) * .05;
+      m.torso.rotation.x = (spd > .1 ? .5 : .38) + sh; m.torso.rotation.z = Math.sin(t * 2.1) * .05;
+      const C = [-1.6, -2.4, .16, 0, .9, .5];
+      m.shL.rotation.x = m.shR.rotation.x = C[0] + sh; m.elL.rotation.x = m.elR.rotation.x = C[1] - sh;
+      m.shL.rotation.z = C[2]; m.shR.rotation.z = -C[2]; m.shL.rotation.y = -C[3]; m.shR.rotation.y = C[3];
+      if (m.handL) { m.handL.rotation.z = C[4] || 0; m.handR.rotation.z = -(C[4] || 0); m.handL.rotation.x = m.handR.rotation.x = C[5] || 0; }
+      m.head.rotation.x = .35; m.head.rotation.z = Math.sin(t * 23) * .12;
+    }
   } else if (m.type === 'kucuk') {
-    m.body.position.y = .7 + Math.sin(t * 3) * .12;
-    m.body.rotation.z = Math.sin(t * 2) * .3; m.head.rotation.y = 0;
+    m.body.position.y = .7 + Math.sin(t * 3) * .1;
+    m.body.rotation.z = Math.sin(t * 2) * .22; m.head.rotation.y = 0;
+    if (m.bit) m.bit.rotation.z = (mode === 'attack' ? .5 : .15) * Math.max(0, Math.sin(t * (mode === 'attack' ? 30 : 9)));   // the jaw
     if (mode === 'attack') m.body.rotation.x = -.8; else m.body.rotation.x *= .9;
   } else if (m.type === 'kilit') {
     const sw = spd > .1 ? Math.sin(t * 2) * .45 : 0;

@@ -687,38 +687,119 @@ J.P_DRIFT = {
    APRIL 2016 · THE PACIFIC · a salvage ship brings Pod 2 up from 4,100 m
    ===================================================================== */
 const DECK = LV.carve(14, 23, (c) => { c.rect(1, 1, 12, 21, 'd'); });
+// the salvage ship's own paint: green-grey deck plates, a white-painted bulwark and house, a navy hull, container sides; all streaked with rust
+const shipTextures = () => {
+  if (J._tex.shipDeck) return;
+  const mk = (key, w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); fn(x, J.seed(key.length * 131 + 7)); const d = x.getImageData(0, 0, w, h), a = d.data; for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) a[i + k] = Math.round(a[i + k] / 12) * 12; x.putImageData(d, 0, 0); J._tex[key] = J.canvasTex(c); };
+  const noise = (x, r, w, h, rgb, n) => { for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const v = (r() - .5) * n; x.fillStyle = `rgb(${rgb[0] + v | 0},${rgb[1] + v | 0},${rgb[2] + v | 0})`; x.fillRect(i, y, 1, 1); } };
+  const rust = (x, r, w, h, n, col = '120,58,30') => { for (let k = 0; k < n; k++) { const sx = r() * w | 0, sy = r() * h | 0; x.fillStyle = `rgba(${col},${.25 + r() * .35})`; x.fillRect(sx, sy, 1 + r() * 2 | 0, 2 + r() * 10 | 0); } };
+  mk('shipDeck', 64, 64, (x, r) => {
+    noise(x, r, 64, 64, [78, 90, 78], 16);
+    x.fillStyle = 'rgba(30,34,30,.8)'; x.fillRect(0, 0, 64, 1); x.fillRect(0, 32, 64, 1); x.fillRect(0, 0, 1, 64); x.fillRect(40, 0, 1, 32); x.fillRect(18, 32, 1, 32);   // plate seams
+    for (let k = 0; k < 6; k++) { x.fillStyle = `rgba(122,66,34,${.3 + r() * .3})`; x.beginPath(); x.ellipse(r() * 64, r() * 64, 2 + r() * 6, 1 + r() * 4, r() * 3, 0, 7); x.fill(); }
+    for (let k = 0; k < 14; k++) { x.fillStyle = 'rgba(170,176,160,.35)'; x.fillRect(r() * 64 | 0, r() * 64 | 0, 2 + r() * 6 | 0, 1); }
+    for (let i = 0; i < 64; i += 4) { x.fillStyle = 'rgba(40,44,40,.5)'; x.fillRect(i, 1, 1, 1); x.fillRect(i, 33, 1, 1); }   // weld beads
+  });
+  mk('shipBulwark', 32, 32, (x, r) => { noise(x, r, 32, 32, [200, 198, 188], 12); rust(x, r, 32, 32, 7); x.fillStyle = 'rgba(60,60,58,.5)'; x.fillRect(0, 30, 32, 2); });
+  mk('shipHouse', 64, 64, (x, r) => { noise(x, r, 64, 64, [206, 202, 190], 10); x.fillStyle = 'rgba(90,90,86,.5)'; x.fillRect(0, 0, 64, 1); x.fillRect(31, 0, 1, 64); rust(x, r, 64, 64, 12); });
+  mk('shipHull', 64, 64, (x, r) => { noise(x, r, 64, 64, [34, 46, 64], 10); rust(x, r, 64, 64, 16, '110,52,30'); x.fillStyle = 'rgba(20,24,30,.6)'; x.fillRect(0, 21, 64, 1); x.fillRect(0, 43, 64, 1); });
+  mk('shipCont', 32, 32, (x, r) => { noise(x, r, 32, 32, [196, 196, 196], 10); for (let i = 0; i < 32; i += 4) { x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(i, 0, 1, 32); x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(i + 2, 0, 1, 32); } rust(x, r, 32, 32, 6, '90,50,30'); });
+};
 J.P_PACIFIC = {
   crew: 'nick', cam: 14, date: '04.04.2016', clock: [5, 50], amb: null, place: 'Pacific',
   cardT: [['The Pacific', 'Pasifik'], ['Nick Stewart · salvage ship', 'Nick Stewart · kurtarma gemisi'], ['4 April 2016 · dawn', '4 Nisan 2016 · şafak']],
   helpT: ['A salvage ship in the Pacific. Watch the crane bring Pod 2 up, open its hatch and take the black box.', 'Pasifik\'te bir kurtarma gemisi. Vincin Kapsül 2\'yi çıkarmasını izle, kapağını aç ve kara kutuyu al.'],
   build(L) {
-    LV.env({ fog: [0x6a7890, 50, 320], hemi: [0xc0cce0, 0x2a3a50, 1.6], sun: [0xffc89a, 1.0, [-40, 25, -200]] });
+    LV.env({ fog: [0x7a8494, 60, 360], hemi: [0xc8cede, 0x2a3446, 1.05], sun: [0xffc08a, .95, [-40, 25, -200]] });
     LV.sky(L, { n: 150 });
     J.sph(14, 16, 10, J.M('sunD', { basic: true, color: 0xffb070, fog: false }), -90, 10, -420, L.root);
     { const c = document.createElement('canvas'); c.width = 8; c.height = 128; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(232,160,112,0)'); g.addColorStop(.62, 'rgba(232,160,112,.5)'); g.addColorStop(.8, 'rgba(240,184,130,.55)'); g.addColorStop(1, 'rgba(240,184,130,0)'); x.fillStyle = g; x.fillRect(0, 0, 8, 128);
       const hz = new THREE.Mesh(new THREE.PlaneGeometry(2400, 140), new THREE.MeshBasicMaterial({ map: J.smoothTex(c), transparent: true, fog: false, depthWrite: false })); hz.position.set(0, 30, -520); L.root.add(hz); }
-    L.grid(DECK, { d: { floor: 'grate', wall: 'hull', h: 1.1 } }, {});
-    // the bridge house at the bow: lit windows, a mast
-    J.wbox(22, 7, 9, 'hull', 17.5, 3.5, 62.5, L.root);
-    for (let i = 0; i < 6; i++) J.box(2.4, 1.1, .1, J.M('shipWin', { basic: true, color: 0xffd9a0 }), 7.5 + i * 4, 5.2, 57.95, L.root);
-    J.cyl(.15, .15, 9, 6, J.col(0x666666), 17.5, 11, 62.5, L.root); L.light(17.5, 6, 56, 0xffe0b0, 1.2, 18, { always: true });
+    shipTextures();
+    // the work deck: painted steel plates, low bulwarks with a pipe rail on top
+    L.grid(DECK, { d: { floor: 'shipDeck', wall: 'shipBulwark', h: .62 } }, {});
     L.surf = () => 'metal';
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900, 30, 30), J.M('sea', { color: 0x2e5274, spec: 0xffd0a0, shin: 40 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -2.2; L.root.add(sea);
+    const at = (a, b) => L.at(a, b);
+    const X0 = 2.5, X1 = 32.5, Z0 = 2.5, Z1 = 55, CX = (X0 + X1) / 2;
+    const paint = (c) => J.col(c, { spec: 0x222222, shin: 8 });
+    const rail = paint(0xd8d2c0), navy = J.M('shipHullM', { tex: 'shipHull', color: 0xffffff, spec: 0x111111, shin: 6 }), red = paint(0x8a2a1e);
+    // the hull under and around the deck, a pointed bow beyond the bridge, a red waterline
+    {
+      const outline = (pad) => { const sh = new THREE.Shape(), l = X0 - .25 - pad, r = X1 + .25 + pad; sh.moveTo(l, Z0 - .6 - pad); sh.lineTo(r, Z0 - .6 - pad); sh.lineTo(r, 62); sh.quadraticCurveTo(r, 74 + pad, CX, 82 + pad * 1.5); sh.quadraticCurveTo(l, 74 + pad, l, 62); sh.closePath(); return sh; };
+      const noCap = new THREE.MeshBasicMaterial({ visible: false });
+      const slab = (pad, depth, top, mat) => { const g = new THREE.ExtrudeGeometry(outline(pad), { depth, bevelEnabled: false, curveSegments: 6 }); g.rotateX(Math.PI / 2); g.translate(0, top, 0); const m = new THREE.Mesh(g, [noCap, mat]); L.root.add(m); return m; };
+      slab(0, 4.2, .62, navy);          // the hull sides, open at the top so the deck shows
+      slab(.04, 1.7, -1.45, red);       // the red waterline band
+      // the fore deck under the bridge house (seen over the rail, not walked on)
+      const fd = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, 27), J.M('shipDeckM2', { tex: 'shipDeck', color: 0xd8d8d8 })); fd.rotation.x = -Math.PI / 2; fd.position.set(CX, .01, Z1 + 13.5); fd.geometry.attributes.uv.array.forEach((v, i, arr) => { arr[i] = v * (i % 2 ? 10 : 12); }); fd.material.map.wrapS = fd.material.map.wrapT = THREE.RepeatWrapping; L.root.add(fd);
+    }
+    // pipe rail on the bulwark: posts every 2.5 m, two rails, a capping strip
+    for (const [ax, az, bx, bz] of [[X0, Z0, X0, Z1], [X1, Z0, X1, Z1], [X0, Z0, X1, Z0], [X0, Z1, X1, Z1]]) {
+      const len = Math.hypot(bx - ax, bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2, alongX = Math.abs(bx - ax) > 1;
+      J.box(alongX ? len : .14, .05, alongX ? .14 : len, rail, mx, .645, mz, L.root);
+      for (const y of [.95, 1.25]) { const r = J.cyl(.03, .03, len, 5, rail, mx, y, mz, L.root); if (alongX) r.rotation.z = Math.PI / 2; else r.rotation.x = Math.PI / 2; }
+      for (let t = 0; t <= len + .01; t += 2.5) J.cyl(.035, .035, .65, 5, rail, ax + (bx - ax) * t / len, .97, az + (bz - az) * t / len, L.root);
+    }
+    // walkway lines and the crane's no-go hatching
+    const yl = J.M('deckLine', { color: 0xd8b02a, spec: 0x111111, shin: 4 });
+    for (const lx of [CX - 3.6, CX + 3.6]) J.box(.14, .012, 40, yl, lx, .006, 33, L.root);
+    J.box(7.2, .012, .14, yl, CX, .006, 13, L.root);
+    { const hzd = new THREE.Mesh(new THREE.RingGeometry(1.7, 2.6, 16), J.M('crHz', { tex: 'hazard', po: true })); hzd.rotation.x = -Math.PI / 2; hzd.position.set(at(6, 2)[0], .008, at(6, 2)[1]); L.root.add(hzd); }
+    // the bridge house: two decks of white-painted steel streaked with rust, a dark window band, the funnel and the mast
+    {
+      const wh = J.M('shipHouseM', { tex: 'shipHouse', color: 0xa8a49a, spec: 0x111111, shin: 6 }), glass = J.col(0x1a2228, { spec: 0xffffff, shin: 80 });
+      J.wbox(22, 3.2, 10, 'shipHouse', CX, 1.6, 63, L.root).material = wh;
+      J.box(18, 3, 7.5, wh, CX, 4.7, 63.5, L.root);
+      J.box(18.1, 1.05, 7.6, glass, CX, 5.1, 63.5, L.root);
+      for (let i = 0; i < 7; i++) J.box(1.7, .7, .05, J.M('shipWin2', { basic: true, color: 0xf0c890 }), CX - 7.2 + i * 2.4, 5.12, 59.72, L.root);
+      J.box(19, .15, 9, J.col(0x3a3c40), CX, 6.25, 63.5, L.root);
+      for (let i = 0; i < 9; i++) { const pw = J.cyl(.22, .22, .05, 8, J.col(0x1a2228), CX - 9 + i * 2.25, 1.7, 57.98, L.root); pw.rotation.x = Math.PI / 2; }   // portholes
+      const fun = J.cyl(1.2, 1.4, 3.2, 8, wh, CX + 5, 7.6, 66, L.root); J.cyl(1.22, 1.22, .5, 8, J.col(0x2a5a9a), CX + 5, 8.4, 66, L.root); J.cyl(1.23, 1.23, .4, 8, J.col(0x141414), CX + 5, 9.1, 66, L.root);
+      J.cyl(.12, .16, 7, 5, J.col(0xb8b4a8), CX, 9.6, 63, L.root); J.box(2.6, .1, .3, J.col(0x9a9890), CX, 11.6, 63, L.root);
+      const radar = J.box(2.2, .12, .22, J.col(0x222222), CX, 12.3, 63, L.root); L.every(() => { radar.rotation.y += .03; });
+      J.box(.2, .2, .2, J.M('mastL', { basic: true, color: 0xff3020 }), CX, 13.2, 63, L.root);
+      for (const sd of [-1, 1]) { const lb = J.cyl(.7, .7, 3.2, 8, J.col(0xd8601e), CX + sd * 10.6, 3.6, 62, L.root); lb.rotation.x = Math.PI / 2; }   // lifeboats
+      L.light(CX, 6, 56, 0xffe0b0, .6, 14, { always: true });
+    }
+    // the sea
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900, 30, 30), J.M('sea', { color: 0x2a4a68, spec: 0xffd0a0, shin: 40 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -2.2; L.root.add(sea);
     const pa = sea.geometry.attributes.position;
     L.every(() => { for (let i = 0; i < pa.count; i++) pa.setZ(i, Math.sin(pa.getX(i) * .05 + J.T * .8) * .5 + Math.cos(pa.getY(i) * .07 + J.T * .6) * .4); pa.needsUpdate = true; P.roll = Math.sin(J.T * .5) * .015; });
-    const at = (a, b) => L.at(a, b);
-    // the crane at the stern and its cable
+    // the crane at the stern: pedestal, a cab that slews, a boom that luffs; the cable hangs from the boom tip
+    const yel = J.col(0xd4a41e, { spec: 0x332200, shin: 10 }), dkc = J.col(0x2a2a2a);
     const cr = new THREE.Group(); cr.position.set(at(6, 2)[0], 0, at(6, 2)[1]); L.root.add(cr);
-    const yel = J.col(0xd4a41e, { flat: true });
-    J.box(1, 6, 1, yel, 0, 3, 0, cr); const boom = J.box(.6, .6, 12, yel, 0, 6.2, -5, cr); boom.rotation.x = .25;
-    L.cable = J.cyl(.03, .03, 1, 4, J.col(0x222222), 0, 0, 0, L.root);
-    J.addCol(cr.position.x - .6, cr.position.z - .6, cr.position.x + .6, cr.position.z + .6, -1, 6);
-    L.light(cr.position.x, 7, cr.position.z - 4, 0xfff0d0, 1.4, 26, { always: true });
+    J.cyl(.9, 1.1, 3.6, 8, yel, 0, 1.8, 0, cr); J.cyl(1.2, 1.2, .3, 8, dkc, 0, 3.75, 0, cr);
+    const slew = new THREE.Group(); slew.position.y = 3.9; cr.add(slew);
+    J.box(2.2, 1.6, 2.4, yel, 0, .8, -.6, slew); J.box(1.0, .9, .05, J.col(0x1a2228, { spec: 0xffffff, shin: 80 }), .5, 1.05, .61, slew);
+    J.box(1.6, .5, .6, dkc, 0, .5, -1.9, slew);   // winch drum housing
+    const luff = new THREE.Group(); luff.position.set(0, 1.2, .4); slew.add(luff);
+    const LB = 13;
+    J.box(.7, .7, LB, yel, 0, 0, LB / 2, luff); J.box(.5, .5, LB * .6, dkc, 0, .3, LB * .3, luff);
+    J.cyl(.32, .32, .3, 8, dkc, 0, 0, LB, luff).rotation.z = Math.PI / 2;   // sheave
+    L.cable = J.cyl(.035, .035, 1, 4, J.col(0x1a1a1a), 0, 0, 0, L.root);
+    J.addCol(cr.position.x - 1.1, cr.position.z - 1.1, cr.position.x + 1.1, cr.position.z + 1.1, -1, 6);
+    L.light(cr.position.x, 7, cr.position.z - 4, 0xfff0d0, 1.2, 26, { always: true });
+    // point the boom at a load and hang the cable from its tip to the load's lifting eye
+    const tip = new THREE.Vector3();
+    L.aimCrane = (px, py, pz) => {
+      const dx = px - cr.position.x, dz = pz - cr.position.z, d = Math.min(LB * .97, Math.max(2, Math.hypot(dx, dz)));
+      slew.rotation.y = Math.atan2(dx, dz); luff.rotation.x = -Math.acos(d / LB);
+      L.root.updateMatrixWorld(true); tip.set(0, -.35, LB); luff.localToWorld(tip);
+      const top = py + 2.9, len = Math.max(.2, tip.y - top);
+      L.cable.position.set(px, top + len / 2, pz); L.cable.scale.y = len; L.cable.visible = true;
+    };
     L.pod = J.makePod(2); L.pod.position.set(at(6, 2)[0], -22, at(6, 2)[1] - 9); L.root.add(L.pod);
+    L.aimCrane(L.pod.position.x, L.pod.position.y, L.pod.position.z);
     L.chief = LV.npc(L, 'chief', at(9, 12)[0], at(9, 12)[1], Math.PI, { look: true });
+    // deck clutter: crates, two containers, bollards, coiled rope, life rings on the rail, a small ROV under a tarp
     for (const [cx, cz] of [[2, 18], [11, 18], [2, 6]]) L.solid(J.prop.crate(L.root, 1.6, 1.4, 1.6), ...at(cx, cz), 1.6, 1.6, 1.4);
+    for (const [cz, col] of [[11, 0x2a5a8a], [13.6, 0xa8442a]]) { const [x, z] = at(11, cz); const cn = J.box(2.4, 2.6, 6, J.M('cont' + col, { tex: 'shipCont', color: col, spec: 0x111111, shin: 6 }), x + .4, 1.3, z, L.root); J.addCol(x + .4 - 1.2, z - 3, x + .4 + 1.2, z + 3, -1, 2.6); }
+    for (const [bx, bz] of [[X0 + .6, 10], [X0 + .6, 30], [X0 + .6, 48], [X1 - .6, 22], [X1 - .6, 40]]) { for (const o of [-.35, .35]) J.cyl(.16, .2, .55, 6, J.col(0x2a2a2c), bx, .27, bz + o, L.root); J.box(.12, .12, .9, J.col(0x2a2a2c), bx, .45, bz, L.root); }
+    for (const [rx, rz] of [[X0 + 1.4, 24], [X1 - 1.6, 30]]) for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(.45 - i * .02, .06, 4, 10), J.col(0xb8a070)); t.rotation.x = Math.PI / 2; t.position.set(rx, .06 + i * .1, rz); L.root.add(t); }
+    for (const [lx, lz, ry] of [[X0 + .12, 18, Math.PI / 2], [X1 - .12, 34, -Math.PI / 2], [CX - 6, Z1 - .12, Math.PI]]) { const lr = new THREE.Mesh(new THREE.TorusGeometry(.32, .07, 4, 10), J.col(0xd8401e)); lr.position.set(lx, 1.05, lz); lr.rotation.y = ry; L.root.add(lr); }
+    { const [x, z] = at(2, 10); const rov = new THREE.Group(); rov.position.set(x + .3, 0, z); L.root.add(rov); J.box(1.6, 1.1, 2.2, J.col(0xd8b02a), 0, .75, 0, rov); J.box(1.7, .1, 2.3, J.col(0x2a2a2a), 0, .2, 0, rov); for (const sx of [-.85, .85]) for (const sz of [-1.1, 1.1]) J.box(.08, 1.4, .08, J.col(0x2a2a2a), sx, .7, sz, rov); J.cyl(.15, .15, .3, 8, J.col(0x1a1a1a), 0, .8, 1.15, rov).rotation.x = Math.PI / 2; J.addCol(x + .3 - .9, z - 1.2, x + .3 + .9, z + 1.2, -1, 1.5); }
     // floodlights on posts along both rails
-    for (const cz of [4, 10, 16]) for (const cx of [1, 12]) { const [x, z] = at(cx, cz); J.cyl(.08, .08, 5, 5, J.col(0x555555), x, 2.5, z, L.root); J.box(.5, .3, .3, J.M('flood', { basic: true, color: 0xfff2d0 }), x, 5, z, L.root); L.light(x, 4.6, z, 0xfff0d0, 1.5, 18, { always: true }); }
+    for (const cz of [4, 10, 16]) for (const cx of [1, 12]) { const [x, z] = at(cx, cz); J.cyl(.08, .08, 5, 5, J.col(0x555555), x, 2.5, z, L.root); J.box(.5, .3, .3, J.M('flood', { basic: true, color: 0xfff2d0 }), x, 5, z, L.root); L.light(x, 4.6, z, 0xfff0d0, 1.0, 16, { always: true }); }
     L.pickup(at(11, 2)[0], at(11, 2)[1], 'gold', 1, { id: 'gold8' });
   },
   stages: [
@@ -726,20 +807,22 @@ J.P_PACIFIC = {
       LV.setPos(L.at(6, 15)[0], L.at(6, 15)[1], 0);
       await say(L, 'chief', 'Four thousand one hundred metres. The sonar found it three days ago. Pod 2.', 'Dört bin yüz metre. Sonar üç gün önce buldu. Kapsül 2.');
       await say(L, 'nick', 'Five years down there.', 'Beş yıl orada.');
-      const p = L.pod, end = [L.at(6, 9)[0], L.at(6, 9)[1]];
+      const p = L.pod, end = [L.at(6, 6)[0], L.at(6, 6)[1]], [ccx, ccz] = L.at(6, 2);
       A.hinge(.3, true);
       for (let i = 0; i <= 300; i++) {
-        const k = i / 300, up = Math.min(1, k * 1.6), sw = Math.max(0, (k - .62) / .38);
-        p.position.set(L.at(6, 2)[0], -22 + up * 23.2 + Math.sin(J.T) * .05, (L.at(6, 2)[1] - 9) * (1 - sw) + end[1] * sw);
-        L.cable.position.set(p.position.x, (p.position.y + 9) / 2 + 1.5, p.position.z); L.cable.scale.y = Math.max(.1, 9 - p.position.y);
+        // up out of the water behind the stern, then slewed round over the side and set down on the deck
+        const k = i / 300, up = Math.min(1, k * 1.6), sw = Math.max(0, (k - .62) / .32), sws = sw * sw * (3 - 2 * Math.min(1, sw)), dn = Math.max(0, (k - .94) / .06);
+        const a = Math.PI * (1 - Math.min(1, sws)), r = 9 + (end[1] - ccz - 9) * Math.min(1, sws);
+        p.position.set(ccx + Math.sin(a) * r, -22 + up * 23.4 - dn * 1.4 + Math.sin(J.T) * .05 * (1 - dn), ccz + Math.cos(a) * r);
+        L.aimCrane(p.position.x, p.position.y, p.position.z);
         await L.wait(1 / 60);
       }
-      p.position.y = 0; A.thud(.6); P.shake = .3; L.cable.visible = false;
+      p.position.set(end[0], 0, end[1]); L.aimCrane(p.position.x, 0, p.position.z); A.thud(.6); P.shake = .3;
       J.addCol(end[0] - 1.5, end[1] - 1.5, end[0] + 1.5, end[1] + 2.4, -1, 3);
       await walkTo(L, 'Go to the pod', 'Kapsüle git', end[0], end[1] + 3.6, 2);
     },
     async (L) => {
-      const [x, z] = [L.at(6, 9)[0], L.at(6, 9)[1] + 3.2];
+      const [x, z] = [L.at(6, 6)[0], L.at(6, 6)[1] + 3.2];
       await use(L, x, 1.5, z, 'Open the hatch (hold)', 'Kapağı aç (basılı tut)', { hold: 1.6, r: 2.4 });
       A.door(.6); A.nz(1.5, .15, 900, 1);
       const e = RT.f('ending') || J.endingOf();

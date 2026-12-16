@@ -12,7 +12,7 @@
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/icon-192.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<script>if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone))location.replace('../');</script>
+<script>(()=>{const app=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone,tv=/Xbox|PlayStation|Nintendo|SMART-TV|SmartTV|Tizen|Web0S|webOS|CrKey|BRAVIA|AFT[A-Z]/i.test(navigator.userAgent);let web=false;try{if(/[?&]web=1/.test(location.search))localStorage.setItem('j2011-web','1');web=localStorage.getItem('j2011-web')==='1'}catch(e){}if(!(app||tv||web))location.replace('../')})();</script>
 <link href="../fonts/fonts.css" rel="stylesheet">
 <style>
 /*
@@ -204,15 +204,14 @@ body.tc #tcl{display:block}
 /* the stick: shown at rest where the thumb lands, follows the first touch on its half */
 #tcStick{position:absolute;left:0;top:0;width:0;height:0}
 .c-play #tcStick,.c-dock #tcStick,.c-ov #tcStick{display:block}
-#tcStick .base{position:absolute;left:calc(-58*var(--u));top:calc(-58*var(--u));width:calc(116*var(--u));height:calc(116*var(--u));border-radius:50%;border:2px solid rgba(233,228,216,.38);background:radial-gradient(circle,rgba(0,0,0,.42) 0,rgba(0,0,0,.18) 70%)}
-#tcStick .base::after{content:'';position:absolute;inset:calc(-24*var(--u));border-radius:50%;border:2px dashed rgba(216,137,74,.0);transition:border-color .15s}
-#tcStick.on .base::after{border-color:rgba(216,137,74,.35)}
-#tcStick.run .base::after{border-color:var(--jup);border-style:solid}
-#tcStick .knob{position:absolute;left:50%;top:50%;width:calc(50*var(--u));height:calc(50*var(--u));margin:calc(-25*var(--u));border-radius:50%;background:rgba(233,228,216,.78);box-shadow:0 3px 0 rgba(0,0,0,.5),inset 0 -4px 0 rgba(0,0,0,.18)}
-#tcStick.run .knob{background:var(--jup)}
-#tcStick .rl{position:absolute;left:-40px;width:80px;top:calc(-92*var(--u));text-align:center;color:var(--jup);font-size:20px;opacity:0;text-shadow:0 0 4px #000}
-#tcStick.run .rl{opacity:1}
-#tcl.rest #tcStick{opacity:calc(var(--to,.8)*.5)}
+#tcStick .base{position:absolute;left:calc(-58*var(--u));top:calc(-58*var(--u));width:calc(116*var(--u));height:calc(116*var(--u));border-radius:50%;border:1px solid rgba(233,228,216,.16);background:none;opacity:0;transition:opacity .12s}
+#tcStick.on .base{opacity:1}
+#tcStick .base::after{content:'';position:absolute;inset:calc(-22*var(--u));border-radius:50%;border:1px solid rgba(216,137,74,0);transition:border-color .15s}
+#tcStick.run .base::after{border-color:rgba(216,137,74,.3)}
+#tcStick .knob{position:absolute;left:50%;top:50%;width:calc(12*var(--u));height:calc(12*var(--u));margin:calc(-6*var(--u));border-radius:50%;background:rgba(233,228,216,.42)}
+#tcStick.run .knob{background:rgba(216,137,74,.6)}
+#tcStick .rl{display:none}
+#tcl.rest #tcStick{opacity:0}
 #tcl.c-dock #tcStick .rl{display:none}
 /* the action keys, laid out from the corner; mirrored for the left hand */
 .tcAct{position:absolute;right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 14px);width:0;height:0}
@@ -317,6 +316,14 @@ body.tc #main{justify-content:flex-start}body.tc #main>:first-child{margin-top:a
 body.cine #hud{opacity:0!important}
 body.cine #skip{top:auto;left:auto;transform:none;right:calc(3% + env(safe-area-inset-right,0px));bottom:calc(4% + env(safe-area-inset-bottom,0px))}
 #bFull{display:none!important}
+/* game controller */
+.padf{outline:3px solid var(--jup)!important;outline-offset:3px;position:relative;z-index:1}
+body.pad,body.pad *{cursor:none!important}
+body.pad #tmKb{display:grid}
+#skip .padk{display:none;font-style:normal;color:var(--jup)}
+body.pad #skip .padk{display:inline}body.pad #skip em.kbonly{display:none}
+body.tv #hud,body.tv #sub,body.tv #toast,body.tv #obj,body.tv #hkey{zoom:1.32}
+body.tv .menu nav,body.tv .menu.panel,body.tv #choice nav{zoom:1.18}
 </style>
 </head>
 <body>
@@ -476,6 +483,7 @@ body.cine #skip{top:auto;left:auto;transform:none;right:calc(3% + env(safe-area-
 <script src="js/ext4.js"></script>
 <script src="js/main.js"></script>
 <script src="js/touch.js"></script>
+<script src="js/pad.js"></script>
 <script>if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,once=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!once++)location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script>
 </body>
 </html>
