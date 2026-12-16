@@ -10,7 +10,7 @@ const TR = () => J.set.lang !== 'en';
 const tx = (tr, en) => TR() ? tr : en;
 const vis = (id) => { const e = $(id); return !!e && !e.classList.contains('hide'); };
 const body = document.body;
-for (const [k, v] of Object.entries({ padVib: 1, padTrig: 1, padLook: 1, padInv: 0, padTv: 'auto' })) if (J.set[k] === undefined) J.set[k] = v;
+for (const [k, v] of Object.entries({ padVib: 1, padTrig: 1, padLook: 1, padInv: 0, padTv: 'auto', padRun: 'auto' })) if (J.set[k] === undefined) J.set[k] = v;
 // Xbox Edge treats the pad as a mouse cursor unless the page asks for it as a pad
 try { navigator.gamepadInputEmulation = 'gamepad'; } catch (e) { }
 const CONSOLE = /Xbox|PlayStation|Nintendo|SMART-TV|SmartTV|Tizen|Web0S|webOS|CrKey|BRAVIA|AFT[A-Z]/i.test(navigator.userAgent);
@@ -92,7 +92,7 @@ const stickOf = (gp, ax, ay) => {
 };
 const btnVal = (gp, i) => { const b = gp.buttons[i]; return b ? (typeof b === 'object' ? b.value || (b.pressed ? 1 : 0) : b) : 0; };
 const prev = [];
-let lastT = performance.now(), runOn = false, menuRep = { dir: '', t: 0 };
+let lastT = performance.now(), runOn = false, fullT = 0, clickRun = false, menuRep = { dir: '', t: 0 };
 
 function tick() {
   requestAnimationFrame(tick);
@@ -115,6 +115,19 @@ function tick() {
 }
 
 /* ---------- playing ---------- */
+// aiming help: the look slows down while the crosshair is on an enemy, so a stick can stay on target
+function aimSlow() {
+  if (!G.ens || !G.ens.length || !(J.WPN && J.WPN[P.cur]) || !G.camFwd) return 1;
+  const f = G.camFwd(), c = J.cam.position;
+  for (const e of G.ens) {
+    if (!e.alive || e.gone || e.state === 'script') continue;
+    const s = e.scale || 1, dx = e.x - c.x, dy = e.y + 1.2 * s - c.y, dz = e.z - c.z, d = Math.hypot(dx, dy, dz);
+    if (d > 28 || d < .5) continue;
+    const off = Math.sqrt(Math.max(0, 1 - ((dx * f.x + dy * f.y + dz * f.z) / d) ** 2)) * d;   // how far the aim line passes from the body
+    if (off < .9 * s) return .5;
+  }
+  return 1;
+}
 function play(ctx, gp, b, down, up, lx, ly, lm, rx, ry, dt) {
   const L = G.L;
   // left stick: walk (analog) and the four keys the small games read
@@ -122,13 +135,15 @@ function play(ctx, gp, b, down, up, lx, ly, lm, rx, ry, dt) {
   const want = { KeyW: ly < -.5, KeyS: ly > .5, KeyA: lx < -.5, KeyD: lx > .5 };
   if (ctx === 'cam') { want.KeyA = want.KeyA || b[14] || b[4]; want.KeyD = want.KeyD || b[15] || b[5]; }
   for (const c in want) want[c] ? kdown(c) : kup(c);
-  // run: click the left stick; it stays on until you stop
+  // run: push the left stick all the way (a light push walks), or click it; either stays on until you let the stick come back
   if (down(10)) runOn = !runOn;
-  if (lm < .2) runOn = false;
+  if (J.set.padRun !== 'click') { if (lm > .93) { fullT += dt; if (fullT > .12) runOn = true; } else { fullT = 0; if (lm < .6 && !clickRun) runOn = false; } }
+  if (down(10)) clickRun = runOn;
+  if (lm < .2) { runOn = false; clickRun = false; }
   runOn && lm > .2 ? kdown('ShiftLeft') : kup('ShiftLeft');
   // right stick: look; a response curve so small pushes aim finely
   if (rx || ry) {
-    const k = 1150 * (+J.set.padLook || 1) * dt, cx = rx * Math.abs(rx) * .6 + rx * .4, cy = ry * Math.abs(ry) * .6 + ry * .4;
+    const k = 1150 * (+J.set.padLook || 1) * dt * aimSlow(), cx = rx * Math.abs(rx) * .6 + rx * .4, cy = ry * Math.abs(ry) * .6 + ry * .4;
     J.mouse.dx += cx * k; J.mouse.dy += cy * k * .72 * (J.set.padInv ? -1 : 1);
   }
   // A / ✕: use (held for long actions); with nothing to use while someone talks, it runs the line to its end
@@ -367,12 +382,13 @@ function haptics(dt, gp) {
     row('Kumanda titreşimi', '<select id="sPadVib"><option value="1">Açık</option><option value="0.5">Hafif</option><option value="0">Kapalı</option></select>'),
     row('Tetik titreşimi (Xbox)', '<select id="sPadTrig"><option value="1">Açık</option><option value="0">Kapalı</option></select>'),
     row('Kumanda bakış hızı', '<input id="sPadLook" type="range" min="0.4" max="2.2" step="0.1">'),
+    row('Koşma', '<select id="sPadRun"><option value="auto">Çubuğu sonuna kadar it</option><option value="click">Yalnızca çubuğa bas</option></select>'),
     row('Dikey bakışı ters çevir', '<select id="sPadInv"><option value="0">Kapalı</option><option value="1">Açık</option></select>'),
     row('Konsol / TV görünümü', '<select id="sPadTv"><option value="auto">Otomatik</option><option value="on">Açık</option><option value="off">Kapalı</option></select>'));
   const p = document.createElement('p'); p.className = 'note';
   p.textContent = 'Otomatik: kumanda kullanırken büyük ekranda ve konsol tarayıcılarında yazılar büyür. Xbox kumandasında tetikler ayrı titrer (Windows\'ta Chrome ya da Edge).';
   box.append(p);
-  const SETS = [['sPadVib', 'padVib', 'n'], ['sPadTrig', 'padTrig', 'n'], ['sPadLook', 'padLook', 'n'], ['sPadInv', 'padInv', 'n'], ['sPadTv', 'padTv', 's']];
+  const SETS = [['sPadVib', 'padVib', 'n'], ['sPadTrig', 'padTrig', 'n'], ['sPadLook', 'padLook', 'n'], ['sPadInv', 'padInv', 'n'], ['sPadTv', 'padTv', 's'], ['sPadRun', 'padRun', 's']];
   for (const [id, k] of SETS) $(id).value = String(J.set[k]);
   const apply = () => { for (const [id, k, ty] of SETS) J.set[k] = ty === 's' ? $(id).value : +$(id).value; J.saveSet(); tvDecide(); };
   SETS.forEach(([id]) => $(id).addEventListener('input', apply));
@@ -382,7 +398,7 @@ function drawMap() {
   const box = $('padMap'); if (!box) return;
   const n = N(), T = (tr, en) => tx(tr, en);
   const rows = [
-    [T('Sol çubuk', 'Left stick'), T('Yürü · ' + n.ls + ': koş (durana kadar)', 'Walk · ' + n.ls + ': run (until you stop)')],
+    [T('Sol çubuk', 'Left stick'), J.set.padRun === 'click' ? T('Yürü · ' + n.ls + ': koş (durana kadar)', 'Walk · ' + n.ls + ': run (until you stop)') : T('Yürü · sonuna kadar it: koş · ' + n.ls + ': koşmayı aç/kapat', 'Walk · push all the way: run · ' + n.ls + ': run on/off')],
     [T('Sağ çubuk', 'Right stick'), T('Bak', 'Look')],
     [n.a, T('Kullan · uzun eylemlerde basılı tut · menüde seç', 'Use · hold for long actions · select in menus')],
     [n.b, T('Zıpla · menüde geri', 'Jump · back in menus')],

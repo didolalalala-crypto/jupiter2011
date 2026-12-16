@@ -696,14 +696,14 @@ const shipTextures = () => {
   mk('shipDeck', 64, 64, (x, r) => {
     noise(x, r, 64, 64, [78, 90, 78], 16);
     x.fillStyle = 'rgba(30,34,30,.8)'; x.fillRect(0, 0, 64, 1); x.fillRect(0, 32, 64, 1); x.fillRect(0, 0, 1, 64); x.fillRect(40, 0, 1, 32); x.fillRect(18, 32, 1, 32);   // plate seams
-    for (let k = 0; k < 6; k++) { x.fillStyle = `rgba(122,66,34,${.3 + r() * .3})`; x.beginPath(); x.ellipse(r() * 64, r() * 64, 2 + r() * 6, 1 + r() * 4, r() * 3, 0, 7); x.fill(); }
+    for (let k = 0; k < 2; k++) { x.fillStyle = `rgba(122,66,34,${.2 + r() * .2})`; x.beginPath(); x.ellipse(r() * 64, r() * 64, 2 + r() * 6, 1 + r() * 4, r() * 3, 0, 7); x.fill(); }
     for (let k = 0; k < 14; k++) { x.fillStyle = 'rgba(170,176,160,.35)'; x.fillRect(r() * 64 | 0, r() * 64 | 0, 2 + r() * 6 | 0, 1); }
     for (let i = 0; i < 64; i += 4) { x.fillStyle = 'rgba(40,44,40,.5)'; x.fillRect(i, 1, 1, 1); x.fillRect(i, 33, 1, 1); }   // weld beads
   });
-  mk('shipBulwark', 32, 32, (x, r) => { noise(x, r, 32, 32, [200, 198, 188], 12); rust(x, r, 32, 32, 7); x.fillStyle = 'rgba(60,60,58,.5)'; x.fillRect(0, 30, 32, 2); });
-  mk('shipHouse', 64, 64, (x, r) => { noise(x, r, 64, 64, [206, 202, 190], 10); x.fillStyle = 'rgba(90,90,86,.5)'; x.fillRect(0, 0, 64, 1); x.fillRect(31, 0, 1, 64); rust(x, r, 64, 64, 12); });
-  mk('shipHull', 64, 64, (x, r) => { noise(x, r, 64, 64, [34, 46, 64], 10); rust(x, r, 64, 64, 16, '110,52,30'); x.fillStyle = 'rgba(20,24,30,.6)'; x.fillRect(0, 21, 64, 1); x.fillRect(0, 43, 64, 1); });
-  mk('shipCont', 32, 32, (x, r) => { noise(x, r, 32, 32, [196, 196, 196], 10); for (let i = 0; i < 32; i += 4) { x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(i, 0, 1, 32); x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(i + 2, 0, 1, 32); } rust(x, r, 32, 32, 6, '90,50,30'); });
+  mk('shipBulwark', 32, 32, (x, r) => { noise(x, r, 32, 32, [200, 198, 188], 12); rust(x, r, 32, 32, 3); x.fillStyle = 'rgba(60,60,58,.5)'; x.fillRect(0, 30, 32, 2); });
+  mk('shipHouse', 64, 64, (x, r) => { noise(x, r, 64, 64, [206, 202, 190], 10); x.fillStyle = 'rgba(90,90,86,.5)'; x.fillRect(0, 0, 64, 1); x.fillRect(31, 0, 1, 64); rust(x, r, 64, 64, 5); });
+  mk('shipHull', 64, 64, (x, r) => { noise(x, r, 64, 64, [34, 46, 64], 10); rust(x, r, 64, 64, 6, '110,52,30'); x.fillStyle = 'rgba(20,24,30,.6)'; x.fillRect(0, 21, 64, 1); x.fillRect(0, 43, 64, 1); });
+  mk('shipCont', 32, 32, (x, r) => { noise(x, r, 32, 32, [196, 196, 196], 10); for (let i = 0; i < 32; i += 4) { x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(i, 0, 1, 32); x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(i + 2, 0, 1, 32); } rust(x, r, 32, 32, 2, '90,50,30'); });
 };
 J.P_PACIFIC = {
   crew: 'nick', cam: 14, date: '04.04.2016', clock: [5, 50], amb: null, place: 'Pacific',

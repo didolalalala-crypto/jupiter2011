@@ -672,8 +672,8 @@ const quarRoom = (L) => {
   J.wbox(8, 2.7, .1, 'white', 0, 1.35, 5.5, L.root); J.wbox(8, .1, 3, 'white', 0, 2.7, 4.05, L.root);
   L.light(0, 2.4, 0, 0xf0f4ff, 1.1, 8, { always: true }); L.light(0, 2.4, 4.2, 0xf0f4ff, .8, 7, { always: true });
   // bed, drip stand, a chair, the wall phone, the heat camera monitor, the vent
-  J.box(1, .45, 2.1, J.col(0xd8d8d0), -1.7, .32, -1.2, L.root); J.box(1, .12, .4, J.col(0xf0f0f0), -1.7, .6, -2.05, L.root); J.addCol(-2.2, -2.3, -1.2, -.15, -1, .6);
-  J.cyl(.02, .02, 1.8, 4, J.col(0x999999), -.95, .9, -2.1, L.root); J.box(.12, .2, .05, J.col(0xcfe0ff), -.95, 1.7, -2.1, L.root);
+  J.box(1, .45, 2.1, J.col(0xd8d8d0), -2.45, .32, -1.42, L.root); J.box(1, .12, .4, J.col(0xf0f0f0), -2.45, .6, -2.25, L.root); J.addCol(-2.95, -2.5, -1.95, -.37, -1, .6);
+  J.cyl(.02, .02, 1.8, 4, J.col(0x999999), -1.7, .9, -2.2, L.root); J.box(.12, .2, .05, J.col(0xcfe0ff), -1.7, 1.7, -2.2, L.root);
   L.phoneAt = [2.3, 1.35, 2.42]; J.box(.18, .3, .08, J.col(0x2a2c30), ...L.phoneAt, L.root);
   L.mon = J.rtp.screen(L.root, .7, .5, 140, 100); L.mon.m.position.set(2.92, 2.1, -1.6); L.mon.m.rotation.y = -Math.PI / 2;
   L.mon.draw((x, w, h) => { x.fillStyle = '#05040a'; x.fillRect(0, 0, w, h); RT.font(x, 10, '#e0e0ff'); x.fillText('THERM · Q-4', 4, 3); });

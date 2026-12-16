@@ -137,28 +137,22 @@ J.canvasTex = (c, rep = true) => {
 // worn industrial surfaces, not static noise: soft wear patches posterised into a few tones, then grime that runs down
 // from the top, darker stains, scuffs and the odd scratch catching the light (seeded, so every tile is the same each run)
 function noiseFill(x, rnd, w, h, base, v, a = 1) {
+  // PS1-style: a few broad, flat tones, a light ordered dither between them, no grime
   const gw = Math.max(2, Math.round(w / 16)), gh = Math.max(2, Math.round(h / 16)), grid = [];
   for (let i = 0; i < gw * gh; i++) grid.push(rnd() - .5);
-  const at = (i, j) => grid[((j % gh) + gh) % gh * gw + ((i % gw) + gw) % gw], sm = (t) => t * t * (3 - 2 * t), step = Math.max(1, v * .22);
-  const lum = (base[0] + base[1] + base[2]) / 3, dk = lum > 60 ? 1 : .5;    // dark surfaces get lighter grime
+  const at = (i, j) => grid[((j % gh) + gh) % gh * gw + ((i % gw) + gw) % gw], sm = (t) => t * t * (3 - 2 * t), step = Math.max(2, v * .45);
+  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
     const fx = px / w * gw, fy = py / h * gh, i = Math.floor(fx), j = Math.floor(fy), tx = sm(fx - i), ty = sm(fy - j);
     const val = (at(i, j) * (1 - tx) + at(i + 1, j) * tx) * (1 - ty) + (at(i, j + 1) * (1 - tx) + at(i + 1, j + 1) * tx) * ty;
-    let n = Math.round(val * v * .9 / step) * step - (py / h) * v * .25 * dk;  // a little darker towards the bottom
-    const sp = rnd(); if (sp < .035) n -= v * .35; else if (sp > .975) n += v * .25;
+    const n = Math.floor(val * v * .7 / step + BY[(py & 3) * 4 + (px & 3)] / 16) * step;
     x.fillStyle = `rgba(${base[0] + n | 0},${base[1] + n | 0},${base[2] + n | 0},${a})`;
     x.fillRect(px, py, 1, 1);
   }
-  // grime runs down from the top edge (tiles stack, so streaks continue into the tile below)
-  const g = (al) => `rgba(${base[0] * .55 | 0},${base[1] * .5 | 0},${base[2] * .45 | 0},${al})`;
-  for (let i = 0; i < Math.round(w / 9); i++) { const sx = rnd() * w | 0, len = 6 + rnd() * h * .7; x.fillStyle = g(.18 + rnd() * .15); x.fillRect(sx, 0, 1, len); if (rnd() < .4) x.fillRect(sx + 1, 0, 1, len * .5); }
-  // stains and scuffs
-  for (let i = 0; i < 3; i++) { const cx = rnd() * w, cy = rnd() * h, r = 3 + rnd() * 6; for (let k = 0; k < r * 5; k++) { x.fillStyle = g(.12); x.fillRect(cx + (rnd() - .5) * r * 2 | 0, cy + (rnd() - .5) * r | 0, 2, 1); } }
-  for (let i = 0; i < 2; i++) { const sx = rnd() * w, sy = rnd() * h, l = 4 + rnd() * 10; x.fillStyle = `rgba(255,255,255,${.06 + rnd() * .06})`; for (let k = 0; k < l; k++) x.fillRect(sx + k | 0, sy + k * .3 | 0, 1, 1); }
 }
 const P = {
-  panel(x, r) { noiseFill(x, r, 64, 64, [118, 120, 122], 18); x.fillStyle = '#4a4c50'; x.fillRect(0, 0, 64, 1); x.fillRect(0, 0, 1, 64); x.fillRect(0, 31, 64, 1); x.fillStyle = '#9a9c9f'; x.fillRect(0, 1, 64, 1); x.fillRect(1, 0, 1, 64); x.fillRect(0, 32, 64, 1); x.fillStyle = '#3c3e42'; for (const [a, b] of [[4, 4], [59, 4], [4, 27], [59, 27], [4, 36], [59, 36], [4, 59], [59, 59]]) x.fillRect(a, b, 2, 2); x.fillStyle = 'rgba(40,30,20,.25)'; for (let i = 0; i < 6; i++) x.fillRect(r() * 64, 40 + r() * 24, 1 + r() * 3, 8 + r() * 16); },
-  wall(x, r) { noiseFill(x, r, 64, 64, [176, 174, 165], 12); x.fillStyle = '#8d8a80'; for (let i = 0; i < 64; i += 16) { x.fillRect(i, 0, 1, 64); } x.fillRect(0, 0, 64, 2); x.fillStyle = '#d6d3c8'; for (let i = 1; i < 64; i += 16) x.fillRect(i, 0, 1, 64); x.fillStyle = '#5e5b52'; x.fillRect(0, 54, 64, 10); x.fillStyle = '#7b786f'; x.fillRect(0, 54, 64, 1); x.fillStyle = 'rgba(60,50,30,.2)'; for (let i = 0; i < 5; i++) x.fillRect(r() * 64, r() * 50, 2, 6 + r() * 10); },
+  panel(x, r) { noiseFill(x, r, 64, 64, [118, 120, 122], 18); x.fillStyle = '#4a4c50'; x.fillRect(0, 0, 64, 1); x.fillRect(0, 0, 1, 64); x.fillRect(0, 31, 64, 1); x.fillStyle = '#9a9c9f'; x.fillRect(0, 1, 64, 1); x.fillRect(1, 0, 1, 64); x.fillRect(0, 32, 64, 1); x.fillStyle = '#3c3e42'; for (const [a, b] of [[4, 4], [59, 4], [4, 27], [59, 27], [4, 36], [59, 36], [4, 59], [59, 59]]) x.fillRect(a, b, 2, 2); x.fillStyle = 'rgba(40,30,20,0.12)'; for (let i = 0; i < 3; i++) x.fillRect(r() * 64, 40 + r() * 24, 1 + r() * 3, 8 + r() * 16); },
+  wall(x, r) { noiseFill(x, r, 64, 64, [176, 174, 165], 12); x.fillStyle = '#8d8a80'; for (let i = 0; i < 64; i += 16) { x.fillRect(i, 0, 1, 64); } x.fillRect(0, 0, 64, 2); x.fillStyle = '#d6d3c8'; for (let i = 1; i < 64; i += 16) x.fillRect(i, 0, 1, 64); x.fillStyle = '#5e5b52'; x.fillRect(0, 54, 64, 10); x.fillStyle = '#7b786f'; x.fillRect(0, 54, 64, 1); x.fillStyle = 'rgba(60,50,30,0.10)'; for (let i = 0; i < 2; i++) x.fillRect(r() * 64, r() * 50, 2, 6 + r() * 10); },
   floor(x, r) { noiseFill(x, r, 64, 64, [70, 72, 74], 14); x.fillStyle = '#3a3b3d'; for (let i = 0; i < 64; i += 8) for (let j = 0; j < 64; j += 8) { x.fillRect(i + ((j / 8) % 2) * 4, j, 3, 1); x.fillRect(i + 2 + ((j / 8) % 2) * 4, j + 4, 3, 1); } x.fillStyle = '#26272a'; x.fillRect(0, 0, 64, 2); x.fillRect(0, 0, 2, 64); },
   grate(x, r) { x.fillStyle = '#1b1c1e'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#5c5e61'; for (let i = 0; i < 64; i += 6) { x.fillRect(i, 0, 2, 64); x.fillRect(0, i, 64, 1); } x.fillStyle = '#7a7c80'; for (let i = 0; i < 64; i += 6) x.fillRect(i, 0, 1, 64); },
   hazard(x) { for (let i = -64; i < 128; i += 16) { x.fillStyle = '#d4a41e'; x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 8, 0); x.lineTo(i + 8 + 64, 64); x.lineTo(i + 64, 64); x.fill(); x.fillStyle = '#18160f'; x.beginPath(); x.moveTo(i + 8, 0); x.lineTo(i + 16, 0); x.lineTo(i + 80, 64); x.lineTo(i + 72, 64); x.fill(); } },
@@ -166,11 +160,11 @@ const P = {
   asphalt(x, r) { noiseFill(x, r, 64, 64, [52, 52, 54], 22); x.fillStyle = 'rgba(200,190,120,.5)'; },
   grass(x, r) { noiseFill(x, r, 64, 64, [46, 62, 34], 26); x.fillStyle = 'rgba(90,110,50,.6)'; for (let i = 0; i < 90; i++) x.fillRect(r() * 64, r() * 64, 1, 2 + r() * 3); },
   ice(x, r) { noiseFill(x, r, 64, 64, [150, 190, 214], 20); x.strokeStyle = 'rgba(240,250,255,.55)'; for (let k = 0; k < 4; k++) { x.beginPath(); let a = r() * 64, b = r() * 64; x.moveTo(a, b); for (let i = 0; i < 6; i++) { a += (r() - .5) * 20; b += (r() - .5) * 20; x.lineTo(a, b); } x.stroke(); } x.strokeStyle = 'rgba(40,80,120,.35)'; x.beginPath(); x.moveTo(r() * 64, 0); x.lineTo(r() * 64, 64); x.stroke(); },
-  snow(x, r) { noiseFill(x, r, 64, 64, [196, 206, 214], 18); x.fillStyle = 'rgba(120,80,60,.25)'; for (let i = 0; i < 14; i++) x.fillRect(r() * 64, r() * 64, 3 + r() * 6, 1); x.strokeStyle = 'rgba(120,70,50,.35)'; x.beginPath(); x.moveTo(0, r() * 64); x.lineTo(64, r() * 64); x.stroke(); },
-  rock(x, r) { noiseFill(x, r, 64, 64, [92, 86, 80], 30); x.fillStyle = 'rgba(30,25,22,.4)'; for (let i = 0; i < 20; i++) x.fillRect(r() * 64, r() * 64, 2 + r() * 8, 1 + r() * 2); },
+  snow(x, r) { noiseFill(x, r, 64, 64, [196, 206, 214], 18); x.fillStyle = 'rgba(120,80,60,0.12)'; for (let i = 0; i < 7; i++) x.fillRect(r() * 64, r() * 64, 3 + r() * 6, 1); x.strokeStyle = 'rgba(120,70,50,.35)'; x.beginPath(); x.moveTo(0, r() * 64); x.lineTo(64, r() * 64); x.stroke(); },
+  rock(x, r) { noiseFill(x, r, 64, 64, [92, 86, 80], 30); x.fillStyle = 'rgba(30,25,22,0.20)'; for (let i = 0; i < 10; i++) x.fillRect(r() * 64, r() * 64, 2 + r() * 8, 1 + r() * 2); },
   crate(x, r) { noiseFill(x, r, 64, 64, [92, 104, 70], 16); x.fillStyle = '#3d4530'; x.fillRect(0, 0, 64, 4); x.fillRect(0, 60, 64, 4); x.fillRect(0, 0, 4, 64); x.fillRect(60, 0, 4, 64); x.fillRect(4, 30, 56, 4); x.fillStyle = '#d8d2b0'; x.font = 'bold 12px monospace'; x.fillText('O-9', 20, 22); x.fillText('NASA', 16, 52); },
-  hull(x, r) { noiseFill(x, r, 64, 64, [206, 206, 200], 10); x.fillStyle = '#8a8a86'; x.fillRect(0, 0, 64, 1); x.fillRect(0, 0, 1, 64); x.fillRect(32, 0, 1, 64); x.fillStyle = '#aaa'; for (let i = 3; i < 64; i += 8) { x.fillRect(3, i, 1, 1); x.fillRect(35, i, 1, 1); } x.fillStyle = 'rgba(60,50,40,.15)'; for (let i = 0; i < 6; i++) x.fillRect(r() * 64, r() * 64, 6, 2); },
-  corr(x, r) { for (let i = 0; i < 64; i++) { const v = 95 + Math.sin(i / 64 * Math.PI * 8) * 30; x.fillStyle = `rgb(${v},${v + 2},${v + 4})`; x.fillRect(i, 0, 1, 64); } x.fillStyle = 'rgba(80,50,30,.3)'; for (let i = 0; i < 10; i++) x.fillRect(r() * 64, r() * 64, 2, 4 + r() * 18); },
+  hull(x, r) { noiseFill(x, r, 64, 64, [206, 206, 200], 10); x.fillStyle = '#8a8a86'; x.fillRect(0, 0, 64, 1); x.fillRect(0, 0, 1, 64); x.fillRect(32, 0, 1, 64); x.fillStyle = '#aaa'; for (let i = 3; i < 64; i += 8) { x.fillRect(3, i, 1, 1); x.fillRect(35, i, 1, 1); } x.fillStyle = 'rgba(60,50,40,0.07)'; for (let i = 0; i < 3; i++) x.fillRect(r() * 64, r() * 64, 6, 2); },
+  corr(x, r) { for (let i = 0; i < 64; i++) { const v = 95 + Math.sin(i / 64 * Math.PI * 8) * 30; x.fillStyle = `rgb(${v},${v + 2},${v + 4})`; x.fillRect(i, 0, 1, 64); } x.fillStyle = 'rgba(80,50,30,0.15)'; for (let i = 0; i < 5; i++) x.fillRect(r() * 64, r() * 64, 2, 4 + r() * 18); },
   tile(x, r) { noiseFill(x, r, 64, 64, [202, 205, 200], 8); x.fillStyle = '#8f938f'; for (let i = 0; i < 64; i += 16) { x.fillRect(i, 0, 1, 64); x.fillRect(0, i, 64, 1); } },
   carpet(x, r) { noiseFill(x, r, 64, 64, [70, 50, 48], 18); },
   pad(x, r) { noiseFill(x, r, 64, 64, [190, 186, 176], 8); x.fillStyle = '#a19d92'; for (let i = 0; i < 64; i += 32) for (let j = 0; j < 64; j += 32) { x.fillRect(i + 2, j + 2, 28, 1); x.fillRect(i + 2, j + 2, 1, 28); } x.fillStyle = '#e0ddd2'; for (let i = 0; i < 64; i += 32) for (let j = 0; j < 64; j += 32) { x.fillRect(i + 2, j + 30, 28, 1); x.fillRect(i + 30, j + 2, 1, 28); } x.fillStyle = '#5a5850'; x.fillRect(15, 15, 2, 2); x.fillRect(47, 15, 2, 2); x.fillRect(15, 47, 2, 2); x.fillRect(47, 47, 2, 2); },
@@ -180,17 +174,17 @@ const P = {
   wood(x, r) { noiseFill(x, r, 64, 64, [110, 80, 52], 18); x.fillStyle = '#5a3e26'; for (let i = 0; i < 64; i += 16) x.fillRect(0, i, 64, 1); },
   fence(x) { x.clearRect(0, 0, 64, 64); x.strokeStyle = '#9aa0a3'; x.lineWidth = 1; for (let i = -64; i < 128; i += 8) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.stroke(); x.beginPath(); x.moveTo(i + 64, 0); x.lineTo(i, 64); x.stroke(); } },
   keywall(x, r) { noiseFill(x, r, 64, 64, [60, 40, 36], 20); x.fillStyle = 'rgba(200,170,90,.5)'; for (let i = 0; i < 12; i++) { const a = r() * 60, b = r() * 60; x.fillRect(a, b, 6, 2); x.fillRect(a, b - 2, 2, 6); x.fillRect(a + 6, b - 1, 1, 4); } },
-  rust(x, r) { noiseFill(x, r, 64, 64, [110, 64, 40], 30); x.fillStyle = 'rgba(60,40,30,.5)'; for (let i = 0; i < 20; i++) x.fillRect(r() * 64, r() * 64, 2 + r() * 5, 2 + r() * 5); },
+  rust(x, r) { noiseFill(x, r, 64, 64, [110, 64, 40], 30); x.fillStyle = 'rgba(60,40,30,0.25)'; for (let i = 0; i < 10; i++) x.fillRect(r() * 64, r() * 64, 2 + r() * 5, 2 + r() * 5); },
   dark(x, r) { noiseFill(x, r, 64, 64, [34, 35, 38], 10); },
   white(x, r) { noiseFill(x, r, 64, 64, [228, 228, 224], 8); },
   window(x) { x.fillStyle = '#0a0d12'; x.fillRect(0, 0, 64, 64); },
-  blood(x, r) { x.clearRect(0, 0, 64, 64); x.fillStyle = 'rgba(80,0,0,.85)'; for (let i = 0; i < 40; i++) { const a = 32 + (r() - .5) * 40, b = 32 + (r() - .5) * 40; x.fillRect(a, b, 2 + r() * 6, 2 + r() * 6); } },
-  door(x, r) { noiseFill(x, r, 64, 64, [74, 96, 118], 10); x.fillStyle = '#2c3a48'; x.fillRect(0, 0, 64, 3); x.fillRect(0, 61, 64, 3); x.fillRect(0, 0, 3, 64); x.fillRect(61, 0, 3, 64); x.fillStyle = '#5c7894'; x.fillRect(6, 22, 52, 3); x.fillRect(6, 40, 52, 3); x.fillStyle = '#0c1218'; x.fillRect(22, 6, 20, 11); x.fillStyle = '#9ab8d0'; x.fillRect(23, 7, 6, 2); x.fillStyle = '#c8d4dc'; for (const [a, b] of [[6, 6], [56, 6], [6, 56], [56, 56], [6, 31], [56, 31]]) x.fillRect(a, b, 2, 2); x.fillStyle = 'rgba(20,20,20,.35)'; for (let i = 0; i < 5; i++) x.fillRect(r() * 64, 46 + r() * 16, 1 + r() * 3, 4 + r() * 8); },
-  lander(x, r) { noiseFill(x, r, 64, 64, [214, 212, 204], 9); x.fillStyle = '#9a9890'; x.fillRect(0, 0, 64, 1); x.fillRect(0, 31, 64, 1); x.fillRect(0, 0, 1, 64); x.fillRect(31, 0, 1, 64); x.fillStyle = '#d0602a'; x.fillRect(0, 44, 64, 8); x.fillStyle = '#1a1a1a'; x.fillRect(0, 52, 64, 2); x.fillStyle = 'rgba(60,50,40,.18)'; for (let i = 0; i < 6; i++) x.fillRect(r() * 64, r() * 40, 5, 2); },
+  blood(x, r) { x.clearRect(0, 0, 64, 64); x.fillStyle = 'rgba(80,0,0,0.42)'; for (let i = 0; i < 20; i++) { const a = 32 + (r() - .5) * 40, b = 32 + (r() - .5) * 40; x.fillRect(a, b, 2 + r() * 6, 2 + r() * 6); } },
+  door(x, r) { noiseFill(x, r, 64, 64, [74, 96, 118], 10); x.fillStyle = '#2c3a48'; x.fillRect(0, 0, 64, 3); x.fillRect(0, 61, 64, 3); x.fillRect(0, 0, 3, 64); x.fillRect(61, 0, 3, 64); x.fillStyle = '#5c7894'; x.fillRect(6, 22, 52, 3); x.fillRect(6, 40, 52, 3); x.fillStyle = '#0c1218'; x.fillRect(22, 6, 20, 11); x.fillStyle = '#9ab8d0'; x.fillRect(23, 7, 6, 2); x.fillStyle = '#c8d4dc'; for (const [a, b] of [[6, 6], [56, 6], [6, 56], [56, 56], [6, 31], [56, 31]]) x.fillRect(a, b, 2, 2); x.fillStyle = 'rgba(20,20,20,0.17)'; for (let i = 0; i < 2; i++) x.fillRect(r() * 64, 46 + r() * 16, 1 + r() * 3, 4 + r() * 8); },
+  lander(x, r) { noiseFill(x, r, 64, 64, [214, 212, 204], 9); x.fillStyle = '#9a9890'; x.fillRect(0, 0, 64, 1); x.fillRect(0, 31, 64, 1); x.fillRect(0, 0, 1, 64); x.fillRect(31, 0, 1, 64); x.fillStyle = '#d0602a'; x.fillRect(0, 44, 64, 8); x.fillStyle = '#1a1a1a'; x.fillRect(0, 52, 64, 2); x.fillStyle = 'rgba(60,50,40,0.09)'; for (let i = 0; i < 3; i++) x.fillRect(r() * 64, r() * 40, 5, 2); },
   // station outer skin: quilted off-white beta cloth, stitched seams, a few grey fastener patches and grime
-  skin(x, r) { noiseFill(x, r, 64, 64, [214, 212, 204], 7); x.fillStyle = '#9c9a92'; for (const i of [0, 32]) { x.fillRect(0, i, 64, 1); x.fillRect(i, 0, 1, 64); } x.fillStyle = '#ecebe4'; for (const i of [1, 33]) { x.fillRect(0, i, 64, 1); x.fillRect(i, 0, 1, 64); } x.fillStyle = '#b4b2aa'; for (let i = 3; i < 64; i += 4) for (const j of [4, 28, 36, 60]) { x.fillRect(i, j, 1, 1); x.fillRect(j, i, 1, 1); } x.fillStyle = '#8a8c90'; x.fillRect(12, 12, 6, 3); x.fillRect(44, 46, 6, 3); x.fillStyle = 'rgba(70,60,50,.12)'; for (let i = 0; i < 8; i++) x.fillRect(r() * 64, r() * 64, 3 + r() * 8, 1 + r() * 2); },
+  skin(x, r) { noiseFill(x, r, 64, 64, [214, 212, 204], 7); x.fillStyle = '#9c9a92'; for (const i of [0, 32]) { x.fillRect(0, i, 64, 1); x.fillRect(i, 0, 1, 64); } x.fillStyle = '#ecebe4'; for (const i of [1, 33]) { x.fillRect(0, i, 64, 1); x.fillRect(i, 0, 1, 64); } x.fillStyle = '#b4b2aa'; for (let i = 3; i < 64; i += 4) for (const j of [4, 28, 36, 60]) { x.fillRect(i, j, 1, 1); x.fillRect(j, i, 1, 1); } x.fillStyle = '#8a8c90'; x.fillRect(12, 12, 6, 3); x.fillRect(44, 46, 6, 3); x.fillStyle = 'rgba(70,60,50,0.06)'; for (let i = 0; i < 4; i++) x.fillRect(r() * 64, r() * 64, 3 + r() * 8, 1 + r() * 2); },
   // EVA walkway plate: dark anti-slip tread, seam and four bolt heads
-  deck(x, r) { noiseFill(x, r, 64, 64, [86, 89, 92], 10); x.fillStyle = '#6c6f73'; for (let j = 0; j < 64; j += 8) for (let i = 0; i < 64; i += 8) { const o = (j / 8) % 2 * 4; x.fillRect(i + o, j + 2, 3, 1); x.fillRect(i + o + 1, j + 3, 1, 1); } x.fillStyle = '#3a3c40'; x.fillRect(0, 0, 64, 2); x.fillRect(0, 0, 2, 64); x.fillStyle = '#a8aaae'; for (const [a, b] of [[5, 5], [57, 5], [5, 57], [57, 57]]) x.fillRect(a, b, 2, 2); x.fillStyle = 'rgba(20,20,20,.25)'; for (let i = 0; i < 5; i++) x.fillRect(r() * 64, r() * 64, 2 + r() * 5, 1); },
+  deck(x, r) { noiseFill(x, r, 64, 64, [86, 89, 92], 10); x.fillStyle = '#6c6f73'; for (let j = 0; j < 64; j += 8) for (let i = 0; i < 64; i += 8) { const o = (j / 8) % 2 * 4; x.fillRect(i + o, j + 2, 3, 1); x.fillRect(i + o + 1, j + 3, 1, 1); } x.fillStyle = '#3a3c40'; x.fillRect(0, 0, 64, 2); x.fillRect(0, 0, 2, 64); x.fillStyle = '#a8aaae'; for (const [a, b] of [[5, 5], [57, 5], [5, 57], [57, 57]]) x.fillRect(a, b, 2, 2); x.fillStyle = 'rgba(20,20,20,0.12)'; for (let i = 0; i < 2; i++) x.fillRect(r() * 64, r() * 64, 2 + r() * 5, 1); },
   // gold insulation blanket, creased
   mli(x, r) { noiseFill(x, r, 64, 64, [190, 146, 66], 22); for (let i = 0; i < 26; i++) { x.fillStyle = r() < .5 ? 'rgba(255,230,150,.45)' : 'rgba(90,60,20,.4)'; x.fillRect(r() * 64, r() * 64, 1 + r() * 10, 1); } x.fillStyle = '#7a5a26'; for (let i = 0; i < 64; i += 4) { x.fillRect(i, 31, 2, 1); x.fillRect(31, i, 1, 2); } },
   // radiator panel: white, with the coolant tubes running down it
@@ -997,36 +991,8 @@ J.tagSkin = (key) => {
   }
   box.style.setProperty('--tag', `url(${url})`);
 };
-(() => {
-  const src = document.getElementById('prompt'), cv = document.getElementById('promptPx'); if (!src || !cv) return;
-  const draw = () => {
-    const kb = src.querySelector('kbd'), sp = src.querySelector('span');
-    const label = sp ? sp.textContent : src.textContent, key = kb && !document.body.classList.contains('tc') ? kb.textContent : '';
-    if (!label) { cv.classList.add('off'); return; }
-    const k = document.body.classList.contains('tv') && innerWidth >= 1600 ? 3 : 2, fs = 11, x = cv.getContext('2d');
-    x.font = fs + 'px VT323, monospace'; const tw = Math.ceil(x.measureText(label).width);
-    const capW = key ? 13 : 0, gap = key ? 5 : 0, padL = key ? 3 : 7, h = 17, w = padL + capW + gap + tw + 7;
-    cv.width = w; cv.height = h;
-    x.fillStyle = 'rgba(0,0,0,.66)'; if (key) x.fillRect(1, 1, w - 2, h - 2); else x.fillRect(0, 0, w, h);
-    if (key) x.fillStyle = 'rgba(242,201,76,.4)', x.fillRect(1, 0, w - 2, 1), x.fillRect(1, h - 1, w - 2, 1), x.fillRect(0, 1, 1, h - 2), x.fillRect(w - 1, 1, 1, h - 2);
-    if (key) {
-      const cx = padL, cy = 2;
-      x.fillStyle = '#8a6d14'; x.fillRect(cx + 1, cy + 12, 11, 1);
-      x.fillStyle = '#f2c94c'; x.fillRect(cx + 1, cy, 11, 12); x.fillRect(cx, cy + 1, 13, 10);
-      x.fillStyle = '#141004'; const bm = PX5[key.toUpperCase()];
-      if (bm) bits(x, bm, cx + 4, cy + 2);
-      else { x.font = '11px VT323, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(key, cx + 6.5, cy + 6.5); x.textAlign = 'left'; }
-    }
-    x.font = fs + 'px VT323, monospace'; x.textBaseline = 'middle'; x.textAlign = 'left';
-    const tx0 = padL + capW + gap;
-    x.fillStyle = '#000'; x.fillText(label, tx0, h / 2 + 1.5);
-    x.fillStyle = '#f4eedb'; x.fillText(label, tx0, h / 2 + .5);
-    cv.style.width = w * k + 'px'; cv.style.height = h * k + 'px'; cv.classList.remove('off');
-  };
-  new MutationObserver(draw).observe(src, { childList: true, characterData: true, subtree: true });
-  J.promptRedraw = draw;
-  addEventListener('resize', draw); if (document.fonts) document.fonts.ready.then(draw);
-})();
+// the prompt text itself is plain, sharp page text (only the ring marker is drawn in pixels)
+J.promptRedraw = () => { };
 // the interact prompt: a yellow key cap and the action, written only when it changes
 J.ui.prompt = (key, label) => {
   const el = document.getElementById('prompt'); if (!el) return;

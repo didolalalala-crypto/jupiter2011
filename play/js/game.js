@@ -46,6 +46,7 @@ class Level {
     const Z = (x, z) => zones[zc[z] && zc[z][x]] || zones['.'] || { floor: 'floor', wall: 'panel', ceil: 'panel', h: 3.2 };
     const gb = new J.GB();
     this.nav = new Uint8Array(W * H); this.ceilH = new Float32Array(W * H);
+    this.cellWall = (x, z) => x < 0 || z < 0 || x >= W || z >= H || isWall(ch(x, z));
     const glass = J.M('glass', { basic: true, color: 0x101820, op: .35, dw: false }), SEG = o.seg || 2.5;
     for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
       const c = ch(x, z); if (!isFloor(c)) continue;
@@ -184,6 +185,29 @@ class Level {
   /* ---- world entities ---- */
   light(x, y, z, color = 0xffe8c8, i = 1, d = 10, o = {}) { const l = Object.assign({ x, y, z, color: new THREE.Color(color), i, d, on: true }, o); this.lights.push(l); return l; }
   place(obj, x, z, ry = 0, y = 0) { obj.position.set(x, y, z); obj.rotation.y = ry; if (!obj.parent) this.root.add(obj); return obj; }
+  // distance from (x, z) along an axis to the nearest wall collider (tall boxes only), or null
+  wallGap(x, z, dx, dz, far = 3) {
+    let best = far;
+    for (const b of J.cols) {
+      if (!b.on || b.y1 < 20) continue;
+      if (dx) { if (z <= b.z0 || z >= b.z1) continue; const d = dx > 0 ? b.x0 - x : x - b.x1; if (d > -.01 && d < best) best = d; }
+      else { if (x <= b.x0 || x >= b.x1) continue; const d = dz > 0 ? b.z0 - z : z - b.z1; if (d > -.01 && d < best) best = d; }
+    }
+    return best < far ? best : null;
+  }
+  // a bed (long side along z, as the bunks stand) slides sideways onto the nearest solid wall, and with its head to the wall at one end;
+  // a wall with an opening (a door) beside the bed does not count. Changes the [x, z] array in place so everything placed on it follows.
+  bedFit(pt, hw = .46, hl = 1.02) {
+    const [x, z] = pt, side = (sx) => { const ds = [-.8, 0, .8].map(o => this.wallGap(x, z + o, sx, 0)); return ds.every(d => d !== null) && Math.max(...ds) - Math.min(...ds) < .1 ? Math.max(...ds) : null; };
+    const L = side(-1), R = side(1); let nx = x;
+    const pick = (L !== null && (R === null || L <= R)) ? [L, -1] : R !== null ? [R, 1] : null;
+    if (pick && pick[0] - hw > .02 && pick[0] - hw < 1.3) nx = x + pick[1] * (pick[0] - hw - .03);
+    const end = (sz) => { const ds = [-.32, 0, .32].map(o => this.wallGap(nx + o, z, 0, sz)); return ds.every(d => d !== null) && Math.max(...ds) - Math.min(...ds) < .1 ? Math.max(...ds) : null; };
+    const F = end(-1), B = end(1); let nz = z;
+    const pz = (F !== null && (B === null || F <= B)) ? [F, -1] : B !== null ? [B, 1] : null;
+    if (pz && pz[0] - hl > .02 && pz[0] - hl < .7) nz = z + pz[1] * (pz[0] - hl - .03);
+    pt[0] = nx; pt[1] = nz; return pt;
+  }
   solid(obj, x, z, w, d, h = 2, ry = 0) { // place + add rotated AABB collision
     this.place(obj, x, z, ry);
     const r = Math.abs(Math.sin(ry)) > .5; const hw = (r ? d : w) / 2, hd = (r ? w : d) / 2;
@@ -1219,6 +1243,8 @@ J.settleProps = (L) => {
   const targets = [], statics = [];
   const walk = (o) => { if (o.userData.rtScreen && !o.userData.settle && o.userData.rtScreen[0] * o.userData.rtScreen[1] > .12) o.userData.settle = 'screen'; if (o.userData.settle) { targets.push(o); return; } if (o.userData.noCol) return; if (o.isMesh && o.visible && !(o.material && o.material.transparent && o.material.opacity < .5)) statics.push(o); for (const ch of o.children) walk(ch); };
   for (const ch of L.root.children) walk(ch);
+  L._settle = { statics }; L.settled = true;
+  L._doorMoves = J.clearDoors(L);
   if (!targets.length) return;
   const rc = new THREE.Raycaster(), o = new THREE.Vector3(), d = new THREE.Vector3();
   const withCons = statics.slice(); for (const t of targets) if (t.userData.settle === 'console') t.traverse(m => { if (m.isMesh) withCons.push(m); });
@@ -1228,6 +1254,7 @@ J.settleProps = (L) => {
   for (const t of targets) {
     const k = t.userData.settle, p = t.position;
     list = k === 'screen' ? withCons : k === 'console' ? big : statics;
+    if (k === 'hang') { J.settleHang(L, t); continue; }
     if (k === 'console') {
       // only fix what is wrong: a console facing a wall turns round, one with a wall behind it backs onto it, one cutting into a side wall steps out
       const [w, dd] = t.userData.wd || [1.4, .6], half = dd / 2;
@@ -1277,6 +1304,66 @@ J.settleProps = (L) => {
     }
   }
 };
+// a doorway stays walkable: a prop with a collider standing in the passage in front of or behind a door slides sideways out of it
+// every one-cell gap through a wall (a door or an open doorway), with the strip of floor in front of it on each side
+J.doorways = (L) => {
+  if (!L.cellWall || !L.gw) return [];
+  const out = [], W = L.gw, H = L.gh, w = L.cellWall;
+  for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
+    if (w(x, z)) continue;
+    for (const [hz, ax, az] of [[true, 1, 0], [false, 0, 1]]) {   // hz: walls left and right (along x), you pass along z
+      if (!(w(x - ax, z - az) && w(x + ax, z + az))) continue;
+      const px = az, pz = ax;   // the passage direction
+      if (w(x - px, z - pz) || w(x + px, z + pz)) continue;
+      const roomA = !(w(x - px - ax, z - pz - az) && w(x - px + ax, z - pz + az)), roomB = !(w(x + px - ax, z + pz - az) && w(x + px + ax, z + pz + az));
+      if (!roomA && !roomB) continue;    // the middle of a corridor, not a doorway
+      const [cx, cz] = L.at(x, z); out.push({ x: cx, z: cz, hz });
+    }
+  }
+  return out;
+};
+J.clearDoors = (L) => {
+  const dw = J.doorways(L); if (!dw.length) return [];
+  const moved = [], inWall = (c) => { for (const [x, z] of [[c.x0 + .02, c.z0 + .02], [c.x1 - .02, c.z0 + .02], [c.x0 + .02, c.z1 - .02], [c.x1 - .02, c.z1 - .02]]) { const [gx, gz] = L.cellOf(x, z); if (L.cellWall(gx, gz)) return true; } return false; };
+  for (const o of L.root.children) {
+    const c = o.userData.col; if (!c || o.userData.keepDoor || c.y1 > 20) continue;
+    for (const d of dw) {
+      // the walking lane through the gap: 1.3 m wide, from 1.2 m in front of the gap's cell to 1.2 m behind it
+      const ax = d.hz ? 'x' : 'z', bx = d.hz ? 'z' : 'x', ox = d[ax], oz = d[bx], R = J.CS / 2 + 1.2;
+      if (c[ax + '1'] <= ox - .65 || c[ax + '0'] >= ox + .65 || c[bx + '1'] <= oz - R || c[bx + '0'] >= oz + R) continue;
+      const left = c[ax + '1'] - (ox - .65), right = (ox + .65) - c[ax + '0'];
+      let done = false;
+      for (const m of left < right ? [-(left + .02), right + .02] : [right + .02, -(left + .02)]) {
+        const t = { x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1 }; t[ax + '0'] += m; t[ax + '1'] += m;
+        if (inWall(t)) continue;
+        o.position[ax] += m; c[ax + '0'] += m; c[ax + '1'] += m; if (o.userData.ix) o.userData.ix[ax] += m;
+        moved.push([o, ax, +m.toFixed(2), +d.x.toFixed(1), +d.z.toFixed(1)]); done = true; break;
+      }
+      if (done) break;
+    }
+  }
+  return moved;
+};
+// keys on strings: each string runs up to the real ceiling above its key; where there is no ceiling (open sky) the key lies on the ground instead
+J.settleHang = (L, g) => {
+  const st = L._settle; if (!st || !g.userData.hang) return;
+  g.updateMatrixWorld(true);
+  const rc = new THREE.Raycaster(), o = new THREE.Vector3(), dn = new THREE.Vector3(0, -1, 0), upv = new THREE.Vector3(0, 1, 0), oy = g.getWorldPosition(new THREE.Vector3()).y;
+  const hit = (x, y, z, dir, far) => { o.set(x, y, z); rc.set(o, dir); rc.far = far; const h = rc.intersectObjects(st.statics, false); return h.length ? h[0] : null; };
+  for (const h of g.userData.hang) {
+    const w = h.k.getWorldPosition(new THREE.Vector3()), ring = w.y + .11;
+    const up = hit(w.x, Math.min(ring, w.y + .02), w.z, upv, 12);
+    if (up) {
+      const ceil = up.point.y - .015 - oy; let ky = h.k.position.y;
+      if (ky + .11 > ceil - .04) ky = ceil - .15;
+      const len = Math.max(.02, ceil - (ky + .1));
+      h.k.position.y = ky; h.s.scale.y = len / h.len; h.s.position.y = ky + .1 + len / 2;
+    } else {
+      const f = hit(w.x, w.y, w.z, dn, 12), fy = (f ? f.point.y : J.groundAt(w.x, w.z, 50)) - oy;
+      h.s.visible = false; h.k.position.y = fy + .012; h.k.rotation.set(Math.PI / 2, 0, h.k.rotation.y);
+    }
+  }
+};
 /* ---------- the crew and you: how close you are to each of them ----------
    Every answer is stored under its own key, so replaying a conversation replaces the old answer instead of adding to it. */
 J.bond = {
@@ -1292,6 +1379,61 @@ J.bond = {
   close() { return J.bond.crew.filter(id => J.bond.heard(id) || J.bond.of(id) >= 3); }
 };
 // a conversation: lines ([who, en, tr, dur]), answers ({pick, opts}), branches ({when, then, else}), actions ({run})
+// a close look at a small thing (a photo, a postcard, a label): it fills the screen, drawn again at full resolution, and you can zoom in and move over it
+J.inspect = (draw, pw, ph, title) => {
+  const box = $('insp'), cv = $('inspC'), view = $('inspV'), k = Math.max(4, Math.ceil(1400 / Math.max(pw, ph)));
+  cv.width = pw * k; cv.height = ph * k;
+  const x = cv.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); x.imageSmoothingEnabled = true; draw(x, pw, ph); x.setTransform(1, 0, 0, 1, 0, 0);
+  const fit = () => { const s = Math.min(innerWidth * .8 / pw, innerHeight * .56 / ph); cv.style.width = Math.round(pw * s) + 'px'; cv.style.height = Math.round(ph * s) + 'px'; };
+  fit(); addEventListener('resize', fit);
+  const pad = J.PAD && J.PAD.active, tc = document.body.classList.contains('tc');
+  $('inspT').textContent = title || '';
+  $('inspH').textContent = tc ? J.tx('Two fingers: zoom · drag: look around · ✕ close', 'İki parmak: yakınlaştır · sürükle: gez · ✕ kapat')
+    : pad ? J.tx('Left stick: zoom · right stick: look around · ' + J.padKey('a') + ' / ' + J.padKey('b') + ': close', 'Sol çubuk: yakınlaştır · sağ çubuk: gez · ' + J.padKey('a') + ' / ' + J.padKey('b') + ': kapat')
+    : J.tx('Wheel or W/S: zoom · mouse: look around · click: zoom in · E: close', 'Tekerlek ya da W/S: yakınlaştır · fare: gez · tık: yakınlaştır · E: kapat');
+  let z = 1, px = 0, py = 0, used = false, open = true, done, autoT = -1;
+  const apply = () => { z = J.clamp(z, 1, 5); const lim = (1 - 1 / z) / 2; px = J.clamp(px, -lim, lim); py = J.clamp(py, -lim, lim); cv.style.transform = `scale(${z}) translate(${-px * 100}%, ${-py * 100}%)`; };
+  apply();
+  const pts = new Map(); let pinch = 0;
+  const pd = (e) => { if (e.target.closest && e.target.closest('#inspB')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } };
+  const pm = (e) => {
+    const q = pts.get(e.pointerId); if (!q) return;
+    if (pts.size === 1) { const w = cv.getBoundingClientRect().width || 1; px -= (e.clientX - q[0]) / w; py -= (e.clientY - q[1]) / (cv.getBoundingClientRect().height || 1); used = true; }
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { z *= d / pinch; used = true; } pinch = d; }
+    apply();
+  };
+  const pu = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; };
+  const bt = (e) => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const v = +b.dataset.z; if (!v) close(); else { z *= v > 0 ? 1.5 : 1 / 1.5; used = true; apply(); } };
+  box.addEventListener('pointerdown', pd); box.addEventListener('pointermove', pm); box.addEventListener('pointerup', pu); box.addEventListener('pointercancel', pu); $('inspB').addEventListener('click', bt);
+  const prevMode = G.camMode;
+  const close = () => {
+    if (!open) return; open = false; G.camMode = prevMode || null; J.show('insp', false); document.body.classList.remove('insp'); J.vmRoot.visible = true; $('hud').classList.remove('hide');
+    removeEventListener('resize', fit); box.removeEventListener('pointerdown', pd); box.removeEventListener('pointermove', pm); box.removeEventListener('pointerup', pu); box.removeEventListener('pointercancel', pu); $('inspB').removeEventListener('click', bt);
+    A.tone(620, .03, 'square', .05); J.inspect.cur = null; done && done();
+  };
+  J.show('insp', true); document.body.classList.add('insp'); J.vmRoot.visible = false; $('hud').classList.add('hide'); A.tone(880, .03, 'square', .05);
+  let fresh = 2;   // the key press that opened it must not close it
+  G.camMode = {
+    tick(dt) {
+      if (fresh > 0) { fresh--; return; }
+      const k = J.keys, m = J.mouse;
+      let dz = 0; if (k.KeyW || k.ArrowUp || k.Equal || k.NumpadAdd) dz += 1; if (k.KeyS || k.ArrowDown || k.Minus || k.NumpadSubtract) dz -= 1;
+      if (J.tmove && Math.abs(J.tmove.y) > .15) dz = -J.tmove.y;
+      if (dz) { z *= Math.exp(dz * dt * 1.8); used = true; }
+      if (m.wheel) { z *= Math.pow(1.25, -m.wheel); used = true; }
+      if (m.click && !pts.size) { z = z < 1.8 ? 2.6 : 1; used = true; }
+      if (J.pressed.KeyZ) { z = z < 1.8 ? 2.6 : 1; used = true; }
+      if ((m.dx || m.dy) && !pts.size) { const r = cv.getBoundingClientRect(); px += m.dx / (r.width || 1); py += m.dy / (r.height || 1); if (z > 1.02) used = true; }
+      apply();
+      if (autoT >= 0 && !used) { autoT -= dt; if (autoT < 0) close(); }
+      if (J.pressed.KeyE || J.pressed.Escape || J.pressed.KeyQ || J.pressed.Space || J.pressed.Enter) close();
+    }
+  };
+  const ctl = { close, get open() { return open; }, done: new Promise(r => { done = r; }), autoClose(s) { autoT = s; } };
+  J.inspect.cur = ctl;
+  return ctl;
+};
 J.convo = async (L, nodes, ctx = {}) => {
   const name = (w) => { const id = w === 'me' ? 'case' : w === 'them' ? ctx.them : w; return J.CREW[id] ? J.CREW[id].name : id; };
   for (const n of nodes || []) {
@@ -1308,6 +1450,7 @@ J.convo = async (L, nodes, ctx = {}) => {
       const title = n.pick ? J.tx(...n.pick) : who ? J.tx('Answer ' + who, (J.bond.dat[ctx.them] || who) + ' cevap ver') : J.tx('Your answer', 'Cevabın');
       // the line being answered stays on screen while you choose
       let held = null; if (ctx.last) { held = J.ui.say(ctx.last[0], ctx.last[1], 999); held.shown = held.text.length; J.ui.drawSubs(); }
+      if (J.inspect.cur) J.inspect.cur.close();
       const i = await G.talk(title, opts.map(o => J.tx(...o.t)));
       if (held) { held.t = 0; J.ui.subs = J.ui.subs.filter(x => x !== held); J.ui.drawSubs(); }
       const o = opts[i];

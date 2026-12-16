@@ -83,7 +83,7 @@ LV.item = (L, key, o) => {
   m.position.set(o.x, o.y, o.z); m.rotation.set(o.rx || 0, o.ry || 0, 0); L.root.add(m);
   if (o.box) { const bx = J.box(...o.box, L.root); bx.userData.noCol = true; m.userData.under = bx; }
   m.userData.lvItem = key; m.userData.settle = o.rx ? 'down' : 'wall'; if (o.rx) m.userData.yOff = o.box ? o.box[1] + .003 : .003;
-  m.userData.ix = L.interact(o.x, o.y, o.z, () => J.tx(...o.label), async (it) => { if (L.talking) return; it.on = false; J.bond.know(key); A.clip(.15); L.talking = true; try { await J.convo(L, o.look, {}); } finally { L.talking = false; } }, { r: 2.2, cond: () => !L.talking && (!o.cond || o.cond()) });
+  m.userData.ix = L.interact(o.x, o.y, o.z, () => J.tx(...o.label), async (it) => { if (L.talking) return; it.on = false; J.bond.know(key); A.clip(.15); L.talking = true; const v = J.inspect(o.draw, c.width, c.height, J.tx(...o.label).replace(/^(Look|Bak): /, '')); try { await J.convo(L, o.look, {}); v.autoClose(2.5); await v.done; } finally { v.close(); L.talking = false; } }, { r: 2.2, cond: () => !L.talking && (!o.cond || o.cond()) });
   return m;
 };
 const crayon = (x, col, pts, w = 2) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); };
@@ -279,9 +279,9 @@ LV.buildShip = (L, o = {}) => {
   L.surf = () => 'metal';
   const at = (a, b) => L.at(a, b);
   // quarters: two bunks
-  L.b1 = [at(6, 3)[0] + .3, at(6, 3)[1]]; L.b2 = [at(9, 3)[0] - .3, at(9, 3)[1]];
-  L.place(J.prop.bunk(L.root), L.b1[0], L.b1[1], Math.PI / 2); J.addCol(L.b1[0] - .5, L.b1[1] - 1, L.b1[0] + .5, L.b1[1] + 1, -1, 2);
-  L.place(J.prop.bunk(L.root), L.b2[0], L.b2[1], Math.PI / 2); J.addCol(L.b2[0] - .5, L.b2[1] - 1, L.b2[0] + .5, L.b2[1] + 1, -1, 2);
+  L.b1 = L.bedFit([at(6, 3)[0] + .3, at(6, 3)[1]]); L.b2 = L.bedFit([at(9, 3)[0] - .3, at(9, 3)[1]]);
+  L.solid(J.prop.bunk(L.root), L.b1[0], L.b1[1], 2, .92, 2, Math.PI / 2);
+  L.solid(J.prop.bunk(L.root), L.b2[0], L.b2[1], 2, .92, 2, Math.PI / 2);
   L.locker(at(9, 1)[0] + .5, at(9, 1)[1] - .5, Math.PI);
   L.toolbox = at(6, 1);
   J.box(.7, .35, .4, J.col(0xb83a1e), L.toolbox[0], .97, L.toolbox[1] - .6, L.root); J.box(1.2, .8, .5, J.col(0x555a5e), L.toolbox[0], .4, L.toolbox[1] - .6, L.root); J.addCol(L.toolbox[0] - .6, L.toolbox[1] - .9, L.toolbox[0] + .6, L.toolbox[1] - .3, -1, 1.1);
@@ -385,8 +385,8 @@ LV.buildStation = (L, o = {}) => {
   const sl = J.prop.locker(L.root); L.solid(sl, L.secLocker[0] - .5, L.secLocker[1], .8, .6, 2.1, Math.PI / 2);
   LV.panel(L, ['GÜVENLİK'], L.secLocker[0] - .09, 1.8, L.secLocker[1], Math.PI / 2, .5, .18, { tw: 64, th: 18, bg: '#a02020', fg: '#fff', size: 11 });
   // dorm: four bunks
-  L.bunks = [[15, 4, 1], [15, 6, 1], [20, 6, -1], [20, 4, -1]].map(([cx, cz, s]) => [at(cx, cz)[0] + s * .3, at(cx, cz)[1]]);
-  for (const [x, z] of L.bunks) L.solid(J.prop.bunk(L.root), x, z, 2, .9, 2, Math.PI / 2);
+  L.bunks = [[15, 4, 1], [15, 6, 1], [20, 6, -1], [20, 4, -1]].map(([cx, cz, s]) => L.bedFit([at(cx, cz)[0] + s * .3, at(cx, cz)[1]]));
+  for (const [x, z] of L.bunks) L.solid(J.prop.bunk(L.root), x, z, 2, .92, 2, Math.PI / 2);
   L.locker(at(18, 3)[0], at(18, 3)[1] - .5, Math.PI);
   // cafeteria
   for (const [cx, cz] of [[10, 13], [13, 13], [10, 15], [13, 15]]) L.solid(J.prop.table(L.root, 2, 1), at(cx, cz)[0], at(cx, cz)[1], 2, 1, .8);

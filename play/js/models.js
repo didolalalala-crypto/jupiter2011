@@ -1017,15 +1017,17 @@ J.makeHangingKeys = (parent, n = 8, spread = 1.2, top = 3.1, rnd = Math.random, 
   // low: the lowest a key may reach (e.g. the top of a bunk frame), so no key dips into furniture below
   const g = new THREE.Group(); parent.add(g);
   const m = J.M('hkey', { color: 0xb89a52, spec: 0xffeeaa, shin: 40 }), str = J.col(0x222222);
-  const maxL = Math.max(.06, top - low - .2);
+  const maxL = Math.max(.06, top - low - .2), hang = []; g.userData.settle = 'hang'; g.userData.hang = hang;
   for (let i = 0; i < n; i++) {
     const x = (rnd() - .5) * spread * 2, z = (rnd() - .5) * spread * 2, len = low >= 0 ? .05 + rnd() * (maxL - .05) : .3 + rnd() * 1.2;
-    J.box(.01, len, .01, str, x, top - len / 2, z, g);
-    const k = new THREE.Group(); k.position.set(x, top - len - .1, z); g.add(k);
+    const s = J.box(.01, len, .01, str, x, top - len / 2, z, g);
+    const k = new THREE.Group(); k.position.set(x, top - len - .1, z); g.add(k); hang.push({ s, k, len });
     const r = new THREE.Mesh(new THREE.TorusGeometry(.05, .015, 3, 6), m); r.position.y = .06; k.add(r);
     J.box(.015, .12, .015, m, 0, -.03, 0, k); J.box(.04, .015, .015, m, .02, -.08, 0, k);
     k.rotation.y = rnd() * 6;
   }
+  // made after the level was settled (during a scene): fit it once its position is set
+  const L = J.G && J.G.L; if (L && L.settled && J.settleHang) setTimeout(() => { if (J.G.L === L) J.settleHang(L, g); }, 0);
   return g;
 };
 })();

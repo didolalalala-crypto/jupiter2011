@@ -58,7 +58,7 @@ J.P_LANG = {
     L.surf = () => 'floor';
     const at = (a, b) => L.at(a, b);
     // the bed, made with corners; the desk with the radio and the notebook; the hook with seven keys
-    const [bx, bz] = at(2, 9);
+    const [bx, bz] = L.bedFit(at(2, 9), .5, 1.05);
     J.box(1, .45, 2.1, J.col(0x4a5a3a), bx, .3, bz, L.root); J.box(.9, .1, .4, J.col(0xe8e4da), bx, .58, bz - .8, L.root); J.addCol(bx - .5, bz - 1.05, bx + .5, bz + 1.05, -1, .6);
     const [dx, dz] = at(5, 9); L.solid(J.prop.table(L.root, 1.3, .7), dx + .3, dz, 1.3, .7, .8); L.place(J.prop.chair(L.root), dx + .3, dz - .8, 0);
     L.radioAt = [dx + .65, .95, dz]; J.box(.34, .2, .16, J.col(0x2a2c30), dx + .65, .9, dz, L.root); J.cyl(.02, .02, .3, 4, J.col(0x999999), dx + .8, 1.1, dz, L.root);
