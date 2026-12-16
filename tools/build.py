@@ -24,7 +24,7 @@ assert 'googleapis' not in html and 'cdnjs' not in html, 'an outside file is sti
 html = html.replace('href="icons/', 'href="../icons/')   # the game's own icon links, one folder up from play/
 head = ('<link rel="manifest" href="../manifest.webmanifest">\n'
         # outside the installed app this page only sends people to the install page
-        "<script>(()=>{const app=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone,tv=/Xbox|PlayStation|Nintendo|SMART-TV|SmartTV|Tizen|Web0S|webOS|CrKey|BRAVIA|AFT[A-Z]/i.test(navigator.userAgent);let web=false;try{if(/[?&]web=1/.test(location.search))localStorage.setItem('j2011-web','1');web=localStorage.getItem('j2011-web')==='1'}catch(e){}if(!(app||tv||web))location.replace('../')})();</script>\n")
+        "<script>(()=>{const app=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone,tv=/Xbox|PlayStation|Nintendo|SMART-TV|SmartTV|Tizen|Web0S|webOS|CrKey|BRAVIA|AFT[A-Z]|OculusBrowser|Quest|Pico|Wolvic/i.test(navigator.userAgent);let web=false;try{if(/[?&]web=1/.test(location.search))localStorage.setItem('j2011-web','1');web=localStorage.getItem('j2011-web')==='1'}catch(e){}if(!(app||tv||web))location.replace('../')})();</script>\n")
 html = html.replace('<link href="../fonts/fonts.css"', head + '<link href="../fonts/fonts.css"', 1)
 # the app has no use for the full screen button
 html = html.replace('</style>', '#bFull{display:none!important}\n</style>', 1)

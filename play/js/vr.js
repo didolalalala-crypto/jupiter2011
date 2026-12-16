@@ -6,7 +6,7 @@
 (() => {
 const R = J.R, G = J.G, P = G.P, $ = J.$, T = (tr, en) => J.tx(en, tr);
 const VR = J.VR = { on: false, supported: false, turn: 0, session: null };
-if (!navigator.xr || !R.xr) return;
+if (!R.xr) return;
 R.xr.enabled = true;
 R.xr.setReferenceSpaceType('local-floor');
 R.xr.setFramebufferScaleFactor(.8);
@@ -215,6 +215,7 @@ function end() {
 VR.enter = async () => {
   if (VR.session) return;
   try {
+    if (!navigator.xr) throw new Error(T('bu tarayıcıda WebXR yok', 'no WebXR in this browser'));
     const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
     s.addEventListener('end', end);
     await R.xr.setSession(s);
@@ -226,6 +227,9 @@ function showButtons() {
   for (const id of ['bVR', 'pVR']) { const b = $(id); if (!b) continue; b.classList.toggle('hide', !VR.supported); b.textContent = VR.on ? T('VR\'dan çık', 'Leave VR') : T('VR\'da oyna', 'Play in VR'); }
 }
 for (const id of ['bVR', 'pVR']) { const b = $(id); if (b) b.addEventListener('click', () => { if (VR.on) VR.exit(); else VR.enter(); }); }
-navigator.xr.isSessionSupported('immersive-vr').then(ok => { VR.supported = !!ok; showButtons(); }).catch(() => { });
+// is there a headset? asked again now and then: a headset (or a simulator) can be switched on after the page has opened
+VR.check = () => { const xr = navigator.xr; if (!xr || !xr.isSessionSupported) return; xr.isSessionSupported('immersive-vr').then(ok => { ok = !!ok; if (ok !== VR.supported) { VR.supported = ok; showButtons(); } }).catch(() => { }); };
+VR.check(); setInterval(() => { if (!VR.on) VR.check(); }, 2500);
+if (navigator.xr && navigator.xr.addEventListener) navigator.xr.addEventListener('devicechange', VR.check);
 if (J.EN) Object.assign(J.EN, { 'VR\'da oyna': 'Play in VR', 'VR\'dan çık': 'Leave VR' });
 })();
