@@ -64,10 +64,10 @@ body.rt #live{border:3px solid rgba(224,38,43,.55)}
 #mark{left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--help);font-size:.85em;will-change:transform}
 #mark i{width:14px;height:14px;border:3px solid var(--help);transform:rotate(45deg);box-shadow:0 0 6px #000}
 #mark.edge i{background:var(--help)}
-#prompt{left:50%;top:58%;transform:translateX(-50%);font-size:1.1em;padding:4px 12px;background:#000a;white-space:nowrap}
+#prompt{left:50%;top:58%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font:22px/1 'VT323',monospace;letter-spacing:.03em;color:#f4eedb;padding:5px 14px 5px 6px;background:#000b;border:1px solid rgba(242,201,76,.35);border-radius:4px;white-space:nowrap;text-shadow:0 1px 0 #000}
+#prompt{opacity:0;pointer-events:none}
+#prompt kbd{font:400 15px/1 'Pixelify Sans',sans-serif;color:#141004;background:var(--help);min-width:24px;height:24px;padding:1px 6px 0;display:inline-grid;place-items:center;border-radius:3px;box-shadow:0 2px 0 #8a6d14;text-shadow:none;letter-spacing:0}
 #prompt:empty{display:none}
-/* the prompt is drawn small and scaled up with hard pixels, like the rest of the 270p picture; #prompt keeps the text for the game logic */
-#prompt{opacity:0}
 #promptPx{position:absolute;left:50%;top:58%;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;z-index:5}
 #promptPx.off{display:none}
 body.tc #promptPx{top:60%}
@@ -78,7 +78,7 @@ body.tc #promptPx{top:60%}
 #scope i{position:absolute;top:-6px;width:3px;height:12px;margin-left:-1px;background:var(--jup)}
 #scope span{display:block;padding-top:4px}
 #tags{inset:0}
-#tags i{position:absolute;transform:translate(-50%,-50%);width:4px;height:4px;background:#e8dcae;box-shadow:0 0 0 1px rgba(0,0,0,.75);font-size:0}
+#tags i{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;background:var(--tag) center/22px 22px no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;font-size:0;font-style:normal;animation:pl 1.4s ease-in-out infinite}
 @keyframes pl{50%{opacity:.45}}
 #hkey{right:22px;top:46px;font-size:.75em;color:var(--help);background:#0008;padding:1px 6px}
 #sub{left:50%;bottom:13%;transform:translateX(-50%);width:min(860px,92%);text-align:center;font-size:1.2em;line-height:1.25}
@@ -267,7 +267,8 @@ body.tc #obj{left:calc(22px + env(safe-area-inset-left,0px));max-width:min(420px
 body.tc #sub{left:calc(200px + env(safe-area-inset-left,0px));right:calc(268px + env(safe-area-inset-right,0px));width:auto;transform:none;bottom:4%;font-size:1.05em}
 body.tc.tcl #sub{left:calc(268px + env(safe-area-inset-left,0px));right:calc(200px + env(safe-area-inset-right,0px))}
 body.tc #toast{left:22%;right:22%}
-body.tc #prompt{top:60%;font-size:1em}
+body.tc #prompt{top:60%;font-size:20px}
+body.tc #prompt kbd{display:none}
 body.tc #camv{pointer-events:none}
 body.tc #camv{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 body.tc #camv .bx{max-width:60vw;font-size:20px}
@@ -322,7 +323,7 @@ body.pad,body.pad *{cursor:none!important}
 body.pad #tmKb{display:grid}
 #skip .padk{display:none;font-style:normal;color:var(--jup)}
 body.pad #skip .padk{display:inline}body.pad #skip em.kbonly{display:none}
-body.tv #hud,body.tv #sub,body.tv #toast,body.tv #obj,body.tv #hkey{zoom:1.32}
+body.tv #hud,body.tv #sub,body.tv #toast,body.tv #obj,body.tv #hkey,body.tv #tags i{zoom:1.32}
 body.tv .menu nav,body.tv .menu.panel,body.tv #choice nav{zoom:1.18}
 </style>
 </head>

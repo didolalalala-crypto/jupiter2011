@@ -3,7 +3,7 @@
    Like the touch layer, it speaks the game's own input: the sticks become J.tmove and mouse movement, the buttons
    send the same key events a keyboard would. Menus are walked with the d-pad or stick, A/✕ presses, B/○ goes back.
    Rumble comes from what happens in the game (hits, shots, the ship shaking, a Keis close by); on Xbox pads the
-   triggers kick on their own, and a DualSense connected over WebHID gets real trigger resistance and its light bar. */
+   triggers kick on their own. */
 (() => {
 const G = J.G, P = G.P, A = J.A, $ = J.$;
 const TR = () => J.set.lang !== 'en';
@@ -31,6 +31,8 @@ const NAMES = {
   gen: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', ls: 'L3', rs: 'R3', back: 'Select', start: 'Start' }
 };
 const N = () => Object.assign({ up: '↑', down: '↓', left: '←', right: '→' }, NAMES[PAD.kind] || NAMES.gen);
+// the key the interact prompt and the markers show: E on a keyboard, the pad's own button with a pad in hand
+J.padKey = (role) => PAD.active ? N()[role] : 'E';
 
 /* ---------- sending keys the way a keyboard would ---------- */
 const KEYS = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyE: 'e', KeyF: 'f', KeyR: 'r', KeyQ: 'q', KeyL: 'l', KeyZ: 'z', KeyH: 'h', Space: ' ', Escape: 'Escape', Enter: 'Enter', ShiftLeft: 'Shift', Digit1: '1', Digit2: '2', Digit3: '3', Backspace: 'Backspace' };
@@ -62,7 +64,7 @@ const lock0 = J.lock; J.lock = () => { if (PAD.active) return; lock0(); };
 
 /* ---------- TV / console layout: bigger text from across the room ---------- */
 function tvDecide() {
-  const m = J.set.padTv, on = m === 'on' || (m === 'auto' && (CONSOLE || (PAD.active && innerWidth >= 1180)));
+  const m = J.set.padTv, on = m === 'on' || (m === 'auto' && (CONSOLE || (PAD.active && innerWidth >= 1600)));
   body.classList.toggle('tv', on);
 }
 addEventListener('resize', tvDecide);
@@ -326,8 +328,8 @@ J.padRumble = rumble;
 // what the game says happened
 J.hap = (what, a) => {
   if (!PAD.active) return;
-  if (what === 'hurt') { rumble(.9, .6, 260); DS.flash([255, 30, 20], 300); }
-  else if (what === 'fire') { const w = J.WPN && J.WPN[P.cur], heavy = w && (w.pel || w.snd === 'shotgun'); if (!trig(0, heavy ? 1 : .7, heavy ? 120 : 60)) rumble(heavy ? .6 : .2, heavy ? .4 : .35, heavy ? 120 : 60); DS.kick(); }
+  if (what === 'hurt') rumble(.9, .6, 260);
+  else if (what === 'fire') { const w = J.WPN && J.WPN[P.cur], heavy = w && (w.pel || w.snd === 'shotgun'); if (!trig(0, heavy ? 1 : .7, heavy ? 120 : 60)) rumble(heavy ? .6 : .2, heavy ? .4 : .35, heavy ? 120 : 60); }
   else if (what === 'melee') rumble(.35, .2, 90);
   else if (what === 'light') { trig(.25, 0, 40); }
   else if (what === 'flinch') { rumble(.5, .9, 380); trig(.6, .6, 300); }
@@ -339,9 +341,9 @@ const fire0 = G.fire; G.fire = (...a) => { const c = P.cool; const r = fire0(...
 // the ship shaking, a Keis close by (a heartbeat in the triggers), footsteps of the big ones
 let hbT = 0, shakeT = 0, flT = P.fl;
 function haptics(dt, gp) {
-  if (!hapOK()) { DS.idle(); return; }
+  if (!hapOK()) return;
   if (P.fl !== flT) { flT = P.fl; J.hap('light'); }
-  if (G.mode !== 'game' || G.paused) { DS.idle(); return; }
+  if (G.mode !== 'game' || G.paused) return;
   shakeT -= dt;
   if (P.shake > .05 && shakeT <= 0) { shakeT = .09; rumble(Math.min(1, P.shake * .9), Math.min(1, P.shake * .6), 110, gp); }
   let near = 99;
@@ -354,90 +356,22 @@ function haptics(dt, gp) {
     if (!trig(v, v, 70, gp)) rumble(0, v * .6, 70, gp);
     setTimeout(() => { if (!trig(v * .6, v * .6, 60, gp)) rumble(0, v * .4, 60, gp); }, 170);
   }
-  DS.update(fear, dt);
 }
 
-/* ---------- DualSense over WebHID: trigger resistance and the light bar ---------- */
-const DS = (() => {
-  const S = { dev: null, bt: false, seq: 0, last: '', t: 0, kickT: 0, flashT: 0, flashC: null };
-  const crcT = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
-  const crc32 = (bytes) => { let c = 0xFFFFFFFF; for (const b of bytes) c = crcT[(c ^ b) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-  // the 47-byte common part of the output report
-  const common = (o) => {
-    const r = new Uint8Array(47);
-    r[0] = 0x04 | 0x08;                         // right and left trigger effects are valid
-    r[1] = 0x04 | (o.init ? 0x10 : 0);          // light bar (and player lights the first time)
-    r.set(o.rt || [0x05], 10); r.set(o.lt || [0x05], 21);
-    if (o.init) { r[38] = 0x02; r[41] = 0x02; r[43] = 0x04; }   // let the light bar be set; one player light
-    r[44] = o.rgb[0]; r[45] = o.rgb[1]; r[46] = o.rgb[2];
-    return r;
-  };
-  const send = async (o) => {
-    if (!S.dev || !S.dev.opened) return;
-    const c = common(o);
-    try {
-      if (!S.bt) await S.dev.sendReport(0x02, c);
-      else {
-        const d = new Uint8Array(77); d[0] = (S.seq = (S.seq + 1) & 15) << 4; d[1] = 0x10; d.set(c, 2);
-        const crc = crc32([0xA2, 0x31, ...d.subarray(0, 73)]); d[73] = crc & 255; d[74] = (crc >>> 8) & 255; d[75] = (crc >>> 16) & 255; d[76] = (crc >>> 24) & 255;
-        await S.dev.sendReport(0x31, d);
-      }
-    } catch (e) { }
-  };
-  const open = async (dev) => {
-    try { if (!dev.opened) await dev.open(); } catch (e) { return false; }
-    S.dev = dev; S.bt = dev.collections.some(c => (c.outputReports || []).some(r => r.reportId === 0x31));
-    await send({ init: true, rgb: [40, 24, 10] }); dsLabel(); return true;
-  };
-  const connect = async () => {
-    if (!navigator.hid) { J.ui.toast(tx('Bu tarayıcı DualSense tetiklerine erişemiyor (Chrome ya da Edge gerekir).', 'This browser cannot reach the DualSense triggers (Chrome or Edge needed).'), 5); return; }
-    try { const ds = await navigator.hid.requestDevice({ filters: [{ vendorId: 0x054c, productId: 0x0ce6 }, { vendorId: 0x054c, productId: 0x0df2 }] }); if (ds && ds[0]) await open(ds[0]); } catch (e) { }
-  };
-  // already allowed before: open it again quietly
-  if (navigator.hid && navigator.hid.getDevices) navigator.hid.getDevices().then(ds => { const d = ds.find(d => d.vendorId === 0x054c); if (d) open(d); }).catch(() => { });
-  if (navigator.hid) navigator.hid.addEventListener('disconnect', (e) => { if (e.device === S.dev) { S.dev = null; dsLabel(); } });
-  const W = (on, a, b, c) => on ? [0x02, a, b, c] : [0x05];   // simple weapon: resistance between a and b, force c
-  return {
-    connect, get on() { return !!S.dev; },
-    kick() { S.kickT = .14; },
-    flash(rgb, ms) { S.flashC = rgb; S.flashT = ms / 1000; },
-    idle() { if (S.dev && S.last !== 'idle') { S.last = 'idle'; send({ rgb: [40, 24, 10] }); } },
-    update(fear, dt) {
-      if (!S.dev || !J.set.padTrig) return;
-      S.t -= dt; S.kickT -= dt; S.flashT -= dt; if (S.t > 0) return; S.t = .1;
-      const w = J.WPN && J.WPN[P.cur], gun = w && !w.melee;
-      // R2: a gun has a break point to pull through (heavier for the shotgun); L2: the flashlight's light resistance;
-      // with a Keis close both triggers tremble; the light bar follows the flashlight, red when hurt
-      let rt = gun ? W(true, w.pel ? 0x50 : 0x40, w.pel ? 0xA0 : 0x90, w.pel ? 0xF0 : 0xB0) : [0x05];
-      let lt = [0x01, 0x20, P.fl ? 0x30 : 0x10];
-      if (fear > .15) { const amp = Math.min(255, 40 + fear * 200 | 0); lt = [0x06, 0x0A, amp, 0x10]; if (!gun) rt = [0x06, 0x0A, amp, 0x10]; }
-      if (S.kickT > 0) rt = [0x06, 0x28, 0xFF, 0x00];
-      const hp = P.maxhp ? P.hp / P.maxhp : 1;
-      let rgb = P.fl ? [210, 170, 110] : [40, 24, 10]; if (hp < .35) rgb = [160, 20, 10];
-      if (S.flashT > 0 && S.flashC) rgb = S.flashC;
-      const sig = rt.join() + '|' + lt.join() + '|' + rgb.join();
-      if (sig !== S.last) { S.last = sig; send({ rt, lt, rgb }); }
-    }
-  };
-})();
-J.DS = DS;
-
 /* ---------- settings ---------- */
-function dsLabel() { const b = $('sPadDs'); if (b) b.textContent = DS.on ? tx('DualSense tetikleri bağlı', 'DualSense triggers connected') : tx('DualSense tetiklerini bağla', 'Connect DualSense triggers'); }
 (() => {
   const box = $('settings'); if (!box) return;
   const h = document.createElement('h2'); h.style.cssText = 'font-size:clamp(24px,3vw,32px);margin-top:10px'; h.textContent = 'Oyun kumandası';
   const row = (lab, inner) => { const l = document.createElement('label'); l.className = 'set'; l.append(document.createTextNode(lab)); l.insertAdjacentHTML('beforeend', inner); return l; };
   box.append(h,
     row('Kumanda titreşimi', '<select id="sPadVib"><option value="1">Açık</option><option value="0.5">Hafif</option><option value="0">Kapalı</option></select>'),
-    row('Tetik titreşimi ve direnci', '<select id="sPadTrig"><option value="1">Açık</option><option value="0">Kapalı</option></select>'),
+    row('Tetik titreşimi (Xbox)', '<select id="sPadTrig"><option value="1">Açık</option><option value="0">Kapalı</option></select>'),
     row('Kumanda bakış hızı', '<input id="sPadLook" type="range" min="0.4" max="2.2" step="0.1">'),
     row('Dikey bakışı ters çevir', '<select id="sPadInv"><option value="0">Kapalı</option><option value="1">Açık</option></select>'),
     row('Konsol / TV görünümü', '<select id="sPadTv"><option value="auto">Otomatik</option><option value="on">Açık</option><option value="off">Kapalı</option></select>'));
   const p = document.createElement('p'); p.className = 'note';
-  p.textContent = 'Otomatik: kumanda kullanırken büyük ekranda ve konsol tarayıcılarında yazılar büyür. Xbox kumandasında tetikler ayrı titrer (Windows\'ta Chrome ya da Edge). DualSense\'in tetik direnci ve ışığı için aşağıdaki düğmeyle kumandayı bir kez seç (USB ya da Bluetooth).';
-  const bt = document.createElement('button'); bt.id = 'sPadDs'; bt.type = 'button'; bt.style.marginTop = '6px'; bt.addEventListener('click', () => DS.connect());
-  box.append(p, bt); dsLabel();
+  p.textContent = 'Otomatik: kumanda kullanırken büyük ekranda ve konsol tarayıcılarında yazılar büyür. Xbox kumandasında tetikler ayrı titrer (Windows\'ta Chrome ya da Edge).';
+  box.append(p);
   const SETS = [['sPadVib', 'padVib', 'n'], ['sPadTrig', 'padTrig', 'n'], ['sPadLook', 'padLook', 'n'], ['sPadInv', 'padInv', 'n'], ['sPadTv', 'padTv', 's']];
   for (const [id, k] of SETS) $(id).value = String(J.set[k]);
   const apply = () => { for (const [id, k, ty] of SETS) J.set[k] = ty === 's' ? $(id).value : +$(id).value; J.saveSet(); tvDecide(); };
@@ -472,10 +406,9 @@ function drawMap() {
 
 /* ---------- English for this file's page text ---------- */
 Object.assign(J.EN = J.EN || {}, {
-  'Oyun kumandası': 'Game controller', 'Kumanda titreşimi': 'Controller vibration', 'Hafif': 'Light', 'Tetik titreşimi ve direnci': 'Trigger rumble and resistance',
+  'Oyun kumandası': 'Game controller', 'Kumanda titreşimi': 'Controller vibration', 'Hafif': 'Light', 'Tetik titreşimi (Xbox)': 'Trigger rumble (Xbox)',
   'Kumanda bakış hızı': 'Controller look speed', 'Dikey bakışı ters çevir': 'Invert vertical look', 'Konsol / TV görünümü': 'Console / TV layout',
-  'Otomatik: kumanda kullanırken büyük ekranda ve konsol tarayıcılarında yazılar büyür. Xbox kumandasında tetikler ayrı titrer (Windows\'ta Chrome ya da Edge). DualSense\'in tetik direnci ve ışığı için aşağıdaki düğmeyle kumandayı bir kez seç (USB ya da Bluetooth).': 'Automatic: text grows on a big screen while you use a controller, and in console browsers. On an Xbox controller the triggers rumble on their own (Chrome or Edge on Windows). For the DualSense\'s trigger resistance and light, pick the controller once with the button below (USB or Bluetooth).',
-  'DualSense tetiklerini bağla': 'Connect DualSense triggers', 'DualSense tetikleri bağlı': 'DualSense triggers connected',
+  'Otomatik: kumanda kullanırken büyük ekranda ve konsol tarayıcılarında yazılar büyür. Xbox kumandasında tetikler ayrı titrer (Windows\'ta Chrome ya da Edge).': 'Automatic: text grows on a big screen while you use a controller, and in console browsers. On an Xbox controller the triggers rumble on their own (Chrome or Edge on Windows).',
   'Kumanda bağlandı': 'Controller connected', 'Kumanda bağlantısı kesildi': 'Controller disconnected', 'oyun kumandası': 'gamepad'
 });
 if (J.i18nReset) { J.i18nReset(); J.i18nApply(); }

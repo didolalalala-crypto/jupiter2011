@@ -975,22 +975,52 @@ J.ui.blip = (vo, md, ch, last) => {
   if (vo.low) A.tone(f / 2, .05, 'sine', vol * vo.low * 1.6, 0, null, .003);
 };
 const G_ff = () => !!(J.G && J.G.ff);
-// the interact prompt, drawn at the game's own low resolution: whatever text the game puts in #prompt is redrawn
-// into a small canvas (VT323, dark box) and shown scaled up with hard pixels
+/* ---------- the interact prompt and its markers, drawn in pixels ----------
+   The look of the yellow key cap (a yellow key, the action beside it, a thin yellow frame) and the yellow ring over
+   things you can use, but drawn at half size and shown twice as big with hard pixels, so they sit in the 270p picture.
+   #prompt keeps the text for the game; the letters on the key and in the ring are hand-set pixels. */
+const PX5 = { E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'], A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'], B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'], X: ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'], Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'] };
+const PX3 = { E: ['###', '#..', '##.', '#..', '###'], A: ['.#.', '#.#', '###', '#.#', '#.#'], B: ['##.', '#.#', '##.', '#.#', '##.'], X: ['#.#', '#.#', '.#.', '#.#', '#.#'], Y: ['#.#', '#.#', '.#.', '.#.', '.#.'] };
+const bits = (x, bm, ox, oy) => bm.forEach((row, r) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') x.fillRect(ox + i, oy + r, 1, 1); });
+const RING = ['...#####...', '..#.....#..', '.#.......#.', '#.........#', '#.........#', '#.........#', '#.........#', '#.........#', '.#.......#.', '..#.....#..', '...#####...'];
+const tagCache = {};
+J.tagSkin = (key) => {
+  key = key || 'E'; const box = document.getElementById('tags'); if (!box || box._key === key) return; box._key = key;
+  let url = tagCache[key];
+  if (!url) {
+    const c = document.createElement('canvas'); c.width = c.height = 11; const x = c.getContext('2d');
+    x.fillStyle = 'rgba(0,0,0,.62)'; RING.forEach((row, r) => { const a = row.indexOf('#'), b = row.lastIndexOf('#'); if (b - a > 1) x.fillRect(a + 1, r, b - a - 1, 1); });
+    x.fillStyle = '#f2c94c'; bits(x, RING, 0, 0);
+    const bm = PX3[key.toUpperCase()];
+    if (bm) bits(x, bm, 4, 3); else { x.font = '8px VT323, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(key, 5.5, 6); }
+    url = tagCache[key] = c.toDataURL();
+  }
+  box.style.setProperty('--tag', `url(${url})`);
+};
 (() => {
   const src = document.getElementById('prompt'), cv = document.getElementById('promptPx'); if (!src || !cv) return;
   const draw = () => {
-    let t = src.textContent || ''; if (t && J.trEN) t = J.trEN(t);
-    if (!t) { cv.classList.add('off'); return; }
-    // with a controller in hand the [E] becomes that pad's own button, drawn in pixels
-    let glyph = false; const pm = J.PAD && J.PAD.active && J.padGlyph && /^\[E(?: \/ (?:tık|click))?\]\s*/.exec(t); if (pm) { glyph = true; t = t.slice(pm[0].length); }
-    const k = document.body.classList.contains('tv') ? 3 : 2, fs = innerHeight > 760 ? 10 : 9, x = cv.getContext('2d'), gw = glyph ? fs + 3 : 0;
-    x.font = fs + 'px VT323, monospace'; const w = Math.ceil(x.measureText(t).width) + 6 + gw, h = fs + 3;
-    cv.width = w; cv.height = h; x.font = fs + 'px VT323, monospace'; x.textBaseline = 'middle';
-    x.fillStyle = 'rgba(0,0,0,.66)'; x.fillRect(0, 0, w, h);
-    if (glyph) J.padGlyph(x, 'a', 2, h / 2, fs);
+    const kb = src.querySelector('kbd'), sp = src.querySelector('span');
+    const label = sp ? sp.textContent : src.textContent, key = kb && !document.body.classList.contains('tc') ? kb.textContent : '';
+    if (!label) { cv.classList.add('off'); return; }
+    const k = document.body.classList.contains('tv') && innerWidth >= 1600 ? 3 : 2, fs = 11, x = cv.getContext('2d');
+    x.font = fs + 'px VT323, monospace'; const tw = Math.ceil(x.measureText(label).width);
+    const capW = key ? 13 : 0, gap = key ? 5 : 0, padL = key ? 3 : 7, h = 17, w = padL + capW + gap + tw + 7;
+    cv.width = w; cv.height = h;
+    x.fillStyle = 'rgba(0,0,0,.66)'; if (key) x.fillRect(1, 1, w - 2, h - 2); else x.fillRect(0, 0, w, h);
+    if (key) x.fillStyle = 'rgba(242,201,76,.4)', x.fillRect(1, 0, w - 2, 1), x.fillRect(1, h - 1, w - 2, 1), x.fillRect(0, 1, 1, h - 2), x.fillRect(w - 1, 1, 1, h - 2);
+    if (key) {
+      const cx = padL, cy = 2;
+      x.fillStyle = '#8a6d14'; x.fillRect(cx + 1, cy + 12, 11, 1);
+      x.fillStyle = '#f2c94c'; x.fillRect(cx + 1, cy, 11, 12); x.fillRect(cx, cy + 1, 13, 10);
+      x.fillStyle = '#141004'; const bm = PX5[key.toUpperCase()];
+      if (bm) bits(x, bm, cx + 4, cy + 2);
+      else { x.font = '11px VT323, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(key, cx + 6.5, cy + 6.5); x.textAlign = 'left'; }
+    }
     x.font = fs + 'px VT323, monospace'; x.textBaseline = 'middle'; x.textAlign = 'left';
-    x.fillStyle = '#ece6d6'; x.fillText(t, 3 + gw, h / 2 + .5);
+    const tx0 = padL + capW + gap;
+    x.fillStyle = '#000'; x.fillText(label, tx0, h / 2 + 1.5);
+    x.fillStyle = '#f4eedb'; x.fillText(label, tx0, h / 2 + .5);
     cv.style.width = w * k + 'px'; cv.style.height = h * k + 'px'; cv.classList.remove('off');
   };
   new MutationObserver(draw).observe(src, { childList: true, characterData: true, subtree: true });

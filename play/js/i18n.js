@@ -18,7 +18,7 @@
     if (/^K[İI]+ES!*$/.test(t)) return t.replace(/İ/g, 'I');   // the KIES chant drawn on screen
     const qe = /^"(.+)" kaydı burada bitiyor\.$/.exec(t); if (qe) return '"' + lookup(qe[1]) + '" ends here.';
     // "[E / tık] label", "▸ objective" and similar prefixes
-    const e1 = /^\[E\] (.+)$/.exec(t); if (e1) { const k2 = '[E / tık] ' + e1[1], v2 = lookup(k2); if (v2 !== k2) return v2.replace(/^\[E \/ click\]\s*/, '[E] '); }
+    const e1 = /^\[([^\]\/]{1,8})\] (.+)$/.exec(t); if (e1) { const k2 = '[E / tık] ' + e1[2], v2 = lookup(k2); if (v2 !== k2) return v2.replace(/^\[E \/ click\]\s*/, '[' + e1[1] + '] '); }
     const br = /^(\[[^\]]+\])\s*(.+)$/.exec(t); if (br) { const x = lookup(br[1]), y = lookup(br[2]); if (x !== br[1] || y !== br[2]) return x + ' ' + y; }
     const pf = /^([▸◇◆•+]\s*)(.+)$/.exec(t); if (pf) { const y = lookup(pf[2]); if (y !== pf[2]) return pf[1] + y; }
     // "Speaker: " labels and "Title: text" pairs

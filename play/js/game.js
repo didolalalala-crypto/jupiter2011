@@ -1028,6 +1028,7 @@ G.clearFear = () => { $('ktxt').innerHTML = ''; $('kred').style.opacity = 0; G.r
 const mv = new THREE.Vector3();
 const tagV = new THREE.Vector3();
 function drawTags(L) {
+  if (J.tagSkin) J.tagSkin(J.padKey ? J.padKey('a') : 'E');
   const box = $('tags'); if (!box) return; box.innerHTML = '';
   if (!J.set.marker || L.cine || G.camMode || P.hidden || !L.ints) return;
   const fr = J.frame || { w: innerWidth, h: innerHeight }; let n = 0;
@@ -1074,9 +1075,10 @@ function updPlayer(dt) {
     if (dot < (d < 1 ? .2 : .72)) continue;
     if (d < bd) { bd = d; best = it; }
   }
-  if (P.hidden) { $('prompt').textContent = '[E] Dolaptan çık'; if (J.pressed.KeyE) G.unhide(); }
+  const pk = J.padKey ? J.padKey('a') : 'E', EK = pk !== 'E' ? '[' + pk + '] ' : (J.WPN && J.WPN[P.cur] ? '[E] ' : '[E / tık] ');
+  if (P.hidden) { $('prompt').textContent = EK + 'Dolaptan çık'; if (J.pressed.KeyE) G.unhide(); }
   else if (best) {
-    $('prompt').textContent = (best.locked ? '' : '[E] ') + (typeof best.label === 'function' ? best.label() : best.label);
+    { const t = (best.locked ? '' : EK) + (typeof best.label === 'function' ? best.label() : best.label); if ($('prompt').textContent !== t && $('prompt')._src !== t) { $('prompt')._src = t; $('prompt').textContent = t; } }
     if (best.hold) {
       J.show('hold', true);
       const clk = !J.WPN[P.cur];
@@ -1085,7 +1087,7 @@ function updPlayer(dt) {
       else best.prog = Math.max(0, best.prog - dt);
       $('hold').firstElementChild.style.width = (best.prog * 100) + '%';
     } else { J.show('hold', false); if (J.pressed.KeyE || (J.mouse.click && !J.WPN[P.cur])) { J.mouse.click = false; if (best.once) best.on = false; best.fn(best); } }
-  } else { $('prompt').textContent = ''; J.show('hold', false); }
+  } else { $('prompt').textContent = ''; $('prompt')._src = ''; J.show('hold', false); }
   if (P.hidden) { P.fl = false; placeCam(dt, 0); return; }
   if (P.seat || P.frozen) { P.vx = P.vz = 0; placeCam(dt, 0); return; }
   // weapons
