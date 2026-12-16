@@ -498,7 +498,7 @@ J.autoTick = (dt) => {
 /* ---------- loop ---------- */
 let last = performance.now();
 function frame(now) {
-  requestAnimationFrame(frame);
+  if (J.VR && J.VR.on) J.VR.pre();
   const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
   if (!J.manual) step(dt);
 }
@@ -516,7 +516,8 @@ setLook();
 G.resetPlayer('mateo');
 $('load').remove();
 G.toMenu('main');
-requestAnimationFrame(frame);
+// the renderer's loop: the browser's frames on a screen, the headset's frames in VR
+J.R.setAnimationLoop(frame);
 J.renderTakes();
 try {
   const q = new URLSearchParams(location.search);

@@ -380,6 +380,9 @@ G.restart = () => { if (!G.cp) return; J.startTape(G.tape, G.cp.stage, G.cp); };
 /* ---------- weapons ---------- */
 const tmpV = new THREE.Vector3(), fwd = new THREE.Vector3();
 G.camFwd = () => { J.cam.getWorldDirection(fwd); return fwd; };
+// where shots come from: the eye on a screen, the right hand in VR
+G.aimO = () => (J.VR && J.VR.on && J.VR.aimO()) || J.cam.position;
+G.aimD = () => (J.VR && J.VR.on && J.VR.aimD()) || G.camFwd();
 // ray vs world boxes + enemies. returns {t, e, part, box}
 G.ray = (o, d, max = 120, ignoreEnemies) => {
   let best = { t: max };
@@ -416,7 +419,7 @@ G.fire = () => {
   if (!w || P.cool > 0 || P.reload > 0 || P.hidden || G.L.cine) return;
   if (d.melee) {
     P.cool = d.rate; P.swing = .35; A.shot('swing');
-    const o = J.cam.position, dir = G.camFwd(), h = G.ray(o, dir, d.range);
+    const o = G.aimO(), dir = G.aimD(), h = G.ray(o, dir, d.range);
     setTimeout(() => {
       if (h.e && h.e.alive) { h.e.hurt(d.dmg, h.part); A.hit(); G.spark(o.x + dir.x * h.t, o.y + dir.y * h.t, o.z + dir.z * h.t, 0xffffff, 5, 2); P.shake = .12; }
       else if (h.t < d.range) { A.tone(300, .1, 'square', .15); G.spark(o.x + dir.x * h.t, o.y + dir.y * h.t, o.z + dir.z * h.t, 0xffe0a0, 4, 2); }
@@ -429,7 +432,7 @@ G.fire = () => {
   A.shot(d.snd);
   if (!d.beam) { P.recoil = w === 'shotgun' ? .14 : .06; P.pitch += w === 'shotgun' ? .035 : .012; if (G.vm.flash) { G.vm.flash.visible = true; G.vm.flash.scale.setScalar(w === 'shotgun' ? 2 : 1); } J.mLight.intensity = 2.4; J.mLight.position.copy(J.cam.position); }
   G.noise(P.x, P.z, d.beam ? 8 : 28);
-  const o = J.cam.position, base = G.camFwd().clone();
+  const o = G.aimO(), base = G.aimD().clone();
   if (d.proj) { G.flare(o, base); return; }
   const n = d.pel || 1;
   for (let i = 0; i < n; i++) {

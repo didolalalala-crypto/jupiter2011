@@ -19,6 +19,7 @@ const CONSOLE = /Xbox|PlayStation|Nintendo|SMART-TV|SmartTV|Tizen|Web0S|webOS|Cr
 const PAD = J.PAD = { active: false, kind: 'xbox', idx: -1, id: '', ctx: 'none' };
 const kindOf = (id) => {
   const s = (id || '').toLowerCase();
+  if (/webxr/.test(s)) return 'xr';
   if (/054c|dualsense|dualshock|playstation|wireless controller|ps[345]/.test(s)) return 'ps';
   if (/045e|xbox|xinput|x-box/.test(s)) return 'xbox';
   if (/057e|nintendo|pro controller|joy-con/.test(s)) return 'nin';
@@ -29,7 +30,9 @@ const NAMES = {
   xbox: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', ls: 'LS', rs: 'RS', back: 'View', start: 'Menu' },
   ps: { a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', ls: 'L3', rs: 'R3', back: 'Create', start: 'Options' },
   nin: { a: 'B', b: 'A', x: 'Y', y: 'X', lb: 'L', rb: 'R', lt: 'ZL', rt: 'ZR', ls: 'LS', rs: 'RS', back: '−', start: '+' },
-  gen: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', ls: 'L3', rs: 'R3', back: 'Select', start: 'Start' }
+  gen: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', ls: 'L3', rs: 'R3', back: 'Select', start: 'Start' },
+  // VR controllers (Quest and alike), as vr.js lays them onto a standard pad
+  xr: { a: 'A', b: 'B', x: 'Sağ Grip', y: 'X', lb: 'Sol Grip', rb: 'Sağ Çubuk', lt: 'Sol Tetik', rt: 'Sağ Tetik', ls: 'Sol Çubuk', rs: 'Sağ Çubuk', back: 'Sol Çubuk', start: 'Y' }
 };
 const N = () => Object.assign({ up: '↑', down: '↓', left: '←', right: '→' }, NAMES[PAD.kind] || NAMES.gen);
 // the key the interact prompt and the markers show: E on a keyboard, the pad's own button with a pad in hand
@@ -44,7 +47,7 @@ const tap = (code) => { kdown(code); setTimeout(() => kup(code), 80); };
 const releaseAll = () => { for (const c of [...held]) kup(c); J.tmove = null; if (PAD.fire) { PAD.fire = false; J.mouse.down = false; } };
 
 /* ---------- which pad, and whether it is the thing being used ---------- */
-const pads = () => { try { return [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean); } catch (e) { return []; } };
+const pads = () => { if (J.vrPad) return [J.vrPad]; try { return [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean); } catch (e) { return []; } };
 const current = () => { const ps = pads(); return ps.find(p => p.index === PAD.idx) || ps.find(p => p.mapping === 'standard') || ps[0] || null; };
 addEventListener('gamepadconnected', (e) => { PAD.idx = e.gamepad.index; PAD.id = e.gamepad.id; PAD.kind = kindOf(e.gamepad.id); if (J.ui && J.ui.toast && G.mode === 'game') J.ui.toast(tx('Kumanda bağlandı · ', 'Controller connected · ') + shortName(), 2.5); });
 addEventListener('gamepaddisconnected', (e) => { if (e.gamepad.index === PAD.idx) { releaseAll(); setActive(false); PAD.idx = -1; if (J.ui && J.ui.toast) J.ui.toast(tx('Kumanda bağlantısı kesildi', 'Controller disconnected'), 2.5); if (G.mode === 'game' && !G.paused) tap('Escape'); } });
@@ -95,8 +98,9 @@ const btnVal = (gp, i) => { const b = gp.buttons[i]; return b ? (typeof b === 'o
 const prev = [];
 let lastT = performance.now(), fullT = 0, menuRep = { dir: '', t: 0 };
 
-function tick() {
-  requestAnimationFrame(tick);
+function tick(from) {
+  if (from !== 'vr') requestAnimationFrame(tick);
+  if (J.VR && J.VR.on && from !== 'vr') return;   // in VR the headset's frame drives it
   const now = performance.now(), dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
   const gp = current(); if (!gp) { if (PAD.active) { releaseAll(); setActive(false); } return; }
   if (gp.id !== PAD.id) { PAD.id = gp.id; PAD.kind = kindOf(gp.id); PAD.idx = gp.index; if (PAD.active) { body.dataset.pad = PAD.kind; relabelAll(); } }
@@ -379,7 +383,7 @@ function haptics(dt, gp) {
   const row = (lab, inner) => { const l = document.createElement('label'); l.className = 'set'; l.append(document.createTextNode(lab)); l.insertAdjacentHTML('beforeend', inner); return l; };
   box.append(h,
     row('Kumanda titreşimi', '<select id="sPadVib"><option value="1">Açık</option><option value="0.5">Hafif</option><option value="0">Kapalı</option></select>'),
-    row('Tetik titreşimi (Xbox)', '<select id="sPadTrig"><option value="1">Açık</option><option value="0">Kapalı</option></select>'),
+    row('Tetik titreşimi', '<select id="sPadTrig"><option value="1">Açık</option><option value="0">Kapalı</option></select>'),
     row('Kumanda bakış hızı', '<input id="sPadLook" type="range" min="0.4" max="2.2" step="0.1">'),
     row('Koşma', '<select id="sPadRun"><option value="lb">LB / L1 basılı tut</option><option value="lbstick">LB / L1 ya da çubuğu sonuna kadar it</option></select>'),
     row('Dikey bakışı ters çevir', '<select id="sPadInv"><option value="0">Kapalı</option><option value="1">Açık</option></select>'),
@@ -422,7 +426,7 @@ function drawMap() {
 
 /* ---------- English for this file's page text ---------- */
 Object.assign(J.EN = J.EN || {}, {
-  'Oyun kumandası': 'Game controller', 'Kumanda titreşimi': 'Controller vibration', 'Hafif': 'Light', 'Tetik titreşimi (Xbox)': 'Trigger rumble (Xbox)',
+  'Oyun kumandası': 'Game controller', 'Kumanda titreşimi': 'Controller vibration', 'Hafif': 'Light', 'Tetik titreşimi': 'Trigger rumble',
   'Kumanda bakış hızı': 'Controller look speed', 'Dikey bakışı ters çevir': 'Invert vertical look', 'Konsol / TV görünümü': 'Console / TV layout',
   'Otomatik: kumanda kullanırken büyük ekranda ve konsol tarayıcılarında yazılar büyür. Xbox kumandasında tetikler ayrı titrer (Windows\'ta Chrome ya da Edge).': 'Automatic: text grows on a big screen while you use a controller, and in console browsers. On an Xbox controller the triggers rumble on their own (Chrome or Edge on Windows).',
   'Kumanda bağlandı': 'Controller connected', 'Kumanda bağlantısı kesildi': 'Controller disconnected', 'oyun kumandası': 'gamepad'
@@ -430,5 +434,6 @@ Object.assign(J.EN = J.EN || {}, {
 if (J.i18nReset) { J.i18nReset(); J.i18nApply(); }
 
 tvDecide();
+J.padTick = () => tick('vr');
 requestAnimationFrame(tick);
 })();

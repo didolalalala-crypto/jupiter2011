@@ -87,6 +87,8 @@ body.rt #live{border:3px solid rgba(224,38,43,.55)}
 #inspB button{width:52px;height:52px;border:1px solid #fff4;background:#0009;color:#eee;font:500 26px/1 'Barlow Condensed',sans-serif;border-radius:6px}
 body.tc #inspB{display:flex}
 body.insp #tcl,body.insp #skip{display:none!important}
+/* in VR the page is drawn on a panel inside the headset; the monitor shows only the two eyes */
+body.vr #frame,body.vr .menu,body.vr #card,body.vr #fade,body.vr #tcl{opacity:0!important}
 #sub{left:50%;bottom:13%;transform:translateX(-50%);width:min(860px,92%);text-align:center;font-size:1.2em;line-height:1.25}
 #sub div{background:#000b;display:inline-block;padding:3px 12px;margin:2px 0}
 #sub span{color:var(--jup)}
@@ -396,6 +398,7 @@ body.tv .menu nav,body.tv .menu.panel,body.tv #choice nav{zoom:1.18}
     <button id="bSet">Ayarlar</button>
     <button id="bKeys">Kontroller</button>
     <button id="bFull" class="tconly">Tam ekran</button>
+    <button id="bVR" class="hide">VR'da oyna</button>
   </nav>
   <div class="foot">2011 Jüpiter Olayı internet hikâyesinden esinlenen bir hayran oyunu. Kurgudur; gerçek bir görev değildir. Fauw© için.<br><span class="kbonly">Oyunda takılırsan H tuşuna bas: o an ne yapman gerektiğini anlatır.</span><span class="tconly">Oyunda takılırsan sağ üstteki ? düğmesine dokun: o an ne yapman gerektiğini anlatır.</span></div>
 </div>
@@ -459,7 +462,7 @@ body.tv .menu nav,body.tv .menu.panel,body.tv #choice nav{zoom:1.18}
   </div>
   <p class="note">Sarı elmas gideceğin yeri, daire içindeki E kullanabileceğin şeyleri gösterir. Keis'ler sesi duyar: koşmak ve ateş etmek onları çeker. Dolaplara saklanabilirsin. Her eski kasette gizli bir altın anahtar var.</p>
 </div>
-<div id="pause" class="menu hide"><nav><h2 style="font:400 40px 'Pixelify Sans',sans-serif;margin:0 0 10px;text-align:center">Duraklatıldı</h2><button id="pRes">Devam</button><button id="pCk">Son kontrol noktası</button><button id="pSet">Ayarlar</button><button id="pQuit">Kasetten çık</button></nav></div>
+<div id="pause" class="menu hide"><nav><h2 style="font:400 40px 'Pixelify Sans',sans-serif;margin:0 0 10px;text-align:center">Duraklatıldı</h2><button id="pRes">Devam</button><button id="pCk">Son kontrol noktası</button><button id="pSet">Ayarlar</button><button id="pVR" class="hide">VR'da oyna</button><button id="pQuit">Kasetten çık</button></nav></div>
 <div id="choice" class="menu hide"><nav><h2 id="chT"></h2><div id="chB" style="display:flex;flex-direction:column;gap:12px"></div></nav></div>
 <div id="term" class="menu hide"><div class="scr"><div id="tmH"></div><div class="in" id="tmI"></div><div id="tmF" style="font-size:20px;opacity:.8"></div><div id="tmKb"></div></div></div>
 <div id="dock" class="menu hide" style="background:transparent;pointer-events:none"><div class="cr"></div><div class="ring"></div><div class="bx"><div class="t"></div><div class="bar"><b></b></div></div></div>
@@ -495,6 +498,7 @@ body.tv .menu nav,body.tv .menu.panel,body.tv #choice nav{zoom:1.18}
 <script src="js/main.js"></script>
 <script src="js/touch.js"></script>
 <script src="js/pad.js"></script>
+<script src="js/vr.js"></script>
 <script>if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,once=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!once++)location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script>
 </body>
 </html>
