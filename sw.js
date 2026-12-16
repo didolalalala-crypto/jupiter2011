@@ -1,5 +1,5 @@
 // keeps every file of the game on the phone: fresh from the network when online, the saved copy when offline
-const V = 'j2011-ee67e32d4e', FILES = [
+const V = 'j2011-d3e4138cb0', FILES = [
  "./",
  "play/",
  "fonts/barlow-condensed-OFL.txt",
