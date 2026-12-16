@@ -2,8 +2,8 @@
 /* Turkish → English for the text that was written only in Turkish. Numbers become {0}, {1}... */
 J.EN = {
   "Koşma": "Running",
-  "Çubuğu sonuna kadar it": "Push the stick all the way",
-  "Yalnızca çubuğa bas": "Click the stick only",
+  "LB / L1 basılı tut": "Hold LB / L1",
+  "LB / L1 ya da çubuğu sonuna kadar it": "LB / L1 or push the stick all the way",
   "JOE · ANNE": "JOE · MUM",
   "sıradaki silah": "next weapon",
   "TAHLİYE: {0} KAPSÜL × {1} KİŞİ": "EVACUATION: {0} PODS × {1} PERSON",

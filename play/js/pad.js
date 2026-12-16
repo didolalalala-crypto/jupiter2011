@@ -10,7 +10,8 @@ const TR = () => J.set.lang !== 'en';
 const tx = (tr, en) => TR() ? tr : en;
 const vis = (id) => { const e = $(id); return !!e && !e.classList.contains('hide'); };
 const body = document.body;
-for (const [k, v] of Object.entries({ padVib: 1, padTrig: 1, padLook: 1, padInv: 0, padTv: 'auto', padRun: 'auto' })) if (J.set[k] === undefined) J.set[k] = v;
+for (const [k, v] of Object.entries({ padVib: 1, padTrig: 1, padLook: 1, padInv: 0, padTv: 'auto', padRun: 'lb' })) if (J.set[k] === undefined) J.set[k] = v;
+if (J.set.padRun !== 'lb' && J.set.padRun !== 'lbstick') J.set.padRun = 'lb';
 // Xbox Edge treats the pad as a mouse cursor unless the page asks for it as a pad
 try { navigator.gamepadInputEmulation = 'gamepad'; } catch (e) { }
 const CONSOLE = /Xbox|PlayStation|Nintendo|SMART-TV|SmartTV|Tizen|Web0S|webOS|CrKey|BRAVIA|AFT[A-Z]/i.test(navigator.userAgent);
@@ -92,7 +93,7 @@ const stickOf = (gp, ax, ay) => {
 };
 const btnVal = (gp, i) => { const b = gp.buttons[i]; return b ? (typeof b === 'object' ? b.value || (b.pressed ? 1 : 0) : b) : 0; };
 const prev = [];
-let lastT = performance.now(), runOn = false, fullT = 0, clickRun = false, menuRep = { dir: '', t: 0 };
+let lastT = performance.now(), fullT = 0, menuRep = { dir: '', t: 0 };
 
 function tick() {
   requestAnimationFrame(tick);
@@ -105,7 +106,7 @@ function tick() {
   if (any && !PAD.active) setActive(true);
   if (PAD.active) {
     const ctx = context();
-    if (ctx !== PAD.ctx) { releaseAll(); runOn = false; PAD.ctx = ctx; clearFocus(); }
+    if (ctx !== PAD.ctx) { releaseAll(); PAD.ctx = ctx; clearFocus(); }
     if (ctx.startsWith('menu:')) menu(ctx.slice(5), gp, b, down, lx, ly, dt);
     else if (ctx === 'play' || ctx === 'ov' || ctx === 'dock' || ctx === 'cam' || ctx === 'cine') play(ctx, gp, b, down, up, lx, ly, lm, rx, ry, dt);
     else if (ctx === 'none' && down(9)) tap('Escape');
@@ -135,12 +136,10 @@ function play(ctx, gp, b, down, up, lx, ly, lm, rx, ry, dt) {
   const want = { KeyW: ly < -.5, KeyS: ly > .5, KeyA: lx < -.5, KeyD: lx > .5 };
   if (ctx === 'cam') { want.KeyA = want.KeyA || b[14] || b[4]; want.KeyD = want.KeyD || b[15] || b[5]; }
   for (const c in want) want[c] ? kdown(c) : kup(c);
-  // run: push the left stick all the way (a light push walks), or click it; either stays on until you let the stick come back
-  if (down(10)) runOn = !runOn;
-  if (J.set.padRun !== 'click') { if (lm > .93) { fullT += dt; if (fullT > .12) runOn = true; } else { fullT = 0; if (lm < .6 && !clickRun) runOn = false; } }
-  if (down(10)) clickRun = runOn;
-  if (lm < .2) { runOn = false; clickRun = false; }
-  runOn && lm > .2 ? kdown('ShiftLeft') : kup('ShiftLeft');
+  // run: hold LB / L1 while walking (with the option on, pushing the stick all the way runs too)
+  if (J.set.padRun === 'lbstick' && lm > .93) fullT += dt; else fullT = 0;
+  const run = ctx !== 'cam' && lm > .2 && (b[4] || fullT > .12);
+  run ? kdown('ShiftLeft') : kup('ShiftLeft');
   // right stick: look; a response curve so small pushes aim finely
   if (rx || ry) {
     const k = 1150 * (+J.set.padLook || 1) * dt * aimSlow(), cx = rx * Math.abs(rx) * .6 + rx * .4, cy = ry * Math.abs(ry) * .6 + ry * .4;
@@ -160,7 +159,7 @@ function play(ctx, gp, b, down, up, lx, ly, lm, rx, ry, dt) {
   // Y / △: flashlight
   if (down(3)) tap('KeyF');
   // bumpers: weapons (camera screens: switch feed)
-  if (ctx !== 'cam') { if (down(4)) J.mouse.wheel -= 1; if (down(5)) J.mouse.wheel += 1; }
+  if (ctx !== 'cam') { if (down(5)) J.mouse.wheel += 1; }
   // LT: zoom / near-field (Room Tone), RT: fire
   if (down(6)) tap('KeyZ');
   const rt = btnVal(gp, 7);
@@ -268,9 +267,9 @@ const RW = () => { const n = N(); return [
   [/kamera değiştir, E ile seç/g, `kamera değiştir, ${n.a} ile seç`], [/use A\/D to switch cameras and E to select/g, `use ${n.lb}/${n.rb} to switch cameras and ${n.a} to select`],
   [/fare\/WASD: eğ/g, 'çubuklar: eğ'], [/mouse\/WASD: tilt/g, 'sticks: tilt'],
   [/WASD: yürü · Fare: bak · E: etkileşim · F: fener/g, `Sol çubuk: yürü · Sağ çubuk: bak · ${n.a}: etkileşim · ${n.y}: fener`], [/WASD: walk · Mouse: look · E: interact · F: flashlight/g, `Left stick: walk · Right stick: look · ${n.a}: interact · ${n.y}: flashlight`],
-  [/\(Shift\)/g, `(${n.ls})`], [/\(Boşluk\)/g, `(${n.b})`], [/\(Space\)/g, `(${n.b})`],
+  [/\(Shift\)/g, `(${n.lb})`], [/\(Boşluk\)/g, `(${n.b})`], [/\(Space\)/g, `(${n.b})`],
   [/Sol tık: vur · F: el feneri/g, `${n.rt}: vur · ${n.y}: el feneri`], [/Left click: hit · F: flashlight/g, `${n.rt}: hit · ${n.y}: flashlight`],
-  [/\d, \d, \d: silahlar · Q: önceki silah · R: şarjör/g, `${n.lb}/${n.rb}: silahlar · ${n.rs}: önceki silah · ${n.x}: şarjör`], [/\d, \d, \d: weapons · Q: previous weapon · R: reload/g, `${n.lb}/${n.rb}: weapons · ${n.rs}: previous weapon · ${n.x}: reload`],
+  [/\d, \d, \d: silahlar · Q: önceki silah · R: şarjör/g, `${n.rb}: silahlar · ${n.rs}: önceki silah · ${n.x}: şarjör`], [/\d, \d, \d: weapons · Q: previous weapon · R: reload/g, `${n.rb}: weapons · ${n.rs}: previous weapon · ${n.x}: reload`],
   [/1\/2: ORTAK\/YAKIN, L: kayıt/g, `${n.up}/${n.right}: ORTAK/YAKIN, ${n.down}: kayıt`], [/1\/2: COMMON\/NEAR, L: log/g, `${n.up}/${n.right}: COMMON/NEAR, ${n.down}: log`],
   [/Esc: çık/g, `${n.b}: çık`], [/Esc: leave/g, `${n.b}: leave`],
   [/kapatmak için L/g, `kapatmak için ${n.down}`], [/L to close/g, `${n.down} to close`],
@@ -382,7 +381,7 @@ function haptics(dt, gp) {
     row('Kumanda titreşimi', '<select id="sPadVib"><option value="1">Açık</option><option value="0.5">Hafif</option><option value="0">Kapalı</option></select>'),
     row('Tetik titreşimi (Xbox)', '<select id="sPadTrig"><option value="1">Açık</option><option value="0">Kapalı</option></select>'),
     row('Kumanda bakış hızı', '<input id="sPadLook" type="range" min="0.4" max="2.2" step="0.1">'),
-    row('Koşma', '<select id="sPadRun"><option value="auto">Çubuğu sonuna kadar it</option><option value="click">Yalnızca çubuğa bas</option></select>'),
+    row('Koşma', '<select id="sPadRun"><option value="lb">LB / L1 basılı tut</option><option value="lbstick">LB / L1 ya da çubuğu sonuna kadar it</option></select>'),
     row('Dikey bakışı ters çevir', '<select id="sPadInv"><option value="0">Kapalı</option><option value="1">Açık</option></select>'),
     row('Konsol / TV görünümü', '<select id="sPadTv"><option value="auto">Otomatik</option><option value="on">Açık</option><option value="off">Kapalı</option></select>'));
   const p = document.createElement('p'); p.className = 'note';
@@ -398,14 +397,15 @@ function drawMap() {
   const box = $('padMap'); if (!box) return;
   const n = N(), T = (tr, en) => tx(tr, en);
   const rows = [
-    [T('Sol çubuk', 'Left stick'), J.set.padRun === 'click' ? T('Yürü · ' + n.ls + ': koş (durana kadar)', 'Walk · ' + n.ls + ': run (until you stop)') : T('Yürü · sonuna kadar it: koş · ' + n.ls + ': koşmayı aç/kapat', 'Walk · push all the way: run · ' + n.ls + ': run on/off')],
+    [T('Sol çubuk', 'Left stick'), J.set.padRun === 'lbstick' ? T('Yürü · sonuna kadar it: koş', 'Walk · push all the way: run') : T('Yürü', 'Walk')],
+    [n.lb, T('Basılı tut: koş · kameralarda: önceki', 'Hold: run · cameras: previous')],
     [T('Sağ çubuk', 'Right stick'), T('Bak', 'Look')],
     [n.a, T('Kullan · uzun eylemlerde basılı tut · menüde seç', 'Use · hold for long actions · select in menus')],
     [n.b, T('Zıpla · menüde geri', 'Jump · back in menus')],
     [n.x, T('Şarjör · sahnede: atla', 'Reload · in a scene: skip')],
     [n.y, T('El feneri', 'Flashlight')],
     [n.rt, T('Ateş / vur', 'Fire / hit')], [n.lt, T('Room Tone: yaklaştır', 'Room Tone: zoom')],
-    [n.lb + ' / ' + n.rb, T('Silah değiştir · kameralarda: önceki / sonraki', 'Switch weapon · cameras: previous / next')],
+    [n.rb, T('Silah değiştir · kameralarda: sonraki', 'Switch weapon · cameras: next')],
     [n.rs, T('Önceki silah · vizörden çık', 'Previous weapon · leave the viewfinder')],
     ['↑ → ← ↓', T('Room Tone: ORTAK · YAKIN · GÖSTER · olay kaydı', 'Room Tone: COMMON · NEAR · SHOW · event log')],
     [n.back, T('Ne yapmalıyım?', 'What do I do?')], [n.start, T('Duraklat', 'Pause')]
