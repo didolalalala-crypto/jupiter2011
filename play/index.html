@@ -81,10 +81,10 @@ body.rt #live{border:3px solid rgba(224,38,43,.55)}
 #insp{inset:0;pointer-events:auto;background:radial-gradient(ellipse at 50% 40%,#000b 0,#000e 70%);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6vh;box-sizing:border-box;touch-action:none}
 #inspV{overflow:hidden;max-width:86vw;max-height:58vh;box-shadow:0 0 0 1px #0008,0 14px 40px #000}
 #inspC{display:block;transform-origin:50% 50%;image-rendering:auto}
-#inspT{margin-bottom:10px;font:500 17px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#cfc8b6;text-transform:uppercase}
-#inspH{margin-top:10px;font:500 15px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.03em;color:#9a9484}
+#inspT{margin-bottom:10px;font:400 20px/1.2 'Pixelify Sans',sans-serif;letter-spacing:.06em;color:#cfc8b6;text-transform:uppercase}
+#inspH{margin-top:10px;font:400 19px/1.2 'VT323',monospace;letter-spacing:.03em;color:#9a9484}
 #inspB{position:absolute;right:18px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:10px}
-#inspB button{width:52px;height:52px;border:1px solid #fff4;background:#0009;color:#eee;font:500 26px/1 'Barlow Condensed',sans-serif;border-radius:6px}
+#inspB button{width:52px;height:52px;border:2px solid #3a3730;background:#0009;color:#eee;font:400 28px/1 'VT323',monospace;border-radius:0}
 body.tc #inspB{display:flex}
 body.insp #tcl,body.insp #skip{display:none!important}
 /* in VR the page is drawn on a panel inside the headset; the monitor shows only the two eyes */
@@ -111,7 +111,7 @@ body.vr #frame,body.vr .menu,body.vr #card,body.vr #fade,body.vr #tcl{opacity:0!
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
 /* menus */
 .menu{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:auto;overflow:auto}
-#main{justify-content:center;padding:6vh 7vw;background:linear-gradient(90deg,#000d 0,#0007 45%,#0000 70%)}
+#main{justify-content:safe center;padding:6vh 7vw;background:linear-gradient(90deg,#000d 0,#0007 45%,#0000 70%)}
 #main h1{font:400 clamp(44px,8vw,96px)/1 'Pixelify Sans',sans-serif;margin:0;letter-spacing:.03em}
 #main h1 em{font-style:normal;color:var(--jup)}
 #main .sub{color:var(--dim);font-size:clamp(20px,2.4vw,28px);margin:.3em 0 1.4em}
@@ -150,6 +150,14 @@ body.vr #frame,body.vr .menu,body.vr #card,body.vr #fade,body.vr #tcl{opacity:0!
 .cos button.on{border-color:var(--jup)}
 label.set{display:flex;justify-content:space-between;gap:16px;align-items:center;font-size:22px;max-width:620px}
 select,input[type=range]{font:inherit;font-size:20px;background:#111;color:var(--ink);border:2px solid #3a3730;min-height:40px}
+/* pixel-styled settings controls: no stock browser dropdown or blue slider */
+select{-webkit-appearance:none;appearance:none;border-radius:0;padding:0 34px 0 10px;min-width:12em;background:#111 linear-gradient(45deg,transparent 50%,var(--jup) 50%) no-repeat right 18px center/7px 7px,linear-gradient(-45deg,transparent 50%,var(--jup) 50%) no-repeat right 11px center/7px 7px;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;border:0;background:transparent;min-width:12em;padding:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:#2a2824;border:2px solid #3a3730}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;margin-top:-10px;background:var(--jup);border:2px solid #111;border-radius:0}
+input[type=range]::-moz-range-track{height:6px;background:#2a2824;border:2px solid #3a3730}
+input[type=range]::-moz-range-thumb{width:14px;height:22px;background:var(--jup);border:2px solid #111;border-radius:0}
+body.tc #hkey{display:none}
 .note{color:var(--dim);font-size:18px;max-width:620px;margin:0}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:22px;max-width:640px}
 .keys b{color:var(--help);font-weight:400}

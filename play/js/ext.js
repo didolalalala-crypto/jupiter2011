@@ -235,7 +235,7 @@ const CAVE = LV.carve(34, 25, (c) => {
   c.lights(8, 6, 24, 12, 5, 4); c.lights(27, 2, 32, 7, 3); c.lights(15, 13, 18, 18, 1, 4);
 });
 J.P_CAVE = {
-  crew: 'case', cam: 7, date: '28.08.2011', clock: [17, 20], amb: null, place: 'Callisto',
+  crew: 'case', cam: 7, date: '28.08.2011', clock: [17, 20], amb: 'cave', place: 'Callisto',
   cardT: [['Valhalla', 'Valhalla'], ['Case O. · Callisto surface', 'Case O. · Callisto yüzeyi'], ['28 August 2011 · the rim of the Valhalla basin', '28 Ağustos 2011 · Valhalla havzasının kenarı']],
   helpT: ['Follow Mateo into the cleft. In the crystal chamber take a sample and photograph the room with your helmet camera. Then look into the deep chamber, and run back to the open cleft.', 'Mateo\'yla yarığa gir. Kristal odasında bir numune al ve kask kameranla odanın fotoğrafını çek. Sonra derin odaya bak ve açık yarığa geri koş.'],
   build(L) {
@@ -325,7 +325,7 @@ J.P_CAVE = {
    ===================================================================== */
 const HUT = ['########', '#hhhhhh#', '#hh*hhhW', '#hhhhhhW', '#hhh*hh#', '###D####'];
 J.P_DRILL = {
-  crew: 'case', cam: 9, date: '29.08.2011', clock: [2, 50], amb: null, place: 'Europa',
+  crew: 'case', cam: 9, date: '29.08.2011', clock: [2, 50], amb: 'europa', place: 'Europa',
   cardT: [['Drill Site 7', 'Sondaj Sahası 7'], ['Case O. · Europa surface', 'Case O. · Europa yüzeyi'], ['29 August 2011 · 02:50', '29 Ağustos 2011 · 02:50']],
   helpT: ['Europa\'s surface. Walk to the drill hut and read the drill log, lower the camera into the shaft at the derrick, then watch Joe. When the ice starts to shake, run back to the lander.', 'Europa yüzeyi. Sondaj kulübesine yürü ve sondaj kaydını oku, kuledeki vinçle kamerayı kuyuya indir, sonra Joe\'yu izle. Buz titremeye başlayınca iniş aracına koş.'],
   build(L) {
@@ -334,7 +334,7 @@ J.P_DRILL = {
     const jup = J.makeJupiter(110); jup.position.set(-230, 160, -700); L.root.add(jup);   // wholly above the horizon: lower, it sank into the ice
     J.sph(3.5, 10, 8, J.M("ioMoon", { basic: true, color: 0xe8d070, fog: false }), 170, 150, -720, L.root);
     LV.ground(L, 'ice', -200, -200, 200, 200, 0, 24, 6);
-    L.bounds = [-55, -55, 55, 55]; L.surf = () => 'snow'; P.lowG = true;
+    L.bounds = [-55, -55, 55, 55]; L.surf = () => 'ice'; P.lowG = true;
     // lineae: Europa's reddish-brown cracks
     const lin = J.M('linea', { color: 0x7a4a32, op: .6, dw: false, po: true }), r = J.seed(2908);
     for (let i = 0; i < 22; i++) { const len = 30 + r() * 140, w = .6 + r() * 2.6, m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), lin); m.rotation.x = -Math.PI / 2; m.rotation.z = r() * Math.PI; m.position.set((r() - .5) * 300, .02 + i * .001, (r() - .5) * 300); L.root.add(m); if (r() < .5) { const m2 = m.clone(); m2.position.x += w * 1.6; L.root.add(m2); } }
@@ -374,8 +374,8 @@ J.P_DRILL = {
       await say(L, 'joe', 'Drill site seven. If the forty-one went anywhere, they came here.', 'Sondaj sahası yedi. Kırk bir kişi bir yere gittiyse, buraya geldiler.');
       await say(L, 'case', 'The note at the station said: don\'t go where the voice tells you.', 'İstasyondaki notta "sesin söylediği yere gitmeyin" yazıyordu.');
       await say(L, 'joe', 'No voice told you. I did.', 'Sana ses söylemedi. Ben söyledim.');
-      await say(L, 'case', 'You were supposed to be holding the dock.', 'Sen iskeleyi tutacaktın.');
-      await say(L, 'joe', 'The dock will wait.', 'İskele bekler.');
+      await say(L, 'case', 'You were supposed to be holding the dock.', 'Sen kenetlenme bölmesini tutacaktın.');
+      await say(L, 'joe', 'The dock will wait.', 'Kenetlenme bölmesi bekleyebilir.');
       L.joe.go(8, 3, 1.6);
       const [dx, dz] = L.at(3, 6); await walkTo(L, 'Go to the drill hut', 'Sondaj kulübesine git', dx, dz + .8, 2.2);
     },
@@ -439,7 +439,7 @@ const MC = LV.carve(27, 19, (c) => {
   c.lights(1, 3, 18, 12, 4, 3); c.lights(20, 3, 24, 12, 3); c.lights(20, 14, 25, 17, 3); c.lights(4, 14, 15, 16, 4);
 });
 J.P_HOUSTON = {
-  crew: 'nick', cam: 13, date: '29.08.2011', clock: [8, 4], amb: null, place: 'Houston',
+  crew: 'nick', cam: 13, date: '29.08.2011', clock: [8, 4], amb: 'menu', quiet: true, place: 'Houston',
   cardT: [['Mission Control', 'Görev Kontrol'], ['Nick Stewart · flight director', 'Nick Stewart · uçuş direktörü'], ['29 August 2011 · Houston', '29 Ağustos 2011 · Houston']],
   helpT: ['Houston. Put on your headset at your console and listen to what arrives from Jupiter, 35 minutes late. Later, bring up JPL-7\'s last frame, watch the rescue launch, and answer the phone in your office.', 'Houston. Konsolunda kulaklığını tak ve Jüpiter\'den 35 dakika geç gelen kaydı dinle. Sonra JPL-7\'nin son karesini aç, kurtarma fırlatmasını izle ve ofisindeki telefonu aç.'],
   build(L) {
@@ -480,7 +480,7 @@ J.P_HOUSTON = {
       await say(L, 'ctl2', 'Packet from Odyssey. Thirty-five minutes old.', 'Odyssey\'den paket geliyor. Otuz beş dakikalık.');
       await use(L, L.myConsole[0], 1.1, L.myConsole[1] - .2, 'Put on your headset', 'Kulaklığını tak', { r: 2.2 });
       A.radio(); L.tlmDead = false;
-      const T39 = [['???', 'Kies... Kies... O Algo...', 'Kies... Kies... O Algo...'], ['MATEO', 'Help... they\'re chasing me...', 'Kies\'ler peşimde...'], ['DARREN', 'What just happened?', 'Az önce ne oldu?'], ['JOE', 'Hello? ... Hello?', 'Alo? ... Alo?'], ['FORREST', 'Was that a Gubby? ...In the vents...', 'O bir Gubby miydi? ...Havalandırmada...'], ['CASE', 'I got the gun!', 'Silah bende!'], ['CASE', 'Reloading!', 'Şarjör!']];
+      const T39 = [['???', 'Keis... Keis... O Algo...', 'Keis... Keis... O Algo...'], ['MATEO', 'Help... they\'re chasing me...', 'Keis\'ler peşimde...'], ['DARREN', 'What just happened?', 'Az önce ne oldu?'], ['JOE', 'Hello? ... Hello?', 'Alo? ... Alo?'], ['FORREST', 'Was that a Gubby? ...In the vents...', 'O bir Gubby miydi? ...Havalandırmada...'], ['CASE', 'I got the gun!', 'Silah bende!'], ['CASE', 'Reloading!', 'Şarjör!']];
       A.kies({ seg: 'FULL', vol: .5, filter: 'radio', label: T('Odyssey 9 · 35 min ago', 'Odyssey 9 · 35 dk önce') });
       for (const [who, en, tr] of T39) { J.ui.say(who, T(en, tr), 2.6, 'COMMON'); await L.wait(2.2); }
       A.static(1, .35); L.tlmDead = true;
@@ -504,8 +504,8 @@ J.P_HOUSTON = {
       L.scr[1].draw((x, w, h) => draw(x, w, h));
       await RT.overlay((x, st) => draw(x, 320, 240, st), (dt, st) => { if ((J.pressed.KeyQ || J.pressed.KeyE || J.pressed.Escape) && st.t > .6) st.end(); if (st.t > 7) st.end(); });
       toast('Odyssey 9, still docked to the station, folded in half. Something pale is wrapped around it.', 'Odyssey 9, hâlâ istasyona kenetli, ikiye katlanmış. Etrafına soluk bir şey sarılmış.', 5);
-      await say(L, 'ctl', 'Pod bay two is empty. One pod is gone.', 'İki numaralı kapsül yuvası boş. Bir kapsül eksik.');
-      await say(L, 'nick', 'Then somebody got out.', 'O zaman biri çıktı.');
+      await say(L, 'ctl', 'The station\'s pod hangar is open. Two of the three cradles are empty.', 'İstasyonun kapsül hangarı açık. Üç kızaktan ikisi boş.');
+      await say(L, 'nick', 'Then two of them got out.', 'O zaman ikisi çıktı.');
     },
     async (L) => {
       await fadeCard('30.08.2011 · 14:00 UTC', 'The rescue launch', 'Kurtarma fırlatması');
@@ -529,7 +529,7 @@ J.P_HOUSTON = {
       for (let i = 0; i < 4; i++) A.tone(440, .35, 'sine', .06, 0, 480, .01, i * .8);
       await use(L, L.phoneAt[0], 1, L.phoneAt[1], 'Answer the phone', 'Telefonu aç', { r: 2.2 });
       await L.say(T('The administration', 'Yönetim'), T('The families will be told the crew are in hospital. Quarantine. No visits.', 'Ailelere mürettebatın hastanede olduğu söylenecek. Karantina. Ziyaret yok.'));
-      await L.say(T('The administration', 'Yönetim'), T('Baker\'s family was taken into custody this morning. They were about to talk to the press.', 'Baker\'ın ailesi bu sabah gözaltına alındı. Basınla konuşmaya hazırlanıyorlardı.'));
+      await L.say(T('The administration', 'Yönetim'), T('The commander\'s family was taken into custody this morning. They were about to talk to the press.', 'Komutanın ailesi bu sabah gözaltına alındı. Basınla konuşmaya hazırlanıyorlardı.'));
       const k = await G.choose(T('What do you do?', 'Ne yapacaksın?'), [T('Keep quiet and sign', 'Sus ve imzala'), T('Write your resignation', 'İstifa mektubunu yaz')]);
       RT.flag('nickQuit', k === 1);
       if (k === 1) await say(L, 'nick', 'Find another man to lie to them.', 'Onlara yalan söyleyecek başka birini bulun.');
@@ -548,7 +548,7 @@ J.P_HOUSTON = {
    THE DRIFT · Pod 2, August 2011 → January 2012 · the knocking in the locker, the return
    ===================================================================== */
 J.P_DRIFT = {
-  rt: true, crew: 'case', cam: 13, n: 0, quiet: true, amb: null, date: '29.08.2011', clock: [8, 10, 0],
+  rt: true, crew: 'case', cam: 13, n: 0, quiet: true, amb: 'space', date: '29.08.2011', clock: [8, 10, 0],
   title: ['The Drift', 'Sürüklenme'], place: ['Pod 2 · leaving Europa', 'Kapsül 2 · Europa\'dan ayrılış'],
   helpT: ['Pod 2. Change the CO2 cartridge and decide what to do with the drawer under the couch. Near Earth, steer the pod into the green box with A/D and W/S, then pull the red parachute handle.', 'Kapsül 2. CO2 kartuşunu değiştir, koltuğun altındaki çekmeceye ne yapacağına karar ver. Dünya\'ya yaklaşırken A/D ve W/S ile kapsülü yeşil kutuya sok, sonra kırmızı paraşüt kolunu çek.'],
   build(L) {
@@ -673,7 +673,7 @@ J.P_DRIFT = {
       await L.wait(3.5); P.roll = 0; P.shake = 0;
       await J.ui.fade(1, 1.2);
       const txt = ({
-        ALONE: ['The Pacific, 13 January 2012. Case O. is pulled from Pod 2. He says one thing to the press: "No comment."', 'Pasifik, 13 Ocak 2012. Case O. Kapsül 2\'den çıkarılıyor. Basına tek bir şey söylüyor: "Yorum yok."'],
+        ALONE: ['The Pacific, 13 January 2012. Case O. is pulled from Pod 2. He doesn\'t say a word.', 'Pasifik, 13 Ocak 2012. Case O. Kapsül 2\'den çıkarılıyor. Tek kelime etmiyor.'],
         ECHO: ['The Pacific, 13 January 2012. The rescue team\'s camera shows two heat signatures in Pod 2. Only Case climbs out.', 'Pasifik, 13 Ocak 2012. Kurtarma ekibinin kamerası Kapsül 2\'de iki ısı izi görüyor. Dışarı yalnızca Case çıkıyor.'],
         SEVENTH: ['The Pacific, 13 January 2012. The rescue team\'s camera shows three heat signatures in Pod 2. Case climbs out. The pod is empty when they look again.', 'Pasifik, 13 Ocak 2012. Kurtarma ekibinin kamerası Kapsül 2\'de üç ısı izi görüyor. Case dışarı çıkıyor. Tekrar baktıklarında kapsül boş.'],
         NOBODY: ['The Pacific, 13 January 2012. Pod 2\'s parachute opens. By the time the helicopter arrives, the pod is sinking. Nobody climbs out.', 'Pasifik, 13 Ocak 2012. Kapsül 2\'nin paraşütü açılıyor. Helikopter vardığında kapsül batıyor. Kimse çıkmıyor.']
@@ -706,7 +706,7 @@ const shipTextures = () => {
   mk('shipCont', 32, 32, (x, r) => { noise(x, r, 32, 32, [196, 196, 196], 10); for (let i = 0; i < 32; i += 4) { x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(i, 0, 1, 32); x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(i + 2, 0, 1, 32); } rust(x, r, 32, 32, 2, '90,50,30'); });
 };
 J.P_PACIFIC = {
-  crew: 'nick', cam: 14, date: '04.04.2016', clock: [5, 50], amb: null, place: 'Pacific',
+  crew: 'nick', cam: 14, date: '04.04.2016', clock: [5, 50], amb: 'europa', quiet: true, place: 'Pacific',
   cardT: [['The Pacific', 'Pasifik'], ['Nick Stewart · salvage ship', 'Nick Stewart · kurtarma gemisi'], ['4 April 2016 · dawn', '4 Nisan 2016 · şafak']],
   helpT: ['A salvage ship in the Pacific. Watch the crane bring Pod 2 up, open its hatch and take the black box.', 'Pasifik\'te bir kurtarma gemisi. Vincin Kapsül 2\'yi çıkarmasını izle, kapağını aç ve kara kutuyu al.'],
   build(L) {
@@ -806,7 +806,7 @@ J.P_PACIFIC = {
     async (L) => {
       LV.setPos(L.at(6, 15)[0], L.at(6, 15)[1], 0);
       await say(L, 'chief', 'Four thousand one hundred metres. The sonar found it three days ago. Pod 2.', 'Dört bin yüz metre. Sonar üç gün önce buldu. Kapsül 2.');
-      await say(L, 'nick', 'Five years down there.', 'Beş yıl orada.');
+      await say(L, 'nick', 'Four years down there.', 'Dört yıl orada.');
       const p = L.pod, end = [L.at(6, 6)[0], L.at(6, 6)[1]], [ccx, ccz] = L.at(6, 2);
       A.hinge(.3, true);
       for (let i = 0; i <= 300; i++) {
@@ -860,12 +860,12 @@ J.P_PACIFIC = {
         await L.wait(1.5);
         J.ui.toast(T('After she leaves, you rewind the tape one more time.', 'Annesi gidince kaseti bir kez daha geri sarıyorsun.'), 4); await L.wait(3);
         RT.playback(true); A.kies({ seg: 'A', vol: .3, filter: 'radio', rate: .85, label: T('the tape, after the end', 'kaset, bitişten sonra') });
-        await RT.say(L, '', 'Kies.', 'Kies.', 'TAPE', 2.5); RT.playback(false);
-        J.ui.toast(T('At the very end, in your own voice: "Kies." You never said it.', 'En sonda, kendi sesinle: "Kies." Bunu hiç söylemedin.'), 5); await L.wait(4);
+        await RT.say(L, '', 'Keis.', 'Keis.', 'TAPE', 2.5); RT.playback(false);
+        J.ui.toast(T('At the very end, in your own voice: "Keis." You never said it.', 'En sonda, kendi sesinle: "Keis." Bunu hiç söylemedin.'), 5); await L.wait(4);
       }
       if (gold) {
         await L.wait(1);
-        await RT.say(L, 'nick', 'One more thing. We found John B. Lang. Under Hangar 39-B, in the empty crate B-7 came out of.', 'Bir şey daha. John B. Lang\'i bulduk. Hangar 39-B\'nin altında, B-7\'nin çıktığı boş kasada.', 'ROOM', 5);
+        await RT.say(L, 'nick', 'One more thing. The army never found Lang. We did, last week. Under Hangar 39-B, in the empty crate B-7 came out of.', 'Bir şey daha. Ordu Lang\'i hiç bulamadı. Biz geçen hafta bulduk. Hangar 39-B\'nin altında, B-7\'nin çıktığı boş kasada.', 'ROOM', 5);
         await RT.say(L, 'case', 'Joe said they promised him. Who did?', 'Joe ona söz verdiklerini söyledi. Kim?', 'ROOM', 3);
         await RT.say(L, 'nick', 'There was a note in the crate. "Seven went. Seven came back."', 'Kasada bir not vardı. "Yedi kişi gitti. Yedi kişi döndü."', 'ROOM', 4.5);
         await RT.say(L, 'case', 'Six of us went, Nick.', 'Altı kişi gittik, Nick.', 'ROOM', 3);

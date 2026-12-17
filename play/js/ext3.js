@@ -321,7 +321,7 @@ J.P_BREAKFAST = {
         await L.wait(1);
         L.joe.look = true;
         await say(L, 'joe', 'Thanks, Case.', 'Sağ ol, Case.');
-        if (J.bond.heard('joe')) { await say(L, 'joe', 'Kettle\'s on me. When we\'re home.', 'Eve dönünce çay benden.'); J.bond.set('bf_joe', 'joe', 1); }
+        if (J.bond.heard('joe')) { await say(L, 'joe', 'Tea\'s on me. When we\'re home.', 'Eve dönünce çay benden.'); J.bond.set('bf_joe', 'joe', 1); }
         toast('Joe slides his mug across. Someone has drawn a key on it in marker. Seven teeth.', 'Joe kupasını sana doğru itiyor. Üstüne biri keçeli kalemle bir anahtar çizmiş. Yedi dişli.', 4.5);
       }
       await L.wait(1.5);
@@ -331,7 +331,7 @@ J.P_BREAKFAST = {
 
 /* ---------------- tape 11 · chapter 2 · the lights under the clouds ---------------- */
 J.P_LIGHTS = {
-  rt: true, crew: 'case', cam: 11, n: 0, amb: null, date: '26.08.2011', clock: [21, 40, 0],
+  rt: true, crew: 'case', cam: 11, n: 0, amb: 'space', date: '26.08.2011', clock: [21, 40, 0],
   title: ['The Lights', 'Işıklar'], place: ['Odyssey 9 · the camera room', 'Odyssey 9 · kamera odası'],
   helpT: ['Watch the belly camera footage in the camera room. W/S zoom, A/D move. Zoom in on the rows of lights.', 'Kamera odasında alt kameranın görüntüsünü izle. W/S yaklaştır, A/D kaydır. Sıra sıra ışıklara yaklaş.'],
   bridge: ['21:40. Darren has been in the camera room since the dip. He hasn\'t eaten.', '21:40. Darren dalıştan beri kamera odasında. Bir şey yemedi.'],
@@ -380,7 +380,7 @@ J.P_LIGHTS = {
 
 /* ---------------- tape 14 · chapter 2 · the lander, flying back with Joe ---------------- */
 J.P_LANDER = {
-  rt: true, crew: 'case', cam: 14, n: 0, amb: null, date: '29.08.2011', clock: [4, 30, 0],
+  rt: true, crew: 'case', cam: 14, n: 0, amb: 'space', date: '29.08.2011', clock: [4, 30, 0],
   title: ['The Lander', 'İniş Aracı'], place: ['Lander L-1 · Europa to the Odyssey', 'İniş aracı L-1 · Europa\'dan Odyssey\'ye'],
   helpT: ['Fly the lander up to the Odyssey and dock: keep the marker in the green box with A/D and W/S. Then decide what to do about Joe.', 'İniş aracını Odyssey\'ye uçur ve kenetlen: A/D ve W/S ile işareti yeşil kutuda tut. Sonra Joe hakkında ne yapacağına karar ver.'],
   bridge: ['04:30. The lander lifts off. Joe hasn\'t said a word since the shaft.', '04:30. İniş aracı kalkıyor. Joe kuyudan beri tek kelime etmedi.'],
@@ -458,10 +458,10 @@ const pressBuild = (L) => {
 };
 const shout = async (L) => {
   L.flashes = true;
-  for (const [en, tr] of [['Commander! Where is the rest of the crew?', 'Komutanım! Mürettebatın geri kalanı nerede?'], ['Is it true the station lost pressure?', 'İstasyonun basınç kaybettiği doğru mu?'], ['What happened at 07:30?', '07:30\'da ne oldu?'], ['What is Kies?', 'Kies nedir?']]) { J.ui.say(T('Reporter', 'Muhabir'), T(en, tr), 1.8, 'NEAR'); await L.wait(1.5); }
+  for (const [en, tr] of [['Commander! Where is the rest of the crew?', 'Komutanım! Mürettebatın geri kalanı nerede?'], ['Is it true the station lost pressure?', 'İstasyonun basınç kaybettiği doğru mu?'], ['What happened at 07:30?', '07:30\'da ne oldu?'], ['What is Keis?', 'Keis nedir?']]) { J.ui.say(T('Reporter', 'Muhabir'), T(en, tr), 1.8, 'NEAR'); await L.wait(1.5); }
 };
 J.P_PRESS = {
-  crew: 'case', cam: 19, date: '03.03.2012', clock: [11, 15], amb: null, place: 'Houston',
+  crew: 'case', cam: 19, date: '03.03.2012', clock: [11, 15], amb: 'menu', quiet: true, place: 'Houston',
   cardT: [['The Gate', 'Kapı'], ['Case O.', 'Case O.'], ['3 March 2012 · the main gate, Johnson Space Center', '3 Mart 2012 · Johnson Uzay Merkezi ana kapısı']],
   helpT: ['Walk out of the gate. The press is waiting. Say nothing, or tell them everything.', 'Kapıdan çık. Basın bekliyor. Hiçbir şey söyleme ya da her şeyi anlat.'],
   bridge: ['3 March 2012. They are letting me go. The press found out which gate.', '3 Mart 2012. Beni bırakıyorlar. Basın hangi kapıdan çıkacağımı öğrenmiş.'],

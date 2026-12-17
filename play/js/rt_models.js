@@ -1,5 +1,5 @@
 'use strict';
-/* Jupiter 2011: Room Tone, the five suits, Nick, the Kies, and the ship's small objects. */
+/* Jupiter 2011: Room Tone, the five suits, Nick, the Keis, and the ship's small objects. */
 (() => {
 const C = J.col;
 
@@ -80,7 +80,7 @@ J.makeCrew = (id, o = {}) => {
   return m;
 };
 
-/* ---------- the Kies: a dark red key-shaped body, a ring head with a hole you can see through ---------- */
+/* ---------- the Keis: a dark red key-shaped body, a ring head with a hole you can see through ---------- */
 J.makeKei = (scale = 1) => {
   const root = new THREE.Group(), red = J.M('keiRed', { color: 0x4e0c0a, emissive: 0x1a0302, spec: 0x884433, shin: 30 });
   const body = new THREE.Group(); root.add(body);

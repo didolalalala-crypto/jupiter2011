@@ -149,7 +149,7 @@ function btnUp(p) {
 const LAB = {
   use: ['KULLAN', 'USE'], fire: ['ATEŞ', 'FIRE'], jump: ['ZIPLA', 'JUMP'], light: ['FENER', 'LIGHT'], reload: ['ŞARJÖR', 'RELOAD'], wpn: ['SİLAH', 'WEAPON'],
   keys: ['TUŞ', 'KEYS'], camSel: ['SEÇ', 'SELECT'], camExit: ['ÇIK', 'EXIT'], run: ['KOŞ', 'RUN'],
-  k1: ['ORTAK', 'COMMON'], k2: ['YAKIN', 'NEAR'], k3: ['GÖSTER', 'SHOW'], kl: ['KAYIT', 'LOG'], kq: ['ÇIK', 'BACK'], kz: ['YAKIN', 'ZOOM']
+  k1: ['ORTAK', 'COMMON'], k2: ['YAKIN', 'NEAR'], k3: ['GÖSTER', 'SHOW'], kl: ['KAYIT', 'LOG'], kq: ['ÇIK', 'BACK'], kz: ['YAKLAŞ', 'ZOOM']
 };
 function relabel() {
   const i = TR() ? 0 : 1;
@@ -297,7 +297,7 @@ function tick() {
   // guides
   const portrait = innerHeight > innerWidth * 1.05;
   J.show('tcRot', portrait && !TC.portraitOk && (ctx !== 'none' || vis('tcRot')));
-  if (ctx === 'play' && !seen.coach && !vis('tcRot')) { J.show('tcCoach', true); releaseAll(); }
+  if (ctx === 'play' && !seen.coach && !vis('tcRot') && !vis('help')) { J.show('tcCoach', true); releaseAll(); }
 }
 
 /* ---------- English for the touch screens' own page text ---------- */

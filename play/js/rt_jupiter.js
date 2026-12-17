@@ -87,7 +87,7 @@ J.S_JUP = {
         v += (Math.sin(st.t * 1.4) * .5 + (Math.random() - .5) * 1.6) * dt; if (J.keys.KeyA) v -= 1.3 * dt; if (J.keys.KeyD) v += 1.3 * dt; v *= .96; pos = J.clamp(pos + v * dt, -1, 1);
         if (L.autoOn) pos = 0;
         if (Math.abs(pos) < band) depth += rate * dt; else depth = Math.max(0, depth - rate * .25 * dt);
-        if (!heard && depth > 400) { heard = true; if (RT.f('gubMic')) { A.kies({ seg: 'FULL', vol: .65, filter: 'radio', label: T('G.U.B.7 microphone', 'G.U.B.7 mikrofonu') }); J.ui.say('???', T('Kies... Kies...', 'Kies... Kies...'), 3, 'TAPE'); } }
+        if (!heard && depth > 400) { heard = true; if (RT.f('gubMic')) { A.kies({ seg: 'FULL', vol: .65, filter: 'radio', label: T('G.U.B.7 microphone', 'G.U.B.7 mikrofonu') }); J.ui.say('???', T('Keis... Keis...', 'Keis... Keis...'), 3, 'TAPE'); } }
         if (depth >= need) { lost = true; A.static(1.5, .35); }
       });
       await say(L, 'mateo', 'Did everybody hear that? Under the static. Something said a word.', 'Herkes duydu mu? Parazitin altında. Bir şey bir kelime söyledi.', 'COMMON', 4);

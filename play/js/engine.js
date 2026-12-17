@@ -536,7 +536,14 @@ A.shot = (k) => {
 A.hit = (pan = 0) => { A.tone(1800 + Math.random() * 800, .15, 'triangle', .2, pan, 900); A.nz(.08, .25, 2500, 3, pan); };
 A.thud = (vol = .4) => { A.tone(70, .3, 'sine', vol, 0, 35); A.nz(.15, vol * .5, 300, 1, 0, 'lowpass'); };
 A.hurt = () => { A.tone(120, .35, 'sawtooth', .3, 0, 60); A.nz(.3, .4, 500, .7, 0, 'lowpass'); };
-A.pickup = () => { A.tone(660, .08, 'square', .12); A.tone(990, .12, 'square', .12, 0, null, .005, .07); };
+// picking something up: cloth and a metal click, not an arcade coin
+A.pickup = () => { A.nz(.12, .14, 1500, 1.2, 0, 'bandpass'); A.nz(.025, .12, 3200, 2, 0, 'bandpass', .09); A.tone(2200, .02, 'sine', .03, 0, null, .001, .1); };
+// the torch: a plastic switch, no beep
+A.torch = (on) => { A.nz(.018, .16, on ? 4200 : 3000, 3); A.nz(.03, .1, 900, 1.5, 0, 'bandpass', .012); };
+// camcorder-style double beep (sine) for a new objective
+A.rec = () => { A.tone(2000, .04, 'sine', .035); A.tone(2000, .04, 'sine', .035, 0, null, .002, .09); };
+// a tape-deck button: a dull clunk
+A.deck = () => { A.nz(.04, .12, 600, 1, 0, 'lowpass'); A.tone(180, .06, 'triangle', .05, 0, 90); };
 A.door = (vol = .35, pan = 0) => { A.nz(.7, vol, 380, 1.2, pan, 'lowpass'); A.tone(55, .6, 'sawtooth', vol * .25, pan, 40); };
 A.beep = (f = 1200, vol = .12) => A.tone(f, .07, 'square', vol);
 A.radio = () => { A.nz(.18, .14, 2200, 1.5); A.tone(1400, .05, 'square', .08); };
@@ -596,7 +603,7 @@ A.ttsOK = () => {
   } catch (e) { return false; }
 };
 try { speechSynthesis.addEventListener('voiceschanged', () => { A.voice = null; A.ttsOK(); }); } catch (e) { }
-// no text-to-speech voice any more: the Kies is the recording, or (if there is none) a key rattle with a breathy whisper
+// no text-to-speech voice any more: the Keis is the recording, or (if there is none) a key rattle with a breathy whisper
 A.keysTTS = (vol = .6, n = 3, algo = false, deep = false, high = false) => {
   return false;
   try {
@@ -704,7 +711,7 @@ A.keyWord = (out, t, f0, vol, style = 'voice') => {
 // Kept under its own name: it is the Keis' voice whenever the recording (audio/kies_audio.js) is not in the build.
 A.kiesVoice = (vol = .4, pan = 0, n = 3, pitch = 1, muffled = false) => {
   if (!A.on || vol < .004) return;
-  // the player's own Kies recording (Ayarlar → Kies sesi), if one was loaded
+  // the player's own Keis recording (Ayarlar → Keis sesi), if one was loaded
   if (A.userKiesRaw && !A.userKies && !A._dec) { A._dec = true; A.ctx.decodeAudioData(A.userKiesRaw.slice(0)).then(b => { A.userKies = b; }).catch(() => { A.userKiesRaw = null; }).finally(() => { A._dec = false; }); }
   if (A.userKies) {
     const C = A.ctx, now = C.currentTime, rate = J.clamp(pitch, .6, 1.6) * J.rnd(.94, 1.06);
@@ -740,6 +747,8 @@ A.step = (surf = 'metal', vol = .14) => {
   else if (surf === 'ice') { A.nz(.05, vol * .9, 3500 * r, 3); A.tone(1800 * r, .05, 'triangle', vol * .25); if (Math.random() < .08) A.iceCrack(vol * 1.5); }
   else if (surf === 'grass') { A.nz(.12, vol, 2200 * r, .8); A.nz(.08, vol * .4, 900, 1, 0, 'bandpass', .02); }
   else if (surf === 'concrete') { A.nz(.07, vol * 1.1, 600 * r, 1.4); A.tone(80 * r, .07, 'sine', vol * .6); }
+  else if (surf === 'carpet') { A.nz(.09, vol * .8, 450 * r, .7); }
+  else if (surf === 'floor' || surf === 'tile') { A.nz(.06, vol * .9, 2500 * r, 3); A.nz(.05, vol * .5, 400 * r, 1, 0, 'lowpass', .035); }
   else { A.nz(.05, vol, 1400 * r, 2); A.tone((140 + Math.random() * 40) * r, .09, 'triangle', vol * .55); if (Math.random() < .25) A.tone(620 * r, .12, 'sine', vol * .12, 0, 540); }
 };
 A.iceCrack = (vol = .3, pan = 0) => { A.nz(.06, vol, 5000, 1, pan, 'highpass'); A.nz(.5, vol * .5, 300, 3, pan, 'bandpass', .03); A.tone(90, .6, 'sine', vol * .4, pan, 50, .01, .02); };
@@ -777,17 +786,19 @@ A.tickAmb = (dt) => {
     clank: () => { A.tone(420, .4, 'triangle', .04, pan, 380); A.tone(667, .3, 'triangle', .025, pan, 600, .002, .02); },
     owl: () => { A.tone(380, .35, 'sine', .03, pan, 340, .05); A.tone(380, .5, 'sine', .03, pan, 320, .05, .45); }
   };
+  // distant Keis sounds, knocks and bangs only once the Keis exist in the story (Callisto on), not in the calm early tapes
+  const D = J.G && J.G.L && J.G.L.def, threat = !!(D && !D.quiet && (D.threat || (J.G.tape || 0) >= 12));
   const pools = {
-    hum: (J.G && J.G.L && J.G.L.def && J.G.L.def.quiet) ? ['creak', 'creak', 'groan', 'vent', 'vent', 'buzz', 'radio', 'clank', 'hum', 'hum'] : ['creak', 'creak', 'groan', 'bang', 'knocks', 'vent', 'buzz', 'radio', 'farsteps', 'farkeys', 'clank', 'hum'],
-    drip: ['drip', 'drip', 'drip', 'crack', 'crack', 'groan', 'farkeys', 'whistle'],
-    wind: ['gust', 'gust', 'crack', 'groan', 'whistle', 'farkeys'],
-    grass: ['cricket', 'cricket', 'cricket', 'owl', 'clank', 'hum', 'farkeys']
+    hum: threat ? ['creak', 'creak', 'groan', 'bang', 'knocks', 'vent', 'buzz', 'radio', 'farsteps', 'farkeys', 'clank', 'hum'] : ['creak', 'creak', 'groan', 'vent', 'vent', 'buzz', 'radio', 'clank', 'hum', 'hum'],
+    drip: threat ? ['drip', 'drip', 'drip', 'crack', 'crack', 'groan', 'farkeys', 'whistle'] : ['drip', 'drip', 'drip', 'crack', 'crack', 'groan', 'whistle'],
+    wind: threat ? ['gust', 'gust', 'crack', 'groan', 'whistle', 'farkeys'] : ['gust', 'gust', 'crack', 'groan', 'whistle'],
+    grass: ['cricket', 'cricket', 'cricket', 'owl', 'clank', 'hum']
   };
   ev[pick(pools[k] || pools.hum)]();
 };
 
 /* ---------- Room Tone sound ---------- */
-// the Kies signature: the player's recording (audio/kies_audio.js), decoded once, played through metal, glass, vents or a radio
+// the Keis signature: the player's recording (audio/kies_audio.js), decoded once, played through metal, glass, vents or a radio
 J.KIES_SEG = { A: [.05, 1.8], B: [2.2, 2.4], FULL: [0, 4.76] };
 J.loadKies = () => {
   if (A.kiesBuf || A._kiesLoading || !A.ctx) return;
@@ -1074,7 +1085,7 @@ J.ui.scope = (pan, label) => {
   while (TQ.on.length < 2 && TQ.wait.length) { TQ.on.push(TQ.wait.shift()); tch = true; }
   if (tch) J.ui.drawToast();
 };
-J.ui.obj = (t) => { $('obj').textContent = t || ''; if (t && J.A.on) J.A.beep(880, .08); };
+J.ui.obj = (t) => { $('obj').textContent = t || ''; if (t && J.A.on) J.A.rec(); };
 J.ui.tq = { on: [], wait: [] };
 J.ui.drawToast = () => { const el = $('toast'); el.textContent = ''; J.ui.tq.on.forEach((q, i) => { if (i) el.appendChild(document.createElement('br')); el.appendChild(document.createTextNode(q.s)); }); };
 J.ui.toast = (t, d = 3) => {

@@ -160,7 +160,7 @@ J.P_JPREP = {
    TAPE 13 · 2 · THE DESCENT
    ===================================================================== */
 J.P_DESC = {
-  rt: true, crew: 'case', cam: 13, n: 0, amb: null, date: '28.08.2011', clock: [22, 32, 0],
+  rt: true, crew: 'case', cam: 13, n: 0, amb: 'europa', date: '28.08.2011', clock: [22, 32, 0],
   title: ['The Descent', 'İniş'], place: ['Lander L-1 · Jupiter\'s atmosphere', 'İniş aracı L-1 · Jüpiter atmosferi'],
   helpT: ['Steer L-1 down the descent corridor (A/D, W/S: keep the marker in the green box).', 'L-1\'i iniş koridorunda yönlendir (A/D, W/S: işareti yeşil kutuda tut).'],
   bridge: ['22:32. L-1 enters the cloud tops.', '22:32. L-1 bulutların tepesine giriyor.'],
@@ -199,7 +199,7 @@ J.P_DESC = {
    ===================================================================== */
 const DECK = { plats: [[-6, 4, 6, 14], [-6, -50, -3, 4], [-3, -30, 14, -27], [14, -34, 22, -23], [-6, -58, 2, -50]], lower: [8, -62, 18, -46] };
 J.P_DECK = {
-  crew: 'case', cam: 14, date: '28.08.2011', clock: [23, 40], amb: null, place: 'Jupiter',
+  crew: 'case', cam: 14, date: '28.08.2011', clock: [23, 40], amb: 'cave', place: 'Jupiter',
   cardT: [['Beneath the Clouds', 'Bulutların Altında'], ['The outer decks of the hull', 'Gövdenin dış güverteleri'], ['28 August 2011 · 23:40 · 0.6 bar, 31 km below the cloud tops', '28 Ağustos 2011 · 23:40 · 0,6 bar, bulut tepelerinin 31 km altı']],
   helpT: ['Walk the outer decks. Plant the three strobes (the yellow markers), then decide at the far platform whether to follow the lights down. Mind the wind.', 'Dış güvertelerde yürü. Üç flaşı yerleştir (sarı işaretler), sonra en uçtaki platformda ışıkları takip edip aşağı inip inmeyeceğine karar ver. Rüzgâra dikkat et.'],
   bridge: ['23:40. We step out onto Jupiter. There is no ground. There never was.', '23:40. Jüpiter\'e adım atıyoruz. Zemin yok. Hiç olmadı.'],
@@ -261,7 +261,7 @@ J.P_DECK = {
       await walkTo(L, 'Go to the far platform', 'En uç platforma git', -1, -54, 3);
       L.crew.mateo.look = true; L.crew.joe.look = true;
       await say(L, 'mateo', 'Lights. Down the stairs. Rows of them.', 'Işıklar. Merdivenin aşağısında. Sıra sıra.');
-      await say(L, 'darren', 'Forty-one. I counted twice. The station is missing forty-one people from drill site 7.', 'Kırk bir. İki kez saydım. İstasyonun sondaj sahası 7\'den kırk bir kişisi kayıp.');
+      await say(L, 'darren', 'Forty-one. I counted twice. Forty-one helmets.', 'Kırk bir. İki kez saydım. Kırk bir kask.');
       await say(L, 'forrest', 'The hatch is right here. We go in, or we go down. Not both.', 'Kapak tam burada. Ya içeri gireriz ya aşağı ineriz. İkisi birden değil.');
       const k = await choose(['The lights below:', 'Aşağıdaki ışıklar:'], [['Follow the lights down', 'Işıkları takip et, aşağı in'], ['Stay at the hatch', 'Kapakta kal']]);
       RT.flag('jDeep', k === 0);
@@ -277,10 +277,10 @@ J.P_DECK = {
         m.ghost = true; await m.go(15, -63.5, 4); for (let i = 0; i < 60; i++) { m.yOff -= .2 + i * .02; await L.wait(1 / 60); } m.hide(); kill('mateo', 'J'); A.shriek(.3, .4);
         toast('The wind takes Mateo over the rail. He falls into the cloud without a sound.', 'Rüzgâr Mateo\'yu korkuluğun üstünden alıyor. Ses çıkarmadan buluta düşüyor.', 5);
         await say(L, 'darren', 'Mateo! MATEO!', 'Mateo! MATEO!');
-        await say(L, 'joe', 'They have him now. Come on.', 'Artık o onlarda. Hadi.');
+        await say(L, 'joe', 'They have him now. Come on.', 'Onu aldılar artık. Hadi.');
         await walkTo(L, 'Back up to the hatch', 'Yukarı, kapağa dön', -3, -54, 2.4);
       } else {
-        await say(L, 'mateo', 'Good. I didn\'t like the look of them.', 'İyi. Görüntüleri hiç hoşuma gitmedi.');
+        await say(L, 'mateo', 'Good. I didn\'t like the look of them.', 'İyi. Işıkların görünüşü hiç hoşuma gitmemişti.');
         toast('One by one the lights below go out. Seven of them stay lit.', 'Aşağıdaki ışıklar teker teker sönüyor. Yedisi yanık kalıyor.', 4);
         for (let i = 0; i < 34; i++) { L.lightsBelow[i].visible = false; await L.wait(.06); }
       }
@@ -366,7 +366,7 @@ J.P_HULL = {
       for (const [cx, cz] of [[15, 12], [6, 17], [22, 12]]) { const e = L.spawn('kucuk', ...L.at(cx, cz), { state: 'stalk', sight: 14, stalkMul: .5, spdMul: .55, lightFlee: true, lightDespawn: true, dmgMul: .4, drop: false }); e.ttl = 40; }
       await inspect(L, [
         { x: L.at(15, 13)[0], y: 1.6, z: L.at(15, 13)[1], label: ['Look at the helmets', 'Kasklara bak'], fn: async () => { toast('Forty-one helmets on hooks, all recording. One of them has BARTOLOZZI on the back. Joe is standing right beside you.', 'Kancalarda kırk bir kask, hepsi kayıt yapıyor. Birinin arkasında BARTOLOZZI yazıyor. Joe hemen yanında duruyor.', 5.5); await L.wait(2); if (L.crew.joe) await say(L, 'joe', 'They kept one for me. That\'s all.', 'Bana bir tane ayırmışlar. Bu kadar.'); } },
-        { x: L.tapeAt[0], y: 1, z: L.tapeAt[1], label: ['Play the tape on the table', 'Masadaki kaseti çal'], fn: () => note(L, 'Tape · DRILL SITE 7 · 27.08.2011', 'Kaset · SONDAJ SAHASI 7 · 27.08.2011', [
+        { x: L.tapeAt[0], y: 1, z: L.tapeAt[1], label: ['Play the tape on the table', 'Masadaki kaseti çal'], fn: () => note(L, 'Tape · DRILL SITE 7 · 28.08.2011', 'Kaset · SONDAJ SAHASI 7 · 28.08.2011', [
           ['We went down the shaft. It doesn\'t end in water. It ends here.', 'Kuyudan indik. Suda bitmiyor. Burada bitiyor.'],
           ['They count us when we come in. Then they count us again.', 'İçeri girince bizi sayıyorlar. Sonra yine sayıyorlar.'],
           ['There are always more of us the second time.', 'İkinci sayışta hep daha kalabalık oluyoruz.']]) }
@@ -381,7 +381,7 @@ J.P_HULL = {
   ]
 };
 J.P_CORE = {
-  crew: 'case', cam: 15, date: '29.08.2011', clock: [0, 51], amb: null, place: 'Jupiter',
+  crew: 'case', cam: 15, date: '29.08.2011', clock: [0, 51], amb: 'cave', place: 'Jupiter',
   cardT: [['The Key Chamber', 'Anahtar Odası'], ['The seventh knock', 'Yedinci vuruş'], ['29 August 2011 · 00:51', '29 Ağustos 2011 · 00:51']],
   helpT: ['Decide: knock back seven times, or seal the keyhole with three charges. Then take Joe\'s key.', 'Karar ver: yedi kez geri vur ya da anahtar deliğini üç şarjla mühürle. Sonra Joe\'nun anahtarını al.'],
   bridge: ['00:51. The chamber is as tall as a church. The keyhole in the wall is breathing light.', '00:51. Oda bir kilise kadar yüksek. Duvardaki anahtar deliği ışık soluyor.'],
@@ -439,7 +439,7 @@ J.P_CORE = {
    TAPE 15 · 2 · THE CLIMB OUT · Joe stays, Case flies
    ===================================================================== */
 J.P_ASCENT = {
-  rt: true, crew: 'case', cam: 15, n: 0, amb: null, date: '29.08.2011', clock: [1, 40, 0],
+  rt: true, crew: 'case', cam: 15, n: 0, amb: 'cave', date: '29.08.2011', clock: [1, 40, 0],
   title: ['The Climb', 'Tırmanış'], place: ['Lander L-1 · leaving Jupiter', 'İniş aracı L-1 · Jüpiter\'den çıkış'],
   helpT: ['Steer L-1 back up through the storm (A/D, W/S: keep the marker in the green box).', 'L-1\'i fırtınanın içinden yukarı yönlendir (A/D, W/S: işareti yeşil kutuda tut).'],
   bridge: ['01:40. Back at the lander. One seat stays empty.', '01:40. İniş aracına döndük. Bir koltuk boş kalıyor.'],
@@ -455,7 +455,7 @@ J.P_ASCENT = {
       toast('Joe didn\'t come back to the lander. On the deck camera he is standing at the hatch, helmet off, facing the door.', 'Joe iniş aracına dönmedi. Güverte kamerasında kapağın önünde duruyor, kaskı çıkarmış, kapıya bakıyor.', 5.5);
       await radio(L, 'joe', 'Go home, Case. Tell my mum I went to work. That\'s true, at least.', 'Eve dön, Case. Anneme işe gittiğimi söyle. Hiç değilse bu doğru.');
       kill('joe', 'J');
-      if (!dead('forrest')) await say(L, 'forrest', 'Case. My hands won\'t stop shaking. You fly.', 'Case. Ellerim titremeyi bırakmıyor. Sen uçur.');
+      if (!dead('forrest')) await say(L, 'forrest', 'Case. I can\'t keep the stick steady. You take her up.', 'Case. Kolu sabit tutamıyorum. Yukarı sen çıkar.');
       else await say(L, 'case', 'Nobody left to fly. Just me.', 'Uçuracak kimse kalmadı. Sadece ben.');
     },
     async (L) => {
@@ -518,7 +518,7 @@ J.P_JST = {
 const EPI = {
   KEY: ['The key turns. The red in the ice goes out. Far below Europa and deep inside Jupiter, the knocking stops. Odyssey 9 leaves Europa with everyone who is still alive.', 'Anahtar dönüyor. Buzdaki kırmızı sönüyor. Europa\'nın çok altında ve Jüpiter\'in derinlerinde vurma kesiliyor. Odyssey 9 hâlâ hayatta olan herkesle Europa\'dan ayrılıyor.'],
   NORETURN: ['The lock needs someone on the inside to hold it. Case stays with the key in his hand. The others fly home. Nobody knocks again.', 'Kilidin içeriden tutulması gerekiyor. Case, anahtar elinde, kalıyor. Diğerleri eve uçuyor. Kimse bir daha vurmuyor.'],
-  FORTYONE: ['Darren and Forrest call from the dock, in their own voices. Pip and Mateo take the lander back down into Jupiter to find them. Forty-one helmets become forty-three. Then forty-five.', 'Darren ve Forrest iskeleden, kendi sesleriyle sesleniyor. Pip ve Mateo onları bulmak için iniş aracıyla Jüpiter\'e geri iniyor. Kırk bir kask kırk üç oluyor. Sonra kırk beş.'],
+  FORTYONE: ['Darren and Forrest call from the dock, in their own voices. Pip and Mateo take the lander back down into Jupiter to find them. Forty-one helmets become forty-three. Then forty-five.', 'Darren ve Forrest kenetlenme bölmesinden, kendi sesleriyle sesleniyor. Pip ve Mateo onları bulmak için iniş aracıyla Jüpiter\'e geri iniyor. Kırk bir kask kırk üç oluyor. Sonra kırk beş.'],
   NEWCREW: ['Odyssey 9 reports home every day: all crew healthy, morale good. Houston plays the tapes backwards. Every report ends with the same word.', 'Odyssey 9 her gün eve rapor veriyor: mürettebat sağlıklı, moral iyi. Houston kasetleri tersten çalıyor. Her rapor aynı kelimeyle bitiyor.'],
   STATION: ['The lights go out one deck at a time. The crew survived Jupiter. They do not survive the station. In the morning, Case is the only heat signature on Europa.', 'Işıklar güverte güverte sönüyor. Mürettebat Jüpiter\'den sağ çıktı. İstasyondan çıkamıyor. Sabah Europa\'daki tek ısı izi Case.'],
   CLOUDS: ['The pod climbs out of Europa\'s shadow. On the radio, from very deep in Jupiter, Darren and Forrest are still talking to each other. They sound happy.', 'Kapsül Europa\'nın gölgesinden çıkıyor. Telsizde, Jüpiter\'in çok derinlerinden, Darren ve Forrest hâlâ birbirleriyle konuşuyor. Mutlu görünüyorlar.'],
@@ -549,7 +549,7 @@ J.P_JFIN = {
         await use(L, x, 1.45, z + .9, 'Turn the key (hold)', 'Anahtarı çevir (basılı tut)', { hold: 2, r: 2.6 });
         A.thud(.8); A.jingle(.5); P.shake = .5; if (L.coreMat) { L.coreMat.color.setRGB(.05, .05, .05); L.coreMat = null; }
       } else if (F === 'LEAVE') {
-        const [dx, dz] = L.at(3, 9); await walkTo(L, 'Run for the dock', 'İskeleye koş', dx, dz, 2.6);
+        const [dx, dz] = L.at(3, 9); await walkTo(L, 'Run for the dock', 'Kenetlenme bölmesine koş', dx, dz, 2.6);
         A.door(.6); A.boom(.5); P.shake = .5;
       } else {
         for (const l of L.lights) if (!l.always) l.i *= .3;

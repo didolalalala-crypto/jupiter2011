@@ -34,7 +34,7 @@ const T3A = {
       A.radio(); await L.say('Mateo O. Algo', 'Darren, kamera odasına mı döndün? Ben istasyonun kargosuna iniyorum.', 3);
       await L.say('Mateo O. Algo', 'Yatakhanedeki anahtarları saydım. Dün akşam on ikiydi. Şimdi on dokuz.', 4);
       await L.say('Darren Watkins Jr.', 'Saymayı bırak, Mateo. Ben kameralardayım.', 2.5);
-      await L.say('Joe Bartolozzi', 'Darren, ben iskeledeyim, Odyssey\'yle bağlantıyı tutuyorum. Kameralar sende.');
+      await L.say('Joe Bartolozzi', 'Darren, ben kenetlenme bölmesindeyim, Odyssey\'yle bağlantıyı tutuyorum. Kameralar sende.');
       await L.say('Darren Watkins Jr.', 'Tamam. Altı kamera çalışıyor. Bakalım ne var.');
       L.obj('Kamera monitörlerini kontrol et', [L.at(11, 4)[0], 1.4, L.at(11, 4)[1] - .2]);
       let ok = false;
@@ -181,7 +181,7 @@ const T3B = {
       L.every((dt) => { L.sir = (L.sir || 0) - dt; if (L.sir <= 0) { L.sir = 1.1; A.tone(620, .5, 'square', .05, 0, 900); A.tone(900, .5, 'square', .05, 0, 620, .01, .55); } });
       await L.wait(.6); L.flickAll = false;
       await L.say('Joe Bartolozzi', 'Herkes dinlesin! Darren gitti! Bir şey istasyonda!', 3);
-      await L.say('Case O.', 'Ne oluyor Joe?! İskeleden geçiyorum!');
+      await L.say('Case O.', 'Ne oluyor Joe?! Kenetlenme bölmesinden geçiyorum!');
       await L.say('Pip', 'Forrest\'la kapsül hangarına gidiyoruz. Gerekirse tahliye!');
       await L.say('Joe Bartolozzi', 'Mateo nerede? Telsize cevap vermiyor!');
       await L.say('Case O.', 'Kargoya gitti... seni arıyordu, Joe. Cephaneliğin yanında.');
@@ -262,9 +262,9 @@ const T4A = {
       LV.setPos(L.at(3, 9)[0], L.at(3, 9)[1] + 1, -Math.PI / 2);
       A.radio(); await L.wait(.5);
       // 07:30:00, the black box's thirty-nine seconds, heard live on the radio while you fight (printed transcript order)
-      { let t39 = 0, ci = 0; const T39 = [[3, () => { J.ui.say('???', 'Kies... Kies... O Algo...', 2.6, 'COMMON'); A.kies({ seg: 'FULL', vol: .7, filter: 'radio', label: 'telsiz · bilinmeyen ses' }); }], [7, () => { J.ui.say('MATEO', 'Ne...', 1.4, 'COMMON'); A.static(.6, .25); }], [9, () => J.ui.say('DARREN', 'Az önce ne oldu?', 2.2, 'COMMON')], [11, () => J.ui.say('JOE', 'Alo? ... Alo?', 2.4, 'COMMON')], [15, () => { J.ui.say('FORREST', 'O bir Gubby miydi? ...Havalandırmada...', 2.6, 'COMMON'); A.static(.5, .2); }], [19, () => J.ui.say('DARREN', 'Karanlık bir şey var, şeye benziyor...', 2.4, 'COMMON')], [24, () => J.ui.say('JOE', 'Case! Silah!', 1.8, 'COMMON')], [39, () => { A.static(.8, .3); J.ui.toast('Kara kutu kaydı burada bitiyor · 07:30:39', 4); }]];
+      { let t39 = 0, ci = 0; const T39 = [[3, () => { J.ui.say('???', 'Keis... Keis... O Algo...', 2.6, 'COMMON'); A.kies({ seg: 'FULL', vol: .7, filter: 'radio', label: 'telsiz · bilinmeyen ses' }); }], [7, () => { J.ui.say('MATEO', 'Ne...', 1.4, 'COMMON'); A.static(.6, .25); }], [9, () => J.ui.say('DARREN', 'Az önce ne oldu?', 2.2, 'COMMON')], [11, () => J.ui.say('JOE', 'Alo? ... Alo?', 2.4, 'COMMON')], [15, () => { J.ui.say('FORREST', 'O bir Gubby miydi? ...Havalandırmada...', 2.6, 'COMMON'); A.static(.5, .2); }], [19, () => J.ui.say('DARREN', 'Karanlık bir şey var, şeye benziyor...', 2.4, 'COMMON')], [24, () => J.ui.say('JOE', 'Case! Silah!', 1.8, 'COMMON')], [39, () => { A.static(.8, .3); J.ui.toast('Kara kutu kaydı burada bitiyor · 07:30:39', 4); }]];
         L.every((dt) => { if (ci >= T39.length) return; t39 += dt; while (ci < T39.length && t39 >= T39[ci][0]) { T39[ci][1](); ci++; } }); }
-      await L.say('Mateo O. Algo', 'Case, Kies\'ler peşimde! Cephaneliğin yanındayım... Her yerdeler...', 3);
+      await L.say('Mateo O. Algo', 'Case, Keis\'ler peşimde! Cephaneliğin yanındayım... Her yerdeler...', 3);
       A.kiesChant(.6, .4, 3, 1); await L.wait(1.6); A.kiesChant(.5, -.4, 3, .8);
       A.static(1.2, .4);
       await L.say('Case O.', 'Mateo! Geliyorum! Cephaneliği açıyorum!');
@@ -396,7 +396,7 @@ const T4B = {
       const upd = () => L.obj('Marş motoru parçalarını bul (' + n() + '/3) · makine dairesi, depo, reaktör', () => LV.nearestPick(L, 'part'));
       upd();
       for (const [name, [x, z], id] of L.parts) L.pickup(x, z, 'part', 1, { id, onTake: () => { L.flags[id] = 1; J.ui.toast(name + ' alındı', 2.5); upd(); } });
-      J.ui.toast('Depo kapısı enkazla kapalı: plazma kesiciyle (1) kes · mermisi sınırsız', 5);
+      J.ui.toast('Depo kapısı enkazla kapalı: plazma kesiciyle (1) kes, kesicinin enerjisi bitmez', 5);
       L.spawn('keis', ...L.at(5, 19), { sight: 14 });
       L.spawn('keis', ...L.at(20, 13), { patrol: [L.at(6, 13), L.at(28, 14), L.at(16, 8)], sight: 16 });
       L.spawn('kilit', ...L.at(28, 21), { sight: 12 });

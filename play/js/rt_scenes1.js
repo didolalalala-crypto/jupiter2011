@@ -171,8 +171,8 @@ J.SCENES.push({
     // big enough to read at the camcorder's resolution: a thin pencil vanished below a pixel and only the marker showed
     L.pencil = new THREE.Group(); L.root.add(L.pencil); J.box(.035, .22, .035, J.M('pencilY', { basic: true, color: 0xf0b820 }), 0, 0, 0, L.pencil); J.box(.037, .035, .037, J.M('pencilE', { basic: true, color: 0xe88aa0 }), 0, .125, 0, L.pencil); J.box(.02, .04, .02, J.col(0x2a2a2a), 0, -.13, 0, L.pencil);
     L.pencil.position.set(1.4, 1.0, 4.2); L.pencil.rotation.z = 1.2;
-    L.tagSwitch = RT.label(L, ['MARK FOR', 'INSPECTION'], -2.5, 1.06, 3.3, 0, .34, .14, { tw: 96, th: 40, bg: '#8a6a10', fg: '#111', size: 12 });
-    L.privSwitch = RT.label(L, ['ASK ON', 'PRIVATE'], -2.05, 1.06, 3.3, 0, .34, .14, { tw: 96, th: 40, bg: '#2d4f9e', fg: '#fff', size: 12 });
+    L.tagSwitch = RT.label(L, [T('MARK FOR', 'DENETİME'), T('INSPECTION', 'İŞARETLE')], -2.5, 1.06, 3.3, 0, .34, .14, { tw: 96, th: 40, bg: '#8a6a10', fg: '#111', size: 12 });
+    L.privSwitch = RT.label(L, [T('ASK ON', 'ÖZEL'), T('PRIVATE', 'HATTAN SOR')], -2.05, 1.06, 3.3, 0, .34, .14, { tw: 96, th: 40, bg: '#2d4f9e', fg: '#fff', size: 12 });
     for (const lb of [L.tagSwitch, L.privSwitch]) lb.rotation.x = -.45;
   },
   stages: [
@@ -198,7 +198,7 @@ J.SCENES.push({
     async (L) => {
       // T+06:15: Joe holds a sheet of readings up to your lamp; a yellow line pulses beside LOCKER M
       RT.roll(); L.met = 375; L.metHold = true;
-      const sheet = RT.label(L, [T('POWER DRAW', 'GÜÇ ÇEKİŞİ'), '', 'LOCKER A ......', 'LOCKER D ......', '> LOCKER M ~~~ <', 'LOCKER J ......'], -.9, 1.4, 5.0, Math.PI * .9, .5, .4, { tw: 160, th: 128, bg: '#e8e2d0', fg: '#1a1a1a', size: 13 });
+      const sheet = RT.label(L, [T('POWER DRAW', 'GÜÇ ÇEKİŞİ'), '', T('LOCKER A ......', 'DOLAP A ......'), T('LOCKER D ......', 'DOLAP D ......'), T('> LOCKER M ~~~ <', '> DOLAP M ~~~ <'), T('LOCKER J ......', 'DOLAP J ......')], -.9, 1.4, 5.0, Math.PI * .9, .5, .4, { tw: 160, th: 128, bg: '#e8e2d0', fg: '#1a1a1a', size: 13 });
       let tick = 0; L.every((dt) => { if (L.stage !== 1) return; tick += dt; if (tick > .8) { tick = 0; A.tone(1800, .03, 'square', .05, .5); sheet.material.color.setHex(sheet.material.color.getHex() === 0xffffff ? 0xffff88 : 0xffffff); } });
       await say(L, 'joe', 'One of the personal lockers is drawing power. Locker M.', 'Kişisel dolaplardan biri elektrik çekiyor. M dolabı.', 'CABIN', 4.5);
       await say(L, 'mateo', 'Calibration equipment. Mine. Let\'s continue.', 'Kalibrasyon ekipmanı. Benim. Devam edelim.', 'CABIN', 3);

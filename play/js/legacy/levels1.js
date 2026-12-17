@@ -171,7 +171,7 @@ LV.director2 = (L) => {
         bigT = 1e9;
         big = L.spawn('keis', s[0], s[1], { state: 'stalk', lightFlee: true, lightDespawn: true, oneHit: true, drop: false, sight: 14, stalkMul: 1.15, dmgMul: .9,
           onGone: () => { big = null; bigT = J.rnd(45, 70); } });
-        if (first) { first = false; J.ui.toast('Büyük Kies geliyor. Işık onu kovar: feneri (F) yüzüne tut! Ya da bir dolaba saklan (E).', 7); }
+        if (first) { first = false; J.ui.toast('Büyük Keis geliyor. Işık onu kovar: feneri (F) yüzüne tut! Ya da bir dolaba saklan (E).', 7); }
       }
     }
   });
@@ -624,7 +624,7 @@ const T1A = {
       L.obj('Basın odasına git (hangarın doğusu)', [pc[0], 1.4, pc[1]]);
       await L.until(() => Math.hypot(P.x - pc[0], P.z - pc[1]) < 3.2);
       const say = (w, t) => L.say(w, t);
-      await say('Muhabir', 'Forrest, yarın gece Jüpiter\'e gidiyorsunuz. Korkuyor musun?');
+      await say('Muhabir', 'Forrest, bu gece Jüpiter\'e gidiyorsunuz. Korkuyor musun?');
       await say('Forrest Waldron', 'Hayır. Ben pilotum. Yedi ay sonra Jüpiter\'in yanındayız, dönüşte de buradayız.');
       await say('Muhabir', 'Neden Jüpiter? Orada ne var?');
       await say('Forrest Waldron', 'Resmî cevap: bilim. Telsizde "Jüpiter" diyeceğiz. Gerisini soramazsınız.');
@@ -664,7 +664,7 @@ const T1A = {
       s.show(); A.door(.6); A.thud(.3);
       shot(tc[0] - 1.8, 1.7, tc[1] + 4.2, dr[0] + 1.5, 1.3, dr[1]);
       await s.path([[dr[0] + 1.6, dr[1] + .2], [tc[0] - 4.2, tc[1] + .3]], 4.2); s.look = true;
-      await say('Asker', 'Komutanım! Bay John gelemeyecek!', 2.4);
+      await say('Asker', 'Komutanım! Bay Lang gelemeyecek!', 2.4);
       await say('Case O.', 'Ne demek gelemeyecek?', 2);
       await say('Asker', 'Dün gece üsten çıkmış. Kapı kaydında giriyor ama çıkmıyor. Kimse yerini bilmiyor.', 4);
       p.show(); p.path([[dr[0] + 1.6, dr[1] - .3], [tc[0] - 4.6, tc[1] - 1]], 1.4).then(() => { p.look = true; });
@@ -1136,7 +1136,7 @@ const T2B = {
     },
     async (L) => {
       await L.say('Forrest Waldron', 'İşte orada. Europa Araştırma İstasyonu. Işıkları yanıyor ama kimse cevap vermiyor.');
-      await L.say('Forrest Waldron', 'Otomatik kenetlenme kabul edilmedi. Elle yapacağız. Joe, hizalamayı sen tut.');
+      await L.say('Forrest Waldron', 'Otomatik kenetlenme kabul edilmedi. Elle yapacağız. Case, hizalama sende.');
       L.obj('Köprüdeki konsoldan kenetlenmeyi yap', [L.at(3, 5)[0] - .6, 1.2, L.at(3, 5)[1]]);
       let ok = false;
       L.interact(L.at(3, 5)[0] - .3, 1.2, L.at(3, 5)[1], 'Kenetlenme konsolu', async () => {
@@ -1178,7 +1178,7 @@ const T2C = {
   stages: [
     async (L) => {
       LV.setPos(L.at(3, 9)[0], L.at(3, 9)[1] + .4, -Math.PI / 2);
-      await L.say('Forrest Waldron', 'Kimse yok. İskele boş, ışıklar titriyor.');
+      await L.say('Forrest Waldron', 'Kimse yok. Kenetlenme bölmesi boş, ışıklar titriyor.');
       await L.say('Case O.', 'Yoklama tahtasına bakın. 238. Son yoklama 28 Ağustos sabahı.');
       await L.say('Darren Watkins Jr.', 'Kamera odasını çalıştırabilirim. Case, sen bir tur at, odalara bak.');
       const rooms = [['Kamera odası', L.at(10, 6), 'Kameralar çalışıyor ama 25 Ağustos\'tan sonraki kayıtlar boş. Sadece cızırtı.'],
@@ -1195,16 +1195,16 @@ const T2C = {
       await L.say('Case O.', 'Havalandırmanın içinden... şıngırtı geliyor.', 2.5);
     },
     async (L) => {
-      L.obj('İskeleye dön, mürettebatla buluş', L.at(3, 9));
+      L.obj('Kenetlenme bölmesine dön, mürettebatla buluş', L.at(3, 9));
       await L.until(() => Math.hypot(P.x - L.at(3, 9)[0], P.z - L.at(3, 9)[1]) < 4);
       await L.say('Forrest Waldron', 'Burada uyumuyoruz. Sabah ekip olarak dağılacağız.');
       await L.say('Darren Watkins Jr.', 'Gece vardiyası bende. Kamera odasından her yeri görürüm.');
-      await L.say('Joe Bartolozzi', 'Ben iskelede kalırım. Odyssey\'yle bağlantıyı biri tutmalı.');
+      await L.say('Joe Bartolozzi', 'Ben kenetlenme bölmesinde kalırım. Odyssey\'yle bağlantıyı biri tutmalı.');
       await L.say('Case O.', 'Sabah ilk iş cephaneliğe bakarım.');
       await L.say('Pip', 'Forrest\'la ben kapsül hangarına. Marş motorları sağlam mı görelim.');
       await L.say('Mateo O. Algo', 'Ben istasyonun kargosuna bakarım. Şıngırtı oradan geliyor, Joe.');
       await L.say('Joe Bartolozzi', 'Kapıları ben kilitlerim. Siz yatın.', 2.6);
-      await L.say('Forrest Waldron', 'Herkes Odyssey\'ye. Darren kamera odasında nöbette, Joe iskelede. Saat 22:40.');
+      await L.say('Forrest Waldron', 'Herkes Odyssey\'ye. Darren kamera odasında nöbette, Joe kenetlenme bölmesinde. Saat 22:40.');
       const c = L.dockCrew, dorm = L.at(17, 6);
       for (const k of ['forrest', 'case', 'parappa', 'mateo']) c[k].path([L.at(3, 9), L.at(1, 9)], 1.5).then(() => c[k].hide());
       c.darren.path([L.at(7, 9), L.at(10, 9), L.at(10, 6)], 1.5).then(() => c.darren.hide());
@@ -1284,7 +1284,7 @@ const T2E = {
       await L.until(() => n() >= 3);
     },
     async (L) => {
-      await L.say('Forrest Waldron', 'Bağlantı tamam. Mesajımız otuz beş dakikada Houston\'da olur. Joe, hemen içeri gel.', 3);
+      await L.say('Forrest Waldron', 'Bağlantı tamam. Mesajımız otuz beş dakikada Houston\'da olur. Case, hemen içeri gel.', 3);
       await L.say('Darren Watkins Jr.', 'Case... kıçta, motorun yanında biri duruyor. Gövdenin üstünde. Kıyafeti yok.', 3.5);
       A.stinger(.6);
       const big = L.spawn('keis', .5, HZ1 - 3, { state: 'stalk', sight: 40, stalkMul: ({ easy: .6, normal: .8, hard: 1.1 })[J.set.diff] || .8, spdMul: .7, drop: false, lightFlee: true, lightDespawn: true, dmgMul: .5 });

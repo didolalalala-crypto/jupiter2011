@@ -1091,7 +1091,7 @@ function updPlayer(dt) {
   const L = G.L, k = J.keys, sens = .0022 * (+J.set.sens || 1), rtL = false;
   P.yaw -= J.mouse.dx * sens; P.pitch -= J.mouse.dy * sens; P.pitch = J.clamp(P.pitch, -1.45, 1.45);
   if (P.seat) { const s = P.seat; P.yaw = s.yaw + J.clamp(J.angDiff(s.yaw, P.yaw), -s.range, s.range); P.pitch = J.clamp(P.pitch, -(s.down || 1.1), s.up || .9); }
-  if (J.pressed.KeyF) { P.fl = !P.fl; A.tone(P.fl ? 1500 : 900, .03, 'square', .1); }
+  if (J.pressed.KeyF) { P.fl = !P.fl; A.torch(P.fl); }
   // interactions
   let best = null, bd = 99; const fw = G.camFwd();
   for (const it of L.ints) {
@@ -1161,7 +1161,7 @@ function updPlayer(dt) {
   // noise & footsteps
   if (P.onG && moved > 0) {
     P.stepD += moved; const sl = run ? 2.1 : 1.6;
-    if (P.stepD > sl) { P.stepD = 0; A.step(L.surf ? L.surf(P.x, P.z) : 'metal', run ? .2 : .12); if (run) G.noise(P.x, P.z, 11); else G.noise(P.x, P.z, 3.5); }
+    if (P.stepD > sl) { P.stepD = 0; A.step(L.surf ? L.surf(P.x, P.z) : 'metal', run ? .4 : .26); if (run) G.noise(P.x, P.z, 11); else G.noise(P.x, P.z, 3.5); }
   }
   // flashlight battery
   if (P.fl) { P.bat = Math.max(0, P.bat - dt * (L.batDrain || .55)); }

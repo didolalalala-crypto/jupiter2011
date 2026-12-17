@@ -236,7 +236,7 @@ J.P_SPOT = {
     async (L) => {
       toast('Through the south window: a red storm wider than Earth, turning slowly. It has been turning for three hundred years.', 'Güney penceresinden: Dünya\'dan geniş kırmızı bir fırtına, yavaşça dönüyor. Üç yüz yıldır dönüyor.', 5);
       await say(L, 'mateo', 'The Great Red Spot. D-3 goes into the middle of it. A thousand kilometres down, if the shell holds.', 'Büyük Kırmızı Leke. D-3 tam ortasına giriyor. Kabuk dayanırsa bin kilometre aşağı.');
-      await say(L, 'joe', 'Houston said wait for their go.', 'Houston onay bekleyin dedi.');
+      await say(L, 'joe', 'Houston said wait for their go.', 'Houston onaylarını bekleyin dedi.');
       await say(L, 'mateo', 'Houston is thirty-five minutes away. The storm\'s eye is under us now.', 'Houston otuz beş dakika uzakta. Fırtınanın gözü şimdi altımızda.');
       await say(L, 'parappa', 'I checked the heat shield twice last night. It\'ll hold.', 'Isı kalkanını dün gece iki kez kontrol ettim. Dayanır.');
       await say(L, 'mateo', 'Case. The launch key is yours.', 'Case. Fırlatma anahtarı sende.');
@@ -311,7 +311,7 @@ J.P_SPOT = {
 
 /* ---------- 7 August · Ganymede · seismometers, the seven knocks, somebody else's footprints ---------- */
 J.P_GANY = {
-  crew: 'case', cam: 8, date: '07.08.2011', clock: [13, 40], amb: null, place: 'Ganymede',
+  crew: 'case', cam: 8, date: '07.08.2011', clock: [13, 40], amb: 'europa', place: 'Ganymede',
   cardT: [['Ganymede', 'Ganymede'], ['Case O. · Ganymede surface', 'Case O. · Ganymede yüzeyi'], ['7 August 2011 · Uruk Sulcus', '7 Ağustos 2011 · Uruk Sulcus']],
   helpT: ['Ganymede. Set up the three seismometers (orange flags), listen to them, then follow the footprints north. Go back to the lander at the end.', 'Ganymede. Üç sismometreyi kur (turuncu bayraklar), onları dinle, sonra kuzeye giden ayak izlerini takip et. Sonunda iniş aracına dön.'],
   bridge: ['7 August. Ganymede, the largest moon in the solar system. Mateo and I take the lander down.', '7 Ağustos. Güneş sisteminin en büyük uydusu Ganymede. Mateo\'yla iniş aracıyla iniyoruz.'],
@@ -579,7 +579,7 @@ J.P_NIGHT = {
 
 /* ---------- 26 August · aerobraking through Jupiter's upper atmosphere, on the way to Callisto ---------- */
 J.P_AERO = {
-  rt: true, crew: 'case', cam: 11, n: 0, amb: null, date: '26.08.2011', clock: [19, 2, 0],
+  rt: true, crew: 'case', cam: 11, n: 0, amb: 'europa', date: '26.08.2011', clock: [19, 2, 0],
   title: ['Aerobraking', 'Aerofren'], place: ['Odyssey 9 · Jupiter\'s upper atmosphere', 'Odyssey 9 · Jüpiter\'in üst atmosferi'],
   helpT: ['Take your seat in the cockpit and steer into Jupiter\'s atmosphere (A/D, W/S: keep the marker in the green box). When the coolant alarm goes, unstrap, turn both red valves on the back wall, then get back in your seat and steer out.', 'Kokpitte koltuğuna otur ve Jüpiter\'in atmosferine yönlendir (A/D, W/S: işareti yeşil kutuda tut). Soğutma alarmı çalınca kemeri çöz, arka duvardaki iki kırmızı vanayı çevir, sonra koltuğuna dön ve dışarı yönlendir.'],
   bridge: ['26 August. To reach Callisto we have to slow down. We use Jupiter\'s air as a brake.', '26 Ağustos. Callisto\'ya varmak için yavaşlamamız lazım. Jüpiter\'in havasını fren olarak kullanacağız.'],
@@ -690,7 +690,7 @@ const heat = (x, w, h, two, t) => {
   RT.font(x, 10, '#e0e0ff'); x.fillText('THERM · Q-4 · 03:11', 4, 3);
 };
 J.P_QUAR = {
-  rt: true, crew: 'case', cam: 19, n: 0, amb: null, date: '14.02.2012', clock: [15, 20, 0],
+  rt: true, crew: 'case', cam: 19, n: 0, amb: 'menu', quiet: true, date: '14.02.2012', clock: [15, 20, 0],
   title: ['Quarantine', 'Karantina'], place: ['Houston · quarantine wing', 'Houston · karantina koğuşu'],
   helpT: ['Answer the phone by the window and talk to Nick. At night, look at the heat camera monitor on the wall.', 'Penceredeki telefonu aç ve Nick\'le konuş. Gece duvardaki ısı kamerası monitörüne bak.'],
   bridge: ['February 2012. Johnson Space Center, the quarantine wing. Day thirty-two.', 'Şubat 2012. Johnson Uzay Merkezi, karantina koğuşu. Otuz ikinci gün.'],
@@ -729,12 +729,12 @@ J.P_QUAR = {
       else if (echo) toast('Two signatures. One in the bed. One standing in the corner, by the vent. The corner is empty.', 'İki iz. Biri yatakta. Biri köşede, havalandırmanın yanında ayakta. Köşe boş.', 5);
       else toast('One signature. Just you.', 'Tek iz. Yalnızca sen.', 3);
       await L.wait(2.5);
-      await fadeCard('03.03.2012', 'Released', 'Taburcu', ['Case O. leaves the quarantine wing. He never gives an interview.', 'Case O. karantina koğuşundan çıkıyor. Hiç röportaj vermiyor.']);
+      await fadeCard('03.03.2012', 'Released', 'Taburcu', ['Case O. leaves the quarantine wing. The press is waiting at the main gate.', 'Case O. karantina koğuşundan çıkıyor. Basın ana kapıda bekliyor.']);
     }
   ]
 };
 J.P_QUARN = {
-  crew: 'nick', cam: 19, date: '14.02.2012', clock: [22, 40], amb: null, place: 'Houston',
+  crew: 'nick', cam: 19, date: '14.02.2012', clock: [22, 40], amb: 'menu', quiet: true, place: 'Houston',
   cardT: [['Quarantine', 'Karantina'], ['Nick Stewart · flight director', 'Nick Stewart · uçuş direktörü'], ['14 February 2012 · the room that stayed empty', '14 Şubat 2012 · boş kalan oda']],
   helpT: ['The room prepared for Case. Answer the phone, then switch off the light.', 'Case için hazırlanan oda. Telefonu aç, sonra ışığı kapat.'],
   bridge: ['February 2012. Pod 2 sank in the Pacific. The room we prepared for Case is still made up.', 'Şubat 2012. Kapsül 2 Pasifik\'te battı. Case için hazırladığımız oda hâlâ hazır duruyor.'],

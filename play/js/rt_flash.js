@@ -159,7 +159,7 @@ J.FB_FORREST = {
 
 // the finds. Darren's helmet lies in the spine after the camera room (then his last recording: the station camera room).
 J.SCENES[7].stages.push(async (L) => {
-  await J.ui.fade(1, .4); await J.ui.card('07:29', T('Darren is not answering', 'Darren cevap vermiyor'), T('The Odyssey end of the dock', 'İskelenin Odyssey ucu'), '29.08.2011', J.auto ? .2 : 2.4); RT.setPos(.9, 28.2, 0); RT.setClock && RT.setClock(L, 7, 29, 0); await J.ui.fade(0, .5);
+  await J.ui.fade(1, .4); await J.ui.card('07:29', T('Darren is not answering', 'Darren cevap vermiyor'), T('The Odyssey end of the dock', 'Kenetlenme bölmesinin Odyssey ucu'), '29.08.2011', J.auto ? .2 : 2.4); RT.setPos(.9, 28.2, 0); RT.setClock && RT.setClock(L, 7, 29, 0); await J.ui.fade(0, .5);
   J.ui.toast(T('Whoever carried it here was walking from the station toward the Odyssey.', 'Kim getirdiyse istasyondan Odyssey\'ye doğru yürüyormuş.'), 4.5);
   await RT.relicStage('darren', [.9, 25.4], 'Examine Darren\'s helmet', 'Darren\'ın kaskını incele')(L);
 });
@@ -211,7 +211,7 @@ J.RELIC_TWO = async (L) => {
   if (T4A) J.FB_MATEO = {
     lr: true, crew: 'mateo', cam: 4, date: '29.08.2011', clock: [7, 29, 50], amb: 'armory', place: 'Europa İstasyonu · kargo',
     card: ['SON KAYIT', 'Kargo', 'Mateo O. Algo', '29 Ağustos 2011 · 07:29:50'],
-    help: 'Mateo\'nun kaskındaki son kayıt. Kies\'ler peşinde: kargo bölümüne kaç (sarı elmas gösterir). Koşmak onları çeker ama durursan yetişirler.',
+    help: 'Mateo\'nun kaskındaki son kayıt. Keis\'ler peşinde: kargo bölümüne kaç (sarı elmas gösterir). Koşmak onları çeker ama durursan yetişirler.',
     build(L) {
       T4A.build(L);
       for (const o of L.root.children) if (o.position && o.position.y < .5 && Math.hypot(o.position.x - L.helmet[0], o.position.z - L.helmet[1]) < .8) o.visible = false;   // his own helmet is still on his head
@@ -221,14 +221,14 @@ J.RELIC_TWO = async (L) => {
       J.ui.toast('Mateo istasyonun kargosuna bakmaya gelmişti. Şıngırtı onu cephaneliğin yanına çekti.', 4);
       const [hx, hz] = L.helmet;
       for (let i = 0; i < 3; i++) L.spawn('kucuk', ...L.at(2 + i, 10), { state: 'chase', hunt: true, sight: 40, ttl: 0, dmgMul: .35, spdMul: ({ easy: .6, normal: .72, hard: .85 })[J.set.diff] || .72 });
-      A.radio(); await L.say('Mateo O. Algo', 'Case, Kies\'ler peşimde! Cephaneliğin yanındayım!', 2.8);
+      A.radio(); await L.say('Mateo O. Algo', 'Case, Keis\'ler peşimde! Cephaneliğin yanındayım!', 2.8);
       L.obj('Kargo bölümüne kaç', [hx, 1, hz]);
       await L.until(() => Math.hypot(P.x - hx, P.z - hz) < 2.4);
       L.obj('', null); P.frozen = true;
       for (const e of G.ens) if (e.alive) { e.state = 'script'; e.scriptMode = 'still'; e.goal = null; }
       for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, e = L.spawn('kucuk', P.x + Math.sin(a) * 6, P.z + Math.cos(a) * 6, { state: 'script', ttl: 0, invuln: true }); e.goal = [P.x + Math.sin(a) * 2, P.z + Math.cos(a) * 2, 1.2]; }
       await L.wait(1.2);
-      J.ui.say('???', 'Kies... Kies... O Algo...', 2.8, 'COMMON'); A.kies({ seg: 'FULL', vol: .8, filter: 'radio', label: 'telsiz · bilinmeyen ses' });
+      J.ui.say('???', 'Keis... Keis... O Algo...', 2.8, 'COMMON'); A.kies({ seg: 'FULL', vol: .8, filter: 'radio', label: 'telsiz · bilinmeyen ses' });
       await L.wait(3.2);
       await L.say('Mateo O. Algo', 'Ne...', 1.2, 'COMMON');
       P.frozen = false;

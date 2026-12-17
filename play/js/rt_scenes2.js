@@ -395,7 +395,7 @@ J.SCENES.push({
       J.ui.toast(T('He has kept Pod 2 for himself. It goes under the strap.', 'Kapsül 2\'yi kendine ayırmış. Onu kayışın altına bırakacak.'), 3);
       await L.wait(1);
       await say(L, 'darren', 'I\'m going across to the station camera room. Those monitors see everything.', 'İstasyonun kamera odasına geçiyorum. Oradaki monitörler her yeri görüyor.', 'COMMON', 3.5);
-      await say(L, 'joe', 'I\'m right behind you. I\'ll hold the dock.', 'Hemen arkandayım. İskeleyi ben tutarım.', 'COMMON', 2.5);
+      await say(L, 'joe', 'I\'m right behind you. I\'ll hold the dock.', 'Hemen arkandayım. Kenetlenme bölmesini ben tutarım.', 'COMMON', 2.5);
       j.path([[1.25, 31.4], [-8.75, 31.4], [-8.75, 36]], 2.0).then(() => j.hide());
       L.obj(T('Go to the cockpit', 'Kokpite git'), [1.25, 1.2, 9]);
       await L.until(() => P.z < 28);
@@ -557,8 +557,8 @@ J.SCENES.push({
       };
       const cue = (who, en, tr, chn = 'COMMON', dur = 2.6) => { J.ui.say(who, T(en, tr), dur, chn); log.push([Math.floor(t), who, T(en, tr)]); };
       const CUES = [
-        [0, () => cue('MATEO', 'Case, the Kies are after me.', 'Case, Kies\'ler peşimde.')],
-        [3, () => { cue('???', 'Kies... Kies... O Algo...', 'Kies... Kies... O Algo...'); A.kies({ seg: 'FULL', vol: .75, filter: 'radio', label: T('suit radio · unknown voice', 'kıyafet telsizi · bilinmeyen ses') }); }],
+        [0, () => cue('MATEO', 'Case, the Keis are after me.', 'Case, Keis\'ler peşimde.')],
+        [3, () => { cue('???', 'Keis... Keis... O Algo...', 'Keis... Keis... O Algo...'); A.kies({ seg: 'FULL', vol: .75, filter: 'radio', label: T('suit radio · unknown voice', 'kıyafet telsizi · bilinmeyen ses') }); }],
         [7, () => { cue('MATEO', 'Ne...', 'Ne...', 'COMMON', 1.4); A.static(.6, .2); flick[0] = 1.5; }],
         [9, () => cue('DARREN', 'What just happened?', 'Az önce ne oldu?')],
         [11, () => cue('JOE', 'Hello? ... Hello?', 'Alo? ... Alo?')],
@@ -773,7 +773,7 @@ RT.listeningRoom = (L) => {
   J.box(.06, 2.1, 1.0, J.col(0x8a7a62), -2.97, 1.05, 1.4, L.root);
   s.frost = J.box(.02, .7, .5, J.M('frost', { basic: true, color: 0xd8dde0, op: .7, dw: false }), -2.93, 1.5, 1.4, L.root);
   s.coat = J.box(.05, .8, .35, J.col(0x4a3a32), -3.15, 1.3, 1.35, L.root); s.bag = J.box(.05, .3, .25, J.col(0x2a2a2a), -3.15, .8, 1.55, L.root); s.coat.visible = s.bag.visible = false;
-  RT.label(L, ['LISTENING ROOM 3'], -2.93, 1.98, 1.4, Math.PI / 2, .5, .1, { tw: 160, th: 32, bg: '#1a1a1a', fg: '#e8e2d0', size: 14 });
+  RT.label(L, [T('LISTENING ROOM 3', 'DİNLEME ODASI 3')], -2.93, 1.98, 1.4, Math.PI / 2, .5, .1, { tw: 160, th: 32, bg: '#1a1a1a', fg: '#e8e2d0', size: 14 });
   s.doorP = [-2.6, 1.4];
   return s;
 };
@@ -835,7 +835,7 @@ J.SCENES.push({
       if (J.bond.heard('joe')) {
         await say(L, 'mum', 'You\'re Case. He wrote that you stayed up with him.', 'Sen Case\'sin. Seninle sabaha kadar oturduğunu yazmıştı.', 'ROOM', 3.5);
         await say(L, 'case', J.bond.is('joe_proud') ? 'He said you tell him every month.' : 'He told me about the mug.', J.bond.is('joe_proud') ? 'Ona her ay söylediğini anlattı.' : 'Bana kupayı anlattı.', 'ROOM', 3);
-        await say(L, 'mum', 'Eleven years in March.', 'Martta on bir yıl oluyor.', 'ROOM', 3);
+        await say(L, 'mum', 'Five years in March.', 'Martta beş yıl oluyor.', 'ROOM', 3);
       }
       await m.go(1.7, 1.5, 1.0); await m.go(1.45, 0, 1.0);
       m.mode = 'sit'; m.yaw = -Math.PI / 2; m.yOff = -.03; m.x = 1.1; m.z = 0; J.addCol(.8, -.35, 1.45, .35, -1, 1.4);

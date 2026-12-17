@@ -18,7 +18,7 @@ const showMenu = (id) => { MENUS.forEach(m => J.show(m, m === id)); };
   H(T2A, 'Güç kesildi. Alet çantasından İngiliz anahtarını al, üç yedek sigortayı bul (mutfak, sera, depo), mühendislikteki kutuya tak. Seni hava kilidine çağıran sese inanma. Sonra köprüye.');
   H(T2E, 'Dış gövdede üç arızayı onar; oksijen çubuğuna dikkat et (koşmak ve zıplamak harcar). Bitince hava kilidine dön.');
   H(T2B, 'Odyssey 9 Europa\'ya geldi. Gözlem güvertesinden bak, köprüdeki kenetlenme konsolunda A/D/W/S ile halkayı ortadaki artıya getir ve tut.');
-  H(T2C, 'Sessiz istasyonu dolaş: kamera odası, yemekhane, revir, yatakhane (sarı elmas sıradakini gösterir). Sonra iskeleye dön.');
+  H(T2C, 'Sessiz istasyonu dolaş: kamera odası, yemekhane, revir, yatakhane (sarı elmas sıradakini gösterir). Sonra kenetlenme bölmesine dön.');
   H(T4A, 'Cephaneliğe gir ve silahlan (1–3: silahlar, R: şarjör), koridoru temizle, kargoda Mateo\'yu ara, kargodaki dev Keis\'i (Asma Kilit) durdur, sonra doğu kapısından kapsüllere git.');
   H(T4C, 'Kapsül 2 ısınana kadar Pip\'i koru; yerden çıkan büyük anahtarın yüzüne ateş et. Sonra kimin bineceğine karar ver.');
   for (const [d, h] of [[T3A, 'Darren\'ın kaskındaki son kayıt. Kamera monitörlerini kontrol et, güvenlik dolabından işaret tabancasını al, Lab B\'deki buz çekirdeğini incele, sonra kamera odasına koş.'],
@@ -45,7 +45,7 @@ const showMenu = (id) => { MENUS.forEach(m => J.show(m, m === id)); };
   EXIT(J.S_JUP, 'Sonda bölmesinin hava kilidine dön', 'Kıyafeti giy, dış kapağa geç', () => [14.6, 37.3], ['Gubby is gone. The next job is outside too: the relay satellite.', 'Gubby gitti. Sıradaki iş de dışarıda: röle uydusu.']);
   EXIT(S(5), 'Yuvarlak kapaktan yaşam modülüne in, kabinine git', 'Kabine in', () => [1.25, 10.6]);
   EXIT(T2A, 'Hava kilidine git (koridorun doğu ucu)', 'Hava kilidine gir', (L) => L.at(24, 6), 'Sonraki günlerde anten, röle ve işaret lambası tek tek arızalandı.');
-  EXIT(T2C, 'Mürettebatla iskeleye dön, Odyssey\'ye geç', 'Odyssey\'ye geç', (L) => L.at(1, 9));
+  EXIT(T2C, 'Mürettebatla kenetlenme bölmesine dön, Odyssey\'ye geç', 'Odyssey\'ye geç', (L) => L.at(1, 9));
   // what happened between two parts, in one line (Case's log)
   const B = (d, s) => { if (d) d.bridge = s; };
   B(T1Ab, ['23 March, 01:30. Last checks done. Now the pad.', '23 Mart, 01:30. Son kontroller bitti. Şimdi rampa.']);
@@ -181,7 +181,7 @@ function drawTapes() {
     const crews = t.parts.map(p => J.CREW[p.crew].short).filter((v, i, a) => a.indexOf(v) === i).join(' → ');
     const sm = document.createElement('small'); sm.textContent = lock ? 'Kurtarılmadı' : crews + ' · ' + t.date; lab.appendChild(sm);
     const reels = document.createElement('div'); reels.className = 'reels'; reels.innerHTML = '<i></i><i></i>';
-    const stt = document.createElement('div'); stt.className = 'st'; stt.textContent = lock ? '..., ...' : t.place + (t.route ? (t.route === 'J' ? ' · Jüpiter yolu' : ' · Europa yolu') : '') + (J.save.done[t.n] ? ' · izlendi' : '');
+    const stt = document.createElement('div'); stt.className = 'st'; stt.textContent = lock ? '— — —' : t.place + (t.route ? (t.route === 'J' ? ' · Jüpiter yolu' : ' · Europa yolu') : '') + (J.save.done[t.n] ? ' · izlendi' : '');
     const g = document.createElement('div'); g.className = 'g'; g.textContent = J.save.gold[t.n] ? '◆ altın anahtar bulundu' : (lock ? '' : '◇ altın anahtar: ?');
     b.append(lab, reels, stt, g);
     b.onclick = () => startFromMenu(t.n, 0);
@@ -239,7 +239,7 @@ function bindSettings() {
     J.saveSet(); J.resize(); A.vol(J.set.vol); J.ui.drawSubs();
     if (J.i18nReset) { J.i18nReset(); J.i18nApply(); }
     if (G.mode === 'game' && G.L && !(G.L.def && G.L.def.rt)) J.post.uMove.value = J.set.calm ? 0 : 1;
-    $('diffNote').textContent = ({ easy: 'Kolay: ipuçları erken gelir, toleranslar geniştir, Kies\'ler yavaştır ve az duyar.', normal: 'Normal: tasarlanan denge.', hard: 'Zor: ipuçları geç gelir, toleranslar dardır, Kies\'ler hızlıdır ve çok duyar.' })[J.set.diff];
+    $('diffNote').textContent = ({ easy: 'Kolay: ipuçları erken gelir, toleranslar geniştir, Keis\'ler yavaştır ve az duyar.', normal: 'Normal: tasarlanan denge.', hard: 'Zor: ipuçları geç gelir, toleranslar dardır, Keis\'ler hızlıdır ve çok duyar.' })[J.set.diff];
   };
   SET.forEach(([id]) => $(id).addEventListener('input', apply));
   apply();
@@ -247,7 +247,7 @@ function bindSettings() {
 bindSettings();
 let settingsBack = 'main';
 
-/* ---------- the Kies recording: built in (local copy) or the player's file (kept in this browser, IndexedDB) ---------- */
+/* ---------- the Keis recording: built in (local copy) or the player's file (kept in this browser, IndexedDB) ---------- */
 const idb = (mode, fn) => new Promise((res, rej) => {
   try {
     const rq = indexedDB.open('j2011', 1);
@@ -256,14 +256,14 @@ const idb = (mode, fn) => new Promise((res, rej) => {
     rq.onerror = () => rej(rq.error);
   } catch (e) { rej(e); }
 });
-// the Kies sound is the recording built into the local and desktop builds (audio/kies_audio.js); there is no upload any more
+// the Keis sound is the recording built into the local and desktop builds (audio/kies_audio.js); there is no upload any more
 
 /* ---------- help: H ---------- */
 const HELP_OLD = {
   1: 'Kaset 1 (Mateo): fırlatma hazırlığı ve yolculuğun ilk günleri. Görev yazısını izle; sarı elmas gideceğin yeri gösterir. Daire içindeki E olan her şeyle etkileşebilirsin.',
   2: 'Kaset 2 (Joe): güç kesintisi, dış gövde yürüyüşü, kenetlenme ve istasyon. Oksijen çubuğuna dikkat et; koşmak ve zıplamak oksijen harcar. Kenetlenmede A/D/W/S ile halkayı ortaya getir.',
   3: 'Kaset 3 (Darren, Joe): kamera odası. Kamera görüntülerinde A/D ile kamera değiştir, E ile seç. Keis\'ler sesi duyar: koşma, dolaplara (E) saklan.',
-  4: 'Kaset 4 (Case, Pip): cephanelik ve kaçış kapsülleri. Silahlar 1–3 tuşlarında, R şarjör. Büyük Kies ışıktan kaçar: F ile feneri tut ya da işaret fişeği at.'
+  4: 'Kaset 4 (Case, Pip): cephanelik ve kaçış kapsülleri. Silahlar 1–3 tuşlarında, R şarjör. Büyük Keis ışıktan kaçar: F ile feneri tut ya da işaret fişeği at.'
 };
 const HELP_RT = {
   0: 'Fırlatma gecesi hangardasın. Dolabında kıyafetini giy ve doğu duvarındaki uçuş listesine bak (sarı elmas yolu gösterir). Altıncı isim, ordudan John B. Lang, hâlâ gelmedi. Sonra mürettebatla mekiğe yürü.',
@@ -292,7 +292,7 @@ function toggleHelp(on) {
 
 /* ---------- buttons ---------- */
 const prepLock = () => { J.wantLock = true; J.lock(); };
-const click = (id, fn) => $(id).addEventListener('click', () => { A.init(); fn(); });
+const click = (id, fn) => $(id).addEventListener('click', () => { A.init(); if (A.deck) A.deck(); fn(); });
 click('bPlay', () => { const cp = J.save.cp; if (cp && J.TAPES[cp.tape - 1]) { prepLock(); closeCrew(); J.startTape(cp.tape, cp.part, cp.stage, cp); } else startFromMenu(Math.min(NT(), J.save.unlocked)); });
 click('bTapes', () => { drawTapes(); showMenu('tapes'); });
 click('bCrew', () => { showMenu('crew'); openCrew(); });
@@ -386,7 +386,7 @@ J.startTape = async (n, part = 0, stage = 0, cp = null) => {
     else { G.equip(null); if (def.setup) def.setup(L); if (st0 > 0 && def.resume) def.resume(L, st0); }
     if (!P.cur && P.weapons.length) G.equip(P.weapons[P.weapons.length - 1]); else if (!P.cur) G.equip(null);
     if (def.rt || def === J.HANGAR) { RT.hands(null); if (cpx && def.n === 10) RT.hands('plug'); }
-    $('camName').textContent = 'CAM-0' + n + ' · ' + J.CREW[def.crew].name;
+    $('camName').textContent = 'CAM-' + String(n).padStart(2, '0') + ' · ' + J.CREW[def.crew].name;
 
     $('hud').classList.remove('hide'); $('hud').style.opacity = 1; J.vmRoot.visible = true;
     if (A.on) A.setAmb(def.amb === undefined ? 'ship' : def.amb);
@@ -440,7 +440,7 @@ const CREDITS = () => [
   ...(RT.f('route') === 'J' ? [[T('ENDING · JUPITER', 'SON · JÜPİTER'), 's'], [(() => { const e = RT.f('ending2'); return e && J.ENDINGS[e] ? T(...J.ENDINGS[e]) : '-'; })(), '']]
     : [[T('ENDING · EUROPA', 'SON · EUROPA'), 's'], [(() => { const e = RT.f('ending') || (J.endingOf && J.endingOf()) || 'ALONE', gold = Object.keys(J.save.gold || {}).length >= (J.GOLD_TOTAL || 8); return T(...J.ENDINGS[gold && e !== 'NOBODY' ? 'GOLD' : e]); })(), '']]), [T('Endings found: ', 'Bulunan sonlar: ') + Object.keys(J.save.endings || {}).length + '/' + Object.keys(J.ENDINGS).length, 'd'], ['', ''],
   ['ODYSSEY 9', 's'], ['Case O. · Forrest Waldron · Darren Watkins Jr.', ''], ['Joe Bartolozzi · Mateo O. Algo · Pip', ''], ['ve gelemeyen John B. Lang', 'd'], ['Nick Stewart · uçuş direktörü', ''], ['', ''],
-  ['KIES SESİ', 's'], ['oyuncunun kendi kaydı', ''], ['', ''],
+  ['KEİS SESİ', 's'], ['kara kutu kaydı', ''], ['', ''],
   ['ESİNLENME', 's'], ['2011 Jüpiter Olayı internet hikâyesi', ''], ['Kurgudur. Gerçek bir görev değildir.', ''], ['', ''],
   [(() => { const c = J.bond ? J.bond.close() : []; return c.length ? T('The ones you really knew: ', 'Gerçekten tanıdıkların: ') + c.map(id => J.CREW[id].short).join(', ') : T('You never really got to know them.', 'Onları hiç gerçekten tanıyamadın.'); })(), 'd'],
   [T('Your choices: Joe\'s message ', 'Senin seçimlerin: Joe\'nun mesajı ') + (RT.f('joeCut') === 'GOODBYE' ? T('goodbye', 'veda') : T('tea', 'çay')) + T(', last send ', ', son gönderim ') + (RT.f('lastSend') || '-') + ', Darren ' + (RT.f('crossing') === 'OUTER' ? T('took the outer rail', 'dış raydan geçti') : T('took the inner door', 'iç kapıdan geçti')), 'd']

@@ -29,7 +29,7 @@ J.COS = [
   { id: 'gold', name: 'Altın anahtar', suit: 0xc9a23a, trim: 0x4a2e0e, glove: 0x6a4a1a, boot: 0x3a2a10, pack: true, unlock: 'gold', note: 'Sekiz altın anahtarın hepsini bul' }
 ];
 J.cosOf = (id) => J.COS.find(c => c.id === (J.save.cos[id] || J.CREW[id].cos)) || J.COS[0];
-J.cosUnlocked = (c) => !c.unlock || (c.unlock === 'end' ? !!J.save.done[J.TAPES.length] : Object.keys(J.save.gold).length >= (J.GOLD_TOTAL || 8));
+J.cosUnlocked = (c) => !c.unlock || (c.unlock === 'end' ? !!(J.save.finished || J.save.done[J.TAPES.length]) : Object.keys(J.save.gold).length >= (J.GOLD_TOTAL || 8));
 
 /* ---------- faces ---------- */
 // faces and kit: each crew member reads differently at 270p (brows, eyes, mouth, marks) and carries their own thing
