@@ -357,7 +357,7 @@ G.damage = (d, from) => {
   if (P.hp <= 0) G.die();
 };
 G.heal = (n) => { P.hp = Math.min(P.maxhp, P.hp + n); };
-G.noise = (x, z, r) => { for (const e of G.ens) if (e.alive && e.hear) e.hear(x, z, r); };
+G.noise = (x, z, r) => { if (P.invis) return; for (const e of G.ens) if (e.alive && e.hear) e.hear(x, z, r); };
 G.hide = (lk) => {
   for (const e of G.ens) if (e.alive && e.state === 'chase' && !e.o.lightDespawn && Math.hypot(e.x - P.x, e.z - P.z) < 9 && J.los(e.x, e.y + 1.8, e.z, P.x, P.y + 1.4, P.z)) e.sawHide = lk;
   P.hidden = lk; P.hx = P.x; P.hz = P.z; P.x = lk.x + Math.sin(lk.ry) * .15; P.z = lk.z + Math.cos(lk.ry) * .15; P.yaw = lk.ry + Math.PI; P.pitch = 0;
@@ -573,7 +573,7 @@ class Enemy {
     if (d < r) { if (this.state !== 'chase') { this.state = 'search'; this.tx = x; this.tz = z; this.lost = 7; this.searchN = 2; } else { this.lastX = x; this.lastZ = z; } }
   }
   canSee() {
-    if (P.hidden || P.dead) return false;
+    if (P.hidden || P.dead || P.invis) return false;
     const dx = P.x - this.x, dz = P.z - this.z, d = Math.hypot(dx, dz);
     const range = this.sightR + (P.fl ? 6 : 0);
     if (d > range) return false;
@@ -747,7 +747,7 @@ class Enemy {
     else if (st === 'lurk') {
       mode = 'still'; this.spd = 0; this.lurkT = (this.lurkT || 0) + dt;
       this.yaw += J.angDiff(this.yaw, toP) * Math.min(1, dt * 1.5);
-      if (dp < 4.5 || (this.lurkT > 1 && dp < 13 && this.canSee()) || this.lit > .3 || this.flinch > 0) {
+      if ((dp < 4.5 && !P.invis) || (this.lurkT > 1 && dp < 13 && this.canSee()) || this.lit > .3 || this.flinch > 0) {
         this.state = 'chase'; this.lastX = P.x; this.lastZ = P.z; this.seeT = 1; this.lurkT = 0;
         A.stinger(.45); A.shriek(.5, A.at(this.x, this.z)[1]); A.kiesChant(.6, A.at(this.x, this.z)[1], 3, 1);
       } else if (this.lurkT > 28) { this.state = 'wander'; this.lurkT = 0; }
@@ -776,7 +776,7 @@ class Enemy {
       const sees = this.canSee();
       if (this.atk > 0) {
         this.atk -= dt; mode = 'attack'; this.spd = 0; this.yaw += J.angDiff(this.yaw, toP) * Math.min(1, dt * 10);
-        if (this.atk <= 0) { this.cd = this.d.cd; if (dp < this.d.reach * this.scale + .45 && !P.hidden) G.damage(this.d.dmg * (this.o.dmgMul || 1), this); A.growl(.4, 0); if (this.o.oneHit) this.vanish(); }
+        if (this.atk <= 0) { this.cd = this.d.cd; if (dp < this.d.reach * this.scale + .45 && !P.hidden && !P.invis) G.damage(this.d.dmg * (this.o.dmgMul || 1), this); A.growl(.4, 0); if (this.o.oneHit) this.vanish(); }
       } else if (dp < this.d.reach * this.scale && sees && this.cd <= 0) this.attackStart();
       else if (!P.hidden) this.moveTo(P.x, P.z, this.d.walk * (this.o.stalkMul || 1.3) * (this.frozenT > 0 ? 1.6 : 1), dt);
       else this.spd = 0;
@@ -831,7 +831,7 @@ class Enemy {
       if (dp > .9) this.moveTo(P.x, P.z, this.type === 'kucuk' ? this.d.run * 1.4 : 1.6, dt); else this.spd = 0;
       if (this.atk <= 0) {
         this.cd = this.d.cd;
-        if (dp < reach + .45 && !P.hidden) { G.damage(this.d.dmg * (this.o.dmgMul || 1), this); if (this.type === 'kucuk') { this.phase = 'orbit'; this.phaseT = 0; } }
+        if (dp < reach + .45 && !P.hidden && !P.invis) { G.damage(this.d.dmg * (this.o.dmgMul || 1), this); if (this.type === 'kucuk') { this.phase = 'orbit'; this.phaseT = 0; } }
         A.growl(.3, 0);
       }
       return;
@@ -963,7 +963,7 @@ G.update = (dt) => {
     if (!P.hidden && Math.hypot(P.x - p.x, P.z - p.z) < p.r && Math.abs((p.mesh.position.y) - P.y) < 2.5) collect(p);
   }
   // enemies
-  for (const e of G.ens) e.update(dt);
+  for (const e of G.ens) e.update(P.freezeEn ? 0 : dt);   // freezeEn: the test copy holds them still
   if (G.ens.some(e => e.gone)) G.ens = G.ens.filter(e => !e.gone);
   tickFlare(dt);
   // fx
@@ -1144,18 +1144,20 @@ function updPlayer(dt) {
   P.vx = J.lerp(P.vx || 0, vx, Math.min(1, dt * acc)); P.vz = J.lerp(P.vz || 0, vz, Math.min(1, dt * acc));
   let nx = P.x + P.vx * dt, nz = P.z + P.vz * dt;
   if (!P.noclip) { const cc = J.collide(nx, nz, .33, P.y, 1.75); nx = cc.x; nz = cc.z; }
-  if (L.bounds) { nx = J.clamp(nx, L.bounds[0], L.bounds[2]); nz = J.clamp(nz, L.bounds[1], L.bounds[3]); }
-  if (L.nav && L.navClamp) { const [cx, cz] = L.cellOf(nx, nz); if (cx < 0 || cz < 0 || cx >= L.gw || cz >= L.gh) { nx = P.x; nz = P.z; } }
+  if (L.bounds && !P.noclip) { nx = J.clamp(nx, L.bounds[0], L.bounds[2]); nz = J.clamp(nz, L.bounds[1], L.bounds[3]); }
+  if (L.nav && L.navClamp && !P.noclip) { const [cx, cz] = L.cellOf(nx, nz); if (cx < 0 || cz < 0 || cx >= L.gw || cz >= L.gh) { nx = P.x; nz = P.z; } }
   const moved = Math.hypot(nx - P.x, nz - P.z);
   P.x = nx; P.z = nz;
   // vertical
   const g = J.groundAt(P.x, P.z, P.y);
   if (J.pressed.Space && P.onG && P.st > 6 && !L.noJump) { P.vy = P.lowG ? 4.2 : 4.6; P.onG = false; P.st = Math.max(0, P.st - 7); if (P.useO2) P.o2 = Math.max(0, P.o2 - 1.5); }
-  P.vy -= (P.lowG ? 2.6 : 14) * dt; P.y += P.vy * dt;
-  if (P.y <= g) { if (!P.onG && P.vy < -6) { A.thud(.25); P.shake = .12; } P.y = g; P.vy = 0; P.onG = true; }
+  if (P.fly) { P.vy = 0; P.y += ((k.Space ? 1 : 0) - (k.KeyC || k.ControlLeft ? 1 : 0)) * 5 * dt; if (!P.noclip) P.y = Math.max(P.y, g); }   // test copy: flying
+  else P.vy -= (P.lowG ? 2.6 : 14) * dt, P.y += P.vy * dt;
+  if (P.fly) P.onG = P.y <= g + .01;
+  else if (P.y <= g) { if (!P.onG && P.vy < -6) { A.thud(.25); P.shake = .12; } P.y = g; P.vy = 0; P.onG = true; }
   else if (P.y - g > .3) P.onG = false;
   if (P.onG && g > P.y - .6 && g < P.y) P.y = g;
-  const ceil = L.ceilAt(P.x, P.z) - .12; if (P.y + (P.eye ? P.eye + .18 : 1.8) > ceil) { P.y = Math.max(g, ceil - 1.8); if (P.vy > 0) P.vy = -.5; }
+  const ceil = L.ceilAt(P.x, P.z) - .12; if (!P.noclip && P.y + (P.eye ? P.eye + .18 : 1.8) > ceil) { P.y = Math.max(g, ceil - 1.8); if (P.vy > 0) P.vy = -.5; }
   // noise & footsteps
   if (P.onG && moved > 0) {
     P.stepD += moved; const sl = run ? 2.1 : 1.6;

@@ -20,8 +20,9 @@ const PAD = J.PAD = { active: false, kind: 'xbox', idx: -1, id: '', ctx: 'none' 
 const kindOf = (id) => {
   const s = (id || '').toLowerCase();
   if (/webxr/.test(s)) return 'xr';
-  if (/054c|dualsense|dualshock|playstation|wireless controller|ps[345]/.test(s)) return 'ps';
+  // Xbox first: an Xbox Series pad calls itself "Xbox Wireless Controller", and "wireless controller" alone is Sony's name
   if (/045e|xbox|xinput|x-box/.test(s)) return 'xbox';
+  if (/054c|dualsense|dualshock|playstation|wireless controller|ps[345]/.test(s)) return 'ps';
   if (/057e|nintendo|pro controller|joy-con/.test(s)) return 'nin';
   return 'gen';
 };
