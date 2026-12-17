@@ -331,8 +331,8 @@ J.P_DRILL = {
   build(L) {
     LV.env({ fog: null, hemi: [0x9aaac0, 0x283848, 1.05], sun: [0xf0e0c8, .9, [-60, 40, -80]], tint: [.96, 1, 1.06] });
     LV.sky(L, { n: 2000 });
-    const jup = J.makeJupiter(110); jup.position.set(-230, 95, -700); L.root.add(jup);
-    J.sph(3.5, 10, 8, J.M('ioMoon', { basic: true, color: 0xe8d070, fog: false }), 170, 120, -720, L.root);
+    const jup = J.makeJupiter(110); jup.position.set(-230, 160, -700); L.root.add(jup);   // wholly above the horizon: lower, it sank into the ice
+    J.sph(3.5, 10, 8, J.M("ioMoon", { basic: true, color: 0xe8d070, fog: false }), 170, 150, -720, L.root);
     LV.ground(L, 'ice', -200, -200, 200, 200, 0, 24, 6);
     L.bounds = [-55, -55, 55, 55]; L.surf = () => 'snow'; P.lowG = true;
     // lineae: Europa's reddish-brown cracks
