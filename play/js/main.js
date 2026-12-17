@@ -102,7 +102,7 @@ const showMenu = (id) => { MENUS.forEach(m => J.show(m, m === id)); };
     { n: 24, route: 'S', title: '2016', date: '04.2016', place: 'Pasifik → Houston', parts: [J.P_PACIFIC, S(12)] }
   ];
   // saves from the fourteen-tape cut: move progress to the new tape numbers
-  if (J.save.tv !== 20) {
+  if (!(J.save.tv >= 20)) {   // only saves older than the 20-tape cut (this used to rerun on every load)
     const M = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 6, 6: 10, 7: 12, 8: 13, 9: 14, 10: 15, 11: 16, 12: 17, 13: 18, 14: 20 };
     const re = (o) => { const n = {}; for (const k in o || {}) n[M[k] || k] = o[k]; return n; };
     if (J.save.unlocked > 1 || Object.keys(J.save.done || {}).length) {
