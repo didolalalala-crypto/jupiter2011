@@ -589,12 +589,21 @@ const T1A = {
     J.box(.04, .3, .04, J.col(0x222222), at(28, 9.5)[0] - .75, 1.25, pc[1], L.root);
     LV.panel(L, ['ODYSSEY 9 · BASIN TOPLANTISI', '22 MART 2011 · CAPE CANAVERAL'], at(28, 9.5)[0] + 1.2, 2.2, pc[1], -Math.PI / 2, 3, .7, { tw: 320, th: 64, bg: '#14243e', fg: '#e8e2d0', size: 16 });
     for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) L.place(J.prop.chair(L.root), at(24.5 + i, 8.5)[0] - .4, at(24, 8.6 + k * .9)[1], -Math.PI / 2);
-    for (const dz of [-1.4, 1.4]) { const tp = new THREE.Group(); J.box(.04, 1.4, .04, J.col(0x222222), 0, .7, 0, tp); J.box(.3, .25, .45, J.col(0x1a1a1a), 0, 1.5, 0, tp); J.box(.05, .1, .05, J.M('rec', { basic: true, color: 0xff2020 }), .1, 1.66, -.15, tp); L.place(tp, at(25, 9.5)[0], pc[1] + dz, Math.PI / 2); }
-    L.pressCrew = { forrest: LV.npc(L, 'forrest', at(28, 9.5)[0] - 1.05, pc[1], -Math.PI / 2, { helmet: true, helmetOff: true }), darren: LV.npc(L, 'darren', at(25, 9.5)[0] + .4, pc[1] - .6, Math.PI / 2, { mode: 'aim' }) };
-    // Darren is filming the press call: a small camcorder in his hands, lens out, red light on
-    { const hd = L.pressCrew.darren.m && L.pressCrew.darren.m.elR; if (hd) { const cc = new THREE.Group(), dk = J.col(0x34363a, { spec: 0x444444, shin: 30 });
-      J.box(.09, .2, .11, dk, 0, -.07, .02, cc); J.cyl(.035, .035, .06, 8, J.col(0x0c0c0e), 0, -.19, .03, cc); J.box(.02, .02, .02, J.M('rec', { basic: true, color: 0xff2020 }), .04, -.02, .08, cc);
-      J.box(.012, .07, .05, dk, -.055, -.05, .02, cc); cc.position.y = -.36; cc.scale.setScalar(1.4); hd.add(cc); L.camcorder = cc; } }
+    // Darren's TV camera on a tripod, turned towards Forrest, eyepiece at the back at eye height; on the other side a soft light on a stand
+    { const cx = at(25, 9.5)[0], cz = pc[1] - 1.4, aim = Math.atan2(1.4, at(28, 9.5)[0] - 1.05 - cx), tp = new THREE.Group(), blk = J.col(0x1a1a1a), dk = J.col(0x222222);
+      for (let k = 0; k < 3; k++) { const a = k * 2.094, lg = J.box(.03, 1.5, .03, dk, Math.cos(a) * .22, .72, Math.sin(a) * .22, tp); lg.rotation.set(-Math.sin(a) * .15, 0, Math.cos(a) * .15); }
+      J.box(.05, .1, .05, dk, 0, 1.47, 0, tp); J.box(.5, .26, .24, blk, .05, 1.64, 0, tp); J.cyl(.08, .09, .16, 8, J.col(0x0c0c0e), .37, 1.64, 0, tp).rotation.z = Math.PI / 2;
+      J.box(.1, .08, .08, blk, -.24, 1.68, 0, tp); J.box(.02, .06, .06, J.col(0x050505), -.3, 1.68, 0, tp);   // the eyepiece Darren looks through
+      J.box(.05, .1, .05, J.M('rec', { basic: true, color: 0xff2020 }), .25, 1.8, .06, tp); J.box(.18, .05, .03, dk, -.1, 1.79, 0, tp);
+      L.place(tp, cx, cz, -aim); J.addCol(cx - .3, cz - .3, cx + .3, cz + .3, -1, 1.8); L.pressCam = [cx, cz, aim];
+      const lx = cx + .3, lz = pc[1] + 1.5, la = Math.atan2(-1.5, at(28, 9.5)[0] - 1.05 - lx), ls = new THREE.Group();
+      J.cyl(.02, .02, 1.9, 5, dk, 0, .95, 0, ls); for (let k = 0; k < 3; k++) { const a = k * 2.094 + .5; const lg = J.box(.4, .025, .025, dk, Math.cos(a) * .18, .06, Math.sin(a) * .18, ls); lg.rotation.y = -a; }
+      const sb = new THREE.Group(); sb.position.y = 1.95; sb.rotation.z = -.25; ls.add(sb); J.box(.3, .5, .6, J.col(0x1c1c1c), -.15, 0, 0, sb); J.box(.02, .46, .56, J.M('softbox', { basic: true, color: 0xfff6e8 }), .01, 0, 0, sb);
+      L.place(ls, lx, lz, -la); J.addCol(lx - .25, lz - .25, lx + .25, lz + .25, -1, 2); L.light(lx + .6, 1.9, lz - .4, 0xfff0dc, .6, 6, { always: true }); }
+    L.pressCrew = { forrest: LV.npc(L, 'forrest', at(28, 9.5)[0] - 1.05, pc[1], -Math.PI / 2, { helmet: true, helmetOff: true }), darren: LV.npc(L, 'darren', L.pressCam[0] - .42 * Math.cos(L.pressCam[2]), L.pressCam[1] - .42 * Math.sin(L.pressCam[2]), Math.PI / 2 - L.pressCam[2], { mode: 'aim' }) };
+    L.pressCrew.darren.keep = true;   // placed on purpose, right at the camera
+    // Darren bends to the eyepiece: head forward and down a little, hands on the camera body
+    { const m = L.pressCrew.darren.m; if (m.head) { m.head.rotation.x = .3; } if (m.torso) m.torso.rotation.x = .22; }
     // launch simulator (optional)
     L.simPos = at(26, 15.5);
     const smc = new THREE.Group(); J.cyl(1.3, 1.8, 2.4, 10, J.M('simh', { tex: 'white' }), 0, 1.3, 0, smc); J.box(1, 1.3, .1, J.col(0x1a1a1a), 0, 1.1, 1.62, smc); J.cyl(1.9, 1.9, .3, 10, J.col(0x333333), 0, .15, 0, smc);
@@ -651,7 +660,7 @@ const T1A = {
       // they walk to the briefing room and take their own chairs; nobody pops into a seat
       for (const id of ['forrest', 'darren']) {
         const w = L.pressCrew[id], [x, z, sd] = L.seats[{ forrest: 1, darren: 2 }[id]];
-        w.mode = 'idle'; w.go(x, z + sd * .75, 1.4).then(() => { if (J.G.L !== L) return; w.hide(); L.briefCrew[id].show(); });
+        w.mode = 'idle'; if (w.m.head) w.m.head.rotation.x = 0; if (w.m.torso) w.m.torso.rotation.x = 0; w.go(x, z + sd * .75, 1.4).then(() => { if (J.G.L !== L) return; w.hide(); L.briefCrew[id].show(); });
       }
     },
     async (L) => {      // 2: the briefing. Nick, who withdrew from the flight, on the speaker; John B. Lang's empty chair; the man who comes instead

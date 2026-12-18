@@ -1358,7 +1358,7 @@ J.clearDoors = (L) => {
 // people standing where a person could stand: not inside a table or console, not on top of each other,
 // and not lined up like a police line-up. Talk points that belonged to a moved person move with them.
 J.settleNpcs = (L) => {
-  const ns = (L.npcs || []).filter(n => !n.lie && n.mode !== 'sit' && !n.goal && n.m && n.m.root.visible !== false);
+  const ns = (L.npcs || []).filter(n => !n.keep && !n.lie && n.mode !== 'sit' && !n.goal && n.m && n.m.root.visible !== false);
   if (!ns.length) return;
   const own = new Set(ns.map(n => n.col)), start = ns.map(n => [n.x, n.z]);
   const inProp = (x, z) => { for (const b of J.cols) { if (!b.on || b.y1 > 20 || b.noRay || own.has(b) || b.y1 < .35) continue; if (x > b.x0 - .3 && x < b.x1 + .3 && z > b.z0 - .3 && z < b.z1 + .3) return b; } return null; };
