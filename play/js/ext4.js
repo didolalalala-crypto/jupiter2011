@@ -240,7 +240,7 @@ J.P_DECK = {
     L.gate = J.addCol(2.05, -56, 2.4, -52, -20, 3); J.box(.1, 1.2, 4, J.M('gateHz', { tex: 'hazard' }), 2.2, .6, -54, L.root);
     J.groundFn = (x, z) => { if (x >= 2 && x < 8 && z >= -56 && z <= -52) return -Math.min(6, (x - 2)); if (x >= 8 && x <= 18 && z >= -62 && z <= -46) return -6; return 0; };
     L.bounds = [-6, -62, 22, 14];
-    const ld = J.makeShuttle(); ld.position.set(1.5, 0, 9); ld.rotation.y = Math.PI / 2; ld.scale.setScalar(.8); ld.userData.noCol = true; L.root.add(ld); J.addCol(-2.5, 7.3, 5.5, 10.7, -1, 4);
+    const ld = J.makeShuttle(); ld.position.set(1.5, 0, 11.2); ld.rotation.y = Math.PI / 2; ld.scale.setScalar(.8); ld.userData.noCol = true; L.root.add(ld); J.addCol(-2.5, 9.5, 5.5, 12.9, -1, 4);   // parked at the back of the platform, not against your shoulder
     L.anchors = [[-5.7, 1.4, -14, 'On the hull wall', 'Gövde duvarında'], [18, 1, -28.5, 'On platform B', 'B platformunda'], [-1, 1, -57.3, 'At the far platform', 'En uç platformda']].map(([x, y, z, en, tr]) => { J.box(.4, .3, .4, J.col(0xd4a41e), x, y - .3, z, L.root); const s = J.box(.18, .18, .18, J.M('strobeOff', { basic: true, color: 0x333333 }), x, y, z, L.root); return { x, y, z, en, tr, s, done: false }; });
     L.every(() => { for (const a of L.anchors) if (a.done) { const on = Math.sin(J.T * 9 + a.x) > .6; a.s.material = J.M(on ? 'strobeOn' : 'strobeOff', { basic: true, color: on ? 0xffffff : 0x333333 }); } });
     { const h = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, .3, 18), J.M('hatchK', { tex: 'rust' })); h.rotation.z = Math.PI / 2; h.position.set(-5.85, 1.5, -54); L.root.add(h); J.box(.05, .7, .3, J.M('hatchKey', { basic: true, color: 0xd01810 }), -5.68, 1.5, -54, L.root); }
@@ -255,7 +255,7 @@ J.P_DECK = {
   setup(L) { P.fl = true; },
   stages: [
     async (L) => {
-      LV.setPos(0, 6.2, 0);
+      LV.setPos(0, 5.4, 0);
       toast('No ground, only cloud. The deck hums. Far off, lightning lights up the inside of a storm.', 'Zemin yok, sadece bulut. Güverte uğulduyor. Uzakta şimşek bir fırtınanın içini aydınlatıyor.', 5);
       await radio(L, 'parappa', 'I have your beacon. Plant three strobes so I can find the deck again if the clouds close.', 'İşaretinizi alıyorum. Bulutlar kapanırsa güverteyi bulabilmem için üç flaş yerleştirin.');
       for (const id in L.crew) L.crew[id].look = false;

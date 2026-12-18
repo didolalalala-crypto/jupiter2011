@@ -156,7 +156,7 @@ const P = {
   floor(x, r) { noiseFill(x, r, 64, 64, [70, 72, 74], 14); x.fillStyle = '#3a3b3d'; for (let i = 0; i < 64; i += 8) for (let j = 0; j < 64; j += 8) { x.fillRect(i + ((j / 8) % 2) * 4, j, 3, 1); x.fillRect(i + 2 + ((j / 8) % 2) * 4, j + 4, 3, 1); } x.fillStyle = '#26272a'; x.fillRect(0, 0, 64, 2); x.fillRect(0, 0, 2, 64); },
   grate(x, r) { x.fillStyle = '#1b1c1e'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#5c5e61'; for (let i = 0; i < 64; i += 6) { x.fillRect(i, 0, 2, 64); x.fillRect(0, i, 64, 1); } x.fillStyle = '#7a7c80'; for (let i = 0; i < 64; i += 6) x.fillRect(i, 0, 1, 64); },
   hazard(x) { for (let i = -64; i < 128; i += 16) { x.fillStyle = '#d4a41e'; x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 8, 0); x.lineTo(i + 8 + 64, 64); x.lineTo(i + 64, 64); x.fill(); x.fillStyle = '#18160f'; x.beginPath(); x.moveTo(i + 8, 0); x.lineTo(i + 16, 0); x.lineTo(i + 80, 64); x.lineTo(i + 72, 64); x.fill(); } },
-  concrete(x, r) { noiseFill(x, r, 64, 64, [128, 126, 120], 26); x.strokeStyle = 'rgba(40,40,40,.5)'; x.beginPath(); let a = r() * 64, b = 0; x.moveTo(a, b); for (let i = 0; i < 8; i++) { a += (r() - .5) * 14; b += 8; x.lineTo(a, b); } x.stroke(); x.fillStyle = '#6e6c66'; x.fillRect(0, 0, 64, 1); x.fillRect(0, 0, 1, 64); },
+  concrete(x, r) { noiseFill(x, r, 64, 64, [128, 126, 120], 26); x.strokeStyle = 'rgba(50,48,44,.16)'; x.lineWidth = .7; x.beginPath(); let a = r() * 64, b = 0; x.moveTo(a, b); for (let i = 0; i < 8; i++) { a += (r() - .5) * 14; b += 8; x.lineTo(a, b); } x.stroke(); x.fillStyle = '#6e6c66'; x.fillRect(0, 0, 64, 1); x.fillRect(0, 0, 1, 64); },
   asphalt(x, r) { noiseFill(x, r, 64, 64, [52, 52, 54], 22); x.fillStyle = 'rgba(200,190,120,.5)'; },
   grass(x, r) { noiseFill(x, r, 64, 64, [46, 62, 34], 26); x.fillStyle = 'rgba(90,110,50,.6)'; for (let i = 0; i < 90; i++) x.fillRect(r() * 64, r() * 64, 1, 2 + r() * 3); },
   ice(x, r) { noiseFill(x, r, 64, 64, [150, 190, 214], 20); x.strokeStyle = 'rgba(240,250,255,.55)'; for (let k = 0; k < 4; k++) { x.beginPath(); let a = r() * 64, b = r() * 64; x.moveTo(a, b); for (let i = 0; i < 6; i++) { a += (r() - .5) * 20; b += (r() - .5) * 20; x.lineTo(a, b); } x.stroke(); } x.strokeStyle = 'rgba(40,80,120,.35)'; x.beginPath(); x.moveTo(r() * 64, 0); x.lineTo(r() * 64, 64); x.stroke(); },
@@ -164,7 +164,7 @@ const P = {
   rock(x, r) { noiseFill(x, r, 64, 64, [92, 86, 80], 30); x.fillStyle = 'rgba(30,25,22,0.20)'; for (let i = 0; i < 10; i++) x.fillRect(r() * 64, r() * 64, 2 + r() * 8, 1 + r() * 2); },
   crate(x, r) { noiseFill(x, r, 64, 64, [92, 104, 70], 16); x.fillStyle = '#3d4530'; x.fillRect(0, 0, 64, 4); x.fillRect(0, 60, 64, 4); x.fillRect(0, 0, 4, 64); x.fillRect(60, 0, 4, 64); x.fillRect(4, 30, 56, 4); x.fillStyle = '#d8d2b0'; x.font = 'bold 12px monospace'; x.fillText('O-9', 20, 22); x.fillText('NASA', 16, 52); },
   hull(x, r) { noiseFill(x, r, 64, 64, [206, 206, 200], 10); x.fillStyle = '#8a8a86'; x.fillRect(0, 0, 64, 1); x.fillRect(0, 0, 1, 64); x.fillRect(32, 0, 1, 64); x.fillStyle = '#aaa'; for (let i = 3; i < 64; i += 8) { x.fillRect(3, i, 1, 1); x.fillRect(35, i, 1, 1); } x.fillStyle = 'rgba(60,50,40,0.07)'; for (let i = 0; i < 3; i++) x.fillRect(r() * 64, r() * 64, 6, 2); },
-  corr(x, r) { for (let i = 0; i < 64; i++) { const v = 95 + Math.sin(i / 64 * Math.PI * 8) * 30; x.fillStyle = `rgb(${v},${v + 2},${v + 4})`; x.fillRect(i, 0, 1, 64); } x.fillStyle = 'rgba(80,50,30,0.15)'; for (let i = 0; i < 5; i++) x.fillRect(r() * 64, r() * 64, 2, 4 + r() * 18); },
+  corr(x, r) { for (let i = 0; i < 64; i++) { const v = 98 + Math.sin(i / 64 * Math.PI * 8) * 13; x.fillStyle = `rgb(${v},${v + 2},${v + 4})`; x.fillRect(i, 0, 1, 64); } x.fillStyle = 'rgba(80,50,30,0.15)'; for (let i = 0; i < 5; i++) x.fillRect(r() * 64, r() * 64, 2, 4 + r() * 18); },
   tile(x, r) { noiseFill(x, r, 64, 64, [202, 205, 200], 8); x.fillStyle = '#8f938f'; for (let i = 0; i < 64; i += 16) { x.fillRect(i, 0, 1, 64); x.fillRect(0, i, 64, 1); } },
   carpet(x, r) { noiseFill(x, r, 64, 64, [70, 50, 48], 18); },
   pad(x, r) { noiseFill(x, r, 64, 64, [190, 186, 176], 8); x.fillStyle = '#a19d92'; for (let i = 0; i < 64; i += 32) for (let j = 0; j < 64; j += 32) { x.fillRect(i + 2, j + 2, 28, 1); x.fillRect(i + 2, j + 2, 1, 28); } x.fillStyle = '#e0ddd2'; for (let i = 0; i < 64; i += 32) for (let j = 0; j < 64; j += 32) { x.fillRect(i + 2, j + 30, 28, 1); x.fillRect(i + 30, j + 2, 1, 28); } x.fillStyle = '#5a5850'; x.fillRect(15, 15, 2, 2); x.fillRect(47, 15, 2, 2); x.fillRect(15, 47, 2, 2); x.fillRect(47, 47, 2, 2); },
@@ -226,23 +226,36 @@ J.jupTex = () => {
   const t = J.canvasTex(c); t.wrapT = THREE.ClampToEdgeWrapping; return (J._tex.jup = t);
 };J.europaTex = () => {
   if (J._tex.eur) return J._tex.eur;
-  const W = 1024, H = 512, c = mkCanvas(W, H), x = c.getContext('2d'), r = J.seed(77);
-  x.fillStyle = '#e2dbcc'; x.fillRect(0, 0, W, H);
-  // mottled chaos terrain: soft tan and grey-blue patches
-  for (let i = 0; i < 420; i++) { const xx = r() * W, y = r() * H, s = 8 + r() * 60, g = x.createRadialGradient(xx, y, 1, xx, y, s); const tan = r() < .6; g.addColorStop(0, tan ? 'rgba(176,132,96,.35)' : 'rgba(170,186,198,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(xx - s, y - s, s * 2, s * 2); }
-  // lineae: long reddish-brown double ridges, crossing each other
-  for (let k = 0; k < 46; k++) {
-    let a = r() * W, b2 = r() * H, ang = r() * Math.PI; const len = 12 + (r() * 30 | 0), wdt = .8 + r() * 2.4, colr = `rgba(${130 + r() * 30 | 0},${70 + r() * 20 | 0},${44 + r() * 15 | 0},${.45 + r() * .35})`;
-    const pts = [[a, b2]]; for (let i = 0; i < len; i++) { ang += (r() - .5) * .25; a += Math.cos(ang) * 14; b2 += Math.sin(ang) * 6; pts.push([a, b2]); }
-    for (const off of [0, wdt * 2.2]) { x.strokeStyle = colr; x.lineWidth = wdt; x.beginPath(); pts.forEach(([px, py], i) => i ? x.lineTo(px, py + off) : x.moveTo(px, py + off)); x.stroke(); }
-  }
-  // fine cracks
-  x.strokeStyle = 'rgba(120,90,70,.35)'; x.lineWidth = .7;
-  for (let k = 0; k < 160; k++) { let a = r() * W, b2 = r() * H; x.beginPath(); x.moveTo(a, b2); for (let i = 0; i < 4; i++) { a += (r() - .5) * 40; b2 += (r() - .5) * 14; x.lineTo(a, b2); } x.stroke(); }
-  // a few bright young craters
-  for (let i = 0; i < 9; i++) { const xx = r() * W, y = r() * H, s = 3 + r() * 6; x.fillStyle = 'rgba(250,250,248,.8)'; x.beginPath(); x.arc(xx, y, s, 0, 7); x.fill(); x.strokeStyle = 'rgba(200,200,205,.6)'; for (let k = 0; k < 8; k++) { const an = k / 8 * 6.28; x.beginPath(); x.moveTo(xx, y); x.lineTo(xx + Math.cos(an) * s * 4, y + Math.sin(an) * s * 2); x.stroke(); } }
-  return (J._tex.eur = J.smoothTex(c));
-};// text label texture (name patches, signs)
+  const W = 2048, H = 1024, c = mkCanvas(W, H), x = c.getContext('2d'), r = J.seed(77);
+  // base ice: warm white, with large soft regions of tan "chaos" terrain and grey-blue plains, wrapping in x
+  x.fillStyle = '#ddd6c6'; x.fillRect(0, 0, W, H);
+  const blot = (xx, y, s, col) => { for (const ox of [-W, 0, W]) { const g = x.createRadialGradient(xx + ox, y, 1, xx + ox, y, s); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(xx + ox - s, y - s, s * 2, s * 2); } };
+  for (let i = 0; i < 70; i++) blot(r() * W, H * .15 + r() * H * .7, 60 + r() * 220, r() < .55 ? `rgba(${150 + r() * 30 | 0},${108 + r() * 20 | 0},${78 + r() * 15 | 0},.32)` : 'rgba(160,176,190,.28)');
+  for (let i = 0; i < 900; i++) blot(r() * W, r() * H, 4 + r() * 22, r() < .6 ? 'rgba(150,110,80,.22)' : 'rgba(245,244,238,.25)');
+  // lineae: many crossing cracks, most short and faint, a few long double ridges; ends taper out
+  const crack = (len, step, wdt, alpha, dbl) => {
+    let a = r() * W, b2 = H * .05 + r() * H * .9, ang = r() * Math.PI * 2; const turn = (r() - .5) * .06, pts = [[a, b2]];
+    for (let i = 0; i < len; i++) { ang += turn + (r() - .5) * .18; a += Math.cos(ang) * step; b2 += Math.sin(ang) * step * .55; pts.push([a, b2]); }
+    const cr = 118 + r() * 30 | 0, cg = 66 + r() * 20 | 0, cb = 42 + r() * 14 | 0;
+    for (const off of dbl ? [-wdt * 1.3, wdt * 1.3] : [0]) for (let i = 1; i < pts.length; i++) {
+      const t = i / pts.length, k = Math.sin(Math.PI * t); x.strokeStyle = `rgba(${cr},${cg},${cb},${(alpha * (.3 + .7 * k)).toFixed(3)})`; x.lineWidth = Math.max(.5, wdt * (.4 + .6 * k));
+      for (const ox of [-W, 0, W]) { x.beginPath(); x.moveTo(pts[i - 1][0] + ox, pts[i - 1][1] + off); x.lineTo(pts[i][0] + ox, pts[i][1] + off); x.stroke(); }
+    }
+  };
+  for (let k = 0; k < 520; k++) crack(3 + (r() * 9 | 0), 6 + r() * 8, .5 + r() * .9, .18 + r() * .2, false);
+  for (let k = 0; k < 90; k++) crack(10 + (r() * 30 | 0), 8 + r() * 10, .8 + r() * 1.2, .25 + r() * .25, r() < .4);
+  for (let k = 0; k < 7; k++) crack(30 + (r() * 40 | 0), 10, 1 + r() * 1.1, .3 + r() * .2, true);
+  // grain, then a few bright young craters with short rays
+  const img = x.getImageData(0, 0, W, H), d = img.data; for (let i = 0; i < d.length; i += 4) { const v = (r() - .5) * 10; d[i] += v; d[i + 1] += v; d[i + 2] += v; } x.putImageData(img, 0, 0);
+  for (let i = 0; i < 12; i++) { const xx = r() * W, y = H * .1 + r() * H * .8, s = 2 + r() * 5; blot(xx, y, s * 5, 'rgba(250,250,246,.35)'); x.fillStyle = 'rgba(252,252,250,.85)'; x.beginPath(); x.arc(xx, y, s, 0, 7); x.fill(); }
+  const t = J.smoothTex(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return (J._tex.eur = t);
+};
+// Europa's surface material: the ice map with the disc darkening towards its edge, so it reads as a ball and not a printed circle
+J.europaMat = () => J._eurMat || (J._eurMat = new THREE.ShaderMaterial({
+  uniforms: { map: { value: J.europaTex() } }, fog: false,
+  vertexShader: 'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader: 'uniform sampler2D map;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){float mu=clamp(dot(normalize(vN),normalize(vV)),0.,1.);vec3 c=texture2D(map,vUv).rgb*.92;c*=.5+.5*pow(mu,.6);c=mix(c,vec3(.72,.78,.86),pow(1.-mu,4.)*.25);gl_FragColor=vec4(c,1.);}'
+}));// text label texture (name patches, signs)
 J.textTex = (txt, w = 128, h = 32, bg = '#1a1a1a', fg = '#e9e4d8', font = 'bold 18px monospace') => {
   const c = mkCanvas(w, h), x = c.getContext('2d');
   x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = fg; x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle';

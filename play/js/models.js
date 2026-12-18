@@ -744,7 +744,7 @@ J.jupTexHD = () => {
       const du = (u - spot.u) / spot.a, dw = (v - spot.v) / spot.b, rr = du * du + dw * dw;
       if (rr < 5) { const k = Math.exp(-rr * .9); dv += Math.sin(Math.atan2(dw, du) * 2) * .01 * k; }
       let [R, G, B] = col(v + dv);
-      const fine = (fbm(u * 140 + w2 * 6 + shear * 9, v * 70) - .5) * 30; R += fine; G += fine * .9; B += fine * .78;
+      const fine = (fbm(u * 140 + w2 * 6 + shear * 9, v * 70) - .5) * 46 + (fbm(u * 320 + w1 * 9, v * 160) - .5) * 18; R += fine; G += fine * .9; B += fine * .78;
       // festoons: blue-grey plumes trailing south-west off the northern equatorial belt, irregularly spaced
       if (v > .455 && v < .51) { const seed = fbm(u * 9, 3.7); if (seed > .52) { const lane = Math.abs(((u * 9 * 2 + (v - .455) * 18) % 1) - .5); const fe = Math.max(0, 1 - lane * 7) * (1 - (v - .455) / .055) * (seed - .52) * 6; R -= fe * 52; G -= fe * 38; B -= fe * 10; } }
       // dark brown barges inside the belts
@@ -772,15 +772,15 @@ J.makeJupiter = (r = 120) => {
   const mat = new THREE.ShaderMaterial({
     uniforms: { map: { value: J.jupTexHD() } }, fog: false,
     vertexShader: 'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-    fragmentShader: 'uniform sampler2D map;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){float mu=clamp(dot(normalize(vN),normalize(vV)),0.,1.);vec3 c=texture2D(map,vUv).rgb;c*=.42+.58*pow(mu,.45);c=mix(c,vec3(.95,.78,.6),pow(1.-mu,5.)*.35);gl_FragColor=vec4(c,1.);}'
+    fragmentShader: 'uniform sampler2D map;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){float mu=clamp(dot(normalize(vN),normalize(vV)),0.,1.);vec3 c=texture2D(map,vUv).rgb;c*=.3+.7*pow(mu,.55);c=mix(c,vec3(.95,.78,.6),pow(1.-mu,5.)*.35);gl_FragColor=vec4(c,1.);}'
   });
   const m = new THREE.Mesh(new THREE.SphereGeometry(r, 64, 40), mat);
   m.rotation.z = .05; g.add(m);
   // the haze just outside the limb
-  const h = new THREE.Mesh(new THREE.SphereGeometry(r * 1.025, 48, 32), new THREE.ShaderMaterial({
+  const h = new THREE.Mesh(new THREE.SphereGeometry(r * 1.045, 48, 32), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.BackSide, fog: false, blending: THREE.AdditiveBlending,
     vertexShader: 'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-    fragmentShader: 'varying vec3 vN;varying vec3 vV;void main(){float mu=abs(dot(normalize(vN),normalize(vV)));float a=smoothstep(.0,.22,mu);gl_FragColor=vec4(vec3(.85,.62,.42)*a*a*.4,1.);}'
+    fragmentShader: 'varying vec3 vN;varying vec3 vV;void main(){float mu=abs(dot(normalize(vN),normalize(vV)));float a=smoothstep(.0,.3,mu)*(1.-smoothstep(.3,.6,mu)*.6);gl_FragColor=vec4(vec3(.9,.7,.5)*a*.55,1.);}'
   }));
   g.add(h); g.userData.planet = m;
   return g;
@@ -791,7 +791,7 @@ J.faceSpot = (jup, eye) => {
   const p = jup.position, n = new THREE.Vector3().subVectors(eye, p);
   jup.rotation.y = Math.atan2(n.x, n.z) - Math.atan2(dx, dz);
 };
-J.makeEuropa = (r = 30) => new THREE.Mesh(new THREE.SphereGeometry(r, 44, 30), new THREE.MeshBasicMaterial({ map: J.europaTex(), fog: false }));
+J.makeEuropa = (r = 30) => new THREE.Mesh(new THREE.SphereGeometry(r, r > 50 ? 72 : 44, r > 50 ? 48 : 30), J.europaMat());
 // Earth: oceans, rough continents, ice caps, a separate cloud shell and a thin blue atmosphere rim
 J.earthTex = () => {
   if (J._tex.earth) return J._tex.earth;

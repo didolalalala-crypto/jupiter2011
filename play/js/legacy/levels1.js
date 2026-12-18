@@ -36,7 +36,7 @@ LV.sky = (L, o = {}) => {
 };
 LV.europaSky = (L, o = {}) => {
   const c = o.c || [40, 0, 20];
-  const eu = new THREE.Mesh(new THREE.SphereGeometry(560, 40, 28), new THREE.MeshBasicMaterial({ map: J.europaTex(), fog: false })); eu.position.set(c[0], -260, c[2] - 780); eu.rotation.set(.3, .8, 0); L.root.add(eu);
+  const eu = new THREE.Mesh(new THREE.SphereGeometry(560, 72, 48), J.europaMat()); eu.position.set(c[0], -260, c[2] - 780); eu.rotation.set(.3, .8, 0); L.root.add(eu);
   const j = J.makeJupiter(150); j.position.set(c[0] - 120, 110, c[2] + 720); L.root.add(j); L.jup = j;
   return eu;
 };
@@ -182,7 +182,7 @@ LV.dress = (L, o = {}) => {
   const r = J.seed(o.seed || 7), gb = new J.GB(), W = L.gw, H = L.gh, rows = L.rows, pz = o.pipes || '.';
   const ch = (x, z) => (z < 0 || z >= H || x < 0 || x >= W) ? ' ' : (rows[z][x] || ' ');
   const wall = (x, z) => { const c = ch(x, z); return c === '#' || c === 'W'; };
-  const paper = J.M('paper', { color: 0xd8d2c0, flat: true }), can = J.col(0x8a3a2a), blk = J.M('stain', { basic: true, color: 0x0b0806, op: .55, dw: false, po: true });
+  const paper = J.M('paper', { color: 0xd8d2c0, flat: true }), can = J.col(0x8a3a2a), blk = LV.stainMat();
   for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
     const c = ch(x, z); if (c === '#' || c === 'W' || c === ' ' || c === 'D' || c === 'L') continue;
     const h = L.ceilH[z * W + x]; if (!h) continue;
@@ -203,10 +203,17 @@ LV.dress = (L, o = {}) => {
     const edge = () => { const a = r() * 6.283, d = .6 + r() * .55; return [cx + Math.cos(a) * d, cz + Math.sin(a) * d]; };
     if (r() < .11) { const [px, pz] = edge(); for (let k = 0; k < 2 + (r() * 3 | 0); k++) { const p = J.box(.21 + r() * .06, .01, .29 + r() * .05, paper, px + (r() - .5) * .5, .01 + k * .002, pz + (r() - .5) * .5, L.root); p.rotation.y = r() * 6; (L._litter = L._litter || []).push(p); } }
     if (r() < .04) { const [px, pz] = edge(); const cn = J.cyl(.05, .05, .13, 6, can, px, .05, pz, L.root); cn.rotation.z = Math.PI / 2; cn.rotation.y = r() * 6; (L._litter = L._litter || []).push(cn); }
-    if (r() < .06) { const s = new THREE.Mesh(LV.blot(r, .35 + r() * .55), blk); s.rotation.x = -Math.PI / 2; s.rotation.z = r() * 6; s.position.set(cx + (r() - .5) * 1.4, .015, cz + (r() - .5) * 1.4); L.root.add(s); (L._litter = L._litter || []).push(s); }
+    if (r() < .06) { const rad = .45 + r() * .7, s = new THREE.Mesh(new THREE.PlaneGeometry(rad * 2, rad * (1.1 + r() * .9)), blk); s.rotation.x = -Math.PI / 2; s.rotation.z = r() * 6; s.position.set(cx + (r() - .5) * 1.4, .015, cz + (r() - .5) * 1.4); L.root.add(s); (L._litter = L._litter || []).push(s); }
   }
   gb.build(L.root);
 };
+// a stain that soaks into the floor: several overlapping soft blotches, no hard edge, never read as a hole
+LV.stainMat = () => LV._stainM || (LV._stainM = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), r = J.seed(515);
+  for (let i = 0; i < 14; i++) { const px = 64 + (r() - .5) * 60, py = 64 + (r() - .5) * 60, rad = 12 + r() * 30, g = x.createRadialGradient(px, py, 1, px, py, rad); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
+  const g = x.createRadialGradient(64, 64, 20, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  return new THREE.MeshBasicMaterial({ map: J.smoothTex(c), color: 0x2a2118, transparent: true, opacity: .5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+})());
 // an uneven stain: a ring of points at random distances, not a regular polygon
 LV.blot = (r, rad) => { const sh = new THREE.Shape(), n = 11; for (let i = 0; i <= n; i++) { const a = i / n * 6.283, d = rad * (.62 + r() * .5); if (!i) sh.moveTo(Math.cos(a) * d, Math.sin(a) * d); else sh.lineTo(Math.cos(a) * d, Math.sin(a) * d); } return new THREE.ShapeGeometry(sh); };
 LV.setPos = (x, z, yaw = 0, y) => { P.x = x; P.z = z; P.yaw = yaw; P.pitch = 0; P.y = y !== undefined ? y : J.groundAt(x, z, 50); P.vx = P.vz = 0; };
