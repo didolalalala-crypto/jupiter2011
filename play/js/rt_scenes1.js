@@ -268,8 +268,8 @@ J.SCENES.push({
     L.deck = J.rtp.deck(L.root); L.deck.position.set(1.0, .82, 18.7);
     L.clips = { TABLE: [.3, .82, 18.75], WINDOW: [7.2, 1.15, 17.6] };
     J.box(.3, .04, .2, J.col(0xd4a41e), 7.2, 1.1, 17.6, L.root); J.box(.3, .04, .2, J.col(0xd4a41e), .3, .8, 18.75, L.root);
-    RT.label(L, ['TABLE'], .3, .835, 18.95, 0, .2, .05, { tw: 64, th: 16, bg: '#d4a41e', fg: '#111', size: 11 }).rotation.x = -Math.PI / 2;
-    RT.label(L, ['WINDOW'], 7.34, 1.25, 17.6, -Math.PI / 2, .22, .06, { tw: 64, th: 16, bg: '#d4a41e', fg: '#111', size: 11 });
+    RT.label(L, [J.tx('TABLE', 'MASA')], .3, .835, 18.95, 0, .2, .05, { tw: 64, th: 16, bg: '#d4a41e', fg: '#111', size: 11 }).rotation.x = -Math.PI / 2;
+    RT.label(L, [J.tx('WINDOW', 'PENCERE')], 7.34, 1.25, 17.6, -Math.PI / 2, .22, .06, { tw: 64, th: 16, bg: '#d4a41e', fg: '#111', size: 11 });
     if (RT.f('locker') === 'INSPECT') { L.tag = J.box(.06, .04, .005, J.col(0xffd020), 1.0, .87, 18.79, L.root); }
     else RT.label(L, ['MANIFEST', '...', 'TAPE DECK  M.O.A.'], 1.9, .83, 18.0, 0, .3, .22, { tw: 128, th: 96, bg: '#e8e2d0', fg: '#1a1a1a', size: 12 }).rotation.x = -Math.PI / 2;
   },
@@ -465,7 +465,7 @@ J.SCENES.push({
     RT.label(L, ['ICE CORE 07', 'T  -41.2 C', 'O2  20.8 %', 'CAM-06  REC'], -8.7, 1.75, -8.78, 0, 1.0, .6, { bg: '#06141c', fg: '#6fe0ff', size: 15 });
     RT.label(L, ['ORBIT 0412', 'JUPITER  LOS', 'PKT  08 s', 'LINK  OK'], -6.9, 1.75, -8.78, 0, 1.0, .6, { bg: '#06141c', fg: '#9cff9a', size: 15 });
     for (const x of [-8.7, -6.9]) k.box(dark, 1.08, .68, .04, x, 1.75, -8.8);
-    RT.label(L, ['LAB A'], -7.8, 2.6, -8.78, 0, .7, .16, { tw: 96, th: 22, bg: '#2d4f9e', fg: '#fff', size: 14 });
+    RT.label(L, [J.tx('LAB A', 'LAB A')], -7.8, 2.6, -8.78, 0, .7, .16, { tw: 96, th: 22, bg: '#2d4f9e', fg: '#fff', size: 14 });
     k.box(dark, .26, .32, .3, -9.7, 1.12, -8.4); k.cyl(dark, .05, .05, .32, 8, -9.7, 1.36, -8.28, .5, 0, 0); k.box(grey, .3, .04, .3, -9.7, .98, -8.36);
     k.box(C(0xc8ccd0), 1.1, .7, .6, -5.4, 1.31, -8.45); k.box(C(0x1a2630), .9, .42, .02, -5.4, 1.36, -8.14); for (const dx of [-.22, .22]) k.cyl(dark, .09, .09, .04, 10, -5.4 + dx, 1.3, -8.13, Math.PI / 2, 0, 0);
     k.box(dark, .2, .13, .11, -7.1, 1.02, -8.3); k.cyl(dark, .045, .045, .1, 8, -7.1, 1.02, -8.22, Math.PI / 2, 0, 0);

@@ -26,7 +26,7 @@ J.S_JUP = {
     L.parappa = RT.npc(L, 'parappa', 12.6, 36.6, Math.PI / 2, { look: true });
     L.gub = probe(L.root); L.gub.position.set(14.6, 0, 38.2);
     RT.label(L, ['G.U.B.7'], 14.6, .62, 37.8, 0, .4, .1, { tw: 96, th: 24, bg: '#1a1a1a', fg: '#e8e2d0', size: 14 });
-    RT.label(L, ['SONDA BÖLMESİ · G.U.B.7'], 13.75, 2.3, 34.9, 0, 1.4, .18, { tw: 256, th: 32, bg: '#d4a41e', fg: '#111', size: 16 });
+    RT.label(L, [J.tx('PROBE BAY · G.U.B.7', 'SONDA BÖLMESİ · G.U.B.7')], 13.75, 2.3, 34.9, 0, 1.4, .18, { tw: 256, th: 32, bg: '#d4a41e', fg: '#111', size: 16 });
     L.outer = J.box(.12, 2.2, 1.6, J.M('outerHatch', { tex: 'hazard' }), 17.42, 1.1, 37.5, L.root);
     L.noJump = true;
   },

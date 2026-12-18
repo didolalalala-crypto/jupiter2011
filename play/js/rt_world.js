@@ -186,8 +186,8 @@ RT.ship = (L, o = {}) => {
   RT.label(L, ['BEARING / RETURN'], -1.7, 1.25, 12.57, 0, .5, .07, { tw: 160, th: 22, bg: '#1a1a1a', fg: '#e8e2d0', size: 13 });
   // spine, T, armory recess, striped pod door
   J.box(.9, 1.6, .2, J.col(0x2a2c30), -1.4, 1.1, 32.35, L.root); for (let i = 0; i < 3; i++) J.box(.05, .9, .05, J.col(0x111111), -1.7 + i * .3, 1.1, 32.25, L.root);
-  RT.label(L, ['ARMORY'], -1.4, 2.05, 32.24, Math.PI, .6, .1, { tw: 96, th: 16, bg: '#7a1c1c', fg: '#fff', size: 11 });
-  RT.label(L, ['POD'], 1.25, 2.4, 32.24, Math.PI, .4, .1, { tw: 64, th: 16, bg: '#d4a41e', fg: '#111', size: 11 });
+  RT.label(L, [J.tx('ARMORY', 'CEPHANELİK')], -1.4, 2.05, 32.24, Math.PI, .6, .1, { tw: 96, th: 16, bg: '#7a1c1c', fg: '#fff', size: 11 });
+  RT.label(L, [J.tx('POD', 'KAPSÜL')], 1.25, 2.4, 32.24, Math.PI, .4, .1, { tw: 64, th: 16, bg: '#d4a41e', fg: '#111', size: 11 });
   // camera room monitors and the lab
   s.monA = J.rtp.screen(L.root, .7, .52, 160, 120); s.monA.m.position.set(-11.2, 1.65, 35.1);
   s.monB = J.rtp.screen(L.root, .7, .52, 160, 120); s.monB.m.position.set(-10.3, 1.65, 35.1);
@@ -213,7 +213,7 @@ RT.shipSouth = (L) => {
   RT.label(L, ['B-7'], b7[0], .8, b7[1] + .63, 0, .8, .25, { tw: 64, th: 20, bg: '#d8d2b0', fg: '#1a1a1a', size: 14 });
   const ld = new THREE.Group(); J.box(1.4, 1, 2.2, J.col(0xc8a020), 0, .7, 0, ld); J.box(1.2, 1.2, .1, J.col(0x333333), 0, 1.8, -.6, ld); J.box(.1, 2.4, .1, J.col(0x333333), -.5, 1.2, 1.1, ld); J.box(.1, 2.4, .1, J.col(0x333333), .5, 1.2, 1.1, ld);
   L.solid(ld, at(9, 18)[0], at(9, 18)[1] + .2, 1.4, 2.4, 2.4);
-  RT.label(L, ['KARGO AMBARI'], at(12, 16)[0] - .1, 1.75, at(12, 16)[1] - 1.27, Math.PI, 1.6, .24, { tw: 160, th: 22, bg: '#d4a41e', fg: '#111', size: 14 });
+  RT.label(L, [J.tx('CARGO HOLD', 'KARGO AMBARI')], at(12, 16)[0] - .1, 1.75, at(12, 16)[1] - 1.27, Math.PI, 1.6, .24, { tw: 160, th: 22, bg: '#d4a41e', fg: '#111', size: 14 });
   // gym + simulator
   const tm = new THREE.Group(); J.box(.8, .25, 2, J.col(0x2a2c30), 0, .12, 0, tm); J.box(.06, 1.2, .06, J.col(0x555555), -.35, .7, -.9, tm); J.box(.06, 1.2, .06, J.col(0x555555), .35, .7, -.9, tm); J.box(.8, .1, .3, J.col(0x555555), 0, 1.3, -.9, tm);
   L.solid(tm, at(4, 23)[0] + .3, at(4, 23)[1] + .3, .8, 2, 1.3);
@@ -221,12 +221,12 @@ RT.shipSouth = (L) => {
   L.solid(bk, at(6, 23)[0], at(6, 23)[1] + .2, .5, 1.2, 1.1);
   const sm = new THREE.Group(); J.cyl(1, 1.3, 2, 8, J.M('simc', { tex: 'white' }), 0, 1, 0, sm); J.box(1, 1.2, .1, J.col(0x1a1a1a), 0, 1, 1.1, sm);
   L.solid(sm, at(5, 25)[0], at(5, 25)[1] + .4, 2.4, 2.4, 2);
-  RT.label(L, ['SPOR / SİMÜLATÖR'], at(8, 22)[0], 3.0, at(8, 22)[1] - .17, Math.PI, 1.6, .24, { tw: 160, th: 22, bg: '#2a2c30', fg: '#e8e2d0', size: 13 });
+  RT.label(L, [J.tx('GYM / SIMULATOR', 'SPOR / SİMÜLATÖR')], at(8, 22)[0], 3.0, at(8, 22)[1] - .17, Math.PI, 1.6, .24, { tw: 160, th: 22, bg: '#2a2c30', fg: '#e8e2d0', size: 13 });
   // observation deck: benches facing the big windows, a telescope
   for (const [cx, cz] of [[10, 25], [12, 24]]) { const [x, z] = at(cx, cz); L.solid(J.wbox(1.8, .45, .5, 'wood', x, .22, z, L.root), x, z, 1.8, .5, .45); }
   const ts = J.rtp.telescope(L.root);
   L.solid(ts, at(12, 26)[0] + .25, at(12, 26)[1] + .1, .9, .9, 1.6, .55);
-  RT.label(L, ['GÖZLEM GÜVERTESİ'], at(11, 22)[0], 3.0, at(11, 22)[1] - .17, Math.PI, 1.8, .24, { tw: 160, th: 22, bg: '#2d4f9e', fg: '#fff', size: 14 });
+  RT.label(L, [J.tx('OBSERVATION DECK', 'GÖZLEM GÜVERTESİ')], at(11, 22)[0], 3.0, at(11, 22)[1] - .17, Math.PI, 1.8, .24, { tw: 160, th: 22, bg: '#2d4f9e', fg: '#fff', size: 14 });
 };
 // what is outside the windows
 RT.exterior = (L, kind) => {

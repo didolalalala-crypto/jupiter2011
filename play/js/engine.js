@@ -794,7 +794,8 @@ A.tickAmb = (dt) => {
     wind: threat ? ['gust', 'gust', 'crack', 'groan', 'whistle', 'farkeys'] : ['gust', 'gust', 'crack', 'groan', 'whistle'],
     grass: ['cricket', 'cricket', 'cricket', 'owl', 'clank', 'hum']
   };
-  ev[pick(pools[k] || pools.hum)]();
+  const evn = pick(pools[k] || pools.hum);
+  if (!(A.playFile && A.playFile('ambev_' + evn, .5, pan))) ev[evn]();   // a recorded version of the event, if there is one
 };
 
 /* ---------- Room Tone sound ---------- */
