@@ -254,7 +254,7 @@ J.SCENES.push({
    ====================================================================== */
 const galleyCrew = (L, dress = 'shirt', o = {}) => {
   const c = {};
-  const pos = { forrest: [-1.6, 18.4, Math.PI / 2], darren: [-.5, 19.4, Math.PI], joe: [.6, 19.4, Math.PI], mateo: [1.6, 18.4, -Math.PI / 2], parappa: [1.5, 19.35, -Math.PI * .78] };
+  const pos = { forrest: [-1.75, 18.4, Math.PI / 2], darren: [-.5, 19.55, Math.PI], joe: [.6, 19.55, Math.PI], mateo: [1.75, 18.4, -Math.PI / 2], parappa: [.1, 17.3, 0] };   // round the table, knees under it, nobody on a corner
   for (const id in pos) { const [x, z, yaw] = pos[id]; c[id] = RT.npc(L, id, x, z, yaw, { mode: 'sit', y: -.3, dress, redThread: o.redThread && id === 'joe' }); J.rtp.galleySeat(L.root).position.set(x, 0, z); }
   return c;
 };
@@ -344,7 +344,7 @@ J.SCENES.push({
       A.hinge(.35, false, -.4);
       await L.wait(.9);
       await say(L, 'darren', 'That\'s his chair now. Nobody fix it.', 'Artık o onun sandalyesi. Kimse tamir etmesin.', 'ROOM', 3);
-      await c.darren.go(-.5, 19.4, 1.2); c.darren.mode = 'sit'; c.darren.yaw = Math.PI;
+      await c.darren.go(-.5, 19.55, 1.2); c.darren.mode = 'sit'; c.darren.yaw = Math.PI;
     },
     async (L) => {
       // optional: turn the chipped blue cup so nobody catches a lip
@@ -706,8 +706,26 @@ J.SCENES.push({
     RT.env({ fog: [0x05060a, 60, 320], hemi: [0x70788a, 0x202020, .55], sun: [0xfff6e8, 1.0, [80, 50, -30]] });
     RT.stars(L, 1600);
     const gb = new J.GB(); gb.quadS('rock', [-120, 0, 120], [120, 0, 120], [120, 0, -120], [-120, 0, -120], [0, 1, 0], 5, 16); gb.build(L.root);
-    for (let i = 0; i < 26; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(2 + Math.random() * 6, .4, 3, 12), J.M('crater', { tex: 'rock' })); r.rotation.x = Math.PI / 2; r.position.set((Math.random() - .5) * 200, 0, (Math.random() - .5) * 200); if (Math.hypot(r.position.x, r.position.z) > 14) L.root.add(r); }
-    L.rim = new THREE.Mesh(new THREE.TorusGeometry(22, 1.6, 4, 24), J.M('crater', { tex: 'rock' })); L.rim.rotation.x = Math.PI / 2; L.rim.position.set(0, 0, -40); L.root.add(L.rim);
+    // craters with a real rim profile and a darker, dustier floor; sizes from pits to one old basin, none stacked on another
+    const cr = J.seed(606), crM = J.M('crater', { tex: 'rock' }), crF = J.M('craterFl', { tex: 'rock', color: 0x8c8a86, po: true }), blot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.5, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+      return new THREE.MeshBasicMaterial({ map: J.smoothTex(c), color: 0x141416, transparent: true, opacity: .3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); })();
+    const crater = (cx, cz, R) => {
+      const k = .5 + R * .06 + cr() * .3, sg = 20 + (R * 2 | 0);
+      const rim = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(R * .6, .02), new THREE.Vector2(R * (.82 + cr() * .08), .3 * k), new THREE.Vector2(R, .38 * k), new THREE.Vector2(R * (1.3 + cr() * .3), .02)], sg), crM);
+      rim.position.set(cx, 0, cz); rim.rotation.y = cr() * 6.28; rim.scale.z = .85 + cr() * .3; L.root.add(rim);
+      const fl = new THREE.Mesh(new THREE.CircleGeometry(R * .64, sg), crF); fl.rotation.x = -Math.PI / 2; fl.position.set(cx, .02, cz); L.root.add(fl);
+      return rim;
+    };
+    const placed = [[0, -40, 24], [0, 0, 14]];
+    for (let n = 0, tries = 0; n < 22 && tries < 200; tries++) {
+      const R = 1 + cr() * cr() * 9, x = (cr() - .5) * 200, z = (cr() - .5) * 200;
+      if (placed.some(([px, pz, pr]) => Math.hypot(x - px, z - pz) < pr + R * 1.4)) continue;
+      placed.push([x, z, R * 1.4]); crater(x, z, R); n++;
+    }
+    // soft dark patches and a few low swells so the ground does not read as one repeated tile
+    for (let i = 0; i < 18; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(14 + cr() * 30, 14 + cr() * 30), blot); b.rotation.x = -Math.PI / 2; b.scale.set(1, .5 + cr() * .6, 1); b.rotation.z = cr() * 6.28; b.position.set((cr() - .5) * 220, .012 + i * .0005, (cr() - .5) * 220); L.root.add(b); }
+    for (let i = 0; i < 7; i++) { const a = cr() * 6.283, d = 70 + cr() * 40, R = 16 + cr() * 24, hl = new THREE.Mesh(new THREE.SphereGeometry(R, 14, 7), crM); hl.scale.y = .05 + cr() * .06; hl.position.set(Math.cos(a) * d, -.2, Math.sin(a) * d); L.root.add(hl); }
+    L.rim = crater(0, -40, 22);   // the old basin north of the lander
     const j = J.makeJupiter(110); j.position.set(-150, 60, -300); L.root.add(j);
     // the lander (attached to the spine), the five-rung stair, the lab window with Joe behind it
     J.wbox(6, 3.4, 9, 'lander', 0, 2.6, 9, L.root); J.addCol(-3, 4.5, 3, 13.5, -1, 5);

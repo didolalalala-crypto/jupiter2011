@@ -45,6 +45,7 @@ LV.npc = (L, id, x, z, yaw = 0, o = {}) => {
   const n = { id, m, x, z, yaw, mode: o.mode || 'idle', spd: 0, goal: null, look: !!o.look, name: J.CREW[id].name, lie: !!o.lie, yOff: o.y || 0, ghost: !!(o.lie || o.mode === 'sit' || o.ghost) };
   n.col = J.addCol(x - .3, z - .3, x + .3, z + .3, -1, 1.8); n.col.noRay = true;
   (L.npcs || (L.npcs = [])).push(n);
+  if (L.settled && J.settleNpcs) setTimeout(() => { if (J.G.L === L) J.settleNpcs(L); }, 0);   // placed during a scene: same spacing rules
   m.root.rotation.order = 'YXZ';
   L.every((dt) => {
     m.sleeping = n.lie && !n.awake;
@@ -198,12 +199,16 @@ LV.dress = (L, o = {}) => {
       if (dx) gb.box('grate', wx - .03, 2.0, wz - hw, wx + .03, 2.4, wz + hw); else gb.box('grate', wx - hw, 2.0, wz - .03, wx + hw, 2.4, wz + .03);
     }
     if (o.clean) continue;
-    if (r() < .13) for (let k = 0; k < 3; k++) { const p = J.box(.24, .01, .32, paper, cx + (r() - .5) * 2, .01 + k * .002, cz + (r() - .5) * 2, L.root); p.rotation.y = r() * 6; }
-    if (r() < .05) { const cn = J.cyl(.05, .05, .13, 6, can, cx + (r() - .5) * 2, .05, cz + (r() - .5) * 2, L.root); cn.rotation.z = Math.PI / 2; cn.rotation.y = r() * 6; }
-    if (r() < .07) { const s = new THREE.Mesh(new THREE.CircleGeometry(.4 + r() * .6, 7), blk); s.rotation.x = -Math.PI / 2; s.position.set(cx + (r() - .5) * 1.4, .015, cz + (r() - .5) * 1.4); L.root.add(s); }
+    // litter keeps to the edges of a room (where it would be kicked), clustered, never in a perfectly even sprinkle
+    const edge = () => { const a = r() * 6.283, d = .6 + r() * .55; return [cx + Math.cos(a) * d, cz + Math.sin(a) * d]; };
+    if (r() < .11) { const [px, pz] = edge(); for (let k = 0; k < 2 + (r() * 3 | 0); k++) { const p = J.box(.21 + r() * .06, .01, .29 + r() * .05, paper, px + (r() - .5) * .5, .01 + k * .002, pz + (r() - .5) * .5, L.root); p.rotation.y = r() * 6; (L._litter = L._litter || []).push(p); } }
+    if (r() < .04) { const [px, pz] = edge(); const cn = J.cyl(.05, .05, .13, 6, can, px, .05, pz, L.root); cn.rotation.z = Math.PI / 2; cn.rotation.y = r() * 6; (L._litter = L._litter || []).push(cn); }
+    if (r() < .06) { const s = new THREE.Mesh(LV.blot(r, .35 + r() * .55), blk); s.rotation.x = -Math.PI / 2; s.rotation.z = r() * 6; s.position.set(cx + (r() - .5) * 1.4, .015, cz + (r() - .5) * 1.4); L.root.add(s); (L._litter = L._litter || []).push(s); }
   }
   gb.build(L.root);
 };
+// an uneven stain: a ring of points at random distances, not a regular polygon
+LV.blot = (r, rad) => { const sh = new THREE.Shape(), n = 11; for (let i = 0; i <= n; i++) { const a = i / n * 6.283, d = rad * (.62 + r() * .5); if (!i) sh.moveTo(Math.cos(a) * d, Math.sin(a) * d); else sh.lineTo(Math.cos(a) * d, Math.sin(a) * d); } return new THREE.ShapeGeometry(sh); };
 LV.setPos = (x, z, yaw = 0, y) => { P.x = x; P.z = z; P.yaw = yaw; P.pitch = 0; P.y = y !== undefined ? y : J.groundAt(x, z, 50); P.vx = P.vz = 0; };
 LV.nearestPick = (L, kind) => { let b = null, bd = 1e9; for (const p of L.picks) { if (!p.on || p.kind !== kind) continue; const d = Math.hypot(p.x - P.x, p.z - P.z); if (d < bd) { bd = d; b = [p.x, p.mesh.position.y + .5, p.z]; } } return b; };
 LV.nearestEnemy = () => { let b = null, bd = 1e9; for (const e of G.ens) { if (!e.alive || e.state === 'script') continue; const d = Math.hypot(e.x - P.x, e.z - P.z); if (d < bd) { bd = d; b = [e.x, e.y + 1.6, e.z]; } } return b; };
@@ -389,9 +394,14 @@ LV.buildStation = (L, o = {}) => {
   for (const [x, z] of L.bunks) L.solid(J.prop.bunk(L.root), x, z, 2, .92, 2, Math.PI / 2);
   L.locker(at(18, 3)[0], at(18, 3)[1] - .5, Math.PI);
   // cafeteria
-  for (const [cx, cz] of [[10, 13], [13, 13], [10, 15], [13, 15]]) L.solid(J.prop.table(L.root, 2, 1), at(cx, cz)[0], at(cx, cz)[1], 2, 1, .8);
-  const tray = J.col(0x8a8e90), food = J.col(0x7a5a2a);
-  for (const [cx, cz] of [[10, 13], [13, 13], [10, 15], [13, 15]]) for (let k = 0; k < 3; k++) { const x = at(cx, cz)[0] - .6 + k * .6, z = at(cx, cz)[1] + (k % 2 ? .2 : -.2); J.box(.36, .02, .26, tray, x, .8, z, L.root); J.box(.16, .04, .12, food, x, .83, z, L.root); }
+  // cafeteria: tables not quite in line, chairs left where people stood up, trays where they were set down
+  { const cr = J.seed(2808), tray = J.col(0x8a8e90), food = J.col(0x7a5a2a);
+    for (const [cx, cz, dx, dz, rot, n] of [[10, 13, -.3, .2, .06, 3], [13, 13, .4, -.25, -.04, 2], [10, 15, .2, .35, -.08, 4], [13.2, 15, -.2, .1, .1, 1]]) {
+      const [x0, z0] = at(cx, cz), x = x0 + dx, z = z0 + dz;
+      L.solid(J.prop.table(L.root, 2, 1), x, z, 2, 1, .8, rot);
+      for (let k = 0; k < n; k++) { const tx = x - .6 + cr() * 1.2, tz = z + (cr() - .5) * .45; J.box(.36, .02, .26, tray, tx, .8, tz, L.root).rotation.y = (cr() - .5) * .6; J.box(.16, .04, .12, food, tx, .83, tz, L.root); }
+      for (const side of [-1, 1]) for (const ox of [-.55, .55]) { if (cr() < .3) continue; const out = cr() < .35 ? .4 + cr() * .4 : 0; L.place(J.prop.chair(L.root), x + ox + (cr() - .5) * .2, z + side * (.75 + out), (side > 0 ? Math.PI : 0) + (cr() - .5) * (out ? 1.2 : .25)); }
+    } }
   L.locker(at(15, 16)[0] + .5, at(15, 16)[1], -Math.PI / 2);
   // med
   L.solid(J.prop.table(L.root, 2, .9), at(19, 13)[0], at(19, 13)[1], 2, .9, .8);

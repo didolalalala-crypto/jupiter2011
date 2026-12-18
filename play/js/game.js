@@ -47,7 +47,7 @@ class Level {
     const gb = new J.GB();
     this.nav = new Uint8Array(W * H); this.ceilH = new Float32Array(W * H);
     this.cellWall = (x, z) => x < 0 || z < 0 || x >= W || z >= H || isWall(ch(x, z));
-    const glass = J.M('glass', { basic: true, color: 0x101820, op: .35, dw: false }), SEG = o.seg || 2.5;
+    const glass = J.M('glass', { basic: true, color: 0x101820, op: .35, dw: false }), winFrame = J.M('winFrame', { basic: true, color: 0x59616b }), SEG = o.seg || 2.5;
     for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
       const c = ch(x, z); if (!isFloor(c)) continue;
       const zn = Z(x, z), h = zn.h || 3.2, x0 = ox + x * CS, x1 = x0 + CS, z0 = oz + z * CS, z1 = z0 + CS;
@@ -64,6 +64,9 @@ class Level {
           gb.quad(zn.wall, [a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], .9, b[1]], [a[0], .9, a[1]], n);
           gb.quad(zn.wall, [a[0], 2.5, a[1]], [b[0], 2.5, b[1]], [b[0], h, b[1]], [a[0], h, a[1]], n);
           gb.quad(glass, [a[0], .9, a[1]], [b[0], .9, b[1]], [b[0], 2.5, b[1]], [a[0], 2.5, a[1]], n);
+          // a frame you can see in the dark: sill and head strips plus a post at each pane edge, so the window reads as a window
+          const fo = .03, Pt = (u, y) => [a[0] + (b[0] - a[0]) * u + n[0] * fo, y, a[1] + (b[1] - a[1]) * u + n[2] * fo];
+          for (const [u0, u1, y0, y1] of [[0, 1, .9, .99], [0, 1, 2.4, 2.5], [0, .035, .9, 2.5], [.965, 1, .9, 2.5]]) gb.quad(winFrame, Pt(u0, y0), Pt(u1, y0), Pt(u1, y1), Pt(u0, y1), n);
         } else if (isFloor(nc) && zn.ceil) {
           const nz = Z(x + dx, z + dz), nh = nz.h || 3.2;
           if (nh < h) gb.quad(zn.wall, [a[0], nh, a[1]], [b[0], nh, b[1]], [b[0], h, b[1]], [a[0], h, a[1]], n);
@@ -1249,6 +1252,9 @@ J.settleProps = (L) => {
   const walk = (o) => { if (o.userData.rtScreen && !o.userData.settle && o.userData.rtScreen[0] * o.userData.rtScreen[1] > .12) o.userData.settle = 'screen'; if (o.userData.settle) { targets.push(o); return; } if (o.userData.noCol) return; if (o.isMesh && o.visible && !(o.material && o.material.transparent && o.material.opacity < .5)) statics.push(o); for (const ch of o.children) walk(ch); };
   for (const ch of L.root.children) walk(ch);
   L._settle = { statics }; L.settled = true;
+  J.settleNpcs(L);
+  // litter that ended up under or inside a piece of furniture is taken away
+  if (L._litter) for (const o of L._litter) { const p = o.position; for (const b of J.cols) { if (!b.on || b.y1 > 20) continue; if (p.x > b.x0 - .1 && p.x < b.x1 + .1 && p.z > b.z0 - .1 && p.z < b.z1 + .1) { o.visible = false; break; } } }
   L._doorMoves = J.clearDoors(L);
   if (!targets.length) return;
   const rc = new THREE.Raycaster(), o = new THREE.Vector3(), d = new THREE.Vector3();
@@ -1348,6 +1354,34 @@ J.clearDoors = (L) => {
     }
   }
   return moved;
+};
+// people standing where a person could stand: not inside a table or console, not on top of each other,
+// and not lined up like a police line-up. Talk points that belonged to a moved person move with them.
+J.settleNpcs = (L) => {
+  const ns = (L.npcs || []).filter(n => !n.lie && n.mode !== 'sit' && !n.goal && n.m && n.m.root.visible !== false);
+  if (!ns.length) return;
+  const own = new Set(ns.map(n => n.col)), start = ns.map(n => [n.x, n.z]);
+  const inProp = (x, z) => { for (const b of J.cols) { if (!b.on || b.y1 > 20 || b.noRay || own.has(b) || b.y1 < .35) continue; if (x > b.x0 - .3 && x < b.x1 + .3 && z > b.z0 - .3 && z < b.z1 + .3) return b; } return null; };
+  const wallAt = (x, z) => { for (const b of J.cols) { if (b.on && b.y1 > 20 && x > b.x0 - .3 && x < b.x1 + .3 && z > b.z0 - .3 && z < b.z1 + .3) return true; } return false; };
+  // three or more on one line at even spacing: every other one steps forward or back a little and turns
+  const line = (ax) => { const by = {}; for (const n of ns) { const k = Math.round(n[ax === 'x' ? 'z' : 'x'] * 10); (by[k] = by[k] || []).push(n); }
+    for (const g of Object.values(by)) if (g.length >= 3) { g.sort((a, b) => a[ax] - b[ax]); g.forEach((n, i) => { const d = (i % 2 ? .45 : -.2) * (i % 3 === 2 ? -1 : 1); if (ax === 'x') n.z += d; else n.x += d; n.yaw += (i % 2 ? .35 : -.25); }); } };
+  line('x'); line('z');
+  for (let it = 0; it < 6; it++) {
+    for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) {
+      const a = ns[i], b = ns[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || .01;
+      if (d < .75) { const push = (.78 - d) / 2, ux = dx / d || 1, uz = dz / d; a.x -= ux * push; a.z -= uz * push; b.x += ux * push; b.z += uz * push; }
+    }
+    for (const n of ns) { const b = inProp(n.x, n.z); if (!b) continue;
+      const opts = [[b.x0 - .32 - n.x, 0], [b.x1 + .32 - n.x, 0], [0, b.z0 - .32 - n.z], [0, b.z1 + .32 - n.z]].sort((p, q) => Math.hypot(...p) - Math.hypot(...q));
+      for (const [mx, mz] of opts) if (!wallAt(n.x + mx, n.z + mz)) { n.x += mx; n.z += mz; break; } }
+  }
+  ns.forEach((n, i) => {
+    const [x0, z0] = start[i], dx = n.x - x0, dz = n.z - z0; if (Math.hypot(dx, dz) < .01) return;
+    if (wallAt(n.x, n.z)) { n.x = x0; n.z = z0; return; }
+    n.m.root.position.x = n.x; n.m.root.position.z = n.z;
+    for (const it of (L.ints || [])) if (Math.hypot(it.x - x0, it.z - z0) < .6) { it.x += dx; it.z += dz; }
+  });
 };
 // keys on strings: each string runs up to the real ceiling above its key; where there is no ceiling (open sky) the key lies on the ground instead
 J.settleHang = (L, g) => {

@@ -337,7 +337,26 @@ J.P_DRILL = {
     L.bounds = [-55, -55, 55, 55]; L.surf = () => 'ice'; P.lowG = true;
     // lineae: Europa's reddish-brown cracks
     const lin = J.M('linea', { color: 0x7a4a32, op: .6, dw: false, po: true }), r = J.seed(2908);
-    for (let i = 0; i < 22; i++) { const len = 30 + r() * 140, w = .6 + r() * 2.6, m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), lin); m.rotation.x = -Math.PI / 2; m.rotation.z = r() * Math.PI; m.position.set((r() - .5) * 300, .02 + i * .001, (r() - .5) * 300); L.root.add(m); if (r() < .5) { const m2 = m.clone(); m2.position.x += w * 1.6; L.root.add(m2); } }
+    // each linea wanders and swells and thins along its length; none runs under the hut, the derrick or the lander, and none hangs past the ice
+    const keep = (x, z) => (x > 6 && x < 34 && z > -16 && z < 7) || Math.hypot(x, z + 20) < 7 || Math.hypot(x, z - 34) < 9 || Math.abs(x) > 185 || Math.abs(z) > 185;
+    for (let i = 0; i < 22; i++) {
+      const len = 30 + r() * 140, w0 = .6 + r() * 2.6, twin = r() < .4, n = Math.max(6, len / 6 | 0), pos = [], ph = r() * 6, wAt = (t) => w0 * (.3 + .7 * Math.sin(Math.PI * (t * .9 + .05))) * (1 + .22 * Math.sin(t * 9 + ph));
+      let x = (r() - .5) * 300, z = (r() - .5) * 300, a = r() * Math.PI * 2, pa = a, bend = (r() - .5) * .08;
+      for (let k = 0; k < n; k++) {
+        const st = len / n, a2 = a + bend + (r() - .5) * .12, nx = x + Math.cos(a) * st, nz = z + Math.sin(a) * st, wa = wAt(k / n), wb = wAt((k + 1) / n);
+        if (!keep((x + nx) / 2, (z + nz) / 2)) for (const sg of twin ? [-1, 1] : [0]) {
+          // the strip edge at each end is set across the average heading, so pieces meet without steps
+          const y = .02 + i * .001, ea = (a + (k ? pa : a)) / 2, eb = (a + a2) / 2;
+          const E = (px, pz, ang, w) => { const ox = -Math.sin(ang), oz = Math.cos(ang), off = sg * w * 1.6; return [[px + ox * (off - w / 2), pz + oz * (off - w / 2)], [px + ox * (off + w / 2), pz + oz * (off + w / 2)]]; };
+          const [A, B] = E(x, z, ea, wa), [D, C] = E(nx, nz, eb, wb);
+          pos.push(A[0], y, A[1], C[0], y, C[1], B[0], y, B[1], A[0], y, A[1], D[0], y, D[1], C[0], y, C[1]);
+        }
+        x = nx; z = nz; pa = a; a = a2;
+      }
+      if (!pos.length) continue;
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, lin); m.material.side = THREE.DoubleSide; L.root.add(m);
+    }
     for (let i = 0; i < 40; i++) { const s = .4 + r() * 1.6; J.box(s, s * .5, s, J.M('iceBlk', { tex: 'ice' }), (r() - .5) * 100, s * .2, (r() - .5) * 100, L.root).rotation.y = r() * 6; }
     // the lander we came down in
     const ld = J.makeShuttle(); ld.position.set(0, 0, 34); ld.rotation.y = Math.PI; ld.userData.noCol = true; L.root.add(ld); J.addCol(-2.1, 28.4, 2.1, 38.2, -1, 4.5);
@@ -460,11 +479,18 @@ J.P_HOUSTON = {
     L.scr[1].draw((x, w, h) => { x.fillStyle = '#10243c'; x.fillRect(0, 0, w, h); RT.font(x, 15, '#e0f0ff'); x.fillText('JUPITER · ODYSSEY 9', 8, 6); x.fillText(T('one-way light time 35 min', 'tek yön ışık süresi 35 dk'), 8, 24); });
     L.scr[2].draw((x, w, h) => { x.fillStyle = '#10243c'; x.fillRect(0, 0, w, h); RT.font(x, 15, '#e0f0ff'); x.fillText('CAPE · LC-41', 8, 6); });
     // consoles in three tiers, controllers
-    for (const [cz, n] of [[6, 4], [8, 4], [10, 4]]) for (let i = 0; i < n; i++) { const [x, z] = at(4 + i * 4, cz); L.solid(J.prop.console(L.root, cz === 6 && i === 1), x, z - .5, 1.4, .6, 1.5); L.place(J.prop.chair(L.root), x, z + .45, Math.PI); }
-    L.myConsole = [at(8, 6)[0], at(8, 6)[1] + .2];
+    // long console rows bent in a shallow arc towards the screens, the back rows shorter; not every station is staffed today
+    const arc = (cx) => ((cx - 10) / 7) ** 2 * .8, cr = J.seed(1969), crewed = ['4,6', '8,6', '16,6', '12,8', '4,8', '8,10', '12,10'];
+    for (const [cz, c0, c1] of [[6, 3, 17], [8, 4, 16], [10, 6, 14]]) for (let cx = c0; cx <= c1; cx++) {
+      const [x, z0] = at(cx, cz), z = z0 + arc(cx), k = J.prop.console(L.root, cz === 6 && cx === 8);
+      k.scale.x = 1.72; k.rotation.y = (cx - 10) * -.025; L.solid(k, x, z - .5, 2.4, .6, 1.5);
+      if (crewed.includes(cx + ',' + cz)) L.place(J.prop.chair(L.root), x, z + .45, Math.PI);
+      else if (cr() < .45) L.place(J.prop.chair(L.root), x + (cr() - .5) * .5, z + .5 + cr() * .3, Math.PI + (cr() - .5) * .8);   // pushed back where someone left it
+    }
+    L.myConsole = [at(8, 6)[0], at(8, 6)[1] + arc(8) + .2];
     for (const cz of [5, 8, 11]) for (const cx of [5, 10, 15]) L.light(at(cx, cz)[0], 3.6, at(cx, cz)[1], 0xe8f0ff, 1.1, 11);
-    L.fdConsole = [at(12, 8)[0], at(12, 8)[1] + .2];
-    L.ctl = [['ctl2', 4, 6], ['ctl', 16, 6], ['ctl2', 8, 10], ['ctl', 12, 10], ['ctl', 4, 8]].map(([id, cx, cz]) => LV.npc(L, id, at(cx, cz)[0], at(cx, cz)[1] + .5, Math.PI, { mode: 'sit', y: -.26 }));
+    L.fdConsole = [at(12, 8)[0], at(12, 8)[1] + arc(12) + .2];
+    L.ctl = [['ctl2', 4, 6], ['ctl', 16, 6], ['ctl2', 8, 10], ['ctl', 12, 10], ['ctl', 4, 8]].map(([id, cx, cz]) => LV.npc(L, id, at(cx, cz)[0], at(cx, cz)[1] + arc(cx) + .5, Math.PI, { mode: 'sit', y: -.26 }));
     // viewing room behind glass, the corridor, Nick's office
     for (let i = 0; i < 4; i++) L.place(J.prop.chair(L.root), at(5 + i * 3, 15)[0], at(5 + i * 3, 15)[1], 0);
     L.solid(J.prop.table(L.root, 1.8, .9), at(22, 15)[0], at(22, 15)[1], 1.8, .9, .8);

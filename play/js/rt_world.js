@@ -23,6 +23,7 @@ RT.npc = (L, id, x, z, yaw = 0, o = {}) => {
   const n = { id, m, x, z, yaw, mode: o.mode || 'idle', spd: 0, goal: null, look: !!o.look, name: J.RTCREW[id].name, yOff: o.y || 0, ghost: o.mode === 'sit' || !!o.ghost, pose: null };
   n.col = J.addCol(x - .3, z - .3, x + .3, z + .3, -1, 1.8); n.col.noRay = true;
   (L.npcs || (L.npcs = [])).push(n);
+  if (L.settled && J.settleNpcs) setTimeout(() => { if (J.G.L === L) J.settleNpcs(L); }, 0);   // placed during a scene: same spacing rules
   L.every((dt) => {
     if (n.goal) {
       const dx = n.goal[0] - n.x, dz = n.goal[1] - n.z, d = Math.hypot(dx, dz);

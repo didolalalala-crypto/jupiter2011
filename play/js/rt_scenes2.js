@@ -90,11 +90,11 @@ J.SCENES.push({
   build(L) {
     RT.ship(L, {}); RT.exterior(L, 'europa');
     const s = L.s;
-    L.joe = RT.npc(L, 'joe', .6, 19.4, Math.PI, { mode: 'sit', y: -.3, dress: 'shirt', redThread: true });
-    L.darren = RT.npc(L, 'darren', -.5, 19.4, Math.PI, { mode: 'sit', y: -.3, dress: 'shirt' });
-    L.mateo = RT.npc(L, 'mateo', 1.6, 18.4, -Math.PI / 2, { mode: 'sit', y: -.3, dress: 'suit' });
-    L.parappa = RT.npc(L, 'parappa', 1.5, 19.35, -Math.PI * .78, { mode: 'sit', y: -.3, dress: 'shirt' });
-    for (const [x, z] of [[.6, 19.4], [-.5, 19.4], [1.6, 18.4], [1.5, 19.35]]) J.rtp.galleySeat(L.root).position.set(x, 0, z);
+    L.joe = RT.npc(L, 'joe', .6, 19.55, Math.PI, { mode: 'sit', y: -.3, dress: 'shirt', redThread: true });
+    L.darren = RT.npc(L, 'darren', -.5, 19.55, Math.PI, { mode: 'sit', y: -.3, dress: 'shirt' });
+    L.mateo = RT.npc(L, 'mateo', 1.75, 18.4, -Math.PI / 2, { mode: 'sit', y: -.3, dress: 'suit' });
+    L.parappa = RT.npc(L, 'parappa', .1, 17.3, 0, { mode: 'sit', y: -.3, dress: 'shirt' });
+    for (const [x, z] of [[.6, 19.55], [-.5, 19.55], [1.75, 18.4], [.1, 17.3]]) J.rtp.galleySeat(L.root).position.set(x, 0, z);
     L.deck = J.rtp.deck(L.root); L.deck.position.set(1.2, .82, 18.6);
     L.spoon = J.box(.02, .012, .14, J.col(0xd8d8d0, { spec: 0xffffff, shin: 60 }), 0, .9, 0, s.cupboard.g);
     L.thumb = J.rtp.screen(L.root, .5, .38, 160, 120); L.thumb.m.position.set(-4.5, 1.72, 12.53);
@@ -106,7 +106,7 @@ J.SCENES.push({
   stages: [
     async (L) => {
       const s = L.s;
-      RT.setPos(-2.4, 15.2, Math.PI * .9);
+      RT.setPos(-2.4, 15.2, Math.PI * 1.15);   // the crew at the table is the first thing you see
       L.obj(T('Clip the cups into the rack (0/4)', 'Bardakları rafa tak (0/4)'), () => L.carry === undefined ? [0, 1, 18.05] : s.rackSlots[L.flags.clipped || 0]);
       // the galley monitor: one live frame at 07:11 that will matter later
       ix(L, -4.5, 1.72, 12.6, 'Look at the galley monitor', 'Mutfak monitörüne bak', async () => {

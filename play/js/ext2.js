@@ -336,18 +336,27 @@ J.P_GANY = {
     LV.ground(L, ground, -220, -220, 220, 220, 0, 24, 7);
     L.bounds = [-60, -78, 60, 60]; L.surf = () => 'snow'; P.lowG = true;
     const r = J.seed(708), rock = J.M('ganyR', { tex: gt, color: 0xa9a7a0 }), ice = J.M('ganyI', { tex: gt, color: 0xe4e8ea, spec: 0x445566, shin: 24 });
-    // grooved terrain: long parallel ridges to the east and west
+    // grooved terrain: long ridges to the east and west, broken into uneven pieces that wander and lean like real groove sets
     for (let i = 0; i < 9; i++) for (const s of [-1, 1]) {
-      const x = s * (22 + i * 9 + r() * 2), w = 3 + r() * 2, h = 1.4 + r() * 2.2, len = 90 + r() * 60;
-      const rg = J.box(w * 1.1, w * 1.1, len, i % 2 ? rock : ice, x, -w * .25, -20, L.root); rg.rotation.z = Math.PI / 4; rg.scale.y = h / w; J.addCol(x - w * .55, -20 - len / 2, x + w * .55, -20 + len / 2, -1, h);
+      let x = s * (22 + i * 9 + r() * 5), z = -20 - (90 + r() * 60) / 2 + r() * 8; const end = -20 + (90 + r() * 60) / 2;
+      while (z < end) {
+        const w = 2.4 + r() * 3, h = .9 + r() * 2.6, len = Math.min(end - z, 14 + r() * 34), cz = z + len / 2;
+        if (r() > .12) {
+          const rg = J.box(w * 1.1, w * 1.1, len, i % 2 ? rock : ice, x, -w * .25, cz, L.root); rg.rotation.z = Math.PI / 4; rg.rotation.y = (r() - .5) * .14; rg.scale.y = h / w;
+          const sw = w * .55 + Math.abs(rg.rotation.y) * len / 2; J.addCol(x - sw, cz - len / 2, x + sw, cz + len / 2, -1, h);
+        }
+        z += len + 1 + r() * 6; x += (r() - .5) * 3;
+      }
     }
-    // bright fresh craters
-    // bright young craters: a raised rim with sloped sides, a darker floor and a ray of ejecta
-    for (let i = 0; i < 12; i++) {
-      const R = 2 + r() * 5, cx = (r() - .5) * 36, cz = -70 + r() * 110; if (Math.hypot(cx, cz - 24) < 10 || Math.abs(cx) < 3.5 && cz < -30) continue;
-      const rim = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(R * .55, .02), new THREE.Vector2(R * .85, .28), new THREE.Vector2(R, .34), new THREE.Vector2(R * 1.35, .02)], 18), ice); rim.position.set(cx, 0, cz); L.root.add(rim);
-      const fl = new THREE.Mesh(new THREE.CircleGeometry(R * .6, 16), J.M('craterF3', { tex: gt, color: 0xdedcd6, flat: false, spec: 0x2a2c30, shin: 12, po: true })); fl.rotation.x = -Math.PI / 2; fl.position.set(cx, .015, cz); L.root.add(fl);
-      const ej = new THREE.Mesh(new THREE.RingGeometry(R * 1.3, R * 2.1, 18), J.M('ejecta2', { color: 0xf0f2f2, op: .14, dw: false, po: true })); ej.rotation.x = -Math.PI / 2; ej.position.set(cx, .012, cz); L.root.add(ej);
+    // a few low swells out on the plain so the horizon is not a ruled line
+    for (let i = 0; i < 9; i++) { const a = r() * 6.283, d = 80 + r() * 90, R = 18 + r() * 30, hl = new THREE.Mesh(new THREE.SphereGeometry(R, 14, 7), ground); hl.scale.y = .05 + r() * .07; hl.position.set(Math.cos(a) * d, -.2, Math.sin(a) * d - 10); L.root.add(hl); }
+    // bright young craters: a raised rim with sloped sides, a darker floor and, on the fresher ones, a ray of ejecta
+    for (let i = 0; i < 14; i++) {
+      const R = 1.2 + r() * r() * 9, cx = (r() - .5) * 40, cz = -70 + r() * 110; if (Math.hypot(cx, cz - 24) < 10 || Math.abs(cx) < 3.5 && cz < -30) continue;
+      const k = .45 + R * .09 + r() * .3, sg = 22 + (R * 3 | 0);
+      const rim = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(R * .55, .02), new THREE.Vector2(R * (.8 + r() * .1), .28 * k), new THREE.Vector2(R, .34 * k), new THREE.Vector2(R * (1.25 + r() * .3), .02)], sg), ice); rim.position.set(cx, 0, cz); rim.rotation.y = r() * 6.28; rim.scale.set(1, 1, .85 + r() * .3); L.root.add(rim);
+      const fl = new THREE.Mesh(new THREE.CircleGeometry(R * .6, sg), J.M('craterF3', { tex: gt, color: 0xdedcd6, flat: false, spec: 0x2a2c30, shin: 12, po: true })); fl.rotation.x = -Math.PI / 2; fl.position.set(cx, .015, cz); fl.scale.set(1, .85 + r() * .3, 1); L.root.add(fl);
+      if (r() < .45) { const ej = new THREE.Mesh(new THREE.RingGeometry(R * 1.3, R * (1.8 + r() * .8), sg), J.M('ejecta2', { color: 0xf0f2f2, op: .14, dw: false, po: true })); ej.rotation.x = -Math.PI / 2; ej.position.set(cx, .012, cz); L.root.add(ej); }
     }
     const ld = J.makeShuttle(); ld.position.set(0, 0, 24); ld.rotation.y = Math.PI; ld.userData.noCol = true; L.root.add(ld); J.addCol(-2.1, 18.4, 2.1, 28.2, -1, 4.5);
     L.mateo = LV.npc(L, 'mateo', 2.4, 15.5, Math.PI, { helmet: true, look: true });
@@ -675,6 +684,20 @@ const quarRoom = (L) => {
   J.box(1, .45, 2.1, J.col(0xd8d8d0), -2.45, .32, -1.42, L.root); J.box(1, .12, .4, J.col(0xf0f0f0), -2.45, .6, -2.25, L.root); J.addCol(-2.95, -2.5, -1.95, -.37, -1, .6);
   J.cyl(.02, .02, 1.8, 4, J.col(0x999999), -1.7, .9, -2.2, L.root); J.box(.12, .2, .05, J.col(0xcfe0ff), -1.7, 1.7, -2.2, L.root);
   L.phoneAt = [2.3, 1.35, 2.42]; J.box(.18, .3, .08, J.col(0x2a2c30), ...L.phoneAt, L.root);
+  // what a person actually lives with in here: bed legs and a thrown-back blanket, a bedside cabinet with the lunch tray,
+  // a steel toilet and basin, a plastic chair, a ceiling camera, a frame round the glass
+  { const steel = J.col(0xb8bcc0, { spec: 0xffffff, shin: 50 }), grey = J.col(0x8a8e92);
+    for (const [x, z] of [[-2.9, -2.42], [-2.0, -2.42], [-2.9, -.42], [-2.0, -.42]]) J.box(.05, .12, .05, grey, x, .06, z, L.root);
+    const bl = J.box(.96, .06, 1.2, J.col(0x7a8ea8), -2.42, .58, -.95, L.root); bl.rotation.y = .06; J.box(.96, .1, .3, J.col(0x7a8ea8), -2.4, .6, -1.62, L.root).rotation.y = -.03;
+    J.box(.5, .55, .45, J.col(0xe4e2dc), -2.6, .28, .2, L.root); J.addCol(-2.85, -.03, -2.35, .43, -1, .6);
+    J.box(.36, .02, .28, J.col(0x8a8e90), -2.6, .57, .2, L.root).rotation.y = .2; J.box(.14, .04, .12, J.col(0x9a7a4a), -2.64, .6, .18, L.root);
+    if (J.rtp.cup) J.rtp.cup(L.root, 0xe8e4da).position.set(-2.48, .58, .3);
+    J.cyl(.2, .17, .4, 10, steel, 2.45, .2, -2.05, L.root); J.box(.36, .3, .16, steel, 2.45, .45, -2.38, L.root); J.addCol(2.2, -2.5, 2.7, -1.8, -1, .5);
+    J.box(.4, .12, .32, steel, 2.82, .85, -.55, L.root); J.cyl(.015, .015, .14, 4, steel, 2.9, .98, -.55, L.root); J.box(.3, .4, .02, J.col(0xa8b8c8, { spec: 0xffffff, shin: 90 }), 2.97, 1.4, -.55, L.root);
+    const ch = J.prop.chair(L.root); ch.position.set(1.1, 0, .9); ch.rotation.y = Math.PI * .85; J.addCol(.85, .65, 1.35, 1.15, -1, .9);
+    J.sph(.09, 8, 6, J.col(0x1a1a1c), 2.75, 2.62, -2.25, L.root); J.box(.16, .04, .16, J.col(0xe8e8e4), 2.75, 2.68, -2.25, L.root);
+    const fr = J.col(0x9aa0a6);
+    for (const [w, h, x, y] of [[3.7, .08, 0, .95], [3.7, .08, 0, 2.15], [.08, 1.28, -1.82, 1.55], [.08, 1.28, 1.82, 1.55], [.05, 1.2, 0, 1.55]]) J.box(w, h, .1, fr, x, y, 2.47, L.root); }
   L.mon = J.rtp.screen(L.root, .7, .5, 140, 100); L.mon.m.position.set(2.92, 2.1, -1.6); L.mon.m.rotation.y = -Math.PI / 2;
   L.mon.draw((x, w, h) => { x.fillStyle = '#05040a'; x.fillRect(0, 0, w, h); RT.font(x, 10, '#e0e0ff'); x.fillText('THERM · Q-4', 4, 3); });
   J.box(.5, .3, .03, J.col(0x555a5e), 0, 2.4, -2.47, L.root); for (let i = 0; i < 5; i++) J.box(.44, .02, .035, J.col(0x222222), 0, 2.3 + i * .05, -2.46, L.root);

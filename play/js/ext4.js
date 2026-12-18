@@ -70,16 +70,24 @@ const cloudTex = () => {
   const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), r = J.seed(2027);
   for (let i = 0; i < 260; i++) {
     const cx = r() * 512, cy = r() * 512, w = 30 + r() * 120, h = 8 + r() * 30, col = [[214, 176, 132], [190, 140, 96], [232, 206, 170], [160, 110, 76]][i % 4];
-    for (const [ox, oy] of [[0, 0], [512, 0], [-512, 0], [0, 512], [0, -512]]) { const g = x.createRadialGradient(cx + ox, cy + oy, 1, cx + ox, cy + oy, w); g.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${.35 + r() * .3})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.save(); x.translate(cx + ox, cy + oy); x.scale(1, h / w); x.beginPath(); x.arc(0, 0, w, 0, 7); x.fill(); x.restore(); }
+    for (const [ox, oy] of [[0, 0], [512, 0], [-512, 0], [0, 512], [0, -512]]) { const g = x.createRadialGradient(0, 0, 1, 0, 0, w); g.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${.35 + r() * .3})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.save(); x.translate(cx + ox, cy + oy); x.scale(1, h / w); x.beginPath(); x.arc(0, 0, w, 0, 7); x.fill(); x.restore(); }
   }
-  const t = J.smoothTex(c); t.wrapT = THREE.RepeatWrapping; return (J._tex.jcloud = t);
+  const t = J.smoothTex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return (J._tex.jcloud = t);
+};
+// fade a cloud plane out towards its rim so no straight edge or corner ever shows
+const softEdge = (mat) => {
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'varying vec2 vEdge;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvEdge = uv * 2.0 - 1.0;');
+    sh.fragmentShader = 'varying vec2 vEdge;\n' + sh.fragmentShader.replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\ndiffuseColor.a *= 1.0 - smoothstep(.35, 1.0, length(vEdge));');
+  };
+  mat.customProgramCacheKey = () => 'softEdge'; return mat;
 };
 const jupiterAir = (L, o = {}) => {
   LV.env({ fog: [0x5c3e28, o.near || 30, o.far || 230], hemi: [0xe0b888, 0x3a2414, 1.25], sun: [0xffd8a0, .7, [40, 80, 20]] });
   L.clouds = [];
   for (const [y, s, op, sp] of [[-14, 900, .85, .004], [-34, 1200, .9, .0025], [-70, 1600, 1, .0015], [60, 1400, .55, .002]]) {
     const t = cloudTex().clone(); t.needsUpdate = true; t.repeat.set(s / 160, s / 160);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), softEdge(new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide })));
     m.rotation.x = -Math.PI / 2; m.position.set(0, y, -40); L.root.add(m); L.clouds.push({ m, t, sp });
   }
   const hz = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshBasicMaterial({ color: 0x3a2212, fog: false })); hz.rotation.x = -Math.PI / 2; hz.position.y = -120; L.root.add(hz);
@@ -108,7 +116,7 @@ const landerCabin = (L, seated) => {
   for (const [id, x, z] of seated) LV.npc(L, id, x, z, Math.PI, { mode: 'sit', y: -.26, helmet: true });
   { const c = document.createElement('canvas'); c.width = 8; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#e8c898'); g.addColorStop(.45, '#b08058'); g.addColorStop(.75, '#5a3a22'); g.addColorStop(1, '#22140a'); x.fillStyle = g; x.fillRect(0, 0, 8, 256);
     const sky = new THREE.Mesh(new THREE.PlaneGeometry(900, 500), new THREE.MeshBasicMaterial({ map: J.smoothTex(c), fog: false, depthWrite: false })); sky.position.set(0, 0, -300); L.root.add(sky); }
-  L.puffs = []; const pm = new THREE.MeshBasicMaterial({ map: cloudTex(), transparent: true, opacity: .8, depthWrite: false, fog: false, side: THREE.DoubleSide });
+  L.puffs = []; const pm = softEdge(new THREE.MeshBasicMaterial({ map: cloudTex(), transparent: true, opacity: .8, depthWrite: false, fog: false, side: THREE.DoubleSide }));
   for (let i = 0; i < 26; i++) { const s = 8 + Math.random() * 22, m = new THREE.Mesh(new THREE.PlaneGeometry(s * 2.2, s), pm); m.position.set((Math.random() - .5) * 120, -40 + Math.random() * 80, -18 - Math.random() * 90); L.root.add(m); L.puffs.push({ m, v: .6 + Math.random() }); }
   L.sink = 2; L.every((dt) => { for (const p of L.puffs) { p.m.position.y += dt * L.sink * p.v * 6; if (p.m.position.y > 45) { p.m.position.y = -45; p.m.position.x = (Math.random() - .5) * 120; } if (p.m.position.y < -45) { p.m.position.y = 45; p.m.position.x = (Math.random() - .5) * 120; } p.m.lookAt(J.cam.position.x, p.m.position.y, J.cam.position.z); } });
   L.noJump = true; L.bounds = [-1.3, -1.1, 1.3, 1.5];
@@ -482,7 +490,7 @@ const stationJ = (L) => {
   for (const l of L.lights) if (!l.always) l.i *= .7;
   L.dust = []; for (let i = 0; i < 70; i++) { const m = J.box(.02, .02, .02, J.M('dust27', { basic: true, color: 0xcfc6ae }), 0, -9, 0, L.root); L.dust.push({ m, x: 4 + Math.random() * 64, z: 14 + Math.random() * 28, y: Math.random() * 3, s: .1 + Math.random() * .2 }); }
   L.every((dt) => { for (const d of L.dust) { d.y -= dt * d.s * .2; if (d.y < 0) d.y = 3; d.m.position.set(d.x + Math.sin(J.T * .3 + d.z) * .3, d.y, d.z); } });
-  L.crew = {}; const spots = { forrest: [3, 9], mateo: [3, 10], darren: [4, 8], parappa: [4, 11] };
+  L.crew = {}; const spots = { forrest: [3.5, 9.9], mateo: [4.6, 10.6], darren: [4.3, 8.1], parappa: [3.4, 8.4] };   // off the line the player looks down at the start
   for (const id in spots) if (!dead(id)) L.crew[id] = LV.npc(L, id, ...at(...spots[id]), -Math.PI / 2, { helmet: id !== 'parappa', look: true });
 };
 J.P_JST = {
