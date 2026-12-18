@@ -591,6 +591,10 @@ const T1A = {
     for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) L.place(J.prop.chair(L.root), at(24.5 + i, 8.5)[0] - .4, at(24, 8.6 + k * .9)[1], -Math.PI / 2);
     for (const dz of [-1.4, 1.4]) { const tp = new THREE.Group(); J.box(.04, 1.4, .04, J.col(0x222222), 0, .7, 0, tp); J.box(.3, .25, .45, J.col(0x1a1a1a), 0, 1.5, 0, tp); J.box(.05, .1, .05, J.M('rec', { basic: true, color: 0xff2020 }), .1, 1.66, -.15, tp); L.place(tp, at(25, 9.5)[0], pc[1] + dz, Math.PI / 2); }
     L.pressCrew = { forrest: LV.npc(L, 'forrest', at(28, 9.5)[0] - 1.05, pc[1], -Math.PI / 2, { helmet: true, helmetOff: true }), darren: LV.npc(L, 'darren', at(25, 9.5)[0] + .4, pc[1] - .6, Math.PI / 2, { mode: 'aim' }) };
+    // Darren is filming the press call: a small camcorder in his hands, lens out, red light on
+    { const hd = L.pressCrew.darren.m && L.pressCrew.darren.m.elR; if (hd) { const cc = new THREE.Group(), dk = J.col(0x34363a, { spec: 0x444444, shin: 30 });
+      J.box(.09, .2, .11, dk, 0, -.07, .02, cc); J.cyl(.035, .035, .06, 8, J.col(0x0c0c0e), 0, -.19, .03, cc); J.box(.02, .02, .02, J.M('rec', { basic: true, color: 0xff2020 }), .04, -.02, .08, cc);
+      J.box(.012, .07, .05, dk, -.055, -.05, .02, cc); cc.position.y = -.36; cc.scale.setScalar(1.4); hd.add(cc); L.camcorder = cc; } }
     // launch simulator (optional)
     L.simPos = at(26, 15.5);
     const smc = new THREE.Group(); J.cyl(1.3, 1.8, 2.4, 10, J.M('simh', { tex: 'white' }), 0, 1.3, 0, smc); J.box(1, 1.3, .1, J.col(0x1a1a1a), 0, 1.1, 1.62, smc); J.cyl(1.9, 1.9, .3, 10, J.col(0x333333), 0, .15, 0, smc);
@@ -644,7 +648,11 @@ const T1A = {
       await say('Case O.', ['Dönünce görüşürüz.', 'Cephanelik mi? Protokol, diyorlar.', 'Fotoğraf yok, lütfen.'][i]);
       await say('Forrest Waldron', 'Bu kadar. Brifinge geç kaldık.');
       L.flags.press = 1;
-      L.pressCrew.forrest.hide(); L.pressCrew.darren.hide(); L.briefCrew.forrest.show(); L.briefCrew.darren.show();
+      // they walk to the briefing room and take their own chairs; nobody pops into a seat
+      for (const id of ['forrest', 'darren']) {
+        const w = L.pressCrew[id], [x, z, sd] = L.seats[{ forrest: 1, darren: 2 }[id]];
+        w.mode = 'idle'; w.go(x, z + sd * .75, 1.4).then(() => { if (J.G.L !== L) return; w.hide(); L.briefCrew[id].show(); });
+      }
     },
     async (L) => {      // 2: the briefing. Nick, who withdrew from the flight, on the speaker; John B. Lang's empty chair; the man who comes instead
       const [sx, sz] = L.mySeat, tc = L.briefT, dr = L.at(12, 9);

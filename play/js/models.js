@@ -634,6 +634,7 @@ J.prop.table = (parent, w = 1.6, d = .9) => {
   J.box(w + .02, .04, d + .02, J.col(0x44484a), 0, .73, 0, g);
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) J.box(.05, .72, .05, J.col(0x44484a), x * (w / 2 - .08), .36, z * (d / 2 - .08), g);
   J.box(w - .16, .04, .04, J.col(0x44484a), 0, .15, 0, g);
+  for (const sx of [-1, 1]) J.box(.04, .04, d - .16, J.col(0x44484a), sx * (w / 2 - .08), .15, 0, g);   // end rails: the long bar meets the legs instead of floating
   return g;
 };
 J.prop.chair = (parent) => {
