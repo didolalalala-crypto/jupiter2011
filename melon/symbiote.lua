@@ -5,7 +5,7 @@
 --  HOW TO USE
 --   1. Paste ALL of this at the END of the chip's code (below the
 --      example) and press the save button.
---   2. In the chip's SETTINGS raise the instruction limit to 50000.
+--   2. In the chip's SETTINGS raise the instruction limit as high as it goes.
 --   3. Put a few people near the camera and activate the chip.
 --   4. TAP A PERSON to make the symbiote go for them. It also learns
 --      what people are called in your game from your tap.
@@ -52,7 +52,7 @@ local C = {
   -- how much work the chip does per tick:
   --   1 = light (works with the chip's default limit of 1000 instructions)
   --   2 = medium (limit 3000 or more)   3 = smooth (limit 15000 or more)
-  QUALITY = 1,
+  QUALITY = 3,                  -- drops by itself if the chip complains
 
   -- objects the chip spawns
   JAR = "glass_jar",
@@ -265,6 +265,14 @@ local function log(msg) print("[symbiote] " .. msg) end
 -- number of pieces, so no tick goes over the chip's instruction limit.
 local JOBS_PER_TICK = ({ 1, 3, 99 })[C.QUALITY] or 1
 local FLUSH = ({ 7, 30, 250 })[C.QUALITY] or 7
+-- if the chip stops a tick for doing too much, use a lighter quality
+local function lowerQuality(why)
+  if C.QUALITY <= 1 then return end
+  C.QUALITY = C.QUALITY - 1
+  JOBS_PER_TICK = ({ 1, 3, 99 })[C.QUALITY]
+  FLUSH = ({ 7, 30, 250 })[C.QUALITY]
+  print("[symbiote] too much work per tick (" .. tostring(why) .. ") - quality lowered to " .. C.QUALITY)
+end
 local function runJobs(jobs)
   local n = #jobs
   if S.jobs ~= jobs then S.jobs, S.job = jobs, 0 end
@@ -2485,7 +2493,21 @@ local function tickHost()
 end
 
 -- ============================ MAIN LOOP ==============================
+local heartbeat
 local function tick()
+  if S.pendingErr then
+    local err = S.pendingErr
+    S.pendingErr = nil
+    S.errors = S.errors + 1
+    local msg = string.lower(tostring(err))
+    if string.find(msg, "instruction", 1, true) or string.find(msg, "limit", 1, true) then
+      lowerQuality(err)
+    elseif S.now - S.lastErr > 2 then
+      S.lastErr = S.now
+      log("ERROR: " .. tostring(err))
+    end
+    return
+  end
   S.now = readTime()
   S.dt = clamp(S.now - S.last, 0, 0.2)
   S.last = S.now
@@ -2504,9 +2526,13 @@ local function tick()
   else tickHost()
   end
   flush(FLUSH)
+  if S.now - S.lastBeat > C.HEARTBEAT then
+    S.lastBeat = S.now
+    heartbeat()
+  end
 end
 
-local function heartbeat()
+heartbeat = function()
   local cx, cy = 0, 0
   if ok(S.core) then cx, cy = pos(S.core) end
   local tgt = "nobody"
@@ -2539,19 +2565,11 @@ end
 function OnActivated() end
 function SYM_STATE() return S.state end
 
+-- OnTick itself does almost nothing: if a tick fails, the error is only
+-- remembered and dealt with at the start of the next tick (fresh budget)
 function OnTick()
   local fine, err = pcall(tick)
-  if not fine then
-    S.errors = S.errors + 1
-    if S.now - S.lastErr > 2 then
-      S.lastErr = S.now
-      log("ERROR: " .. tostring(err))
-    end
-  end
-  if S.now - S.lastBeat > C.HEARTBEAT then
-    S.lastBeat = S.now
-    pcall(heartbeat)
-  end
+  if not fine then S.pendingErr = err end
 end
 
 local function cleanup()
