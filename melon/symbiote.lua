@@ -11,7 +11,7 @@
 --      what people are called in your game from your tap.
 --
 --  WHAT IT DOES
---   JAR       A wobbling black jelly with white eyes and little tendril
+--   JAR       A wobbling, eyeless black jelly with little tendril
 --             arms lives in a glass jar. It presses against the glass,
 --             feels around and slams the jar so it rattles.
 --   FREE      When the jar breaks it splashes out. It looks around; when
@@ -1968,7 +1968,7 @@ local function tickJar()
   local walls = { S.jx - S.jw * 0.42, S.jx + S.jw * 0.42, S.jy + S.jh * 0.3 }
   S.jv = { cx, bottom, w * (1 + S.slam * 0.3), S.jh * 0.28 * (1 - S.slam * 0.3), reach, walls, 0.3, 0, 1 }
   -- the eyes peek over the top of the jelly
-  S.je = { w * 0.12, 0.03, 0.04, 0.055, 0.035, 12, 0.75 + sin(S.now * 3) * 0.25 }
+  S.je = nil                 -- the symbiote itself has no eyes
   S.ja = { bottom, "jar", nil, nil, 0.35 }
   runJobs(JELLY_JOBS)
 end
@@ -2091,7 +2091,7 @@ local function tickFree()
   end
   S.jv = { S.gx, S.gy, C.JELLY_W * (1 + push * 0.3), C.JELLY_H * (1 - push * 0.25),
            (mode == "reach") and 0.6 or 0.2, nil, 0.3, 0, 1 }
-  S.je = { C.JELLY_W * 0.2, 0.05, 0.07, 0.1, 0.06, 12, 0.8 + sin(S.now * 3) * 0.2 }
+  S.je = nil                 -- the symbiote itself has no eyes
   S.ja = { S.gy, mode, ax, ay, 1 }
   runJobs(JELLY_JOBS)
 end
