@@ -1,6 +1,6 @@
 # Melon Playground Lua Chip modes
 
-Three game modes to paste into the in-game **Lua Chip**:
+Game modes to paste into the in-game **Lua Chip**:
 
 | File | Mode | What it does |
 |---|---|---|
