@@ -1,5 +1,5 @@
 -- =====================================================================
---                         BLACK SYMBIOTE  v7
+--                         BLACK SYMBIOTE  v9
 --              Melon Playground  /  Melon Sandbox  Lua Chip
 -- =====================================================================
 --  HOW TO USE
@@ -75,7 +75,7 @@ local C = {
 
   -- finding and entering a host
   SEEK = 45,
-  BOND = 0.4,
+  BOND = 0.9,                   -- starts getting in this close (side to side)
   ENTER_TIME = 1.8,
   LEAVE_TIME = 1.1,
 
@@ -158,7 +158,10 @@ local CUTTABLE = { "armf", "armb", "handf", "handb", "legf", "legb", "lowerlegf"
 local PERSON = { "melon", "pumpkin", "corn", "apple", "tomato", "robot",
                  "cactus", "coral", "dragon", "human", "living", "person" }
 local NOTPERSON = { "neon", "seed", "slice", "jar", "plate", "juice", "flag",
-                    "tree", "cooler", "light", "watermelon", "ball", "staff", "costume" }
+                    "tree", "cooler", "light", "watermelon", "ball", "staff", "costume", "chip" }
+-- things a tap must never turn into a target (the chip itself, machines)
+local NOTAP = { "chip", "lua", "button", "lever", "wire", "jar", "plate", "screen", "timer",
+                "trigger", "sensor", "radar", "controller", "generator", "battery", "relay" }
 local NOISY = { "radio", "drum", "horn", "siren", "speaker", "alarm", "firework",
                 "minigun", "synthesizer", "guitar", "piano", "xylophone", "flutes" }
 local ELECTRIC = { "tesla", "stun", "electric", "generator" }
@@ -973,8 +976,17 @@ local function tapped()
   local hit = input.pointerRaycast()
   if type(hit) == "table" then hit = hit._id end
   if type(hit) ~= "number" or hit == 0 or S.mine[hit] or not ok(hit) then return 0 end
+  local name = lname(hit)
+  if has(name, NOTAP) then return 0 end            -- e.g. tapping the chip to edit it
   local k = kindOf(hit)
   local target = hit
+  if k ~= "p" and k ~= "r" and k ~= "l" and k ~= "h" and k ~= "q" then
+    -- not known as a person: only a double tap on it teaches that it is one
+    if S.tapHit ~= hit or S.now - (S.tapHitT or -9) > 0.7 then
+      S.tapHit, S.tapHitT = hit, S.now
+      return 0
+    end
+  end
   if k == "l" or k == "h" then
     -- a limb: find the middle of that body
     local hx, hy = pos(hit)
@@ -1031,6 +1043,8 @@ local function bond(p)
   S.lastSwitch = S.now
   S.rig, S.arm, S.tongue, S.hidden = nil, nil, nil, false
   S.aware[p] = nil
+  -- the core stops being solid at once, so it does not shove the person
+  coreFree(false)
   log("climbing into " .. tostring(R.getName(p)))
 end
 
@@ -1954,7 +1968,7 @@ local function tickJar()
   local walls = { S.jx - S.jw * 0.42, S.jx + S.jw * 0.42, S.jy + S.jh * 0.3 }
   S.jv = { cx, bottom, w * (1 + S.slam * 0.3), S.jh * 0.28 * (1 - S.slam * 0.3), reach, walls, 0.3, 0, 1 }
   -- the eyes peek over the top of the jelly
-  S.je = { w * 0.12, 0.012, 0.022, 0.032, 0.02, 12, 0.7 + sin(S.now * 3) * 0.3 }
+  S.je = { w * 0.12, 0.03, 0.04, 0.055, 0.035, 12, 0.75 + sin(S.now * 3) * 0.25 }
   S.ja = { bottom, "jar", nil, nil, 0.35 }
   runJobs(JELLY_JOBS)
 end
@@ -2016,6 +2030,7 @@ local function tickFree()
   if tap ~= 0 then target = tap end
   local vx, vy = vel(S.core)
   local push, mode, ax, ay = 0, "idle", nil, nil
+  S.near = false
   local fx, fy, fd = nearestOf(S.fires, S.gx, S.gy)
   local goX = nil
   if fd < 3 then
@@ -2033,6 +2048,7 @@ local function tickFree()
     end
     goX = tx
     if dx < 2.5 then mode, ax, ay = "reach", tx, ty end
+    S.near = dx < C.BOND + 0.8                          -- close: creeps in slowly, no shoving
     if dx < C.POUNCE and abs(vy) < 0.5 and S.now - S.lastLeap > 1.5 then
       S.lastLeap = S.now
       R.setVelocity(S.core, S.dir * 3.5, 4.5)
@@ -2060,6 +2076,7 @@ local function tickFree()
     push = max(0, phase)
     if mode == "idle" then mode = "crawl" end
     local want = sign(goX - S.gx) * C.CRAWL_SPEED * (0.35 + max(0, -phase) * 1.3)
+    if S.near then want = want * 0.4 end
     if abs(goX - S.gx) < 0.2 then want = 0 end
     R.setVelocity(S.core, want, vy)
     -- stuck against something: hop over it
@@ -2074,7 +2091,7 @@ local function tickFree()
   end
   S.jv = { S.gx, S.gy, C.JELLY_W * (1 + push * 0.3), C.JELLY_H * (1 - push * 0.25),
            (mode == "reach") and 0.6 or 0.2, nil, 0.3, 0, 1 }
-  S.je = { C.JELLY_W * 0.2, 0.015, 0.03, 0.045, 0.028, 12, 0.75 + sin(S.now * 3) * 0.25 }
+  S.je = { C.JELLY_W * 0.2, 0.05, 0.07, 0.1, 0.06, 12, 0.8 + sin(S.now * 3) * 0.2 }
   S.ja = { S.gy, mode, ax, ay, 1 }
   runJobs(JELLY_JOBS)
 end
@@ -2088,7 +2105,7 @@ local function tickEntering()
   -- the jelly gathers at the feet, then streams up the leg into the chest
   local list = allJelly()
   local n = #list
-  local every = (C.QUALITY == 1) and 3 or 1
+  local every = (C.QUALITY >= 3) and 2 or 3
   for i = 1, n do
     if (i + S.tick) % every == 0 then
     local t = clamp(k * 1.6 - (i / n) * 0.6, 0, 1)
@@ -2121,9 +2138,9 @@ local function tickEntering()
     if u >= 1 then show(seg, false) end
     end
   end
-  R.setPosition(S.core, hx, hy)
+  if S.tick % 10 == 0 then R.setPosition(S.core, hx, hy) end   -- (not solid now)
   eyesOff()
-  if random() < 0.35 then shake(S.parts[random(1, #S.parts)].id, 8) end
+  if random() < 0.15 then shake(S.parts[random(1, #S.parts)].id, 6) end
   if k >= 1 then
     jellyShow(false)
     show(S.backP, false)
