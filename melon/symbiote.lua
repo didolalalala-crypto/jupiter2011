@@ -1,5 +1,5 @@
 -- =====================================================================
---                         BLACK SYMBIOTE  v10
+--                         BLACK SYMBIOTE  v11
 --              Melon Playground  /  Melon Sandbox  Lua Chip
 -- =====================================================================
 --  HOW TO USE
@@ -17,8 +17,9 @@
 --   FREE      When the jar breaks it splashes out. It looks around; when
 --             it sees someone it reaches out with its tendrils, drags
 --             itself along the ground towards them and leaps on them.
---   ENTERING  It gathers at the feet, streams up the leg and into the
---             chest. The host's eyes glow white.
+--   ENTERING  It stops next to them and pushes its arms into their body;
+--             the jelly flows in through its arms and the arms vanish. It
+--             is now an invisible module inside them. Their eyes glow.
 --   BONDED    Hidden inside, it watches. Everyone it sees builds up its
 --             attention (aggro); hunger, and anyone who hurts its host,
 --             make it angry. When aggro is high enough it transforms.
@@ -76,8 +77,10 @@ local C = {
 
   -- finding and entering a host
   SEEK = 45,
-  BOND = 1.3,                   -- starts getting in this close (it does not have to touch)
-  ENTER_TIME = 1.8,
+  REACH = 1.9,                  -- stops this close and reaches out with its arms
+  ARM_TIME = 0.5,               -- seconds for an arm to reach the body
+  INJECT = 1.3,                 -- seconds for the jelly to flow in through the arms
+  ENTER_TIME = 1.3,
   LEAVE_TIME = 1.1,
 
   -- the mind
@@ -1495,9 +1498,10 @@ local function drawJellyArms(cx, cy, top, mode, tx, ty, scale, from, to)
     local ex, ey
     local len = (0.35 + (i % 2) * 0.15) * scale
     if mode == "reach" and tx ~= nil and i <= 2 then
-      -- both front arms stretch towards the target
-      local f = 0.75 + 0.25 * sin(S.now * 3 + i)
-      ex, ey = lerp(ax, tx, f * 0.9), lerp(ay, ty, f * 0.9) + (i - 1.5) * 0.1
+      -- both front arms stretch towards the target (S.reachF: 0 = home,
+      -- 1 = the tip is in the body)
+      local f = S.reachF or (0.75 + 0.25 * sin(S.now * 3 + i) * 0.5)
+      ex, ey = lerp(ax, tx, f), lerp(ay, ty, f) + (i - 1.5) * 0.08 * (1 - f)
     elseif mode == "crawl" and i <= 2 then
       -- the front arms reach ahead, slap down and pull
       local ph = (S.now * 2.5 + i * 0.5) % 1
@@ -2096,6 +2100,7 @@ local function tickFree()
     S.touchWant = nil
     if alive(t) then
       log("touched a person: " .. tostring(R.getName(t)) .. " - going in")
+      S.injX, S.injY = S.jmx or S.gx, S.gy
       bond(t)
       setState("entering")
       return
@@ -2127,19 +2132,29 @@ local function tickFree()
     local tx, ty = pos(target)
     S.dir = (tx >= S.gx) and 1 or -1
     local dx = abs(tx - S.gx)
-    -- close enough: it gets in. If something keeps it just out of reach
-    -- for two seconds, it gets in anyway.
-    if dx < 2.2 then S.closeT = (S.closeT or 0) + S.dt else S.closeT = 0 end
-    if (dx < C.BOND and abs(ty - S.gy) < 2) or S.closeT > 2 then
-      S.closeT = 0
-      bond(target)
-      setState("entering")
-      return
-    end
     goX = tx
-    if dx < 2.5 then mode, ax, ay = "reach", tx, ty end
+    -- close: it stretches its arms into the body (and keeps following if
+    -- they walk). No need to touch with the jelly itself.
+    local reachZone = S.reachT and S.reachT > 0 and (C.REACH + 1.0) or C.REACH
+    if dx < reachZone and abs(ty - S.gy) < 2.2 then
+      if dx < C.REACH * 0.6 then goX = nil end         -- close enough: stay put
+      mode, ax, ay = "reach", tx, ty
+      S.reachT = (S.reachT or 0) + S.dt
+      S.reachF = smooth(clamp(S.reachT / C.ARM_TIME, 0, 1))
+      if S.reachF >= 1 then
+        S.reachT, S.reachF = 0, nil
+        log("its arm is in " .. tostring(R.getName(target)) .. " - flowing in")
+        S.injX, S.injY = S.jmx or S.gx, S.gy
+        bond(target)
+        setState("entering")
+        return
+      end
+    else
+      S.reachT, S.reachF = 0, nil
+      if dx < 2.5 then mode, ax, ay = "reach", tx, ty end
+    end
 
-    if dx < C.POUNCE and abs(vy) < 0.5 and S.now - S.lastLeap > 1.5 then
+    if goX ~= nil and dx < C.POUNCE + 1 and dx > C.REACH and abs(vy) < 0.5 and S.now - S.lastLeap > 1.5 then
       S.lastLeap = S.now
       R.setVelocity(S.core, S.dir * 3.5, 4.5)
       log("pounces!")
@@ -2186,57 +2201,45 @@ local function tickFree()
   runJobs(JELLY_JOBS)
 end
 
+-- getting in: both arms stay in the body while the jelly flows along them
+-- into the chest; then the arms thin out and vanish. After that the
+-- symbiote is an invisible "module" carried inside the body.
 local function tickEntering()
-  if not alive(S.host) then S.host = 0 S.jellyPts = nil coreFree(true) setState("free") return end
+  if not alive(S.host) then
+    S.host = 0 S.jellyPts = nil coreFree(true) S.reachF = nil setState("free") return
+  end
   local k = clamp(inState() / C.ENTER_TIME, 0, 1)
-  -- finishing comes first, so a heavy tick can never keep it stuck here
   if k >= 1 then
     jellyShow(false)
     show(S.backP, false)
     S.hunger = max(S.hunger, 0.35)
+    S.reachF = nil
     setState("bonded")
     return
   end
   prepare()
   local hx, hy = pos(S.host)
-  local footX, footY = hx, hy - S.footOff
-  -- the jelly gathers at the feet, then streams up the leg into the chest
+  local sx, sy = S.injX or S.gx, (S.injY or S.gy) + 0.1
+  -- the jelly pieces travel along the arm's path into the chest, one after another
   local list = allJelly()
   local n = #list
   local every = (C.QUALITY >= 3) and 2 or 3
   for i = 1, n do
     if (i + S.tick) % every == 0 then
-    local t = clamp(k * 1.6 - (i / n) * 0.6, 0, 1)
-    local x, y, w, h
-    if t < 0.35 then
-      local u = smooth(t / 0.35)
-      x = lerp(S.gx + ((i / n) - 0.5) * C.JELLY_W, footX + ((i % 3) - 1) * 0.05, u)
-      y = lerp(S.gy, footY, u) + 0.04
-      w, h = lerp(0.14, 0.09, u), lerp(0.1, 0.09, u)
-    else
-      local u = smooth((t - 0.35) / 0.65)
-      x = footX + sin(u * 9 + i) * 0.05 * (1 - u)
-      y = lerp(footY, hy, u)
-      w, h = 0.07 * (1 - u * 0.6), 0.12 * (1 - u * 0.5)
-    end
-    place(list[i], x, y, w, h, S.now * 40 + i * 30)
-    R.setVisible(list[i], t < 0.98)
+      local t = smooth(clamp(k * 1.5 - (i / n) * 0.5, 0, 1))
+      local x = lerp(sx + ((i / n) - 0.5) * C.JELLY_W * (1 - t), hx, t)
+      local y = lerp(sy, hy, t) + sin(t * pi) * 0.35
+      local s = C.JELLY_H * (1 - t * 0.8)
+      place(list[i], x, y, s * 1.1, s, S.now * 50 + i * 30)
+      R.setVisible(list[i], t < 0.97)
     end
   end
-  -- the arms wrap around the legs as it climbs
-  local per = C.BACK_PTS - 1
-  for i = 1, C.BACK do
-    if (i + S.tick) % (every + 1) == 0 then
-    local seg = {}
-    for j = 1, per do seg[j] = S.backP[(i - 1) * per + j] end
-    local u = clamp(k * 1.3 - i * 0.1, 0, 1)
-    local y0 = lerp(footY, hy, u * 0.6)
-    curve(seg, footX - 0.08, y0, footX + 0.1 * ((i % 2) * 2 - 1), y0 + 0.2, footX + 0.06, y0 + 0.35 * (1 - u),
-          0.04 * (1 - u) + 0.005, 0.01, 0.02, i)
-    if u >= 1 then show(seg, false) end
-    end
+  -- the two arms stay in the body and get thinner as the jelly passes through
+  if S.tick % 2 == 0 then
+    S.reachF = 1
+    drawJellyArms(sx, S.gy, S.gy + C.JELLY_H * (1 - k), "reach", hx, hy, max(0.2, 1 - k), 1, 2)
+    show(S.backP, false, 2 * (C.BACK_PTS - 1) + 1, #S.backP)
   end
-  if S.tick % 10 == 0 then R.setPosition(S.core, hx, hy) end   -- (not solid now)
   eyesOff()
   if random() < 0.15 then shake(S.parts[random(1, #S.parts)].id, 6) end
 end
