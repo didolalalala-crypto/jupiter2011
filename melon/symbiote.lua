@@ -75,7 +75,7 @@ local C = {
 
   -- finding and entering a host
   SEEK = 45,
-  BOND = 0.9,                   -- starts getting in this close (side to side)
+  BOND = 1.3,                   -- starts getting in this close (it does not have to touch)
   ENTER_TIME = 1.8,
   LEAVE_TIME = 1.1,
 
@@ -268,12 +268,14 @@ local function log(msg) print("[symbiote] " .. msg) end
 -- number of pieces, so no tick goes over the chip's instruction limit.
 local JOBS_PER_TICK = ({ 1, 3, 99 })[C.QUALITY] or 1
 local FLUSH = ({ 7, 30, 250 })[C.QUALITY] or 7
+local OPS_PER_TICK = ({ 10, 30, 300 })[C.QUALITY] or 10
 -- if the chip stops a tick for doing too much, use a lighter quality
 local function lowerQuality(why)
   if C.QUALITY <= 1 then return end
   C.QUALITY = C.QUALITY - 1
   JOBS_PER_TICK = ({ 1, 3, 99 })[C.QUALITY]
   FLUSH = ({ 7, 30, 250 })[C.QUALITY]
+  OPS_PER_TICK = ({ 10, 30, 300 })[C.QUALITY]
   print("[symbiote] too much work per tick (" .. tostring(why) .. ") - quality lowered to " .. C.QUALITY)
 end
 local function runJobs(jobs)
@@ -552,17 +554,21 @@ local function coreFree(on)
   end
 end
 
+-- hands the pieces out to their jobs, one group per call; true when done
 local function assign()
-  local i = 1
-  for g = 1, #GROUPS do
-    local name, count = GROUPS[g][1], GROUPS[g][2]
-    local list = {}
-    for _ = 1, count do
-      if S.pool[i] then list[#list + 1] = S.pool[i] end
-      i = i + 1
-    end
-    S[name] = list
+  local g = S.assignG or 1
+  if g == 1 then S.assignI = 1 end
+  local name, count = GROUPS[g][1], GROUPS[g][2]
+  local list = {}
+  local i = S.assignI
+  for _ = 1, count do
+    if S.pool[i] then list[#list + 1] = S.pool[i] end
+    i = i + 1
   end
+  S[name] = list
+  S.assignI = i
+  S.assignG = g + 1
+  return S.assignG > #GROUPS
 end
 
 local function onSpawned(rid, list, reason)
@@ -665,11 +671,44 @@ local function placeNow(id, x, y, w, h, angle)
   R.setScale(id, max(w, 0.004) / S.base, max(h, 0.004) / S.base)
   R.setAngle(id, angle)
 end
+-- Showing, hiding, colouring and deleting many pieces is queued too: one
+-- queue entry covers a whole list, and a few pieces are done each tick.
+local OPS, OH, OT = {}, 1, 0
+local function later(list, op, from, to, r, g, b, a)
+  if list == nil then return end
+  OT = OT + 1
+  OPS[OT] = { list, op, from or 1, to or #list, r, g, b, a }
+end
+local function flushOps(n)
+  while n > 0 and OH <= OT do
+    local q = OPS[OH]
+    local list, op, i, to = q[1], q[2], q[3], q[4]
+    while n > 0 and i <= to do
+      local id = list[i]
+      if id then
+        if op == "v" then R.setVisible(id, q[5])
+        elseif op == "c" then R.setColor(id, q[5], q[6], q[7], q[8])
+        elseif op == "d" then R.delete(id) end
+      end
+      i = i + 1
+      n = n - 1
+    end
+    q[3] = i
+    if i > to then OPS[OH] = nil OH = OH + 1 end
+  end
+  if OH > OT then OH, OT = 1, 0 end
+end
 local function show(list, on, from, to)
-  for i = from or 1, to or #list do if list[i] then R.setVisible(list[i], on) end end
+  if list == nil then return end
+  local a, b = from or 1, to or #list
+  if b - a < 3 then
+    for i = a, b do if list[i] then R.setVisible(list[i], on) end end
+  else
+    later(list, "v", a, b, on)
+  end
 end
 local function paint(list, r, g, b, a)
-  for i = 1, #list do if list[i] then R.setColor(list[i], r, g, b, a or 1) end end
+  later(list, "c", 1, #list, r, g, b, a or 1)
 end
 local BLACK = { 0.02, 0.02, 0.03 }
 
@@ -1336,11 +1375,9 @@ local function rigAlpha(alpha)
   if key == S.rigAlpha then return end
   S.rigAlpha = key
   local v = max(0.12, key / 4)
-  local list = S.rigP
-  for i = 1, #list do R.setColor(list[i], BLACK[1], BLACK[2], BLACK[3], v) end
-  for _, g in ipairs({ S.backP, S.armP }) do
-    for i = 1, #g do R.setColor(g[i], BLACK[1], BLACK[2], BLACK[3], v) end
-  end
+  paint(S.rigP, BLACK[1], BLACK[2], BLACK[3], v)
+  paint(S.backP, BLACK[1], BLACK[2], BLACK[3], v)
+  paint(S.armP, BLACK[1], BLACK[2], BLACK[3], v)
 end
 
 -- the face: white slanted eyes in the gap the head leaves for them, teeth
@@ -1906,13 +1943,15 @@ local function tickSpawning()
   requestSome()
   local need = totalPieces()
   local waited = S.now - S.started
-  if (S.core ~= 0 and #S.pool >= need) or (waited > 6 and #S.pool >= 40) then
+  if S.assigning or (S.core ~= 0 and #S.pool >= need) or (waited > 6 and #S.pool >= 40) then
     if S.core == 0 then
       S.core = table.remove(S.pool)
       R.setScale(S.core, C.CORE, C.CORE)
       R.setVisible(S.core, false)
     end
-    assign()
+    S.assigning = true
+    if not assign() then return end           -- one group per tick
+    S.assigning = false
     jellyShow(true)
     show(S.backP, true)
     paint(S.backP, BLACK[1], BLACK[2], BLACK[3], 1)
@@ -2030,7 +2069,6 @@ local function tickFree()
   if tap ~= 0 then target = tap end
   local vx, vy = vel(S.core)
   local push, mode, ax, ay = 0, "idle", nil, nil
-  S.near = false
   local fx, fy, fd = nearestOf(S.fires, S.gx, S.gy)
   local goX = nil
   if fd < 3 then
@@ -2041,14 +2079,18 @@ local function tickFree()
     local tx, ty = pos(target)
     S.dir = (tx >= S.gx) and 1 or -1
     local dx = abs(tx - S.gx)
-    if dx < C.BOND and abs(ty - S.gy) < 1.8 then
+    -- close enough: it gets in. If something keeps it just out of reach
+    -- for two seconds, it gets in anyway.
+    if dx < 2.2 then S.closeT = (S.closeT or 0) + S.dt else S.closeT = 0 end
+    if (dx < C.BOND and abs(ty - S.gy) < 2) or S.closeT > 2 then
+      S.closeT = 0
       bond(target)
       setState("entering")
       return
     end
     goX = tx
     if dx < 2.5 then mode, ax, ay = "reach", tx, ty end
-    S.near = dx < C.BOND + 0.8                          -- close: creeps in slowly, no shoving
+
     if dx < C.POUNCE and abs(vy) < 0.5 and S.now - S.lastLeap > 1.5 then
       S.lastLeap = S.now
       R.setVelocity(S.core, S.dir * 3.5, 4.5)
@@ -2076,11 +2118,10 @@ local function tickFree()
     push = max(0, phase)
     if mode == "idle" then mode = "crawl" end
     local want = sign(goX - S.gx) * C.CRAWL_SPEED * (0.35 + max(0, -phase) * 1.3)
-    if S.near then want = want * 0.4 end
     if abs(goX - S.gx) < 0.2 then want = 0 end
     R.setVelocity(S.core, want, vy)
     -- stuck against something: hop over it
-    if abs(want) > 0.5 and abs(vx) < 0.1 then
+    if abs(want) > 0.2 and abs(vx) < 0.1 then
       S.stuck = (S.stuck or 0) + S.dt
       if S.stuck > 0.8 then S.stuck = 0 R.setVelocity(S.core, S.dir * 2.5, 5) end
     else
@@ -2097,9 +2138,17 @@ local function tickFree()
 end
 
 local function tickEntering()
-  if not alive(S.host) then S.host = 0 S.jellyPts = nil setState("free") return end
-  prepare()
+  if not alive(S.host) then S.host = 0 S.jellyPts = nil coreFree(true) setState("free") return end
   local k = clamp(inState() / C.ENTER_TIME, 0, 1)
+  -- finishing comes first, so a heavy tick can never keep it stuck here
+  if k >= 1 then
+    jellyShow(false)
+    show(S.backP, false)
+    S.hunger = max(S.hunger, 0.35)
+    setState("bonded")
+    return
+  end
+  prepare()
   local hx, hy = pos(S.host)
   local footX, footY = hx, hy - S.footOff
   -- the jelly gathers at the feet, then streams up the leg into the chest
@@ -2141,13 +2190,6 @@ local function tickEntering()
   if S.tick % 10 == 0 then R.setPosition(S.core, hx, hy) end   -- (not solid now)
   eyesOff()
   if random() < 0.15 then shake(S.parts[random(1, #S.parts)].id, 6) end
-  if k >= 1 then
-    jellyShow(false)
-    show(S.backP, false)
-    coreFree(false)
-    S.hunger = max(S.hunger, 0.35)
-    setState("bonded")
-  end
 end
 
 -- black oozes out of the chest and drops beside the body
@@ -2218,7 +2260,7 @@ local function tickMelting()
   S.ja = { S.gy, "idle", nil, nil, 0.2 + 0.6 * S.melt }
   runJobs(JELLY_JOBS)
   if S.melt <= 0.03 then
-    for i = 1, #S.pool do R.delete(S.pool[i]) end
+    later(S.pool, "d")
     R.delete(S.core)
     log("melted away for good")
     setState("dead")
@@ -2543,6 +2585,7 @@ local function tick()
   else tickHost()
   end
   flush(FLUSH)
+  flushOps(OPS_PER_TICK)
   if S.now - S.lastBeat > C.HEARTBEAT then
     S.lastBeat = S.now
     heartbeat()
