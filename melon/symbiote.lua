@@ -62,12 +62,27 @@ local NOTPERSON = { "neon", "seed", "slice", "jar", "plate", "juice", "flag",
 local NOISY = { "radio", "drum", "horn", "siren", "speaker", "alarm", "firework",
                 "minigun", "synthesizer", "guitar", "piano" }
 
--- the game's own entity functions, called directly by id
-local R = __entity_raw
-if R == nil then
-  R = setmetatable({}, { __index = function(_, k)
-    return function(id, ...) local e = Entity(id) return e[k](e, ...) end
-  end })
+-- the game's own entity functions, called directly by id. Anything the
+-- game does not have is replaced by a safe fallback and named in the console.
+local NEED = { "isValid", "getPosition", "setPosition", "getName", "getChildren",
+  "getHealth", "getMass", "addForce", "setVelocity", "getVelocity", "getColor",
+  "setColor", "getScale", "setScale", "setAngle", "freeze", "freezeRotation",
+  "setCollisionEnabled", "setGravityScale", "setDraggable", "setVisible",
+  "isOnFire", "delete", "getFullBounds" }
+local RAW = __entity_raw
+local R, MISSING = {}, {}
+for _, k in ipairs(NEED) do
+  local f = RAW and RAW[k]
+  if f ~= nil then
+    R[k] = f
+  else
+    MISSING[#MISSING + 1] = k
+    R[k] = function(id, ...)
+      local e = Entity(id)
+      local m = e and e[k]
+      if m then return m(e, ...) end
+    end
+  end
 end
 
 local S = {
@@ -80,6 +95,7 @@ local S = {
   ids = nil, n = 0, i = 1, np = {}, nr = {}, nh = {}, nf = {}, nn = {},
   prey = 0, grab = nil, webs = {}, lastAttack = -99, lastSwitch = 0,
   fireT = 0, noiseT = 0, avoid = 0, diag = 10, passes = 0, eyeKey = nil, glowT = 0,
+  lastErr = -99, lastBeat = 0,
 }
 
 -- ---------- helpers ----------
@@ -737,13 +753,18 @@ function OnInit()
   request(C.JAR, cx or 0, (cy or 0) + 1, "jar")
   setState("spawning")
   print("[symbiote] a jar with something black inside...")
+  print("[symbiote] direct API: " .. tostring(RAW ~= nil) ..
+        "  missing: " .. ((#MISSING > 0) and table.concat(MISSING, ",") or "none"))
 end
 
-function OnSpawned(requestId, entities) onSpawned(requestId, entities) end
+function OnSpawned(requestId, entities)
+  local fine, err = pcall(onSpawned, requestId, entities)
+  if not fine then print("[symbiote] ERROR in spawn: " .. tostring(err)) end
+end
 function OnActivated() end
 function SYM_STATE() return S.state end
 
-function OnTick()
+local function tick()
   S.now = env.time()
   S.dt = clamp(S.now - S.last, 0, 0.2)
   S.last = S.now
@@ -759,6 +780,25 @@ function OnTick()
   elseif st == "stunned" then tickStunned()
   elseif st == "melting" then tickMelting()
   elseif st == "bonded" or st == "transforming" or st == "monster" or st == "calming" then tickHost()
+  end
+end
+
+local function heartbeat()
+  local cx, cy = 0, 0
+  if ok(S.core) then cx, cy = pos(S.core) end
+  print(string.format("[symbiote] state=%s people=%d pieces=%d core=%.1f,%.1f",
+    S.state, #S.people, #S.pieces, cx, cy))
+end
+
+function OnTick()
+  local fine, err = pcall(tick)
+  if not fine and S.now - S.lastErr > 2 then
+    S.lastErr = S.now
+    print("[symbiote] ERROR: " .. tostring(err))
+  end
+  if S.now - S.lastBeat > 4 then
+    S.lastBeat = S.now
+    pcall(heartbeat)
   end
 end
 

@@ -40,7 +40,7 @@ small{opacity:.75}
 <section class="mod main">
 <h2>Kara Simbiyot</h2><p>Kavanozdaki siyah sıvı. Kavanoz kırılınca yerde akarak en yakın insana gider ve içine girer, girdiği kişinin gözleri beyaz parlar. Kendi kararıyla 1,5 kat büyüyerek dönüşür, ağ atar, kol uzatır, kafa yer. Ateşten ve yüksek sesten korkar. Damlaları çip hareket ettirir, kimse onları tutamaz.</p>
 <button class="copy" data-i="0">Kodu kopyala</button> <span class="ok" id="ok0"></span>
-<details><summary>Kodu göster (772 satır)</summary><pre id="code0">-- ======================== BLACK SYMBIOTE ========================
+<details><summary>Kodu göster (812 satır)</summary><pre id="code0">-- ======================== BLACK SYMBIOTE ========================
 -- Melon Playground Lua Chip. Paste ALL of this at the END of the
 -- chip&#x27;s code (below the example), then press the save button.
 -- In the chip&#x27;s SETTINGS raise the instruction limit (e.g. 20000).
@@ -104,12 +104,27 @@ local NOTPERSON = { &quot;neon&quot;, &quot;seed&quot;, &quot;slice&quot;, &quot
 local NOISY = { &quot;radio&quot;, &quot;drum&quot;, &quot;horn&quot;, &quot;siren&quot;, &quot;speaker&quot;, &quot;alarm&quot;, &quot;firework&quot;,
                 &quot;minigun&quot;, &quot;synthesizer&quot;, &quot;guitar&quot;, &quot;piano&quot; }
 
--- the game&#x27;s own entity functions, called directly by id
-local R = __entity_raw
-if R == nil then
-  R = setmetatable({}, { __index = function(_, k)
-    return function(id, ...) local e = Entity(id) return e[k](e, ...) end
-  end })
+-- the game&#x27;s own entity functions, called directly by id. Anything the
+-- game does not have is replaced by a safe fallback and named in the console.
+local NEED = { &quot;isValid&quot;, &quot;getPosition&quot;, &quot;setPosition&quot;, &quot;getName&quot;, &quot;getChildren&quot;,
+  &quot;getHealth&quot;, &quot;getMass&quot;, &quot;addForce&quot;, &quot;setVelocity&quot;, &quot;getVelocity&quot;, &quot;getColor&quot;,
+  &quot;setColor&quot;, &quot;getScale&quot;, &quot;setScale&quot;, &quot;setAngle&quot;, &quot;freeze&quot;, &quot;freezeRotation&quot;,
+  &quot;setCollisionEnabled&quot;, &quot;setGravityScale&quot;, &quot;setDraggable&quot;, &quot;setVisible&quot;,
+  &quot;isOnFire&quot;, &quot;delete&quot;, &quot;getFullBounds&quot; }
+local RAW = __entity_raw
+local R, MISSING = {}, {}
+for _, k in ipairs(NEED) do
+  local f = RAW and RAW[k]
+  if f ~= nil then
+    R[k] = f
+  else
+    MISSING[#MISSING + 1] = k
+    R[k] = function(id, ...)
+      local e = Entity(id)
+      local m = e and e[k]
+      if m then return m(e, ...) end
+    end
+  end
 end
 
 local S = {
@@ -122,6 +137,7 @@ local S = {
   ids = nil, n = 0, i = 1, np = {}, nr = {}, nh = {}, nf = {}, nn = {},
   prey = 0, grab = nil, webs = {}, lastAttack = -99, lastSwitch = 0,
   fireT = 0, noiseT = 0, avoid = 0, diag = 10, passes = 0, eyeKey = nil, glowT = 0,
+  lastErr = -99, lastBeat = 0,
 }
 
 -- ---------- helpers ----------
@@ -779,13 +795,18 @@ function OnInit()
   request(C.JAR, cx or 0, (cy or 0) + 1, &quot;jar&quot;)
   setState(&quot;spawning&quot;)
   print(&quot;[symbiote] a jar with something black inside...&quot;)
+  print(&quot;[symbiote] direct API: &quot; .. tostring(RAW ~= nil) ..
+        &quot;  missing: &quot; .. ((#MISSING &gt; 0) and table.concat(MISSING, &quot;,&quot;) or &quot;none&quot;))
 end
 
-function OnSpawned(requestId, entities) onSpawned(requestId, entities) end
+function OnSpawned(requestId, entities)
+  local fine, err = pcall(onSpawned, requestId, entities)
+  if not fine then print(&quot;[symbiote] ERROR in spawn: &quot; .. tostring(err)) end
+end
 function OnActivated() end
 function SYM_STATE() return S.state end
 
-function OnTick()
+local function tick()
   S.now = env.time()
   S.dt = clamp(S.now - S.last, 0, 0.2)
   S.last = S.now
@@ -801,6 +822,25 @@ function OnTick()
   elseif st == &quot;stunned&quot; then tickStunned()
   elseif st == &quot;melting&quot; then tickMelting()
   elseif st == &quot;bonded&quot; or st == &quot;transforming&quot; or st == &quot;monster&quot; or st == &quot;calming&quot; then tickHost()
+  end
+end
+
+local function heartbeat()
+  local cx, cy = 0, 0
+  if ok(S.core) then cx, cy = pos(S.core) end
+  print(string.format(&quot;[symbiote] state=%s people=%d pieces=%d core=%.1f,%.1f&quot;,
+    S.state, #S.people, #S.pieces, cx, cy))
+end
+
+function OnTick()
+  local fine, err = pcall(tick)
+  if not fine and S.now - S.lastErr &gt; 2 then
+    S.lastErr = S.now
+    print(&quot;[symbiote] ERROR: &quot; .. tostring(err))
+  end
+  if S.now - S.lastBeat &gt; 4 then
+    S.lastBeat = S.now
+    pcall(heartbeat)
   end
 end
 
