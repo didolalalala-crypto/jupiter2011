@@ -7,7 +7,7 @@ Game modes to paste into the in-game **Lua Chip**:
 | `1_wave_mode.lua` | Wave Mode | Creatures and weapons drop from the sky in waves; when they all die a bigger wave comes. |
 | `2_chaos_rain.lua` | Chaos Rain | Random items and bombs keep raining down, with short slow motion moments. |
 | `3_zero_gravity.lua` | Zero Gravity | Turns off (or flips) gravity for everything on the map; objects drift around. |
-| `4_symbiote.lua` | Black Symbiote | A black liquid creature in a glass jar that finds a host, transforms, hunts and eats (see below). |
+| `symbiote_1of3.lua` … `symbiote_3of3.lua` | Black Symbiote (3 parts, paste in order at the end of the chip code) | A black liquid creature in a glass jar that finds a host, transforms, hunts and eats (see below). |
 
 ## How to install
 

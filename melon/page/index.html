@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Melon Playground Lua Chip modları</title>
-<meta name="claude:search" content="Melon Playground oyunundaki Lua Chip için hazır mod kodları ve kurulum adımları. Her modun kodunu tek dokunuşla kopyalayıp oyundaki çipe yapıştırırsın. Kara simbiyot, dalga modu, kaos yağmuru ve yerçekimsiz mod içerir.">
+<meta name="claude:search" content="Melon Playground oyunundaki Lua Chip için hazır mod kodları ve kurulum adımları. Her modun kodunu tek dokunuşla kopyalayıp oyundaki çipe yapıştırırsın. Kara simbiyot modu üç parça halinde gelir; ayrıca dalga modu, kaos yağmuru ve yerçekimsiz mod var.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#121212);--ink:light-dark(#111,#eee);--card:light-dark(#fff,#1d1d1d);--acc:#2fae4a;--line:light-dark(#ddd,#333)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -21,787 +21,726 @@ button:focus-visible{outline:3px solid #ffd400;outline-offset:2px}
 .ok{font-weight:600;margin-left:8px}
 details{margin-top:12px} summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 pre{overflow:auto;max-height:420px;font:13px/1.4 ui-monospace,monospace;background:light-dark(#f3f3f3,#0b0b0b);color:var(--ink);padding:12px;border-radius:8px}
+.other{margin:32px 0 0;font-size:22px}
 .mod.main pre{background:#000;color:#ddd}
 small{opacity:.75}
 </style></head><body><main>
-<h1>Melon Playground: Lua Chip modları</h1>
+<h1>Kara Simbiyot</h1>
 <div class="steps"><h2>Ne yapacaksın</h2>
 <ol>
-<li>Aşağıda <b>Kara Simbiyot</b>'taki yeşil <b>Kodu kopyala</b> düğmesine bas.</li>
-<li>Melon Playground'u aç, haritaya bir <b>Lua Chip</b> koy.</li>
-<li>Çipe dokun, <b>kod düzenleyicisini</b> aç, içindeki yazıların hepsini sil.</li>
-<li>Kopyaladığın kodu <b>yapıştır</b> ve kaydet.</li>
-<li>Haritaya birkaç <b>insan</b> koy, sonra çipi <b>aktif et</b>. Ekranın ortasına kavanoz gelir.</li>
-<li>Kavanozu <b>kır</b> ve izle.</li>
+<li>Melon Playground'da haritaya bir <b>Lua Chip</b> koy ve kod editörünü aç. İçindeki örnek kodu <b>silme</b>.</li>
+<li>Aşağıda <b>Parça 1</b>'in düğmesine bas. Editörde en alta in, son <code>end</code>'den sonra yeni satır aç ve yapıştır. Onayla, sağ alttaki <b>💾</b>'ye bas.</li>
+<li>Aynısını <b>Parça 2</b> için, sonra <b>Parça 3</b> için yap. Her seferinde bir öncekinin altına yapıştır ve 💾'ye bas.</li>
+<li>Editörü kapatıp tekrar aç, en altta "END OF PART 3" yazısını gör.</li>
+<li>Haritaya birkaç insan koy, çipi aktif et. Kamera ortasında kavanoz çıkar, kavanozu kır.</li>
 </ol>
-<small>Hata yazısı çıkarsa ya da simbiyot insanlara gitmezse, çipin konsolunda yazanların ekran görüntüsünü bana gönder.</small>
+<small>Dönüşüm: siyahlık göğüsten yayılır, damlalar dışarı fışkırıp vücudun etrafında döner ve üstüne yapışır, vücut nabız gibi atarak 1,5 kat büyür, sonunda büyük beyaz gözler çıkar. Gözler hiç değişmez. Hata çıkarsa konsoldaki kırmızı yazının ekran görüntüsünü gönder.</small>
 </div>
 <section class="mod main">
-<h2>Kara Simbiyot</h2><p>Kavanozdaki siyah sıvı. Kırılınca en yakındaki adama girer, dönüşür, ağ atar, kol uzatır, kafa yer. Ateşten ve yüksek sesten korkar.</p>
+<h2>Kara Simbiyot · Parça 1 / 3</h2><p>Ayarlar ve yardımcılar.</p>
 <button class="copy" data-i="0">Kodu kopyala</button> <span class="ok" id="ok0"></span>
-<details><summary>Kodu göster (758 satır)</summary><pre id="code0">-- =============================================================
---  BLACK SYMBIOTE  -  Melon Playground Lua Chip
--- =============================================================
---  A living black liquid kept in a glass jar.
---
---  JAR      It squirms around inside the jar.
---  FREE     When the jar breaks it crawls like a liquid to the
---           nearest person.
---  BONDED   It slips inside them (hidden). It has its own mind:
---           when it sees prey it decides to TRANSFORM.
---  MONSTER  Black spreads over the body part by part, the body
---           grows, white eyes appear. It chases people, shoots
---           webs, stretches tendril arms to grab them, pulls them
---           in and eats their heads. Calms down after a while.
---  FIRE     Near fire the host slows and shakes, then the
---           symbiote is pushed out. A free symbiote that catches
---           fire burns and melts away.
---  NOISE    Loud things nearby: the host covers its ears; after
---           too long the symbiote is pushed out.
---  STUNNED  After being pushed out it lies still and shivers,
---           then goes looking for a host again.
---  Rarely, it leaves its host for a different person.
---
---  Optional inputs:  inputs.num.transform (1 = force transform)
---                    inputs.num.release   (1 = open the jar)
---                    inputs.num.debug     (1 = print nearby names)
---  Outputs:          outputs.string.state, outputs.num.hostId
---
---  The chip can&#x27;t draw new pictures, so the symbiote is made of
---  small objects tinted black. If you made your own blob sprite
---  in the Mod Editor, put its name in BLOB_MOD below.
--- =============================================================
+<details><summary>Kodu göster (173 satır)</summary><pre id="code0">-- ==================== BLACK SYMBIOTE  PART 1 / 3 ====================
+-- Paste parts 1, 2 and 3 in order at the END of the chip&#x27;s code.
+-- Settings, helpers and the world scanner.
+-- =====================================================================
 
--- ======================= SETTINGS ===========================
-local JAR_ALIAS      = &quot;glass_jar&quot;
-local BLOB_ALIAS     = &quot;tennis_ball&quot;   -- small round object used as a drop
-local BLOB_MOD       = &quot;&quot;              -- your Mod Editor item name (optional)
-local BLOB_COUNT     = 7               -- drops in the liquid body
-local BLOB_SCALE     = 0.35
-local SEG_COUNT      = 12              -- tendril / web pieces
-local SEG_SCALE      = 0.25
+local C = {
+  JAR = &quot;glass_jar&quot;,      -- the jar it lives in
+  BLOB = &quot;tennis_ball&quot;,   -- small object used as a liquid drop
+  BLOB_MOD = &quot;&quot;,          -- or the name of your own Mod Editor blob item
+  BLOBS = 8,              -- drops in the liquid body
+  BLOB_SIZE = 0.35,
+  SEGS = 10,              -- tendril / web pieces (last 2 are the eyes)
+  SEG_SIZE = 0.25,
+  EYE_SIZE = 0.9,         -- big white eyes (they never change)
+  CRAWL = 6,              -- crawling strength
+  BOND = 1.2,             -- distance to enter a body
+  SEEK = 40,              -- how far it looks for a host
+  AGGRO = 14,             -- sees prey this far
+  MORPH = 5,              -- seconds of transformation animation
+  MONSTER = 25,           -- seconds before calming down
+  GROW = 1.5,             -- size when transformed
+  CHASE = 25,
+  EAT = 2.0,
+  GRAB = 9,               -- tendril arm reach
+  WEB = 12,
+  WEB_HOLD = 3,
+  COOLDOWN = 2.5,
+  FIRE = 4,               -- fire closer than this hurts it
+  FIRE_OUT = 3,           -- seconds near fire before it leaves the body
+  MELT = 3,               -- seconds to melt when burning outside
+  NOISE = 8,
+  NOISE_OUT = 6,          -- seconds of noise before it leaves the body
+  STUN = 6,               -- seconds lying still after being pushed out
+  SWITCH = 0.02,          -- chance every 10 s to change body (rare)
+  SCAN_STEP = 8,          -- objects checked per tick (keeps the chip fast)
+}
+local PERSON = { &quot;human&quot;, &quot;living&quot;, &quot;melon&quot;, &quot;pumpkin&quot;, &quot;corn&quot;, &quot;apple&quot;,
+                 &quot;tomato&quot;, &quot;robot&quot;, &quot;cactus&quot;, &quot;coral&quot;, &quot;dragon&quot;, &quot;person&quot; }
+local NOTPERSON = { &quot;neon&quot;, &quot;seed&quot;, &quot;slice&quot;, &quot;jar&quot;, &quot;ball&quot;, &quot;plate&quot; }
+local NOISY = { &quot;radio&quot;, &quot;drum&quot;, &quot;horn&quot;, &quot;siren&quot;, &quot;speaker&quot;, &quot;alarm&quot;, &quot;firework&quot;, &quot;minigun&quot; }
+local HEADS = { &quot;head&quot; }
+local HANDS = { &quot;hand&quot;, &quot;arm&quot; }
 
-local CRAWL_FORCE    = 6               -- how strongly it crawls
-local BOND_RANGE     = 0.8             -- distance to enter a body
-local SEEK_RANGE     = 40              -- how far it looks for a host
-local AGGRO_RANGE    = 14              -- sees prey within this distance
-local TRANSFORM_TIME = 3               -- seconds of transformation animation
-local MONSTER_TIME   = 25              -- seconds before calming down
-local GROW           = 1.3             -- body size when transformed (1 = none)
-local CHASE_FORCE    = 25
-local EAT_RANGE      = 2.0
-local GRAB_RANGE     = 9               -- tendril arm reach
-local WEB_RANGE      = 12
-local WEB_HOLD       = 3               -- seconds a web holds someone
-local ATTACK_COOLDOWN = 2.5
+local S = {
+  state = &quot;spawning&quot;, t0 = 0, now = 0, dt = 0, last = 0,
+  jar = nil, blobs = {}, segs = {}, pending = {},
+  host = nil, parts = {}, prep = 1, head = nil, hands = {}, k = 0, cur = 1,
+  people = {}, fires = {}, noises = {}, cache = {},
+  ids = nil, n = 0, i = 1, np = {}, nf = {}, nn = {},
+  prey = nil, grab = nil, webs = {}, lastAttack = -99, lastSwitch = 0,
+  fireT = 0, noiseT = 0, avoid = 0, melt = 1, lastDebug = -99,
+}
 
-local FIRE_RANGE     = 4               -- fire closer than this hurts it
-local FIRE_EXPEL     = 3               -- seconds near fire before it leaves the body
-local MELT_TIME      = 3               -- seconds to melt when burning outside
-local NOISE_RANGE    = 8
-local NOISE_EXPEL    = 6               -- seconds of noise before it leaves the body
-local STUN_TIME      = 6               -- seconds lying still after being pushed out
-local SWITCH_CHANCE  = 0.02            -- chance per 10 s to switch host (rare)
-
--- names (lower case pieces) used to recognise things; turn on the
--- &quot;debug&quot; input to print real names if something isn&#x27;t recognised
-local PERSON_NAMES = { &quot;human&quot;, &quot;living&quot;, &quot;melon&quot;, &quot;pumpkin&quot;, &quot;corn&quot;, &quot;apple&quot;,
-                       &quot;tomato&quot;, &quot;robot&quot;, &quot;cactus&quot;, &quot;coral&quot;, &quot;dragon&quot;, &quot;person&quot; }
-local NOT_PERSON   = { &quot;neon&quot;, &quot;seed&quot;, &quot;slice&quot;, &quot;jar&quot;, &quot;ball&quot; }
-local NOISE_NAMES  = { &quot;radio&quot;, &quot;drum&quot;, &quot;horn&quot;, &quot;siren&quot;, &quot;speaker&quot;, &quot;alarm&quot;,
-                       &quot;firework&quot;, &quot;minigun&quot;, &quot;machine&quot; }
-local HEAD_NAMES   = { &quot;head&quot; }
-local HAND_NAMES   = { &quot;hand&quot;, &quot;arm&quot; }
-
--- ========================= HELPERS ==========================
+-- ---------- helpers ----------
 local function yes(v) return v == true or (type(v) == &quot;number&quot; and v ~= 0) end
 local function valid(e) return e ~= nil and yes(e:isValid()) end
-local function pos(e)
-    local x, y = e:getPosition()
-    return x or 0, y or 0
-end
-local function dist(ax, ay, bx, by)
-    local dx, dy = bx - ax, by - ay
-    return math.sqrt(dx * dx + dy * dy)
-end
+local function pos(e) local x, y = e:getPosition() return x or 0, y or 0 end
+local function dist(ax, ay, bx, by) local dx, dy = bx - ax, by - ay return math.sqrt(dx * dx + dy * dy) end
 local function lerp(a, b, t) return a + (b - a) * t end
 local function clamp(v, a, b) if v &lt; a then return a elseif v &gt; b then return b end return v end
 local function has(name, list)
-    name = string.lower(name or &quot;&quot;)
-    for i = 1, #list do
-        if string.find(name, list[i], 1, true) then return true end
-    end
-    return false
+  for i = 1, #list do if string.find(name, list[i], 1, true) then return true end end
+  return false
 end
-local function inNum(key, default)
-    local t = inputs and inputs.num
-    local v = t and t[key]
-    if type(v) == &quot;number&quot; then return v end
-    return default
-end
-local function children(e)
-    local out = {}
-    local list = e:getChildren()
-    if type(list) ~= &quot;table&quot; then return out end
-    for i = 1, safeLen(list) do
-        local c = list[i]
-        if type(c) == &quot;number&quot; then c = Entity(c) end
-        if c ~= nil then
-            out[#out + 1] = c
-            local sub = c:getChildren()          -- one level deeper
-            if type(sub) == &quot;table&quot; then
-                for j = 1, safeLen(sub) do
-                    local s = sub[j]
-                    if type(s) == &quot;number&quot; then s = Entity(s) end
-                    if s ~= nil then out[#out + 1] = s end
-                end
-            end
-        end
-    end
-    return out
-end
-local function rootOf(e)
-    local r = e:getRoot()
-    if type(r) == &quot;number&quot; and r ~= 0 then return Entity(r) end
-    if type(r) == &quot;table&quot; then return r end
-    return e
+local function inNum(key, d)
+  local t = inputs and inputs.num
+  local v = t and t[key]
+  if type(v) == &quot;number&quot; then return v end
+  return d
 end
 local function idOf(e) return e and e._id or 0 end
-
--- ========================== STATE ===========================
-local state      = &quot;spawning&quot;   -- spawning, jar, free, bonded, transforming,
-                                -- monster, calming, stunned, melting, dead
-local stateStart = 0
-local now        = 0
-local jar        = nil
-local blobs      = {}           -- liquid drops (Entity)
-local segs       = {}           -- tendril / web pieces (Entity)
-local pending    = {}           -- spawn request id -&gt; kind
-local host       = nil          -- root Entity of the host
-local hostParts  = {}           -- { e=Entity, r,g,b,a, sx,sy, d }
-local hostHead   = nil
-local hostHands  = {}
-local people     = {}           -- roots of people seen at the last scan
-local lastScan   = -99
-local lastAttack = -99
-local lastSwitch = 0
-local fireTime   = 0
-local noiseTime  = 0
-local prey       = nil
-local grabbing   = nil          -- { target, start }
-local webbed     = {}           -- id -&gt; { e, untill }
-local avoidHost  = 0            -- id of the host it just left
-local meltScale  = 1
-local dt         = 0
-local lastNow    = 0
-local dangerAt   = -99
-local dFire, dNoise = false, false
-local lastDebug  = -99
-
-local function setState(s)
-    if s ~= state then print(&quot;[symbiote] &quot; .. state .. &quot; -&gt; &quot; .. s) end
-    state = s
-    stateStart = now
+local function massOf(e, d) local m = e:getMass() if type(m) ~= &quot;number&quot; or m &lt;= 0 then return d end return m end
+local function shake(e, a)
+  if valid(e) then local m = massOf(e, 1) e:addForce((math.random() - 0.5) * a * m, (math.random() - 0.5) * a * m) end
 end
-local function inState() return now - stateStart end
+local function alive(p)
+  if not valid(p) then return false end
+  local hp = p:getHealth()
+  return type(hp) ~= &quot;number&quot; or hp &gt; 0
+end
+local function setState(s)
+  if s ~= S.state then print(&quot;[symbiote] &quot; .. S.state .. &quot; -&gt; &quot; .. s) end
+  S.state = s
+  S.t0 = S.now
+end
+local function inState() return S.now - S.t0 end
 
--- ===================== SPAWNING THE BODY ====================
+-- all parts of a body (two levels deep)
+local function kids(e)
+  local out = {}
+  local list = e:getChildren()
+  if type(list) ~= &quot;table&quot; then return out end
+  for i = 1, #list do
+    local c = list[i]
+    if type(c) == &quot;number&quot; then c = Entity(c) end
+    if c ~= nil then
+      out[#out + 1] = c
+      local sub = c:getChildren()
+      if type(sub) == &quot;table&quot; then
+        for j = 1, #sub do
+          local s = sub[j]
+          if type(s) == &quot;number&quot; then s = Entity(s) end
+          if s ~= nil then out[#out + 1] = s end
+        end
+      end
+    end
+  end
+  return out
+end
+
+-- ---------- world scanner: a few objects per tick ----------
+-- &quot;p&quot; = person, &quot;n&quot; = noisy thing, &quot;x&quot; = other (remembered per object)
+local function kindOf(e)
+  local id = e._id
+  local k = S.cache[id]
+  if k then return k end
+  local name = string.lower(e:getName() or &quot;&quot;)
+  k = &quot;x&quot;
+  if has(name, NOISY) then
+    k = &quot;n&quot;
+  elseif has(name, PERSON) and not has(name, NOTPERSON) then
+    local c = e:getChildren()
+    if type(c) == &quot;table&quot; and #c &gt;= 3 then k = &quot;p&quot; end
+  end
+  S.cache[id] = k
+  return k
+end
+
+local function scanStep()
+  if S.ids == nil then
+    local ids = entity.all()
+    if type(ids) ~= &quot;table&quot; then ids = {} end
+    S.ids, S.n, S.i = ids, #ids, 1
+    S.np, S.nf, S.nn = {}, {}, {}
+  end
+  for _ = 1, C.SCAN_STEP do
+    if S.i &gt; S.n then
+      S.people, S.fires, S.noises = S.np, S.nf, S.nn
+      S.ids = nil
+      return
+    end
+    local e = Entity(S.ids[S.i])
+    S.i = S.i + 1
+    if valid(e) then
+      local k = kindOf(e)
+      if k == &quot;p&quot; then
+        if alive(e) then S.np[#S.np + 1] = e end
+      elseif k == &quot;n&quot; then
+        local x, y = pos(e) S.nn[#S.nn + 1] = { x, y }
+      end
+      if yes(e:isOnFire()) then local x, y = pos(e) S.nf[#S.nf + 1] = { x, y } end
+    end
+  end
+end
+
+local function nearest(x, y, range, skip)
+  local best, bd = nil, range
+  for i = 1, #S.people do
+    local p = S.people[i]
+    if idOf(p) ~= skip and alive(p) then
+      local px, py = pos(p)
+      local d = dist(x, y, px, py)
+      if d &lt; bd then best, bd = p, d end
+    end
+  end
+  return best, bd
+end
+
+local function near(list, x, y, r)
+  for i = 1, #list do if dist(x, y, list[i][1], list[i][2]) &lt; r then return true end end
+  return false
+end
+-- ==================== END OF PART 1 ====================
+</pre></details>
+</section><section class="mod main">
+<h2>Kara Simbiyot · Parça 2 / 3</h2><p>Sıvı gövde, dönüşüm animasyonu, ağ ve kol saldırıları.</p>
+<button class="copy" data-i="1">Kodu kopyala</button> <span class="ok" id="ok1"></span>
+<details><summary>Kodu göster (321 satır)</summary><pre id="code1">-- ==================== BLACK SYMBIOTE  PART 2 / 3 ====================
+-- Liquid body, host, transformation animation and attacks.
+-- =====================================================================
+
+-- ---------- spawning ----------
 local function request(alias, x, y, kind)
-    local id = spawn.create(alias, x, y)
-    if id ~= nil then pending[id] = kind end
+  local id = spawn.create(alias, x, y)
+  if id ~= nil then S.pending[id] = kind end
 end
 
 local function spawnBody(x, y)
-    for i = 1, BLOB_COUNT do
-        local bx = x + (math.random() - 0.5) * 0.1
-        local by = y + (math.random() - 0.5) * 0.1
-        if BLOB_MOD ~= &quot;&quot; then
-            local id = spawn.createMod(BLOB_MOD, bx, by)
-            if id ~= nil then pending[id] = &quot;blob&quot; end
-        else
-            request(BLOB_ALIAS, bx, by, &quot;blob&quot;)
-        end
+  for i = 1, C.BLOBS do
+    local bx, by = x + (math.random() - 0.5) * 0.1, y + (math.random() - 0.5) * 0.1
+    if C.BLOB_MOD ~= &quot;&quot; then
+      local id = spawn.createMod(C.BLOB_MOD, bx, by)
+      if id ~= nil then S.pending[id] = &quot;blob&quot; end
+    else
+      request(C.BLOB, bx, by, &quot;blob&quot;)
     end
-    for i = 1, SEG_COUNT do request(BLOB_ALIAS, x, y - 50, &quot;seg&quot;) end
+  end
+  for i = 1, C.SEGS do request(C.BLOB, x, y - 50, &quot;seg&quot;) end
 end
 
-local function hideSeg(s)
-    s:setVisible(false)
-    s:setCollisionEnabled(false)
-    s:freeze(true)
+local function onSpawned(rid, list)
+  local kind = S.pending[rid]
+  S.pending[rid] = nil
+  if list == nil or list[1] == nil then return end
+  local e = list[1]
+  if kind == &quot;jar&quot; then
+    S.jar = e
+    local x, y = pos(e)
+    spawnBody(x, y)
+  elseif kind == &quot;blob&quot; then
+    e:setScale(C.BLOB_SIZE, C.BLOB_SIZE)
+    e:setColor(0.02, 0.02, 0.03, 1)
+    e:setCollisionEnabled(false)
+    e:setGravityScale(0)
+    S.blobs[#S.blobs + 1] = e
+  elseif kind == &quot;seg&quot; then
+    e:setScale(C.SEG_SIZE, C.SEG_SIZE)
+    e:setColor(0.02, 0.02, 0.03, 1)
+    e:setGravityScale(0)
+    e:setVisible(false)
+    e:setCollisionEnabled(false)
+    e:freeze(true)
+    S.segs[#S.segs + 1] = e
+  end
 end
 
-function OnSpawned(requestId, entities)
-    local kind = pending[requestId]
-    pending[requestId] = nil
-    if entities == nil or entities[1] == nil then return end
-    local e = entities[1]
-    if kind == &quot;jar&quot; then
-        jar = e
-        local x, y = pos(e)
-        spawnBody(x, y)
-    elseif kind == &quot;blob&quot; then
-        e:setScale(BLOB_SCALE, BLOB_SCALE)
-        e:setColor(0.02, 0.02, 0.03, 1)
-        e:setCollisionEnabled(false)   -- floats inside the jar until it breaks
-        e:setGravityScale(0)
-        blobs[#blobs + 1] = e
-    elseif kind == &quot;seg&quot; then
-        e:setScale(SEG_SCALE, SEG_SCALE)
-        e:setColor(0.02, 0.02, 0.03, 1)
-        e:setGravityScale(0)
-        hideSeg(e)
-        segs[#segs + 1] = e
-    end
+-- ---------- liquid body ----------
+local function center()
+  local sx, sy, n = 0, 0, 0
+  for i = 1, #S.blobs do
+    local b = S.blobs[i]
+    if valid(b) then local x, y = pos(b) sx, sy, n = sx + x, sy + y, n + 1 end
+  end
+  if n == 0 then return nil end
+  return sx / n, sy / n
 end
 
--- ======================= LIQUID BODY ========================
-local function core()
-    for i = 1, #blobs do if valid(blobs[i]) then return blobs[i] end end
-    return nil
-end
-
-local function bodyCenter()
-    local sx, sy, n = 0, 0, 0
-    for i = 1, #blobs do
-        if valid(blobs[i]) then
-            local x, y = pos(blobs[i])
-            sx = sx + x; sy = sy + y; n = n + 1
-        end
-    end
-    if n == 0 then return nil end
-    return sx / n, sy / n
-end
-
--- drops pull together (surface tension) and wobble: looks like liquid
+-- drops pull together and wobble, so it moves like a liquid
 local function liquid(tx, ty, force, wobble)
-    local cx, cy = bodyCenter()
-    if cx == nil then return end
-    for i = 1, #blobs do
-        local b = blobs[i]
-        if valid(b) then
-            local x, y = pos(b)
-            local m = b:getMass(); if type(m) ~= &quot;number&quot; or m &lt;= 0 then m = 0.1 end
-            local fx = (cx - x) * 8 + (math.random() - 0.5) * wobble
-            local fy = (cy - y) * 8 + (math.random() - 0.5) * wobble
-            if tx ~= nil then
-                local d = dist(x, y, tx, ty)
-                if d &gt; 0.01 then
-                    fx = fx + (tx - x) / d * force
-                    fy = fy + (ty - y) / d * force * 0.6
-                end
-            end
-            b:addForce(fx * m, fy * m)
-        end
+  local cx, cy = center()
+  if cx == nil then return end
+  for i = 1, #S.blobs do
+    local b = S.blobs[i]
+    if valid(b) then
+      local x, y = pos(b)
+      local m = massOf(b, 0.1)
+      local fx = (cx - x) * 8 + (math.random() - 0.5) * wobble
+      local fy = (cy - y) * 8 + (math.random() - 0.5) * wobble
+      if tx ~= nil then
+        local d = dist(x, y, tx, ty)
+        if d &gt; 0.01 then fx, fy = fx + (tx - x) / d * force, fy + (ty - y) / d * force * 0.6 end
+      end
+      b:addForce(fx * m, fy * m)
     end
+  end
 end
 
-local function bodyVisible(on)
-    for i = 1, #blobs do
-        local b = blobs[i]
-        if valid(b) then
-            b:setVisible(on)
-            b:setCollisionEnabled(on)
-            b:freeze(not on)
-        end
+local function bodyMode(free)   -- free = falls and collides; else floats as a puppet
+  for i = 1, #S.blobs do
+    local b = S.blobs[i]
+    if valid(b) then
+      b:freeze(not free)
+      b:setCollisionEnabled(free)
+      b:setGravityScale(free and 1 or 0)
     end
+  end
+end
+local function bodyShow(on)
+  for i = 1, #S.blobs do if valid(S.blobs[i]) then S.blobs[i]:setVisible(on) end end
 end
 
-local function bodyTo(x, y)
-    for i = 1, #blobs do
-        if valid(blobs[i]) then
-            blobs[i]:setPosition(x + (math.random() - 0.5) * 0.3, y + (math.random() - 0.5) * 0.3)
-            blobs[i]:setVelocity(0, 0)
-        end
+-- ---------- lines (tendrils and webs) ----------
+local function line(ax, ay, bx, by, wiggle, r, g, b)
+  local n = C.SEGS - 2
+  local len = dist(ax, ay, bx, by)
+  local nx, ny = 0, 0
+  if len &gt; 0.001 then nx, ny = -(by - ay) / len, (bx - ax) / len end
+  for i = 1, n do
+    local s = S.segs[i]
+    if valid(s) then
+      local t = i / n
+      local w = math.sin(t * math.pi) * math.sin(S.now * 12 + i) * wiggle
+      s:setColor(r, g, b, 1)
+      s:setVisible(true)
+      s:setPosition(lerp(ax, bx, t) + nx * w, lerp(ay, by, t) + ny * w)
     end
+  end
 end
-
--- ========================= PEOPLE ===========================
-local function isPerson(e)
-    local name = e:getName()
-    if not has(name, PERSON_NAMES) or has(name, NOT_PERSON) then return false end
-    local kids = e:getChildren()
-    return type(kids) == &quot;table&quot; and safeLen(kids) &gt;= 3
-end
-
-local function alive(p)
-    if not valid(p) then return false end
-    local hp = p:getHealth()
-    return type(hp) ~= &quot;number&quot; or hp &gt; 0
-end
-
-local function scan()
-    if now - lastScan &lt; 0.5 then return end
-    lastScan = now
-    people = {}
-    local seen = {}
-    local ids = entity.all()
-    if type(ids) ~= &quot;table&quot; then return end
-    for i = 1, safeLen(ids) do
-        local e = rootOf(Entity(ids[i]))
-        local id = idOf(e)
-        if not seen[id] then
-            seen[id] = true
-            if isPerson(e) and alive(e) then people[#people + 1] = e end
-        end
-    end
-end
-
-local function nearestPerson(x, y, range, skipId)
-    local best, bd = nil, range
-    for i = 1, #people do
-        local p = people[i]
-        if idOf(p) ~= skipId and alive(p) then
-            local px, py = pos(p)
-            local d = dist(x, y, px, py)
-            if d &lt; bd then best, bd = p, d end
-        end
-    end
-    return best, bd
-end
-
--- ===================== FIRE AND NOISE =======================
--- returns: fire nearby?, noise nearby?
-local function danger(x, y)
-    if now - dangerAt &lt; 0.25 then return dFire, dNoise end
-    dangerAt = now
-    local fire, noise = false, false
-    local ids = entity.all()
-    if type(ids) ~= &quot;table&quot; then return false, false end
-    for i = 1, safeLen(ids) do
-        local e = Entity(ids[i])
-        local ex, ey = pos(e)
-        local d = dist(x, y, ex, ey)
-        if d &lt; FIRE_RANGE and (yes(e:isOnFire()) or (e:getTemperature() or 0) &gt; 150) then
-            fire = true
-        end
-        if d &lt; NOISE_RANGE and has(e:getName(), NOISE_NAMES) then noise = true end
-        if fire and noise then break end
-    end
-    dFire, dNoise = fire, noise
-    return fire, noise
-end
-
-local function burning()
-    for i = 1, #blobs do
-        local b = blobs[i]
-        if valid(b) and (yes(b:isOnFire()) or (b:getTemperature() or 0) &gt; 150) then return true end
-    end
-    return false
-end
-
--- ======================= TENDRILS ===========================
--- draws a wiggly black (or white, for web) line of pieces from A to B
-local function drawLine(first, count, ax, ay, bx, by, wiggle, r, g, b)
-    local len = dist(ax, ay, bx, by)
-    local nx, ny = 0, 0
-    if len &gt; 0.001 then nx, ny = -(by - ay) / len, (bx - ax) / len end
-    for i = 0, count - 1 do
-        local s = segs[first + i]
-        if valid(s) then
-            local t = (i + 1) / count
-            local w = math.sin(t * math.pi) * math.sin(now * 12 + i) * wiggle
-            s:setColor(r, g, b, 1)
-            s:setVisible(true)
-            s:setPosition(lerp(ax, bx, t) + nx * w, lerp(ay, by, t) + ny * w)
-        end
-    end
-end
-
 local function hideLines()
-    for i = 1, #segs do if valid(segs[i]) then segs[i]:setVisible(false) end end
+  for i = 1, C.SEGS - 2 do if valid(S.segs[i]) then S.segs[i]:setVisible(false) end end
 end
 
--- ===================== HOST AND TINTING =====================
+-- ---------- big white eyes ----------
+local function eyes(size)
+  local e1, e2 = S.segs[C.SEGS], S.segs[C.SEGS - 1]
+  if not (valid(e1) and valid(e2)) then return end
+  if size &lt;= 0.01 or not valid(S.head) then e1:setVisible(false) e2:setVisible(false) return end
+  local x, y = pos(S.head)
+  local s = C.EYE_SIZE * size
+  local gap = 0.13 * C.GROW
+  e1:setColor(1, 1, 1, 1) e2:setColor(1, 1, 1, 1)
+  e1:setScale(s * 0.8, s) e2:setScale(s * 0.8, s)
+  e1:setAngle(-25) e2:setAngle(25)
+  e1:setPosition(x - gap, y + 0.05) e2:setPosition(x + gap, y + 0.05)
+  e1:setVisible(true) e2:setVisible(true)
+end
+
+-- ---------- host ----------
 local function bond(p)
-    host = p
-    hostParts, hostHands, hostHead = {}, {}, nil
-    local hx, hy = pos(p)
-    local all = children(p)
-    all[#all + 1] = p
-    local topY = -1e9
-    for i = 1, #all do
-        local e = all[i]
-        local r, g, b, a = e:getColor()
-        local sx, sy = e:getScale()
-        local x, y = pos(e)
-        hostParts[#hostParts + 1] = { e = e, r = r or 1, g = g or 1, b = b or 1, a = a or 1,
-                                      sx = sx or 1, sy = sy or 1, d = dist(hx, hy, x, y) }
-        local name = e:getName()
-        if has(name, HEAD_NAMES) then hostHead = e end
-        if has(name, HAND_NAMES) then hostHands[#hostHands + 1] = e end
-        if hostHead == nil and y &gt; topY then topY = y end
-    end
-    if hostHead == nil then        -- no part called &quot;head&quot;: use the highest part
-        for i = 1, #hostParts do
-            local _, y = pos(hostParts[i].e)
-            if y &gt;= topY then hostHead = hostParts[i].e end
-        end
-    end
-    table.sort(hostParts, function(a, b) return a.d &lt; b.d end)
-    bodyVisible(false)
-    lastSwitch = now
-    print(&quot;[symbiote] entered a host&quot;)
+  S.host, S.parts, S.prep, S.head, S.hands, S.k, S.cur = p, {}, 1, nil, {}, 0, 1
+  S.top, S.topY = nil, nil
+  local list = kids(p)
+  list[#list + 1] = p
+  for i = 1, #list do S.parts[i] = { e = list[i] } end
+  bodyMode(false)
+  bodyShow(false)
+  S.lastSwitch = S.now
+  print(&quot;[symbiote] entered a body&quot;)
 end
 
--- k: 0 = normal look, 1 = fully black and grown
-local function tint(k)
-    local maxD = 0.01
-    for i = 1, #hostParts do if hostParts[i].d &gt; maxD then maxD = hostParts[i].d end end
-    for i = 1, #hostParts do
-        local p = hostParts[i]
-        if valid(p.e) then
-            -- black spreads outward from the chest
-            local local_k = clamp(k * 1.6 - (p.d / maxD) * 0.6, 0, 1)
-            p.e:setColor(lerp(p.r, 0.03, local_k), lerp(p.g, 0.03, local_k),
-                         lerp(p.b, 0.05, local_k), p.a)
-            local s = lerp(1, GROW, k)
-            if GROW ~= 1 then p.e:setScale(p.sx * s, p.sy * s) end
-        end
+-- learns the body a few parts per tick (colour, size, head, hands)
+local function prepare()
+  local hx, hy = pos(S.host)
+  for _ = 1, 3 do
+    local p = S.parts[S.prep]
+    if p == nil then break end
+    S.prep = S.prep + 1
+    if valid(p.e) then
+      local r, g, b, a = p.e:getColor()
+      local sx, sy = p.e:getScale()
+      local x, y = pos(p.e)
+      p.r, p.g, p.b, p.a = r or 1, g or 1, b or 1, a or 1
+      p.sx, p.sy = sx or 1, sy or 1
+      p.d = dist(hx, hy, x, y)
+      p.y = y
+      local name = string.lower(p.e:getName() or &quot;&quot;)
+      if has(name, HEADS) then S.head = p.e end
+      if has(name, HANDS) then S.hands[#S.hands + 1] = p.e end
+      if S.topY == nil or y &gt; S.topY then S.top, S.topY = p.e, y end
     end
+  end
+  if S.prep &gt; #S.parts then
+    if S.head == nil then S.head = S.top end   -- no part called &quot;head&quot;: use the highest one
+    return true
+  end
+  return false
 end
 
-local function eyes(on)
-    -- the last two pieces become white eyes on the head
-    local e1, e2 = segs[SEG_COUNT], segs[SEG_COUNT - 1]
-    if not (valid(e1) and valid(e2)) then return end
-    if not on or not valid(hostHead) then
-        e1:setVisible(false); e2:setVisible(false); return
+-- the look at progress k (0 = human, 1 = monster). Updates 4 parts per tick.
+local function look(k)
+  local maxD = 0.01
+  for i = 1, #S.parts do local d = S.parts[i].d if d and d &gt; maxD then maxD = d end end
+  for _ = 1, 4 do
+    local p = S.parts[S.cur]
+    S.cur = S.cur % #S.parts + 1
+    if p and p.d and valid(p.e) then
+      -- black spreads from the chest outward
+      local c = clamp((k - 0.1) * 1.8 - (p.d / maxD) * 0.6, 0, 1)
+      p.e:setColor(lerp(p.r, 0.03, c), lerp(p.g, 0.03, c), lerp(p.b, 0.05, c), p.a)
+      -- grows in heaving pulses, bulkier than tall
+      local g = clamp((k - 0.3) / 0.7, 0, 1)
+      local pulse = math.sin(S.now * 18 + p.d * 6) * 0.08 * g * (1 - g) * 4
+      local s = lerp(1, C.GROW, g) + pulse
+      p.e:setScale(p.sx * s * lerp(1, 1.1, g), p.sy * s)
     end
-    local x, y = pos(hostHead)
-    local blink = (math.floor(now * 3) % 17 == 0) and 0.2 or 1
-    e1:setColor(1, 1, 1, blink); e2:setColor(1, 1, 1, blink)
-    e1:setVisible(true); e2:setVisible(true)
-    e1:setPosition(x - 0.1, y + 0.05)
-    e2:setPosition(x + 0.1, y + 0.05)
+  end
+end
+
+-- drops stick to the body as bumps and spikes: the shape changes
+local function goo(k)
+  local n = #S.parts
+  if n == 0 then return end
+  local hx, hy = pos(S.host)
+  for i = 1, #S.blobs do
+    local b = S.blobs[i]
+    if valid(b) then
+      if k &lt;= 0 then b:setVisible(false)
+      else
+        local p = S.parts[(i * 3) % n + 1]
+        local x, y = hx, hy
+        if p and valid(p.e) then x, y = pos(p.e) end
+        -- first the drops burst out and swirl around, then they settle on the body
+        local swirl = clamp(1 - k * 2.5, 0, 1)
+        local a = S.now * 6 + i
+        local r = swirl * 1.2 + 0.12
+        b:setVisible(true)
+        b:setScale(C.BLOB_SIZE * lerp(0.6, 1.2, k), C.BLOB_SIZE * lerp(0.6, 1.5, k))
+        b:setPosition(lerp(x, hx, swirl) + math.cos(a) * r, lerp(y, hy, swirl) + math.sin(a) * r)
+      end
+    end
+  end
 end
 
 local function unbond(stunned)
-    if host ~= nil then
-        tint(0)
-        local x, y = pos(host)
-        avoidHost = idOf(host)
-        bodyVisible(true)
-        bodyTo(x, y + 0.3)
-        for i = 1, #blobs do
-            if valid(blobs[i]) then blobs[i]:addForce((math.random() - 0.5) * 4, 3) end
-        end
+  if S.host ~= nil then
+    for i = 1, #S.parts do
+      local p = S.parts[i]
+      if p.d and valid(p.e) then p.e:setColor(p.r, p.g, p.b, p.a) p.e:setScale(p.sx, p.sy) end
     end
-    eyes(false)
-    hideLines()
-    host, hostParts, hostHead, hostHands = nil, {}, nil, {}
-    prey, grabbing = nil, nil
-    fireTime, noiseTime = 0, 0
-    setState(stunned and &quot;stunned&quot; or &quot;free&quot;)
-end
-
-local function shake(e, amount)
-    if valid(e) then
-        local m = e:getMass(); if type(m) ~= &quot;number&quot; or m &lt;= 0 then m = 1 end
-        e:addForce((math.random() - 0.5) * amount * m, (math.random() - 0.5) * amount * m)
+    local x, y = pos(S.host)
+    S.avoid = idOf(S.host)
+    bodyShow(true)
+    for i = 1, #S.blobs do
+      local b = S.blobs[i]
+      if valid(b) then
+        b:setScale(C.BLOB_SIZE, C.BLOB_SIZE)
+        b:setPosition(x + (math.random() - 0.5) * 0.4, y + 0.3)
+      end
     end
+    bodyMode(true)
+  end
+  eyes(0)
+  hideLines()
+  S.host, S.parts, S.head, S.top, S.topY, S.hands = nil, {}, nil, nil, nil, {}
+  S.prey, S.grab, S.fireT, S.noiseT, S.k = nil, nil, 0, 0, 0
+  setState(stunned and &quot;stunned&quot; or &quot;free&quot;)
 end
 
 local function coverEars()
-    if not valid(hostHead) then return end
-    local hx, hy = pos(hostHead)
-    for i = 1, #hostHands do
-        local h = hostHands[i]
-        if valid(h) then
-            local x, y = pos(h)
-            local m = h:getMass(); if type(m) ~= &quot;number&quot; or m &lt;= 0 then m = 0.5 end
-            h:addForce((hx - x) * 30 * m, (hy - y) * 30 * m)
-        end
+  if not valid(S.head) then return end
+  local hx, hy = pos(S.head)
+  for i = 1, #S.hands do
+    local h = S.hands[i]
+    if valid(h) then
+      local x, y = pos(h)
+      local m = massOf(h, 0.5)
+      h:addForce((hx - x) * 30 * m, (hy - y) * 30 * m)
     end
+  end
 end
 
--- ========================== ATTACKS =========================
-local function eat(target)
-    local parts = children(target)
-    local head = nil
-    for i = 1, #parts do if has(parts[i]:getName(), HEAD_NAMES) then head = parts[i] end end
-    if head ~= nil then head:delete() else target:delete() end
-    print(&quot;[symbiote] ate someone&quot;)
+-- ---------- attacks ----------
+local function eat(t)
+  local list = kids(t)
+  local head = nil
+  for i = 1, #list do
+    if has(string.lower(list[i]:getName() or &quot;&quot;), HEADS) then head = list[i] end
+  end
+  if head ~= nil then head:delete() else t:delete() end
+  print(&quot;[symbiote] ate someone&quot;)
 end
 
-local function shootWeb(target)
-    local hx, hy = pos(valid(hostHead) and hostHead or host)
-    webbed[idOf(target)] = { e = target, untill = now + WEB_HOLD }
-    target:freeze(true)
-    local tx, ty = pos(target)
-    drawLine(1, SEG_COUNT - 2, hx, hy, tx, ty, 0.05, 0.95, 0.95, 0.95)
-    print(&quot;[symbiote] web!&quot;)
+local function web(t)
+  local hx, hy = pos(valid(S.head) and S.head or S.host)
+  local tx, ty = pos(t)
+  S.webs[idOf(t)] = { e = t, untill = S.now + C.WEB_HOLD }
+  t:freeze(true)
+  line(hx, hy, tx, ty, 0.05, 0.95, 0.95, 0.95)
+  print(&quot;[symbiote] web!&quot;)
 end
 
 local function updateWebs()
-    for id, w in pairs(webbed) do
-        if now &gt;= w.untill or not valid(w.e) then
-            if valid(w.e) then w.e:freeze(false) end
-            webbed[id] = nil
-        end
+  for id, w in pairs(S.webs) do
+    if S.now &gt;= w.untill or not valid(w.e) then
+      if valid(w.e) then w.e:freeze(false) end
+      S.webs[id] = nil
     end
+  end
 end
 
-local function monsterBrain()
-    local hx, hy = pos(host)
-    scan()
-    if prey == nil or not alive(prey) or idOf(prey) == idOf(host) then
-        prey = nearestPerson(hx, hy, AGGRO_RANGE * 1.5, idOf(host))
+local function hunt()
+  local hx, hy = pos(S.host)
+  if S.prey == nil or not alive(S.prey) then S.prey = nearest(hx, hy, C.AGGRO * 1.5, idOf(S.host)) end
+  local ax, ay = pos(valid(S.head) and S.head or S.host)
+  -- tendril arm pulling someone in
+  if S.grab ~= nil then
+    local t = S.grab.t
+    if not alive(t) then S.grab = nil hideLines() return end
+    local tx, ty = pos(t)
+    line(ax, ay, tx, ty, 0.25, 0.02, 0.02, 0.03)
+    local m = massOf(t, 5)
+    t:addForce((ax - tx) * 6 * m, (ay - ty) * 6 * m)
+    if dist(ax, ay, tx, ty) &lt; C.EAT then
+      eat(t) S.grab, S.prey, S.lastAttack = nil, nil, S.now hideLines()
+    elseif S.now - S.grab.start &gt; 3 then
+      S.grab = nil hideLines()
     end
-
-    -- tendril arm pulling someone in
-    if grabbing ~= nil then
-        local t = grabbing.target
-        if not alive(t) then grabbing = nil; hideLines(); return end
-        local tx, ty = pos(t)
-        local ax, ay = pos(valid(hostHead) and hostHead or host)
-        drawLine(1, SEG_COUNT - 2, ax, ay, tx, ty, 0.25, 0.02, 0.02, 0.03)
-        local m = t:getMass(); if type(m) ~= &quot;number&quot; or m &lt;= 0 then m = 5 end
-        t:addForce((ax - tx) * 6 * m, (ay - ty) * 6 * m)
-        if dist(ax, ay, tx, ty) &lt; EAT_RANGE then
-            eat(t); grabbing = nil; prey = nil; hideLines(); lastAttack = now
-        elseif now - grabbing.start &gt; 3 then
-            grabbing = nil; hideLines()
-        end
-        return
-    end
-
-    if prey == nil then return end
-    local px, py = pos(prey)
-    local d = dist(hx, hy, px, py)
-
-    -- chase
-    local m = host:getMass(); if type(m) ~= &quot;number&quot; or m &lt;= 0 then m = 10 end
-    local slow = (fireTime &gt; 0) and 0.3 or 1
-    host:addForce(clamp(px - hx, -1, 1) * CHASE_FORCE * m * slow, 0)
-
-    if d &lt; EAT_RANGE then
-        eat(prey); prey = nil; lastAttack = now
-        return
-    end
-    if now - lastAttack &lt; ATTACK_COOLDOWN then
-        if now - lastAttack &gt; 0.4 then hideLines() end
-        return
-    end
-    -- think: pick an attack
-    local roll = math.random()
-    if d &lt; GRAB_RANGE and roll &lt; 0.6 then
-        grabbing = { target = prey, start = now }
-        lastAttack = now
-        print(&quot;[symbiote] tendril grab!&quot;)
-    elseif d &lt; WEB_RANGE and roll &lt; 0.9 then
-        shootWeb(prey)
-        lastAttack = now
-    end
+    return
+  end
+  if S.prey == nil then return end
+  local px, py = pos(S.prey)
+  local d = dist(hx, hy, px, py)
+  local slow = (S.fireT &gt; 0) and 0.3 or 1
+  S.host:addForce(clamp(px - hx, -1, 1) * C.CHASE * massOf(S.host, 10) * slow, 0)
+  if d &lt; C.EAT then eat(S.prey) S.prey, S.lastAttack = nil, S.now return end
+  if S.now - S.lastAttack &lt; C.COOLDOWN then
+    if S.now - S.lastAttack &gt; 0.4 then hideLines() end
+    return
+  end
+  local roll = math.random()
+  if d &lt; C.GRAB and roll &lt; 0.6 then
+    S.grab, S.lastAttack = { t = S.prey, start = S.now }, S.now
+    print(&quot;[symbiote] tendril grab!&quot;)
+  elseif d &lt; C.WEB and roll &lt; 0.9 then
+    web(S.prey) S.lastAttack = S.now
+  end
 end
-
--- ========================== THE MIND ========================
-function OnInit()
-    math.randomseed(math.floor((env.systemTime() or 0) % 100000))
-    now = env.time()
-    lastNow = now
-    local cx, cy = camera.getPosition()
-    request(JAR_ALIAS, (cx or 0), (cy or 0) + 1, &quot;jar&quot;)
-    setState(&quot;spawning&quot;)
-    print(&quot;[symbiote] a jar with something black inside...&quot;)
-end
-
-local function debugNames()
-    lastDebug = now
-    local cx, cy = camera.getPosition()
-    local ids = entity.all()
-    for i = 1, safeLen(ids) do
-        local e = Entity(ids[i])
-        local x, y = pos(e)
-        if dist(cx or 0, cy or 0, x, y) &lt; 10 then
-            print(tostring(e:getName()) .. &quot;  person=&quot; .. tostring(isPerson(e)))
-        end
-    end
-end
+-- ==================== END OF PART 2 ====================
+</pre></details>
+</section><section class="mod main">
+<h2>Kara Simbiyot · Parça 3 / 3</h2><p>Simbiyotun beyni. Bu parça modu başlatır.</p>
+<button class="copy" data-i="2">Kodu kopyala</button> <span class="ok" id="ok2"></span>
+<details><summary>Kodu göster (195 satır)</summary><pre id="code2">-- ==================== BLACK SYMBIOTE  PART 3 / 3 ====================
+-- The mind: what it does in each state. This part starts the mod.
+-- =====================================================================
 
 local function tickJar()
-    local jx, jy = 0, 0
-    local broken = not valid(jar)
-    if not broken then
-        jx, jy = pos(jar)
-        local hp = jar:getHealth()
-        if type(hp) == &quot;number&quot; and hp &lt;= 0 then broken = true end
+  local jx, jy = 0, 0
+  local broken = not valid(S.jar)
+  if not broken then
+    jx, jy = pos(S.jar)
+    local hp = S.jar:getHealth()
+    if type(hp) == &quot;number&quot; and hp &lt;= 0 then broken = true end
+  end
+  if yes(inNum(&quot;release&quot;, 0)) then broken = true end
+  if broken then
+    print(&quot;[symbiote] the jar broke!&quot;)
+    bodyMode(true)
+    setState(&quot;free&quot;)
+    return
+  end
+  -- squirms inside the jar
+  for i = 1, #S.blobs do
+    local b = S.blobs[i]
+    if valid(b) then
+      local a = S.now * 1.7 + i * 0.9
+      b:setPosition(jx + math.sin(a) * 0.045 + math.sin(S.now * 5 + i) * 0.01,
+                    jy - 0.06 + math.abs(math.cos(a * 1.3)) * 0.07)
+      b:setVelocity(0, 0)
     end
-    if yes(inNum(&quot;release&quot;, 0)) then broken = true end
-    if broken then
-        print(&quot;[symbiote] the jar broke!&quot;)
-        for i = 1, #blobs do
-            if valid(blobs[i]) then
-                blobs[i]:setCollisionEnabled(true)
-                blobs[i]:setGravityScale(1)
-            end
-        end
-        setState(&quot;free&quot;)
-    else
-        -- squirm inside the jar: drops slide around each other
-        for i = 1, #blobs do
-            local b = blobs[i]
-            if valid(b) then
-                local a = now * 1.7 + i * 0.9
-                b:setPosition(jx + math.sin(a) * 0.045 + math.sin(now * 5 + i) * 0.01,
-                              jy - 0.06 + math.abs(math.cos(a * 1.3)) * 0.07)
-                b:setVelocity(0, 0)
-            end
-        end
-    end
+  end
+end
+
+local function burning()
+  for i = 1, #S.blobs do
+    local b = S.blobs[i]
+    if valid(b) and yes(b:isOnFire()) then return true end
+  end
+  local cx, cy = center()
+  return cx ~= nil and near(S.fires, cx, cy, 0.6)
 end
 
 local function tickFree()
-    if burning() then setState(&quot;melting&quot;) return end
-    scan()
-    local cx, cy = bodyCenter()
-    if cx == nil then setState(&quot;dead&quot;) return end
-    -- right after leaving a host it prefers someone else
-    local skip = (inState() &lt; 8) and avoidHost or 0
-    local p, d = nearestPerson(cx, cy, SEEK_RANGE, skip)
-    if p == nil and skip ~= 0 then p, d = nearestPerson(cx, cy, SEEK_RANGE, 0) end
-    if p ~= nil then
-        local px, py = pos(p)
-        liquid(px, py, CRAWL_FORCE, 4)
-        if d &lt; BOND_RANGE + 0.5 then
-            bond(p)
-            setState(&quot;bonded&quot;)
-        end
-    else
-        liquid(nil, nil, 0, 4)
-    end
+  if burning() then setState(&quot;melting&quot;) return end
+  local cx, cy = center()
+  if cx == nil then setState(&quot;dead&quot;) return end
+  local skip = (inState() &lt; 8) and S.avoid or 0
+  local p, d = nearest(cx, cy, C.SEEK, skip)
+  if p == nil and skip ~= 0 then p, d = nearest(cx, cy, C.SEEK, 0) end
+  if p ~= nil then
+    local px, py = pos(p)
+    liquid(px, py, C.CRAWL, 4)
+    if d &lt; C.BOND then bond(p) setState(&quot;bonded&quot;) end
+  else
+    liquid(nil, nil, 0, 4)
+  end
 end
 
 local function tickStunned()
-    -- lies still, only shivers
-    if burning() then setState(&quot;melting&quot;) return end
-    for i = 1, #blobs do shake(blobs[i], 3) end
-    liquid(nil, nil, 0, 1)
-    if inState() &gt; STUN_TIME then setState(&quot;free&quot;) end
+  if burning() then setState(&quot;melting&quot;) return end
+  for i = 1, #S.blobs do shake(S.blobs[i], 3) end
+  liquid(nil, nil, 0, 1)
+  if inState() &gt; C.STUN then setState(&quot;free&quot;) end
 end
 
 local function tickMelting()
-    meltScale = meltScale - dt / MELT_TIME
-    for i = 1, #blobs do
-        local b = blobs[i]
-        if valid(b) then
-            b:setScale(BLOB_SCALE * math.max(meltScale, 0.05), BLOB_SCALE * math.max(meltScale, 0.02))
-            shake(b, 6)
-        end
+  S.melt = S.melt - S.dt / C.MELT
+  for i = 1, #S.blobs do
+    local b = S.blobs[i]
+    if valid(b) then
+      b:setScale(C.BLOB_SIZE * math.max(S.melt, 0.05) * 1.3, C.BLOB_SIZE * math.max(S.melt, 0.02))
+      shake(b, 6)
     end
-    if inState() &gt; MELT_TIME then
-        for i = 1, #blobs do if valid(blobs[i]) then blobs[i]:delete() end end
-        for i = 1, #segs do if valid(segs[i]) then segs[i]:delete() end end
-        print(&quot;[symbiote] melted away&quot;)
-        setState(&quot;dead&quot;)
-    end
+  end
+  if inState() &gt; C.MELT then
+    for i = 1, #S.blobs do if valid(S.blobs[i]) then S.blobs[i]:delete() end end
+    for i = 1, #S.segs do if valid(S.segs[i]) then S.segs[i]:delete() end end
+    print(&quot;[symbiote] melted away&quot;)
+    setState(&quot;dead&quot;)
+  end
 end
 
 local function tickHost()
-    if not alive(host) then
-        print(&quot;[symbiote] host died&quot;)
-        unbond(false)
-        return
+  if not alive(S.host) then print(&quot;[symbiote] host died&quot;) unbond(false) return end
+  local hx, hy = pos(S.host)
+  -- fire: slows down, shakes, then the symbiote is pushed out
+  if near(S.fires, hx, hy, C.FIRE) then
+    S.fireT = S.fireT + S.dt
+    if #S.parts &gt; 0 then
+      for _ = 1, 3 do shake(S.parts[math.random(1, #S.parts)].e, 10) end
     end
-    local hx, hy = pos(host)
-    local fire, noise = danger(hx, hy)
+    if S.fireT &gt; C.FIRE_OUT then unbond(true) return end
+  else
+    S.fireT = math.max(0, S.fireT - S.dt * 0.5)
+  end
+  -- loud noise: covers ears, then the symbiote is pushed out
+  if near(S.noises, hx, hy, C.NOISE) then
+    S.noiseT = S.noiseT + S.dt
+    coverEars()
+    if S.noiseT &gt; C.NOISE_OUT then unbond(true) return end
+  else
+    S.noiseT = math.max(0, S.noiseT - S.dt * 0.5)
+  end
 
-    -- fire: slow down, shake, then get pushed out
-    if fire then
-        fireTime = fireTime + dt
-        for i = 1, #hostParts do shake(hostParts[i].e, 8) end
-        if fireTime &gt; FIRE_EXPEL then unbond(true) return end
-    else
-        fireTime = math.max(0, fireTime - dt * 0.5)
+  local st = S.state
+  if st == &quot;bonded&quot; then
+    if not prepare() then return end
+    local p = nearest(hx, hy, C.AGGRO, idOf(S.host))
+    if yes(inNum(&quot;transform&quot;, 0)) or (p ~= nil and inState() &gt; 3 and math.random() &lt; 0.01) then
+      S.prey = p
+      setState(&quot;transforming&quot;)
+    elseif S.now - S.lastSwitch &gt; 10 then
+      S.lastSwitch = S.now
+      if p ~= nil and math.random() &lt; C.SWITCH then print(&quot;[symbiote] wants a new body...&quot;) unbond(false) end
     end
-    -- noise: cover ears, then get pushed out
-    if noise then
-        noiseTime = noiseTime + dt
-        coverEars()
-        if noiseTime &gt; NOISE_EXPEL then unbond(true) return end
-    else
-        noiseTime = math.max(0, noiseTime - dt * 0.5)
+  elseif st == &quot;transforming&quot; or st == &quot;calming&quot; then
+    local k = clamp(inState() / C.MORPH, 0, 1)
+    if st == &quot;calming&quot; then k = 1 - k end
+    S.k = k
+    look(k)
+    goo(k)
+    eyes(clamp((k - 0.6) / 0.4, 0, 1))
+    -- the body jerks while it changes
+    if st == &quot;transforming&quot; and #S.parts &gt; 0 and math.random() &lt; 0.35 then
+      shake(S.parts[math.random(1, #S.parts)].e, 18)
     end
-
-    if state == &quot;bonded&quot; then
-        scan()
-        local p = nearestPerson(hx, hy, AGGRO_RANGE, idOf(host))
-        local want = yes(inNum(&quot;transform&quot;, 0))
-        -- it decides by itself: prey in sight -&gt; sometimes transform
-        if want or (p ~= nil and math.random() &lt; 0.01 and inState() &gt; 3) then
-            prey = p
-            setState(&quot;transforming&quot;)
-        elseif now - lastSwitch &gt; 10 then
-            lastSwitch = now
-            if math.random() &lt; SWITCH_CHANCE and p ~= nil then
-                print(&quot;[symbiote] looking for a new body...&quot;)
-                unbond(false)
-                return
-            end
-        end
-
-    elseif state == &quot;transforming&quot; then
-        local k = clamp(inState() / TRANSFORM_TIME, 0, 1)
-        tint(k)
-        -- body jerks while it changes
-        if math.random() &lt; 0.3 then shake(hostParts[math.random(1, #hostParts)].e, 15) end
-        eyes(k &gt; 0.6)
-        if k &gt;= 1 then setState(&quot;monster&quot;) end
-
-    elseif state == &quot;monster&quot; then
-        eyes(true)
-        monsterBrain()
-        if inState() &gt; MONSTER_TIME and not yes(inNum(&quot;transform&quot;, 0)) then
-            grabbing = nil; hideLines()
-            setState(&quot;calming&quot;)
-        end
-
-    elseif state == &quot;calming&quot; then
-        local k = 1 - clamp(inState() / TRANSFORM_TIME, 0, 1)
-        tint(k)
-        eyes(k &gt; 0.6)
-        if k &lt;= 0 then setState(&quot;bonded&quot;) end
+    if st == &quot;transforming&quot; and inState() &gt;= C.MORPH then setState(&quot;monster&quot;) end
+    if st == &quot;calming&quot; and inState() &gt;= C.MORPH then goo(0) eyes(0) setState(&quot;bonded&quot;) end
+  elseif st == &quot;monster&quot; then
+    goo(1)
+    eyes(1)
+    hunt()
+    if inState() &gt; C.MONSTER and not yes(inNum(&quot;transform&quot;, 0)) then
+      S.grab = nil hideLines()
+      setState(&quot;calming&quot;)
     end
+  end
 end
+
+local function debugNames()
+  local cx, cy = camera.getPosition()
+  local ids = entity.all()
+  local shown = 0
+  for i = 1, #ids do
+    local e = Entity(ids[i])
+    local x, y = pos(e)
+    if dist(cx or 0, cy or 0, x, y) &lt; 6 and shown &lt; 15 then
+      shown = shown + 1
+      print(tostring(e:getName()) .. &quot;  type=&quot; .. kindOf(e))
+    end
+  end
+end
+
+-- ---------- chip events (these replace the example&#x27;s ones) ----------
+function OnInit()
+  math.randomseed(math.floor((env.systemTime() or 0) % 100000))
+  S.now = env.time()
+  S.last = S.now
+  local cx, cy = camera.getPosition()
+  request(C.JAR, cx or 0, (cy or 0) + 1, &quot;jar&quot;)
+  setState(&quot;spawning&quot;)
+  print(&quot;[symbiote] a jar with something black inside...&quot;)
+end
+
+function OnSpawned(requestId, entities) onSpawned(requestId, entities) end
+function OnActivated() end
 
 function OnTick()
-    now = env.time()
-    dt = clamp(now - lastNow, 0, 0.2)
-    lastNow = now
-    updateWebs()
-    -- debug: list what is around the camera so names can be fixed
-    if yes(inNum(&quot;debug&quot;, 0)) and now - lastDebug &gt; 5 then
-        lastDebug = now
-        debugNames()
-    end
+  S.now = env.time()
+  S.dt = clamp(S.now - S.last, 0, 0.2)
+  S.last = S.now
+  scanStep()
+  updateWebs()
+  if yes(inNum(&quot;debug&quot;, 0)) and S.now - S.lastDebug &gt; 5 then S.lastDebug = S.now debugNames() end
 
-    if state == &quot;spawning&quot; then
-        if #blobs &gt;= BLOB_COUNT then setState(&quot;jar&quot;) end
-    elseif state == &quot;jar&quot; then tickJar()
-    elseif state == &quot;free&quot; then tickFree()
-    elseif state == &quot;stunned&quot; then tickStunned()
-    elseif state == &quot;melting&quot; then tickMelting()
-    elseif state == &quot;bonded&quot; or state == &quot;transforming&quot;
-        or state == &quot;monster&quot; or state == &quot;calming&quot; then tickHost()
-    end
-
-    outputs.string.state = state
-    outputs.num.hostId = idOf(host)
+  local st = S.state
+  if st == &quot;spawning&quot; then
+    if #S.blobs &gt;= C.BLOBS and #S.segs &gt;= C.SEGS then setState(&quot;jar&quot;) end
+  elseif st == &quot;jar&quot; then tickJar()
+  elseif st == &quot;free&quot; then tickFree()
+  elseif st == &quot;stunned&quot; then tickStunned()
+  elseif st == &quot;melting&quot; then tickMelting()
+  elseif st == &quot;bonded&quot; or st == &quot;transforming&quot; or st == &quot;monster&quot; or st == &quot;calming&quot; then tickHost()
+  end
 end
 
--- leave everything tidy when the chip is turned off or removed
 local function cleanup()
-    if host ~= nil then tint(0) end
-    for id, w in pairs(webbed) do if valid(w.e) then w.e:freeze(false) end end
-    webbed = {}
+  for i = 1, #S.parts do
+    local p = S.parts[i]
+    if p.d and valid(p.e) then p.e:setColor(p.r, p.g, p.b, p.a) p.e:setScale(p.sx, p.sy) end
+  end
+  for _, w in pairs(S.webs) do if valid(w.e) then w.e:freeze(false) end end
+  S.webs = {}
 end
 function OnDeactivated() cleanup() end
 function OnDestroy() cleanup() end
+-- ==================== END OF PART 3 ====================
 </pre></details>
-</section><section class="mod">
+</section><h2 class="other">Diğer modlar</h2><section class="mod">
 <h2>Dalga Modu</h2><p>Gökten dalga dalga canlılar ve silahlar düşer.</p>
-<button class="copy" data-i="1">Kodu kopyala</button> <span class="ok" id="ok1"></span>
-<details><summary>Kodu göster (122 satır)</summary><pre id="code1">-- =============================================================
+<button class="copy" data-i="3">Kodu kopyala</button> <span class="ok" id="ok3"></span>
+<details><summary>Kodu göster (122 satır)</summary><pre id="code3">-- =============================================================
 --  WAVE MODE (Survival)  -  Melon Playground Lua Chip
 -- =============================================================
 --  Each wave drops living creatures and weapons from the sky
@@ -926,8 +865,8 @@ end
 </pre></details>
 </section><section class="mod">
 <h2>Kaos Yağmuru</h2><p>Sürekli eşya ve bomba yağar, arada ağır çekim olur.</p>
-<button class="copy" data-i="2">Kodu kopyala</button> <span class="ok" id="ok2"></span>
-<details><summary>Kodu göster (97 satır)</summary><pre id="code2">-- =============================================================
+<button class="copy" data-i="4">Kodu kopyala</button> <span class="ok" id="ok4"></span>
+<details><summary>Kodu göster (97 satır)</summary><pre id="code4">-- =============================================================
 --  CHAOS RAIN  -  Melon Playground Lua Chip
 -- =============================================================
 --  Random items, weapons and bombs keep falling from the sky.
@@ -1027,8 +966,8 @@ function OnDestroy() normalTime() end
 </pre></details>
 </section><section class="mod">
 <h2>Yerçekimsiz</h2><p>Her şey uzaydaki gibi süzülür.</p>
-<button class="copy" data-i="3">Kodu kopyala</button> <span class="ok" id="ok3"></span>
-<details><summary>Kodu göster (73 satır)</summary><pre id="code3">-- =============================================================
+<button class="copy" data-i="5">Kodu kopyala</button> <span class="ok" id="ok5"></span>
+<details><summary>Kodu göster (73 satır)</summary><pre id="code5">-- =============================================================
 --  ZERO GRAVITY (Space Mode)  -  Melon Playground Lua Chip
 -- =============================================================
 --  Changes the gravity of everything on the map:
