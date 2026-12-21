@@ -1,47 +1,39 @@
 -- ======================== BLACK SYMBIOTE ========================
 -- Melon Playground Lua Chip. Paste ALL of this at the END of the
 -- chip's code (below the example), then press the save button.
+-- In the chip's SETTINGS raise the instruction limit (e.g. 20000).
 --
--- A black liquid lives in a glass jar. When the jar breaks it crawls
--- to the nearest person and slips inside; their eyes start to glow
--- white. On its own it decides to transform: black spreads from the
--- chest, drops burst out and stick to the body, the body grows 1.5x in
--- pulses, big white eyes appear (they never change). It chases people,
--- shoots webs, stretches a tendril arm to pull them in and eats heads.
--- Fire: the host shakes and the symbiote is pushed out; burning
--- outside it melts. Loud noise: the host covers its ears, then the
--- symbiote is pushed out. Outside it lies still and shivers.
--- Rarely it changes body.
---
--- The liquid is moved by the chip itself (no physics), so nobody can
--- pick it up and it stays inside the jar. The code is written to stay
--- under the chip's per-tick instruction limit.
--- At start the console lists what is near the camera: if it does not
--- go to people, send a screenshot of that list.
+-- A black liquid lives in a glass jar as one wobbling black mass.
+-- When the jar breaks it drops to the ground and crawls like a slug
+-- (stretch, pull) to the nearest person and slips inside; their eyes
+-- start to glow white. On its own it decides to transform: black
+-- spreads from the chest, black mass bursts out and covers the limbs,
+-- the body grows 1.5x in pulses, big white eyes appear (they never
+-- change). It chases people, shoots webs, stretches a tendril arm to
+-- pull them in and eats heads. Fire: the host shakes and the symbiote
+-- is pushed out; burning outside it melts. Loud noise: the host covers
+-- its ears, then the symbiote is pushed out. Outside it lies still and
+-- shivers. Rarely it changes body.
 -- ===================================================================
 
 -- ---------- SETTINGS ----------
 local C = {
   JAR = "glass_jar",       -- the jar it lives in
-  BLOB = "plastic_plate",  -- resizable plate, tinted black = one drop of liquid
-  BLOB_MOD = "",           -- or the name of your own Mod Editor blob item
-  BLOBS = 9,               -- drops in the liquid body
-  JAR_DROP = 0.13,         -- drop size inside the jar
-  DROP = 0.28,             -- drop size outside
-  SEGS = 10,               -- tendril / web pieces (last 2 are the eyes)
-  SEG_SIZE = 0.2,
-  EYE_W = 0.32,            -- big eye shape (they never change)
-  EYE_H = 0.5,
-  GLOW = 0.12,             -- small glowing eyes while hiding inside
-  CRAWL_SPEED = 2.5,       -- how fast the liquid crawls (units per second)
-  BOND = 0.5,              -- distance to slip into a body
+  PIECE = "plastic_plate", -- resizable plate (0.4 wide), tinted black
+  PIECES = 12,             -- pieces that make up the one black mass
+  SEGS = 14,               -- tendril / web pieces (last 2 are the eyes)
+  LEN = 0.55,              -- length of the mass on the ground
+  TALL = 0.22,             -- height of the mass
+  CORE = 0.25,             -- size of the hidden physical core (scale)
+  CRAWL_SPEED = 1.6,       -- crawling speed (units per second)
+  BOND = 0.45,             -- distance to slip into a body
   SEEK = 40,               -- how far it looks for a host
   AGGRO = 14,              -- sees prey this far
   MORPH = 5,               -- seconds of transformation animation
   MONSTER = 25,            -- seconds before calming down
   GROW = 1.5,              -- size when transformed
   CHASE = 25,
-  EAT = 2.0,
+  EAT = 1.6,
   GRAB = 9,                -- tendril arm reach
   WEB = 12,
   WEB_HOLD = 3,
@@ -53,21 +45,24 @@ local C = {
   NOISE_OUT = 6,           -- seconds of noise before it leaves the body
   STUN = 6,                -- seconds lying still after being pushed out
   SWITCH = 0.02,           -- chance every 10 s to change body (rare)
-  SCAN_STEP = 3,           -- objects checked per scan tick
-  DRAW_STEP = 2,           -- drops moved per tick
+  SCAN_STEP = 10,          -- objects checked per tick
+  EYE_W = 0.32, EYE_H = 0.5,   -- big monster eyes (scale of a plate)
+  GLOW = 0.1,              -- small glowing eyes while hiding inside
 }
 
--- names of people (lower case pieces). Melon people are called "Melon",
--- "Pumpkin", "Corn" ... in the game.
+-- body parts of Melon people (names without spaces, lower case)
+-- p = the middle of the body (one per person), h = head, l = other limb
+local LIVING = { middlebody = "p", head = "h", upperbody = "l", lowerbody = "l",
+  legf = "l", lowerlegf = "l", footf = "l", legb = "l", lowerlegb = "l", footb = "l",
+  armf = "l", handf = "l", armb = "l", handb = "l" }
 local PERSON = { "melon", "pumpkin", "corn", "apple", "tomato", "robot",
                  "cactus", "coral", "dragon", "human", "living", "person" }
-local NOTPERSON = { "neon", "seed", "slice", "jar", "ball", "plate", "juice",
-                    "flag", "tree", "cooler", "light", "watermelon" }
+local NOTPERSON = { "neon", "seed", "slice", "jar", "plate", "juice", "flag",
+                    "tree", "cooler", "light", "watermelon" }
 local NOISY = { "radio", "drum", "horn", "siren", "speaker", "alarm", "firework",
                 "minigun", "synthesizer", "guitar", "piano" }
-local LIMBS = { "head", "hand", "arm", "leg", "body", "foot", "torso" }
 
--- the game's own entity functions, called directly by id (much cheaper)
+-- the game's own entity functions, called directly by id
 local R = __entity_raw
 if R == nil then
   R = setmetatable({}, { __index = function(_, k)
@@ -77,19 +72,19 @@ end
 
 local S = {
   state = "spawning", t0 = 0, now = 0, dt = 0, last = 0, tick = 0,
-  jar = 0, jx = 0, jy = 0, blobs = {}, segs = {}, pending = {}, mine = {},
-  cx = 0, cy = 0, melt = 1,
+  jar = 0, jx = 0, jy = 0, core = 0, pieces = {}, segs = {}, pending = {}, mine = {},
+  gx = 0, gy = 0, dir = 1, melt = 1,
   host = 0, parts = {}, known = {}, prep = 1, ready = false, head = 0, hands = {},
-  top = 0, topY = nil, maxD = 0.01, k = 0, cur = 1,
-  people = {}, fires = {}, noises = {}, cache = {}, eaten = {},
-  ids = nil, n = 0, i = 1, np = {}, nf = {}, nn = {}, collect = 0,
+  top = 0, topY = nil, maxD = 0.01, cur = 1, collect = 0,
+  people = {}, heads = {}, fires = {}, noises = {}, cache = {}, eaten = {},
+  ids = nil, n = 0, i = 1, np = {}, nr = {}, nh = {}, nf = {}, nn = {},
   prey = 0, grab = nil, webs = {}, lastAttack = -99, lastSwitch = 0,
-  fireT = 0, noiseT = 0, avoid = 0, diag = 8, passes = 0,
-  bi = 1, gi = 1, eyeKey = nil, glowT = 0, dirx = 0,
+  fireT = 0, noiseT = 0, avoid = 0, diag = 10, passes = 0, eyeKey = nil, glowT = 0,
 }
 
 -- ---------- helpers ----------
-local sin, cos, abs, random, floor = math.sin, math.cos, math.abs, math.random, math.floor
+local sin, cos, abs, random, floor, sqrt = math.sin, math.cos, math.abs, math.random, math.floor, math.sqrt
+local atan2 = math.atan2 or function(y, x) return math.atan(y, x) end
 local function ok(id)
   if id == nil or id == 0 then return false end
   local v = R.isValid(id)
@@ -97,7 +92,7 @@ local function ok(id)
 end
 local function yes(v) return v == true or (type(v) == "number" and v ~= 0) end
 local function pos(id) local x, y = R.getPosition(id) return x or 0, y or 0 end
-local function dist(ax, ay, bx, by) local dx, dy = bx - ax, by - ay return math.sqrt(dx * dx + dy * dy) end
+local function dist(ax, ay, bx, by) local dx, dy = bx - ax, by - ay return sqrt(dx * dx + dy * dy) end
 local function lerp(a, b, t) return a + (b - a) * t end
 local function clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
 local function has(name, list)
@@ -137,19 +132,7 @@ local function childIds(id)
   end
   return out
 end
-local function height(id)
-  local x1, y1, x2, y2 = R.getFullBounds(id)
-  if type(y1) == "number" and type(y2) == "number" then return y2 - y1 end
-  return 0
-end
-local function feet(id)          -- the lowest point of a body (to crawl along the ground)
-  local x, y = pos(id)
-  local x1, y1 = R.getFullBounds(id)
-  if type(y1) == "number" and y1 < y then return x, y1 + 0.05 end
-  return x, y
-end
--- all parts of a body (two levels deep)
-local function bodyIds(id)
+local function bodyIds(id)          -- all parts under an object (two levels deep)
   local out = {}
   local a = childIds(id)
   for i = 1, #a do
@@ -159,19 +142,29 @@ local function bodyIds(id)
   end
   return out
 end
+-- a plate of scale s is 0.4 * s wide
+local function place(id, x, y, w, h, angle)
+  R.setPosition(id, x, y)
+  R.setScale(id, w / 0.4, h / 0.4)
+  R.setAngle(id, angle)
+end
 
--- ---------- world scanner: a few objects every other tick ----------
--- "p" = person, "n" = noisy thing, "x" = other (remembered per object)
+-- ---------- world scanner ----------
+-- p = person (middle of body), r = person as one object, h = head,
+-- l = limb, n = noisy thing, x = other
 local function kindOf(id)
   local k = S.cache[id]
   if k then return k end
   k = "x"
   if not S.mine[id] then
     local name = lname(id)
-    if has(name, NOISY) then
+    local short = string.gsub(string.gsub(name, "clone", ""), "[^a-z]", "")
+    if LIVING[short] then
+      k = LIVING[short]
+    elseif has(name, NOISY) then
       k = "n"
-    elseif has(name, PERSON) and not has(name, NOTPERSON) then
-      if #childIds(id) >= 3 or height(id) >= 0.9 then k = "p" end
+    elseif has(name, PERSON) and not has(name, NOTPERSON) and #childIds(id) >= 3 then
+      k = "r"
     end
   end
   S.cache[id] = k
@@ -190,7 +183,7 @@ local function scanStep()
     local ids = entity.all()
     if type(ids) ~= "table" then ids = {} end
     S.ids, S.n, S.i = ids, #ids, 1
-    S.np, S.nf, S.nn = {}, {}, {}
+    S.np, S.nr, S.nh, S.nf, S.nn = {}, {}, {}, {}, {}
   end
   local camx, camy = 0, 0
   if S.diag > 0 then camx, camy = camera.getPosition() camx, camy = camx or 0, camy or 0 end
@@ -198,14 +191,12 @@ local function scanStep()
   if S.collect > 0 and ok(S.host) then hx, hy = pos(S.host) end
   for _ = 1, C.SCAN_STEP do
     if S.i > S.n then
-      S.people, S.fires, S.noises = S.np, S.nf, S.nn
+      S.people = (#S.np > 0) and S.np or S.nr
+      S.heads, S.fires, S.noises = S.nh, S.nf, S.nn
       S.ids = nil
       S.passes = S.passes + 1
       if S.collect > 0 then S.collect = S.collect - 1 end
-      if S.passes == 1 then
-        print("[symbiote] people found: " .. #S.people)
-        S.diag = 0
-      end
+      if S.passes == 1 then print("[symbiote] people found: " .. #S.people) S.diag = 0 end
       return
     end
     local id = S.ids[S.i]
@@ -213,35 +204,37 @@ local function scanStep()
     S.i = S.i + 1
     if ok(id) then
       local k = kindOf(id)
-      local x, y = pos(id)
-      if k == "p" then
-        if alive(id) then S.np[#S.np + 1] = id end
-      elseif k == "n" then
-        S.nn[#S.nn + 1] = { x, y }
+      if k ~= "x" or S.diag > 0 or hx ~= nil then
+        local x, y = pos(id)
+        if k == "p" then
+          if alive(id) then S.np[#S.np + 1] = id end
+        elseif k == "r" then
+          if alive(id) then S.nr[#S.nr + 1] = id end
+        elseif k == "h" then
+          S.nh[#S.nh + 1] = { id, x, y }
+        elseif k == "n" then
+          S.nn[#S.nn + 1] = { x, y }
+        end
+        -- the limbs of the host
+        if hx ~= nil and (k == "p" or k == "h" or k == "l") and dist(x, y, hx, hy) < 1.0 then addPart(id) end
+        if S.diag > 0 and dist(x, y, camx, camy) < 6 then
+          S.diag = S.diag - 1
+          print("  near: " .. tostring(R.getName(id)) .. " kids=" .. #childIds(id) .. " type=" .. k)
+        end
       end
-      if yes(R.isOnFire(id)) then S.nf[#S.nf + 1] = { x, y } end
-      -- a body whose limbs are separate objects: collect the limbs near the host
-      if hx ~= nil and not S.mine[id] and not S.known[id] and dist(x, y, hx, hy) < 1.3 then
-        local name = lname(id)
-        if has(name, PERSON) or has(name, LIMBS) then addPart(id) end
-      end
-      -- start-up list of what is near the camera
-      if S.diag > 0 and dist(x, y, camx, camy) < 6 then
-        S.diag = S.diag - 1
-        print("  near: " .. tostring(R.getName(id)) .. " kids=" .. #childIds(id) ..
-              " h=" .. string.format("%.2f", height(id)) .. " type=" .. k)
-      end
+      if yes(R.isOnFire(id)) then local x, y = pos(id) S.nf[#S.nf + 1] = { x, y } end
     end
   end
 end
 
+-- nearest person, measured mostly along the ground
 local function nearest(x, y, range, skip)
   local best, bd = 0, range
   for i = 1, #S.people do
     local p = S.people[i]
     if p ~= skip and alive(p) then
       local px, py = pos(p)
-      local d = dist(x, y, px, py)
+      local d = abs(px - x) + abs(py - y) * 0.3
       if d < bd then best, bd = p, d end
     end
   end
@@ -260,116 +253,112 @@ local function request(alias, x, y, kind)
 end
 
 local function spawnBody(x, y)
-  for _ = 1, C.BLOBS do
-    if C.BLOB_MOD ~= "" then
-      local id = spawn.createMod(C.BLOB_MOD, x, y)
-      if id ~= nil then S.pending[id] = "blob" end
-    else
-      request(C.BLOB, x, y, "blob")
-    end
-  end
-  for _ = 1, C.SEGS do request(C.BLOB, x, y - 50, "seg") end
+  request(C.PIECE, x, y, "core")
+  for _ = 1, C.PIECES do request(C.PIECE, x, y, "piece") end
+  for _ = 1, C.SEGS do request(C.PIECE, x, y - 50, "seg") end
 end
 
--- drops and pieces are puppets: no gravity, no collision, can't be grabbed
+-- pieces are puppets: no gravity, no collision, can't be grabbed
 local function puppet(id)
   R.freeze(id, true)
   R.setCollisionEnabled(id, false)
   R.setGravityScale(id, 0)
   R.setDraggable(id, false)
+  R.setColor(id, 0.02, 0.02, 0.03, 1)
+end
+
+-- the hidden core: frozen inside the jar / a body, physical on the ground
+local function coreFree(on)
+  local c = S.core
+  if c == 0 then return end
+  R.freeze(c, not on)
+  R.setCollisionEnabled(c, on)
+  R.setGravityScale(c, on and 1 or 0)
 end
 
 local function onSpawned(rid, list)
   local kind = S.pending[rid]
   S.pending[rid] = nil
   if list == nil or list[1] == nil then return end
-  local ids = {}
-  for i = 1, #list do
-    local v = list[i]
-    if type(v) == "table" then v = v._id end
-    ids[i] = v
-    S.mine[v] = true
-  end
-  local id = ids[1]
+  local id = list[1]
+  if type(id) == "table" then id = id._id end
+  for i = 1, #list do local v = list[i] if type(v) == "table" then v = v._id end S.mine[v] = true end
   if kind == "jar" then
     S.jar = id
     S.jx, S.jy = pos(id)
     spawnBody(S.jx, S.jy)
-  elseif kind == "blob" then
+    print("[symbiote] jar ok=" .. tostring(ok(id)) .. " health=" .. tostring(R.getHealth(id)))
+  elseif kind == "core" then
+    S.core = id
     puppet(id)
-    R.setScale(id, C.JAR_DROP, C.JAR_DROP)
-    R.setColor(id, 0.02, 0.02, 0.03, 1)
-    S.blobs[#S.blobs + 1] = id
-    if #S.blobs == 1 then
+    R.freezeRotation(id, true)
+    R.setScale(id, C.CORE, C.CORE)
+  elseif kind == "piece" then
+    puppet(id)
+    R.setScale(id, 0.2, 0.2)
+    S.pieces[#S.pieces + 1] = id
+    if #S.pieces == 1 then
       local r, g, b = R.getColor(id)
-      local sx = R.getScale(id)
-      print("[symbiote] drop check: colour " .. tostring(r) .. " " .. tostring(g) .. " " .. tostring(b) ..
-            "  scale " .. tostring(sx))
+      print("[symbiote] colour check: " .. tostring(r) .. " " .. tostring(g) .. " " .. tostring(b))
     end
   elseif kind == "seg" then
     puppet(id)
-    R.setScale(id, C.SEG_SIZE, C.SEG_SIZE)
-    R.setColor(id, 0.02, 0.02, 0.03, 1)
     R.setVisible(id, false)
     S.segs[#S.segs + 1] = id
   end
 end
 
--- ---------- the liquid body ----------
+-- ---------- the one black mass ----------
 local function bodyShow(on)
-  for i = 1, #S.blobs do R.setVisible(S.blobs[i], on) end
+  for i = 1, #S.pieces do R.setVisible(S.pieces[i], on) end
+  if S.core ~= 0 then R.setVisible(S.core, on) end
 end
 
--- mode: "jar" (swirls inside the jar), "crawl" (flat puddle that ripples),
--- "shiver" (lies still and trembles). Moves a few drops per tick.
-local function drawBody(mode)
-  local n = #S.blobs
+-- builds a dome of overlapping pieces standing on (gx, gy):
+-- len = length, tall = height, push = stretch toward dir (slug crawl),
+-- jitter = trembling
+local function drawMass(gx, gy, len, tall, push, jitter)
+  local n = #S.pieces
   if n < 2 then return end
   local now = S.now
-  for _ = 1, C.DRAW_STEP do
-    local i = S.bi
-    S.bi = S.bi % n + 1
-    local id = S.blobs[i]
-    local a = now * 1.7 + i * 0.9
-    local x, y, s
-    if mode == "jar" then
-      x = S.jx + sin(a) * 0.045 + sin(now * 5 + i) * 0.008
-      y = S.jy - 0.07 + abs(cos(a * 1.3)) * 0.06
-      s = C.JAR_DROP
-    else
-      local t = (i - 1) / (n - 1) - 0.5
-      local at = abs(t)
-      x = S.cx + t * (0.45 + sin(now * 3) * 0.05) + sin(now * 4 + i) * 0.04 + S.dirx * (0.5 - at) * 0.15
-      y = S.cy + abs(sin(now * 5 + i * 1.3)) * 0.07 * (1 - at)
-      s = C.DROP * S.melt
-      if mode == "shiver" then
-        x = x + (random() - 0.5) * 0.04
-        y = y + (random() - 0.5) * 0.02
-      end
-    end
-    R.setPosition(id, x, y)
-    R.setAngle(id, sin(a) * 40 + i * 37)
-    R.setScale(id, s * (1 + sin(a * 2) * 0.15), s * (0.8 + cos(a * 2) * 0.15))
+  local front = S.dir
+  for i = 1, n do
+    local u = (i - 1) / (n - 1)               -- 0 = back, 1 = front
+    local v = u * 2 - 1
+    local hump = sqrt(math.max(0, 1 - v * v))  -- dome profile
+    -- ripples run over the surface
+    local h = tall * (0.35 + 0.65 * hump) * (1 + sin(now * 3 + u * 7) * 0.12)
+    -- the front reaches forward while the back follows (stretch / pull)
+    local x = gx + v * len * 0.5 * (1 + push * 0.35) * front + push * u * 0.12 * front
+    local y = gy + h * 0.5
+    if jitter > 0 then x = x + (random() - 0.5) * jitter y = y + (random() - 0.5) * jitter * 0.5 end
+    local w = len / (n - 1) * 2.2 + h * 0.4
+    place(S.pieces[i], x, y, w, h, sin(now * 2 + i) * 6 + v * 10 * front)
   end
 end
 
--- ---------- lines (tendrils and webs) ----------
-local function line(ax, ay, bx, by, wiggle)
+-- ---------- lines made of joined pieces (tendrils and webs) ----------
+local function line(ax, ay, bx, by, thick, wiggle)
   local n = C.SEGS - 2
+  local px, py = ax, ay
   local len = dist(ax, ay, bx, by)
   local nx, ny = 0, 0
   if len > 0.001 then nx, ny = -(by - ay) / len, (bx - ax) / len end
   for i = 1, n do
     local t = i / n
-    local w = sin(t * 3.1416) * sin(S.now * 12 + i) * wiggle
-    R.setPosition(S.segs[i], ax + (bx - ax) * t + nx * w, ay + (by - ay) * t + ny * w)
+    local w = sin(t * 3.1416) * sin(S.now * 10 + i * 0.8) * wiggle
+    local x, y = ax + (bx - ax) * t + nx * w, ay + (by - ay) * t + ny * w
+    local seg = dist(px, py, x, y)
+    -- each piece spans from the previous point to this one, so the line is joined
+    local th = thick * (1.2 - t * 0.6)
+    place(S.segs[i], (px + x) * 0.5, (py + y) * 0.5, seg * 1.3 + th * 0.5, th, atan2(y - py, x - px) * 57.3)
+    px, py = x, y
   end
 end
 local function showLine(r, g, b)
   for i = 1, C.SEGS - 2 do
-    local id = S.segs[i]
-    R.setColor(id, r, g, b, 1)
-    R.setVisible(id, true)
+    R.setColor(S.segs[i], r, g, b, 1)
+    R.setVisible(S.segs[i], true)
   end
 end
 local function hideLines()
@@ -386,20 +375,18 @@ local function eyes(show, big)
     return
   end
   local x, y = pos(S.head)
-  local gap = 0.07 + (0.11 * C.GROW - 0.07) * big
-  R.setPosition(e1, x - gap, y + 0.04)
-  R.setPosition(e2, x + gap, y + 0.04)
-  -- shape and glow change rarely: only redo them when needed
+  local gap = 0.05 + (0.1 * C.GROW - 0.05) * big
+  R.setPosition(e1, x - gap, y + 0.03)
+  R.setPosition(e2, x + gap, y + 0.03)
   local key = floor(big * 20)
-  local pulse = big < 0.5 and S.now - S.glowT > 0.15
+  local pulse = big < 0.5 and S.now - S.glowT > 0.1
   if key ~= S.eyeKey or pulse then
     S.eyeKey, S.glowT = key, S.now
-    local w = lerp(C.GLOW, C.EYE_W, big)
-    local h = lerp(C.GLOW, C.EYE_H, big)
     local glow = 1
-    if big < 0.5 then glow = 0.65 + sin(S.now * 4) * 0.35 end   -- glowing pulse
+    if big < 0.5 then glow = 0.6 + sin(S.now * 4) * 0.4 end   -- glowing pulse
     R.setColor(e1, 1, 1, 1, glow) R.setColor(e2, 1, 1, 1, glow)
-    R.setScale(e1, w, h) R.setScale(e2, w, h)
+    R.setScale(e1, lerp(C.GLOW, C.EYE_W, big), lerp(C.GLOW, C.EYE_H, big))
+    R.setScale(e2, lerp(C.GLOW, C.EYE_W, big), lerp(C.GLOW, C.EYE_H, big))
     R.setAngle(e1, -25 * big) R.setAngle(e2, 25 * big)
     R.setVisible(e1, true) R.setVisible(e2, true)
   end
@@ -408,21 +395,22 @@ end
 -- ---------- host ----------
 local function bond(p)
   S.host, S.parts, S.known, S.prep, S.ready = p, {}, {}, 1, false
-  S.head, S.top, S.topY, S.hands, S.k, S.cur = 0, 0, nil, {}, 0, 1
+  S.head, S.top, S.topY, S.hands, S.cur = 0, 0, nil, {}, 1
   addPart(p)
   local list = bodyIds(p)
   for i = 1, #list do addPart(list[i]) end
-  S.collect = (#list < 3) and 2 or 0     -- limbs are separate objects: gather them nearby
+  S.collect = 2                     -- gather the other limbs over the next scans
   bodyShow(false)
+  coreFree(false)
   S.lastSwitch = S.now
-  print("[symbiote] entered " .. tostring(R.getName(p)) .. " (" .. #S.parts .. " parts)")
+  print("[symbiote] entered a body (" .. tostring(R.getName(p)) .. ")")
 end
 
 -- learns the body a few parts per tick (colour, size, head, hands)
 local function prepare()
   if S.ready then return true end
   local hx, hy = pos(S.host)
-  for _ = 1, 2 do
+  for _ = 1, 4 do
     local p = S.parts[S.prep]
     if p == nil then break end
     S.prep = S.prep + 1
@@ -434,30 +422,29 @@ local function prepare()
       p.r, p.g, p.b, p.a = r or 1, g or 1, b or 1, a or 1
       p.sx, p.sy = sx or 1, sy or 1
       p.d = dist(hx, hy, x, y)
+      local k = kindOf(id)
       local name = lname(id)
-      if string.find(name, "head", 1, true) then S.head = id end
-      if string.find(name, "hand", 1, true) or string.find(name, "arm", 1, true) then S.hands[#S.hands + 1] = id end
+      if k == "h" or string.find(name, "head", 1, true) then S.head = id end
+      if string.find(name, "hand", 1, true) then S.hands[#S.hands + 1] = id end
       if S.topY == nil or y > S.topY then S.top, S.topY = id, y end
     end
   end
-  if S.prep > #S.parts then
+  if S.prep > #S.parts and S.collect == 0 then
     S.maxD = 0.01
     for i = 1, #S.parts do local d = S.parts[i].d if d and d > S.maxD then S.maxD = d end end
-    if S.head == 0 then S.head = S.top end   -- no part called "head": the highest one
+    if S.head == 0 then S.head = S.top end
     if S.head == 0 then S.head = S.host end
     S.ready = true
+    print("[symbiote] knows its body: " .. #S.parts .. " parts")
   end
   return S.ready
 end
 
--- the look at progress k (0 = person, 1 = monster). Updates 3 parts per tick.
+-- the look at progress k (0 = person, 1 = monster)
 local function look(k)
-  local n = #S.parts
-  if n == 0 then return end
   local g = clamp((k - 0.3) / 0.7, 0, 1)
-  for _ = 1, 3 do
-    local p = S.parts[S.cur]
-    S.cur = S.cur % n + 1
+  for i = 1, #S.parts do
+    local p = S.parts[i]
     if p.d then
       -- black spreads from the chest outward
       local c = clamp((k - 0.1) * 1.8 - (p.d / S.maxD) * 0.6, 0, 1)
@@ -469,23 +456,22 @@ local function look(k)
   end
 end
 
--- drops burst out, swirl, then stick to the body as bumps: the shape changes
+-- black mass bursts out of the chest, swirls, then covers the limbs
 local function goo(k)
-  local n, nb = #S.parts, #S.blobs
-  if nb == 0 or n == 0 then return end
+  local n, np = #S.parts, #S.pieces
+  if n == 0 or np == 0 then return end
   local hx, hy = pos(S.host)
-  local swirl = clamp(1 - k * 2.5, 0, 1)
-  for _ = 1, C.DRAW_STEP do
-    local i = S.gi
-    S.gi = S.gi % nb + 1
-    local id = S.blobs[i]
-    local p = S.parts[(i * 3) % n + 1]
+  local swirl = clamp(1 - k * 2.2, 0, 1)
+  local size = 0.08 + 0.14 * k
+  for i = 1, np do
+    local p = S.parts[(i - 1) % n + 1]
     local x, y = pos(p.id)
-    local a = S.now * 6 + i
-    local r = swirl * 1.2 + 0.1
-    R.setPosition(id, x + (hx - x) * swirl + cos(a) * r, y + (hy - y) * swirl + sin(a) * r)
-    R.setAngle(id, a * 30)
-    R.setScale(id, C.DROP * (0.5 + 0.4 * k), C.DROP * (0.5 + 0.7 * k))
+    local a = S.now * 5 + i * 0.52
+    local r = swirl * 0.9
+    local bx = x + (hx - x) * swirl + cos(a) * r
+    local by = y + (hy - y) * swirl + sin(a) * r
+    place(S.pieces[i], bx, by, size * 1.2, size * (1 + sin(S.now * 6 + i) * 0.15), a * 20)
+    R.setVisible(S.pieces[i], true)
   end
 end
 
@@ -496,17 +482,20 @@ local function restore()
   end
 end
 
+-- leaves the body: drops to the ground next to it
 local function unbond(stunned)
   if S.host ~= 0 then
     restore()
-    S.cx, S.cy = feet(S.host)
+    local x, y = pos(S.host)
+    if S.core ~= 0 then R.setPosition(S.core, x + 0.3 * S.dir, y) end
+    coreFree(true)
     S.avoid = S.host
     bodyShow(true)
   end
   eyes(false, 0)
   hideLines()
   S.host, S.parts, S.known, S.ready, S.head, S.top, S.topY, S.hands = 0, {}, {}, false, 0, 0, nil, {}
-  S.prey, S.grab, S.fireT, S.noiseT, S.k = 0, nil, 0, 0, 0
+  S.prey, S.grab, S.fireT, S.noiseT = 0, nil, 0, 0
   setState(stunned and "stunned" or "free")
 end
 
@@ -526,10 +515,16 @@ end
 -- ---------- attacks ----------
 local function eat(t)
   S.eaten[t] = true
-  local list = bodyIds(t)
-  local head = 0
-  for i = 1, #list do
-    if string.find(lname(list[i]), "head", 1, true) then head = list[i] end
+  local tx, ty = pos(t)
+  local head, bd = 0, 0.9
+  for i = 1, #S.heads do
+    local h = S.heads[i]
+    local d = dist(tx, ty, h[2], h[3])
+    if d < bd and ok(h[1]) then head, bd = h[1], d end
+  end
+  if head == 0 then
+    local list = bodyIds(t)
+    for i = 1, #list do if string.find(lname(list[i]), "head", 1, true) then head = list[i] end end
   end
   if head ~= 0 then R.delete(head) else R.delete(t) end
   print("[symbiote] ate someone")
@@ -541,7 +536,7 @@ local function web(t)
   S.webs[t] = S.now + C.WEB_HOLD
   R.freeze(t, true)
   showLine(0.95, 0.95, 0.95)
-  line(hx, hy, tx, ty, 0.05)
+  line(hx, hy, tx, ty, 0.03, 0.03)
   print("[symbiote] web!")
 end
 
@@ -562,12 +557,15 @@ local function hunt()
     local t = S.grab.t
     if not alive(t) then S.grab = nil hideLines() return end
     local tx, ty = pos(t)
-    line(ax, ay, tx, ty, 0.25)
-    local m = massOf(t, 5)
-    R.addForce(t, (ax - tx) * 6 * m, (ay - ty) * 6 * m)
+    local reach = clamp((S.now - S.grab.start) / 0.4, 0, 1)    -- the arm shoots out
+    line(ax, ay, lerp(ax, tx, reach), lerp(ay, ty, reach), 0.09, 0.12)
+    if reach >= 1 then
+      local m = massOf(t, 5)
+      R.addForce(t, (ax - tx) * 6 * m, (ay - ty) * 6 * m)
+    end
     if dist(ax, ay, tx, ty) < C.EAT then
       eat(t) S.grab, S.prey, S.lastAttack = nil, 0, S.now hideLines()
-    elseif S.now - S.grab.start > 3 then
+    elseif S.now - S.grab.start > 3.5 then
       S.grab = nil hideLines()
     end
     return
@@ -580,7 +578,7 @@ local function hunt()
   if d < C.EAT then eat(S.prey) S.prey, S.lastAttack = 0, S.now return end
   local since = S.now - S.lastAttack
   if since < C.COOLDOWN then
-    if since > 0.4 and since < 0.5 then hideLines() end   -- the web line fades
+    if since > 0.5 and since < 0.6 then hideLines() end   -- the web line fades
     return
   end
   local roll = random()
@@ -594,6 +592,11 @@ local function hunt()
 end
 
 -- ---------- THE MIND ----------
+local function ground()        -- where the mass stands: on top of its core
+  local x, y = pos(S.core)
+  return x, y - 0.2 * C.CORE
+end
+
 local function tickJar()
   local broken = not ok(S.jar)
   if not broken then
@@ -604,54 +607,60 @@ local function tickJar()
   if yes(inNum("release", 0)) then broken = true end
   if broken then
     print("[symbiote] the jar broke!")
-    S.cx, S.cy = S.jx, S.jy - 0.1
+    R.setPosition(S.core, S.jx, S.jy)
+    coreFree(true)
     setState("free")
     return
   end
-  drawBody("jar")
+  -- a small black pool at the bottom of the jar, with a feeler poking up
+  R.setPosition(S.core, S.jx, S.jy)
+  drawMass(S.jx, S.jy - 0.13, 0.16, 0.07 + abs(sin(S.now * 1.3)) * 0.05, sin(S.now * 2) * 0.5, 0)
 end
 
 local function burning()
-  if near(S.fires, S.cx, S.cy, 0.8) then return true end
-  local b = S.blobs[1]
-  return b ~= nil and yes(R.isOnFire(b))
+  if near(S.fires, S.gx, S.gy, 0.9) then return true end
+  return S.core ~= 0 and yes(R.isOnFire(S.core))
 end
 
 local function tickFree()
+  S.gx, S.gy = ground()
   if S.tick % 4 == 0 and burning() then setState("melting") return end
   local skip = (inState() < 8) and S.avoid or 0
-  local p = nearest(S.cx, S.cy, C.SEEK, skip)
-  if p == 0 and skip ~= 0 then p = nearest(S.cx, S.cy, C.SEEK, 0) end
-  S.dirx = 0
+  local p = nearest(S.gx, S.gy, C.SEEK, skip)
+  if p == 0 and skip ~= 0 then p = nearest(S.gx, S.gy, C.SEEK, 0) end
+  local push = 0
   if p ~= 0 then
-    local tx, ty = feet(p)
-    local d = dist(S.cx, S.cy, tx, ty)
-    if d < C.BOND then
+    local tx, ty = pos(p)
+    S.dir = (tx >= S.gx) and 1 or -1
+    if abs(tx - S.gx) < C.BOND and abs(ty - S.gy) < 1.5 then
       bond(p)
       setState("bonded")
       return
     end
-    -- surges forward in little waves, like something alive
-    local step = math.min(d, C.CRAWL_SPEED * S.dt) * (0.6 + abs(sin(S.now * 6)) * 0.8)
-    S.cx = S.cx + (tx - S.cx) / d * step
-    S.cy = S.cy + (ty - S.cy) / d * step
-    S.dirx = (tx > S.cx) and 1 or -1
+    -- slug crawl: stretch forward, then pull the back in
+    local phase = sin(S.now * 5)
+    push = math.max(0, phase)
+    local vx, vy = R.getVelocity(S.core)
+    R.setVelocity(S.core, S.dir * C.CRAWL_SPEED * (0.3 + math.max(0, -phase) * 1.4), vy or 0)
   end
-  drawBody("crawl")
+  drawMass(S.gx, S.gy, C.LEN, C.TALL, push, 0)
 end
 
 local function tickStunned()
+  S.gx, S.gy = ground()
   if S.tick % 4 == 0 and burning() then setState("melting") return end
-  drawBody("shiver")
+  drawMass(S.gx, S.gy, C.LEN * 1.2, C.TALL * 0.55, 0, 0.025)   -- flat and trembling
   if inState() > C.STUN then setState("free") end
 end
 
 local function tickMelting()
-  S.melt = math.max(0.05, S.melt - S.dt / C.MELT)
-  drawBody("shiver")
+  S.gx, S.gy = ground()
+  S.melt = math.max(0.02, S.melt - S.dt / C.MELT)
+  drawMass(S.gx, S.gy, C.LEN * (2 - S.melt), C.TALL * S.melt, 0, 0.04 * S.melt)
   if inState() > C.MELT then
-    for i = 1, #S.blobs do R.delete(S.blobs[i]) end
+    for i = 1, #S.pieces do R.delete(S.pieces[i]) end
     for i = 1, #S.segs do R.delete(S.segs[i]) end
+    R.delete(S.core)
     print("[symbiote] melted away")
     setState("dead")
   end
@@ -660,6 +669,7 @@ end
 local function tickHost()
   if not alive(S.host) then print("[symbiote] host died") unbond(false) return end
   local hx, hy = pos(S.host)
+  R.setPosition(S.core, hx, hy)              -- the core rides along, hidden
   local ready = prepare()
   -- fire: shakes and slows down, then the symbiote is pushed out
   if near(S.fires, hx, hy, C.FIRE) then
@@ -694,7 +704,6 @@ local function tickHost()
   elseif st == "transforming" or st == "calming" then
     local k = clamp(inState() / C.MORPH, 0, 1)
     if st == "calming" then k = 1 - k end
-    S.k = k
     look(k)
     goo(k)
     eyes(true, clamp((k - 0.6) / 0.4, 0, 1))
@@ -708,7 +717,7 @@ local function tickHost()
       setState("bonded")
     end
   elseif st == "monster" then
-    if inState() < 1 then look(1) end   -- settle the final look over a few ticks
+    if inState() < 0.5 then look(1) end
     goo(1)
     eyes(true, 1)
     hunt()
@@ -739,11 +748,12 @@ function OnTick()
   S.dt = clamp(S.now - S.last, 0, 0.2)
   S.last = S.now
   S.tick = S.tick + 1
-  -- the world is scanned on even ticks, the body is animated on every tick
-  if S.tick % 2 == 0 then scanStep() updateWebs() end
+  if S.state == "dead" then return end
+  scanStep()
+  if S.tick % 3 == 0 then updateWebs() end
   local st = S.state
   if st == "spawning" then
-    if #S.blobs >= C.BLOBS and #S.segs >= C.SEGS then setState("jar") end
+    if S.core ~= 0 and #S.pieces >= C.PIECES and #S.segs >= C.SEGS then setState("jar") end
   elseif st == "jar" then tickJar()
   elseif st == "free" then tickFree()
   elseif st == "stunned" then tickStunned()
