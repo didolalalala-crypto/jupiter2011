@@ -1,5 +1,5 @@
 -- =====================================================================
---                         BLACK SYMBIOTE  v9
+--                         BLACK SYMBIOTE  v10
 --              Melon Playground  /  Melon Sandbox  Lua Chip
 -- =====================================================================
 --  HOW TO USE
@@ -7,8 +7,8 @@
 --      example) and press the save button.
 --   2. In the chip's SETTINGS raise the instruction limit as high as it goes.
 --   3. Put a few people near the camera and activate the chip.
---   4. TAP A PERSON to make the symbiote go for them. It also learns
---      what people are called in your game from your tap.
+--   4. It finds people by itself. Tapping a person is only a way to
+--      point it at someone (double-tap teaches it an unknown name).
 --
 --  WHAT IT DOES
 --   JAR       A wobbling, eyeless black jelly with little tendril
@@ -35,9 +35,10 @@
 --             surrounded, roars. While stalking from afar it fades.
 --             If it loses sight of its prey it searches where it last
 --             saw them.
---   WEAKNESS  Fire, loud noise and electricity force it out. Burning
---             outside, it melts - if the fire goes away in time it pulls
---             itself back together. Outside it lies flat and shivers.
+--   WEAKNESS  Fire, loud noise and electricity force it out. Near fire
+--             its arms tremble, it slows down and slowly melts; burning
+--             it melts away - if the fire goes in time it pulls itself
+--             back together. Outside it lies flat and shivers.
 --
 --  The console reports what it is doing. If it misbehaves, send a
 --  screenshot of the console.
@@ -127,8 +128,10 @@ local C = {
   -- weaknesses
   FIRE = 4,
   FIRE_OUT = 3,
-  MELT = 4,
-  REGROW = 5,
+  MELT = 9,                     -- seconds to melt away while burning
+  MELT_NEAR = 25,               -- seconds to melt away just from being near fire
+  FIRE_NEAR = 3,                -- fire this close makes it tremble and melt slowly
+  REGROW = 6,
   NOISE = 8,
   NOISE_OUT = 6,
   VOLT = 0.5,                   -- voltage that hurts it
@@ -627,7 +630,8 @@ end
 -- asks for the pieces a few at a time (keeps each tick light)
 local function requestSome()
   local n = 0
-  while S.toRequest > 0 and n < C.SPAWN_PER_TICK do
+  local most = ({ 4, 8, C.SPAWN_PER_TICK })[C.QUALITY] or 4
+  while S.toRequest > 0 and n < most do
     request(C.PIECE, S.jx, S.jy - 30, "piece")
     S.toRequest = S.toRequest - 1
     n = n + 1
@@ -1492,7 +1496,13 @@ local function drawJellyArms(cx, cy, top, mode, tx, ty, scale, from, to)
       ex = ax + cos(ang / DEG) * len
       ey = ay + abs(sin(ang / DEG)) * len
     end
-    local mx, my = (ax + ex) * 0.5, max(ay, ey) + 0.1 * scale
+    -- near fire the arms tremble and droop
+    local shake_ = S.armShake or 0
+    if shake_ > 0 then
+      ex = ex + (random() - 0.5) * 0.16 * shake_ * scale
+      ey = ey + (random() - 0.5) * 0.12 * shake_ * scale - 0.08 * shake_ * scale
+    end
+    local mx, my = (ax + ex) * 0.5, max(ay, ey) + 0.1 * scale * (1 - shake_ * 0.7)
     curve(list, ax, ay, mx, my, ex, ey, 0.05 * scale, 0.012, 0.03, i * 1.7)
   end
 end
@@ -2048,10 +2058,9 @@ onTouch = function(other)
     end
   end
   if not alive(target) or target == S.avoid and inState() < 3 then return end
-  log("touched a person: " .. tostring(R.getName(target)) .. " - going in")
-  S.gx, S.gy = ground()
-  bond(target)
-  setState("entering")
+  -- only a note here: changing the physics inside a collision event can
+  -- lock the game up, so the next tick does the getting in
+  S.touchWant = target
 end
 
 local function burning()
@@ -2062,6 +2071,16 @@ end
 local function tickFree()
   S.gx, S.gy = ground()
   if S.tick % 4 == 0 and burning() then setState("melting") return end
+  if S.touchWant then
+    local t = S.touchWant
+    S.touchWant = nil
+    if alive(t) then
+      log("touched a person: " .. tostring(R.getName(t)) .. " - going in")
+      bond(t)
+      setState("entering")
+      return
+    end
+  end
   local tap = tapped()
   -- looks around for a body
   local skip = (inState() < 8) and S.avoid or 0
@@ -2071,8 +2090,17 @@ local function tickFree()
   local push, mode, ax, ay = 0, "idle", nil, nil
   local fx, fy, fd = nearestOf(S.fires, S.gx, S.gy)
   local goX = nil
-  if fd < 3 then
-    -- it keeps away from fire
+  -- fire nearby: its arms tremble, it slows down and slowly melts;
+  -- away from fire it pulls itself back together
+  local heat = (fd < C.FIRE_NEAR) and (1 - fd / C.FIRE_NEAR) or 0
+  S.armShake = heat
+  if heat > 0 then
+    S.melt = max(0.25, S.melt - S.dt / C.MELT_NEAR * (0.5 + heat))
+  elseif S.melt < 1 then
+    S.melt = min(1, S.melt + S.dt / C.REGROW)
+  end
+  if fd < C.FIRE_NEAR then
+    -- it backs away from the fire, slowly
     S.dir = (S.gx >= fx) and 1 or -1
     goX = S.gx + S.dir * 2
   elseif target ~= 0 and attention(target) >= C.AGGRO_CHASE then
@@ -2117,7 +2145,7 @@ local function tickFree()
     local phase = sin(S.now * 5)
     push = max(0, phase)
     if mode == "idle" then mode = "crawl" end
-    local want = sign(goX - S.gx) * C.CRAWL_SPEED * (0.35 + max(0, -phase) * 1.3)
+    local want = sign(goX - S.gx) * C.CRAWL_SPEED * (0.35 + max(0, -phase) * 1.3) * (1 - heat * 0.6)
     if abs(goX - S.gx) < 0.2 then want = 0 end
     R.setVelocity(S.core, want, vy)
     -- stuck against something: hop over it
@@ -2130,10 +2158,11 @@ local function tickFree()
   else
     R.setVelocity(S.core, 0, vy)
   end
-  S.jv = { S.gx, S.gy, C.JELLY_W * (1 + push * 0.3), C.JELLY_H * (1 - push * 0.25),
-           (mode == "reach") and 0.6 or 0.2, nil, 0.3, 0, 1 }
+  local m = S.melt
+  S.jv = { S.gx, S.gy, C.JELLY_W * (1 + push * 0.3) * (1 + (1 - m) * 0.6), C.JELLY_H * (1 - push * 0.25) * m,
+           (mode == "reach") and 0.6 or 0.2, nil, 0.3, 0.03 * heat, 1 }
   S.je = nil                 -- the symbiote itself has no eyes
-  S.ja = { S.gy, mode, ax, ay, 1 }
+  S.ja = { S.gy, mode, ax, ay, 0.5 + 0.5 * m }
   runJobs(JELLY_JOBS)
 end
 
@@ -2253,9 +2282,10 @@ local function tickMelting()
     S.melt = max(0.02, S.melt - S.dt / C.MELT)
   else
     S.melt = min(1, S.melt + S.dt / C.REGROW)
-    if S.melt >= 1 then log("pulled itself back together") setState("free") return end
+    if S.melt >= 1 then log("pulled itself back together") S.armShake = 0 setState("free") return end
   end
-  S.jv = { S.gx, S.gy, C.JELLY_W * (2.2 - S.melt * 1.2), C.JELLY_H * S.melt, 0, nil, 0.3, 0.04 * S.melt, max(0.15, S.melt) }
+  S.armShake = fire and 1 or 0.5
+  S.jv = { S.gx, S.gy, C.JELLY_W * (2.2 - S.melt * 1.2), C.JELLY_H * S.melt, 0, nil, 0.3, 0.05 * S.melt, max(0.15, S.melt) }
   S.je = nil
   S.ja = { S.gy, "idle", nil, nil, 0.2 + 0.6 * S.melt }
   runJobs(JELLY_JOBS)
@@ -2575,6 +2605,15 @@ local function tick()
   scanStep()
   if S.tick % 3 == 0 then updateWebs() end
   local st = S.state
+  -- watchdog: if getting in or out ever takes far too long, finish it
+  if st == "entering" and inState() > C.ENTER_TIME + 2 then
+    jellyShow(false) show(S.backP, false) setState("bonded") return
+  elseif st == "leaving" and inState() > C.LEAVE_TIME + 2 then
+    if ok(S.core) then coreFree(true) end
+    S.host, S.parts, S.known, S.ready, S.act = 0, {}, {}, false, nil
+    S.jellyPts = nil
+    setState(S.leaveTo or "free") return
+  end
   if st == "spawning" then tickSpawning()
   elseif st == "jar" then tickJar()
   elseif st == "free" then tickFree()
