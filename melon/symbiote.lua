@@ -258,6 +258,7 @@ local S = {
   rig = nil, backs = nil, arm = nil, tongue = nil, floor = 0, mouth = 0,
   -- senses
   aware = {}, learned = {}, tapLast = -99, lastSeen = nil, look = 0,
+  anchor = {}, rootOf = {},
   -- world knowledge
   people = {}, heads = {}, fires = {}, noises = {}, cache = {}, eaten = {},
   ids = nil, n = 0, i = 1, np = {}, nr = {}, nl = {}, nh = {}, nf = {}, nn = {},
@@ -356,7 +357,21 @@ local function kindOf(id)
       k = "e"
     elseif has(name, PERSON) and not has(name, NOTPERSON) then
       -- a whole person, or (q) maybe one: used if nothing better is found
-      if #childIds(id) >= 3 or height(id) >= 0.8 then k = "r" else k = "q" end
+      local kids = childIds(id)
+      if #kids >= 3 or height(id) >= 0.8 then
+        k = "r"
+        -- the person object itself may stay where it was spawned while its
+        -- body walks away: follow the middle of the body instead
+        local best = 0
+        for i = 1, #kids do
+          local s2 = short(lname(kids[i]))
+          if s2 == "middlebody" then best = kids[i] break end
+          if s2 == "upperbody" or (best == 0 and LIVING[s2]) then best = kids[i] end
+        end
+        if best ~= 0 then S.anchor[id] = best S.rootOf[best] = id end
+      else
+        k = "q"
+      end
     end
     -- remember which names exist, for the start-up report
     if S.passes == 0 and S.names[s] == nil then S.names[s] = k end
@@ -425,7 +440,12 @@ local function scanStep()
         if k == "p" then
           if alive(id) then S.np[#S.np + 1] = id end
         elseif k == "r" then
-          if alive(id) then S.nr[#S.nr + 1] = id end
+          local a = S.anchor[id]
+          if a and ok(a) then
+            if alive(a) then S.nr[#S.nr + 1] = a end
+          elseif alive(id) then
+            S.nr[#S.nr + 1] = id
+          end
         elseif k == "q" then
           if alive(id) then S.nl[#S.nl + 1] = id end
         elseif k == "h" then
@@ -1022,7 +1042,7 @@ local function tapped()
   local name = lname(hit)
   if has(name, NOTAP) then return 0 end            -- e.g. tapping the chip to edit it
   local k = kindOf(hit)
-  local target = hit
+  local target = S.anchor[hit] or hit
   if k ~= "p" and k ~= "r" and k ~= "l" and k ~= "h" and k ~= "q" then
     -- not known as a person: only a double tap on it teaches that it is one
     if S.tapHit ~= hit or S.now - (S.tapHitT or -9) > 0.7 then
@@ -1078,7 +1098,7 @@ local function bond(p)
   S.host, S.parts, S.known, S.prep, S.ready = p, {}, {}, 1, false
   S.head, S.top, S.topY, S.hands, S.limbs, S.upper, S.lower = 0, 0, nil, {}, {}, 0, 0
   addPart(p)
-  local list = bodyIds(p)
+  local list = bodyIds(S.rootOf[p] or p)
   for i = 1, #list do addPart(list[i]) end
   S.collect = 2                     -- gather the other limbs over the next scans
   S.hp0 = healthOf(p)
@@ -2036,7 +2056,7 @@ onTouch = function(other)
     touchedNames[s] = true
     log("touched: " .. tostring(R.getName(id)) .. " (" .. k .. ")")
   end
-  if k == "x" or k == "n" or k == "e" then return end
+  if k == "x" or k == "n" or k == "e" or k == "q" then return end
   -- while getting in, every limb it touches becomes part of its body
   if (S.state == "entering" or S.state == "bonded") and ok(S.host) then
     local hx, hy = pos(S.host)
@@ -2049,7 +2069,7 @@ onTouch = function(other)
   end
   if S.state ~= "free" then return end
   -- a limb or head: use the middle of that body if we know it
-  local target = id
+  local target = S.anchor[id] or id
   if k == "l" or k == "h" then
     local x, y = pos(id)
     for i = 1, #S.people do
