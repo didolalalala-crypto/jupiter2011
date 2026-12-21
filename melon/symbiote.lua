@@ -45,6 +45,11 @@
 
 -- ============================ SETTINGS ===============================
 local C = {
+  -- how much work the chip does per tick:
+  --   1 = light (works with the chip's default limit of 1000 instructions)
+  --   2 = medium (limit 3000 or more)   3 = smooth (limit 15000 or more)
+  QUALITY = 1,
+
   -- objects the chip spawns
   JAR = "glass_jar",
   PIECE = "plastic_plate",      -- resizable plate (0.4 wide) tinted black
@@ -54,11 +59,13 @@ local C = {
   SPAWN_PER_TICK = 12,          -- pieces requested per tick at start
 
   -- the jelly (soft body)
-  JELLY = 12,                   -- particles around the edge
+  JELLY = 10,                   -- particles around the edge
   JELLY_FILL = 4,               -- big pieces filling the middle
   JELLY_W = 0.62,               -- width on the ground
   JELLY_H = 0.26,               -- height
   CORE = 0.25,                  -- scale of the hidden physical core
+  SENSOR_W = 1.1,               -- the core is also the touch sensor: its size
+  SENSOR_H = 0.55,              --   (scale of a plate) while it is outside
   CRAWL_SPEED = 1.9,
   POUNCE = 1.3,                 -- leaps onto a person from this distance
 
@@ -129,7 +136,7 @@ local C = {
   GLOW = 0.035,
 
   -- chip speed
-  SCAN_STEP = 12,
+  SCAN_STEP = 4,
   HEARTBEAT = 5,
 }
 
@@ -249,6 +256,19 @@ local S = {
 }
 
 local function log(msg) print("[symbiote] " .. msg) end
+-- The drawing work is split into small jobs; each tick runs only a few of
+-- them in turn (light: 1, medium: 3, smooth: all) and moves a limited
+-- number of pieces, so no tick goes over the chip's instruction limit.
+local JOBS_PER_TICK = ({ 1, 3, 99 })[C.QUALITY] or 1
+local FLUSH = ({ 7, 30, 250 })[C.QUALITY] or 7
+local function runJobs(jobs)
+  local n = #jobs
+  if S.jobs ~= jobs then S.jobs, S.job = jobs, 0 end
+  for _ = 1, min(JOBS_PER_TICK, n) do
+    S.job = S.job % n + 1
+    jobs[S.job]()
+  end
+end
 -- called by the game when the symbiote's core touches something (set later)
 local onTouch = function(other) end
 local function setState(s)
@@ -506,6 +526,15 @@ local function coreFree(on)
   R.freeze(c, not on)
   R.setCollisionEnabled(c, on)
   R.setGravityScale(c, on and 1 or 0)
+  -- outside it is a wide, flat touch sensor under the jelly; inside the jar
+  -- or a body it is small
+  if on then
+    R.setScale(c, C.SENSOR_W, C.SENSOR_H)
+    S.coreH = C.SENSOR_H * S.base
+  else
+    R.setScale(c, C.CORE, C.CORE)
+    S.coreH = C.CORE * S.base
+  end
 end
 
 local function assign()
@@ -584,8 +613,38 @@ local function requestSome()
   end
 end
 -- ============================ DRAWING ===============================
--- puts a piece at x,y with a size in world units and an angle in degrees
+-- Pieces are not moved straight away: place() only remembers where a piece
+-- should go, and flush() moves a limited number of pieces each tick. This
+-- keeps every tick light enough for the chip's instruction limit.
+local TQ = {}                 -- id -> { x, y, w, h, angle, queued }
+local QUEUE, QH, QT = {}, 1, 0
 local function place(id, x, y, w, h, angle)
+  if id == nil then return end
+  local t = TQ[id]
+  if t == nil then t = {} TQ[id] = t end
+  t[1], t[2], t[3], t[4], t[5] = x, y, w, h, angle
+  if not t[6] then
+    t[6] = true
+    QT = QT + 1
+    QUEUE[QT] = id
+  end
+end
+local function flush(n)
+  local base = S.base
+  for _ = 1, n do
+    if QH > QT then QH, QT = 1, 0 return end
+    local id = QUEUE[QH]
+    QUEUE[QH] = nil
+    QH = QH + 1
+    local t = TQ[id]
+    t[6] = false
+    R.setPosition(id, t[1], t[2])
+    R.setScale(id, max(t[3], 0.004) / base, max(t[4], 0.004) / base)
+    R.setAngle(id, t[5])
+  end
+end
+-- moves a piece right now (for the few that must not lag)
+local function placeNow(id, x, y, w, h, angle)
   if id == nil then return end
   R.setPosition(id, x, y)
   R.setScale(id, max(w, 0.004) / S.base, max(h, 0.004) / S.base)
@@ -686,7 +745,7 @@ local function curve(list, ax, ay, cx, cy, bx, by, thick0, thick1, wiggle, phase
     local u = 1 - t
     local x = u * u * ax + 2 * u * t * cx + t * t * bx
     local y = u * u * ay + 2 * u * t * cy + t * t * by
-    if wiggle and wiggle > 0 then
+    if wiggle and wiggle > 0 and C.QUALITY > 1 then
       local w = sin(t * pi) * sin(S.now * 8 + i * 0.9 + (phase or 0)) * wiggle
       x, y = x + nx * w, y + ny * w
     end
@@ -700,17 +759,19 @@ end
 -- place by springs and to each other by links, pushed by gravity and the
 -- ground. Every particle is drawn with a piece, and big pieces fill the
 -- middle, so it looks like one wobbling black mass.
+local RESTX, RESTY = {}, {}
 local function jellyRest(i, n, w, h)
   -- dome outline: the bottom row lies flat, the top makes an arch
-  local half = floor(n / 2)
-  if i <= half then
-    local u = (i - 1) / (half - 1)
-    return (u - 0.5) * w, 0
+  if RESTX[i] == nil then
+    local half = floor(n / 2)
+    if i <= half then
+      RESTX[i], RESTY[i] = ((i - 1) / (half - 1) - 0.5), 0
+    else
+      local a = pi * ((i - half) / (n - half + 1))
+      RESTX[i], RESTY[i] = cos(a) * 0.5, sin(a)
+    end
   end
-  local j = i - half
-  local m = n - half
-  local a = pi * (j / (m + 1))
-  return cos(a) * w * 0.5, sin(a) * h
+  return RESTX[i] * w, RESTY[i] * h
 end
 
 local function jellyInit(cx, cy)
@@ -727,27 +788,30 @@ end
 -- one step. cx, cy = centre on the ground; w, h = target size;
 -- reach = a pseudopod pulled up and forward; walls = jar walls (or nil);
 -- stiff = how firmly it keeps its shape; tremble = shiver
-local function jellyStep(cx, cy, w, h, reach, walls, stiff, tremble)
+local function jellyStep(cx, cy, w, h, reach, walls, stiff, tremble, from, to)
   local P = S.jellyPts
   if P == nil then jellyInit(cx, cy) P = S.jellyPts end
   local n = P.n
-  local dt = min(S.dt, 0.05)
+  from, to = from or 1, min(to or n, n)
+  -- it may run only every few ticks: use the time since the last run
+  local key = (from == 1) and "t" or "t2"
+  local dt = clamp(S.now - (P[key] or (S.now - S.dt)), 0.001, 0.12)
+  P[key] = S.now
   local g = 9.8 * dt * dt
   local now = S.now
-  for i = 1, n do
-    local vx, vy = (P.x[i] - P.px[i]) * 0.9, (P.y[i] - P.py[i]) * 0.9
+  for i = from, to do
+    local vx, vy = (P.x[i] - P.px[i]) * 0.85, (P.y[i] - P.py[i]) * 0.85
     P.px[i], P.py[i] = P.x[i], P.y[i]
     P.x[i], P.y[i] = P.x[i] + vx, P.y[i] + vy - g
   end
   local front = S.dir
   local half = floor(n / 2)
-  for _ = 1, 2 do
-    for i = 1, n do
+  for _ = 1, 1 do
+    for i = from, to do
       local ox, oy = jellyRest(i, n, w, h)
       -- ripples running over the top
       if i > half then
-        oy = oy * (1 + wob(now * 2 + i * 0.7, i) * 0.12)
-        ox = ox * (1 + wob(now * 1.3 + i, i * 2) * 0.05)
+        oy = oy * (1 + sin(now * 2.3 + i * 1.7) * 0.12)
       end
       -- the pseudopod: the top-front particle reaches up and forward
       if reach > 0 and i == n - 1 then
@@ -773,15 +837,16 @@ local function jellyStep(cx, cy, w, h, reach, walls, stiff, tremble)
 end
 
 -- draws the jelly: particles as blobs, the middle filled with big pieces
-local function jellyDraw(alphaMelt)
+local function jellyDraw(alphaMelt, part)
   local P = S.jellyPts
   if P == nil then return end
+  part = part or 0          -- 0 = everything, 1 = the outline, 2 = the middle
   local n = P.n
   local sx, sy, top = 0, 0, -1e9
   for i = 1, n do sx, sy = sx + P.x[i], sy + P.y[i] if P.y[i] > top then top = P.y[i] end end
   local cx, cy = sx / n, sy / n
   local list = S.jelly
-  for i = 1, #list do
+  for i = 1, (part == 2) and 0 or #list do
     local j = (i % n) + 1
     local x0, y0, x1, y1 = P.x[i], P.y[i], P.x[j], P.y[j]
     -- each edge piece spans to its neighbour, so the outline is closed
@@ -791,6 +856,7 @@ local function jellyDraw(alphaMelt)
           len * 1.25 + th * 0.4, th, atan2(y1 - y0, x1 - x0) * DEG)
   end
   local fill = S.fill
+  if part == 1 then return cx, cy, top end
   local bottom = 1e9
   for i = 1, n do if P.y[i] < bottom then bottom = P.y[i] end end
   local hgt = max(0.02, top - bottom)
@@ -928,6 +994,17 @@ local function tapped()
   S.prey = target
   log("target chosen by tap: " .. tostring(R.getName(target)))
   return target
+end
+
+-- looks around only four times a second (keeps the ticks light)
+local function senseEvery(x, y, dir, skip, mul)
+  local dt = S.now - (S.lastSense or 0)
+  if dt >= 0.25 then
+    S.lastSense = S.now
+    S.seeT, S.seeD = perceive(x, y, dir, min(dt, 0.5), skip, mul)
+  end
+  if S.seeT and S.seeT ~= 0 and not alive(S.seeT) then S.seeT = 0 end
+  return S.seeT or 0, S.seeD or 1e9
 end
 -- ============================ HOST ==================================
 local function bond(p)
@@ -1094,12 +1171,14 @@ end
 -- works out the whole pose. hx, hy = hips; vx = speed; s = size
 local function rigPose(G, hx, hy, vx, s, floorY)
   local d = S.dir
+  local dt = clamp(S.now - (G.lastT or S.now), 0, 0.2)
+  G.lastT = S.now
   local moving = clamp(abs(vx) / C.WALK, 0, 1.5)
   -- walking: the legs swing with the speed
-  G.walk = G.walk + abs(vx) * S.dt / (0.55 * s) * pi
+  G.walk = G.walk + abs(vx) * dt / (0.55 * s) * pi
   local ph = G.walk
   -- leaning into the run, breathing, a slow head bob
-  G.lean = lerp(G.lean, clamp(vx * d * 0.07, -0.15, 0.4) + (S.crouch or 0), min(1, S.dt * 4))
+  G.lean = lerp(G.lean, clamp(vx * d * 0.07, -0.15, 0.4) + (S.crouch or 0), min(1, dt * 4))
   local breathe = 1 + sin(S.now * 2.2) * 0.03
   local bob = abs(sin(ph)) * 0.04 * s * moving
   hy = hy + bob
@@ -1116,7 +1195,7 @@ local function rigPose(G, hx, hy, vx, s, floorY)
   put(G, RIG.trapB, cx + ux * 0.13 * s - d * 0.12 * s, cy + uy * 0.13 * s, 0.2 * s, 0.13 * s, ang + 22 * d)
   -- neck and head (the head juts forward like a predator's)
   local nx, ny = cx + ux * 0.16 * s, cy + uy * 0.16 * s
-  G.nod = lerp(G.nod, (S.mouth or 0) * 0.25, min(1, S.dt * 6))
+  G.nod = lerp(G.nod, (S.mouth or 0) * 0.25, min(1, dt * 6))
   local hcx = nx + d * 0.1 * s + ux * 0.05 * s
   local hcy = ny + uy * 0.12 * s - G.nod * 0.05 * s
   G.headX, G.headY = hcx, hcy
@@ -1158,6 +1237,13 @@ local function rigPose(G, hx, hy, vx, s, floorY)
     put(G, Cf, lerp(kx, ex, 0.3) - d * 0.03 * s, lerp(ky, ey, 0.3), 0.1 * s, 0.17 * s, atan2(ey - ky, ex - kx) * DEG + 90)
     putBar(G, F, ex - d * 0.03 * s, ey - 0.02 * s, ex + d * 0.15 * s, ey - 0.02 * s, 0.06 * s)
   end
+  G.d, G.moving, G.ph, G.cx_, G.cy_, G.ux, G.uy, G.s = d, moving, ph, cx, cy, ux, uy, s
+end
+
+-- the arms are worked out on their own tick (keeps each tick light)
+local function rigPoseArms(G)
+  if G.s == nil then return end
+  local d, moving, ph, cx, cy, ux, uy, s = G.d, G.moving, G.ph, G.cx_, G.cy_, G.ux, G.uy, G.s
   -- arms: hang and swing, or reach for whatever the attacks point them at
   local shX, shY = cx + ux * 0.1 * s, cy + uy * 0.1 * s
   G.shoulderX, G.shoulderY = shX + d * 0.08 * s, shY
@@ -1197,10 +1283,10 @@ end
 
 -- draws the pose. settle 0..1: the pieces fly out of the chest (0) and
 -- land in place (1); alpha fades it while stalking
-local function rigDraw(G, settle, alpha)
+local function rigDraw(G, settle, from, to)
   local list = S.rigP
   local hx, hy = pos(S.host)
-  for i = 1, #list do
+  for i = from, min(to, #list) do
     local id = list[i]
     local x, y, w, h, a = G.x[i], G.y[i], G.w[i], G.h[i], G.a[i]
     if x ~= nil then
@@ -1216,19 +1302,25 @@ local function rigDraw(G, settle, alpha)
       place(id, x, y, w, h, a)
     end
   end
-  local key = floor(alpha * 10 + 0.5)
-  if key ~= S.rigAlpha then
-    S.rigAlpha = key
-    for i = 1, #list do R.setColor(list[i], BLACK[1], BLACK[2], BLACK[3], key / 10) end
-    for _, g in ipairs({ S.backP, S.armP }) do
-      for i = 1, #g do R.setColor(g[i], BLACK[1], BLACK[2], BLACK[3], key / 10) end
-    end
+end
+
+-- fading (stealth) in steps of a quarter, so it rarely has to recolour
+local function rigAlpha(alpha)
+  local key = floor(alpha * 4 + 0.5)
+  if key == S.rigAlpha then return end
+  S.rigAlpha = key
+  local v = max(0.12, key / 4)
+  local list = S.rigP
+  for i = 1, #list do R.setColor(list[i], BLACK[1], BLACK[2], BLACK[3], v) end
+  for _, g in ipairs({ S.backP, S.armP }) do
+    for i = 1, #g do R.setColor(g[i], BLACK[1], BLACK[2], BLACK[3], v) end
   end
 end
 
 -- the face: white slanted eyes in the gap the head leaves for them, teeth
 -- along both jaws, and the tongue
 local function drawFace(G, s, big, alpha)
+  if G.s == nil then return end
   local d = S.dir
   local hx, hy = G.headX, G.headY
   local ew, eh = 0.08 * s * big, 0.125 * s * big
@@ -1281,11 +1373,12 @@ local function drawFace(G, s, big, alpha)
 end
 
 -- tendrils from the back: they wave, curl and whip
-local function drawBack(G, s, grow)
+local function drawBack(G, s, grow, from, to)
+  if G.s == nil then return end
   local d = S.dir
   local per = C.BACK_PTS - 1
   local ax, ay = G.chestX - d * 0.16 * s, G.chestY + 0.08 * s
-  for i = 1, C.BACK do
+  for i = from or 1, min(to or C.BACK, C.BACK) do
     local list = {}
     for j = 1, per do list[j] = S.backP[(i - 1) * per + j] end
     local base = (d == 1) and (110 + i * 20) or (70 - i * 20)
@@ -1302,11 +1395,11 @@ end
 -- Tendril arms grow out of the jelly. mode: "idle" (wave and feel
 -- around), "crawl" (reach ahead, grab the ground and pull), "reach"
 -- (stretch towards tx, ty), "jar" (press against the glass)
-local function drawJellyArms(cx, cy, top, mode, tx, ty, scale)
+local function drawJellyArms(cx, cy, top, mode, tx, ty, scale, from, to)
   local per = C.BACK_PTS - 1
   local d = S.dir
   local hgt = max(0.05, top - cy)
-  for i = 1, C.BACK do
+  for i = from or 1, min(to or C.BACK, C.BACK) do
     local list = {}
     for j = 1, per do list[j] = S.backP[(i - 1) * per + j] end
     local side = (i <= 2) and d or -d             -- two in front, two behind
@@ -1373,7 +1466,7 @@ local function trackFloor(hx)
   else
     R.setVelocity(S.core, (hx - cx) * 8, vy)
   end
-  local ground = cy - 0.5 * C.CORE * S.base
+  local ground = cy - 0.5 * (S.coreH or C.CORE * S.base)
   S.floor = lerp(S.floor, ground, min(1, S.dt * 6))
 end
 
@@ -1386,14 +1479,42 @@ local function hideMonster()
 end
 
 -- the whole look at progress k (0 = person, 1 = monster)
+-- the monster is drawn by these jobs, a few per tick (see runJobs)
+local MONSTER_JOBS = {
+  function() local m = S.mk drawVeins(m.k) hostLook(band(m.k, 0.12, 0.5), smooth(band(m.k, 0.5, 0.8))) end,
+  function() local m = S.mk rigPose(S.rig, m.hx, m.hy, S.lastVX or 0, m.s, S.floor) end,
+  function() local m = S.mk rigDraw(S.rig, m.settle, 1, 12) end,
+  function() local m = S.mk rigDraw(S.rig, m.settle, 13, 20) rigDraw(S.rig, m.settle, 35, 37) end,
+  function() local m = S.mk rigPoseArms(S.rig) rigDraw(S.rig, m.settle, 21, 27) end,
+  function() local m = S.mk rigDraw(S.rig, m.settle, 28, 34) end,
+  function()
+    local m = S.mk
+    local face = smooth(band(m.k, 0.72, 0.92))
+    if face > 0 then drawFace(S.rig, m.s, face, S.alpha) else eyesOff() end
+  end,
+  function()
+    local m = S.mk
+    local back = smooth(band(m.k, 0.65, 0.95))
+    if back > 0 then drawBack(S.rig, m.s, back, 1, 2) end
+  end,
+  function()
+    local m = S.mk
+    local back = smooth(band(m.k, 0.65, 0.95))
+    if back > 0 then drawBack(S.rig, m.s, back, 3, 4) end
+    rigAlpha(S.alpha)
+  end,
+}
+
 local function drawMonster(k)
   local hx, hy = pos(S.host)
-  drawVeins(k)
-  hostLook(band(k, 0.12, 0.5), smooth(band(k, 0.5, 0.8)))
   local settle = smooth(band(k, 0.35, 0.8))
   local grow = band(k, 0.35, 1)
   if grow <= 0 then
     if S.rig ~= nil then hideMonster() end
+    if S.tick % 3 == 0 then
+      drawVeins(k)
+      hostLook(band(k, 0.12, 0.5), smooth(band(k, 0.5, 0.8)))
+    end
     -- glowing white eyes on the host while it is still a person
     if ok(S.head) then
       local x, y = pos(S.head)
@@ -1413,13 +1534,8 @@ local function drawMonster(k)
   local s = C.GROW * (0.75 + 0.25 * smooth(band(k, 0.5, 0.95)))
   -- growing in heaving pulses
   s = s * (1 + sin(S.now * 14) * 0.04 * settle * (1 - settle) * 4)
-  local vx = S.lastVX or 0
-  rigPose(S.rig, hx, hy, vx, s, S.floor)
-  rigDraw(S.rig, settle, S.alpha)
-  local face = smooth(band(k, 0.72, 0.92))
-  if face > 0 then drawFace(S.rig, s, face, S.alpha) else eyesOff() end
-  local back = smooth(band(k, 0.65, 0.95))
-  if back > 0 then drawBack(S.rig, s, back) end
+  S.mk = { k = k, s = s, settle = settle, hx = hx, hy = hy }
+  runJobs(MONSTER_JOBS)
 end
 -- ============================ ATTACKS ===============================
 -- Each attack is an "act" that runs over several ticks: S.act = { kind, ... }
@@ -1717,8 +1833,40 @@ end
 -- ============================ THE MIND ==============================
 local function ground()            -- the floor under the core
   local x, y = pos(S.core)
-  return x, y - 0.5 * C.CORE * S.base
+  return x, y - 0.5 * (S.coreH or C.CORE * S.base)
 end
+
+-- the jelly is drawn by these jobs, a few per tick (see runJobs). The
+-- states fill in S.jv (shape), S.je (eyes) and S.ja (arms) first.
+local JELLY_JOBS = {
+  function()
+    local v = S.jv
+    jellyStep(v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], 1, 5)
+  end,
+  function()
+    local v = S.jv
+    jellyStep(v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], 6, 99)
+  end,
+  function() S.jmx, S.jmy, S.jtop = jellyDraw(S.jv[9] or 1, 1) end,
+  function()
+    if S.jmx == nil then return end
+    jellyDraw(S.jv[9] or 1, 2)
+    local e = S.je
+    if e then
+      eyesAt(S.jmx + S.dir * e[1], S.jtop + e[2], e[3], e[4], e[5], e[6] * S.dir, e[7])
+    else
+      eyesOff()
+    end
+  end,
+  function()
+    local a = S.ja
+    if S.jmx and a then drawJellyArms(S.jmx, a[1], S.jtop, a[2], a[3], a[4], a[5], 1, 2) end
+  end,
+  function()
+    local a = S.ja
+    if S.jmx and a then drawJellyArms(S.jmx, a[1], S.jtop, a[2], a[3], a[4], a[5], 3, 4) end
+  end,
+}
 
 local function allJelly()
   local list = {}
@@ -1774,7 +1922,7 @@ local function tickJar()
   local bottom = S.jy - S.jh * 0.45
   local w = S.jw * 0.7
   -- it watches people through the glass, and throws itself at it
-  local target = perceive(S.jx, S.jy, S.dir, S.dt, 0, 0.5)
+  local target = senseEvery(S.jx, S.jy, S.dir, 0, 0.5)
   if target ~= 0 then
     local tx = pos(target)
     S.dir = (tx >= S.jx) and 1 or -1
@@ -1792,11 +1940,11 @@ local function tickJar()
   local cx = S.jx + S.slam * S.slamDir * w * 0.25
   local reach = max(0, sin(S.now * 1.1)) * 0.6
   local walls = { S.jx - S.jw * 0.42, S.jx + S.jw * 0.42, S.jy + S.jh * 0.3 }
-  jellyStep(cx, bottom, w * (1 + S.slam * 0.3), S.jh * 0.28 * (1 - S.slam * 0.3), reach, walls, 0.22, 0)
-  local mx, my, top = jellyDraw(1)
-  drawJellyArms(mx, bottom, top, "jar", nil, nil, 0.35)
+  S.jv = { cx, bottom, w * (1 + S.slam * 0.3), S.jh * 0.28 * (1 - S.slam * 0.3), reach, walls, 0.3, 0, 1 }
   -- the eyes peek over the top of the jelly
-  eyesAt(mx + S.dir * w * 0.12, top + 0.012, 0.022, 0.032, 0.02, 12 * S.dir, 0.7 + sin(S.now * 3) * 0.3)
+  S.je = { w * 0.12, 0.012, 0.022, 0.032, 0.02, 12, 0.7 + sin(S.now * 3) * 0.3 }
+  S.ja = { bottom, "jar", nil, nil, 0.35 }
+  runJobs(JELLY_JOBS)
 end
 
 -- ---------------------------- outside -------------------------------
@@ -1852,7 +2000,7 @@ local function tickFree()
   local tap = tapped()
   -- looks around for a body
   local skip = (inState() < 8) and S.avoid or 0
-  local target, td = perceive(S.gx, S.gy + 0.2, S.dir, S.dt, skip, 1.2)
+  local target, td = senseEvery(S.gx, S.gy + 0.2, S.dir, skip, 1.2)
   if tap ~= 0 then target = tap end
   local vx, vy = vel(S.core)
   local push, mode, ax, ay = 0, "idle", nil, nil
@@ -1912,10 +2060,11 @@ local function tickFree()
   else
     R.setVelocity(S.core, 0, vy)
   end
-  jellyStep(S.gx, S.gy, C.JELLY_W * (1 + push * 0.3), C.JELLY_H * (1 - push * 0.25), (mode == "reach") and 0.6 or 0.2, nil, 0.2, 0)
-  local mx, my, top = jellyDraw(1)
-  drawJellyArms(mx, S.gy, top, mode, ax, ay, 1)
-  eyesAt(mx + S.dir * C.JELLY_W * 0.2, top + 0.015, 0.03, 0.045, 0.028, 12 * S.dir, 0.75 + sin(S.now * 3) * 0.25)
+  S.jv = { S.gx, S.gy, C.JELLY_W * (1 + push * 0.3), C.JELLY_H * (1 - push * 0.25),
+           (mode == "reach") and 0.6 or 0.2, nil, 0.3, 0, 1 }
+  S.je = { C.JELLY_W * 0.2, 0.015, 0.03, 0.045, 0.028, 12, 0.75 + sin(S.now * 3) * 0.25 }
+  S.ja = { S.gy, mode, ax, ay, 1 }
+  runJobs(JELLY_JOBS)
 end
 
 local function tickEntering()
@@ -1927,7 +2076,9 @@ local function tickEntering()
   -- the jelly gathers at the feet, then streams up the leg into the chest
   local list = allJelly()
   local n = #list
+  local every = (C.QUALITY == 1) and 3 or 1
   for i = 1, n do
+    if (i + S.tick) % every == 0 then
     local t = clamp(k * 1.6 - (i / n) * 0.6, 0, 1)
     local x, y, w, h
     if t < 0.35 then
@@ -1943,10 +2094,12 @@ local function tickEntering()
     end
     place(list[i], x, y, w, h, S.now * 40 + i * 30)
     R.setVisible(list[i], t < 0.98)
+    end
   end
   -- the arms wrap around the legs as it climbs
   local per = C.BACK_PTS - 1
   for i = 1, C.BACK do
+    if (i + S.tick) % (every + 1) == 0 then
     local seg = {}
     for j = 1, per do seg[j] = S.backP[(i - 1) * per + j] end
     local u = clamp(k * 1.3 - i * 0.1, 0, 1)
@@ -1954,6 +2107,7 @@ local function tickEntering()
     curve(seg, footX - 0.08, y0, footX + 0.1 * ((i % 2) * 2 - 1), y0 + 0.2, footX + 0.06, y0 + 0.35 * (1 - u),
           0.04 * (1 - u) + 0.005, 0.01, 0.02, i)
     if u >= 1 then show(seg, false) end
+    end
   end
   R.setPosition(S.core, hx, hy)
   eyesOff()
@@ -2013,10 +2167,10 @@ end
 local function tickStunned()
   S.gx, S.gy = ground()
   if S.tick % 4 == 0 and burning() then setState("melting") return end
-  jellyStep(S.gx, S.gy, C.JELLY_W * 1.3, C.JELLY_H * 0.45, 0, nil, 0.3, 0.02)
-  local mx, my, top = jellyDraw(1)
-  drawJellyArms(mx, S.gy, top, "idle", nil, nil, 0.4)
-  eyesOff()
+  S.jv = { S.gx, S.gy, C.JELLY_W * 1.3, C.JELLY_H * 0.45, 0, nil, 0.3, 0.02, 1 }
+  S.je = nil
+  S.ja = { S.gy, "idle", nil, nil, 0.4 }
+  runJobs(JELLY_JOBS)
   if inState() > C.STUN then setState("free") end
 end
 
@@ -2030,10 +2184,10 @@ local function tickMelting()
     S.melt = min(1, S.melt + S.dt / C.REGROW)
     if S.melt >= 1 then log("pulled itself back together") setState("free") return end
   end
-  jellyStep(S.gx, S.gy, C.JELLY_W * (2.2 - S.melt * 1.2), C.JELLY_H * S.melt, 0, nil, 0.25, 0.04 * S.melt)
-  local mx, my, top = jellyDraw(max(0.15, S.melt))
-  drawJellyArms(mx, S.gy, top, "idle", nil, nil, 0.2 + 0.6 * S.melt)
-  eyesOff()
+  S.jv = { S.gx, S.gy, C.JELLY_W * (2.2 - S.melt * 1.2), C.JELLY_H * S.melt, 0, nil, 0.3, 0.04 * S.melt, max(0.15, S.melt) }
+  S.je = nil
+  S.ja = { S.gy, "idle", nil, nil, 0.2 + 0.6 * S.melt }
+  runJobs(JELLY_JOBS)
   if S.melt <= 0.03 then
     for i = 1, #S.pool do R.delete(S.pool[i]) end
     R.delete(S.core)
@@ -2127,7 +2281,7 @@ local function tickBonded(hx, hy)
   -- it watches from inside
   local eyeX, eyeY = hx, hy + 0.4
   if ok(S.head) then eyeX, eyeY = pos(S.head) end
-  local target = perceive(eyeX, eyeY, S.dir, S.dt, S.host, 1)
+  local target = senseEvery(eyeX, eyeY, S.dir, S.host, 1)
   if tap ~= 0 then target = tap end
   if target ~= 0 then
     local tx = pos(target)
@@ -2345,6 +2499,7 @@ local function tick()
   elseif st == "melting" then tickMelting()
   else tickHost()
   end
+  flush(FLUSH)
 end
 
 local function heartbeat()
