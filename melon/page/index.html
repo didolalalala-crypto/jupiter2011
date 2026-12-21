@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Melon Playground Lua Chip modları</title>
-<meta name="claude:search" content="Melon Playground oyunundaki Lua Chip için hazır mod kodları ve kurulum adımları. Her modun kodunu tek dokunuşla kopyalayıp oyundaki çipe yapıştırırsın. Kara simbiyot modu üç parça halinde gelir; ayrıca dalga modu, kaos yağmuru ve yerçekimsiz mod var.">
+<meta name="claude:search" content="Melon Playground oyunundaki Lua Chip için hazır mod kodları ve kurulum adımları. Her modun kodunu tek dokunuşla kopyalayıp oyundaki çipe yapıştırırsın. Kara simbiyot modu tek parça; ayrıca dalga modu, kaos yağmuru ve yerçekimsiz mod var.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#121212);--ink:light-dark(#111,#eee);--card:light-dark(#fff,#1d1d1d);--acc:#2fae4a;--line:light-dark(#ddd,#333)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -28,21 +28,34 @@ small{opacity:.75}
 <h1>Kara Simbiyot</h1>
 <div class="steps"><h2>Ne yapacaksın</h2>
 <ol>
+<li>Aşağıdaki yeşil <b>Kodu kopyala</b> düğmesine bas.</li>
 <li>Melon Playground'da haritaya bir <b>Lua Chip</b> koy ve kod editörünü aç. İçindeki örnek kodu <b>silme</b>.</li>
-<li>Aşağıda <b>Parça 1</b>'in düğmesine bas. Editörde en alta in, son <code>end</code>'den sonra yeni satır aç ve yapıştır. Onayla, sağ alttaki <b>💾</b>'ye bas.</li>
-<li>Aynısını <b>Parça 2</b> için, sonra <b>Parça 3</b> için yap. Her seferinde bir öncekinin altına yapıştır ve 💾'ye bas.</li>
-<li>Editörü kapatıp tekrar aç, en altta "END OF PART 3" yazısını gör.</li>
+<li>Editörde en alta in, son <code>end</code>'den sonra yeni satır aç ve <b>yapıştır</b>. Onayla, sağ alttaki <b>💾</b>'ye bas.</li>
+<li>Editörü kapatıp tekrar aç, en altta "END OF SYMBIOTE" yazısını gör.</li>
 <li>Haritaya birkaç insan koy, çipi aktif et. Kamera ortasında kavanoz çıkar, kavanozu kır.</li>
 </ol>
 <small>Dönüşüm: siyahlık göğüsten yayılır, damlalar dışarı fışkırıp vücudun etrafında döner ve üstüne yapışır, vücut nabız gibi atarak 1,5 kat büyür, sonunda büyük beyaz gözler çıkar. Gözler hiç değişmez. Hata çıkarsa konsoldaki kırmızı yazının ekran görüntüsünü gönder.</small>
 </div>
 <section class="mod main">
-<h2>Kara Simbiyot · Parça 1 / 3</h2><p>Ayarlar ve yardımcılar.</p>
+<h2>Kara Simbiyot</h2><p>Tek parça. Kavanozdaki siyah sıvı; kırılınca en yakın insana girer, 1,5 kat büyüyerek dönüşür, ağ atar, kol uzatır, kafa yer. Ateşten ve yüksek sesten korkar.</p>
 <button class="copy" data-i="0">Kodu kopyala</button> <span class="ok" id="ok0"></span>
-<details><summary>Kodu göster (173 satır)</summary><pre id="code0">-- ==================== BLACK SYMBIOTE  PART 1 / 3 ====================
--- Paste parts 1, 2 and 3 in order at the END of the chip&#x27;s code.
--- Settings, helpers and the world scanner.
--- =====================================================================
+<details><summary>Kodu göster (698 satır)</summary><pre id="code0">-- ======================== BLACK SYMBIOTE ========================
+-- Melon Playground Lua Chip. Paste ALL of this at the END of the
+-- chip&#x27;s code (below the example), then press the save button.
+--
+-- A black liquid lives in a glass jar. When the jar breaks it crawls
+-- to the nearest person and slips inside. On its own it decides to
+-- transform: black spreads from the chest, drops burst out and stick
+-- to the body, the body grows 1.5x in pulses, big white eyes appear
+-- (they never change). It chases people, shoots webs, stretches a
+-- tendril arm to pull them in and eats their heads.
+-- Fire: the host shakes and the symbiote is pushed out; burning
+-- outside it melts. Loud noise: the host covers its ears, then the
+-- symbiote is pushed out. Outside it lies still and shivers.
+-- Rarely it changes body.
+-- ===================================================================
+
+-- ---------- SETTINGS ----------
 
 local C = {
   JAR = &quot;glass_jar&quot;,      -- the jar it lives in
@@ -211,14 +224,8 @@ local function near(list, x, y, r)
   for i = 1, #list do if dist(x, y, list[i][1], list[i][2]) &lt; r then return true end end
   return false
 end
--- ==================== END OF PART 1 ====================
-</pre></details>
-</section><section class="mod main">
-<h2>Kara Simbiyot · Parça 2 / 3</h2><p>Sıvı gövde, dönüşüm animasyonu, ağ ve kol saldırıları.</p>
-<button class="copy" data-i="1">Kodu kopyala</button> <span class="ok" id="ok1"></span>
-<details><summary>Kodu göster (321 satır)</summary><pre id="code1">-- ==================== BLACK SYMBIOTE  PART 2 / 3 ====================
--- Liquid body, host, transformation animation and attacks.
--- =====================================================================
+
+-- ---------- BODY, HOST, TRANSFORMATION, ATTACKS ----------
 
 -- ---------- spawning ----------
 local function request(alias, x, y, kind)
@@ -536,14 +543,8 @@ local function hunt()
     web(S.prey) S.lastAttack = S.now
   end
 end
--- ==================== END OF PART 2 ====================
-</pre></details>
-</section><section class="mod main">
-<h2>Kara Simbiyot · Parça 3 / 3</h2><p>Simbiyotun beyni. Bu parça modu başlatır.</p>
-<button class="copy" data-i="2">Kodu kopyala</button> <span class="ok" id="ok2"></span>
-<details><summary>Kodu göster (195 satır)</summary><pre id="code2">-- ==================== BLACK SYMBIOTE  PART 3 / 3 ====================
--- The mind: what it does in each state. This part starts the mod.
--- =====================================================================
+
+-- ---------- THE MIND ----------
 
 local function tickJar()
   local jx, jy = 0, 0
@@ -735,12 +736,13 @@ local function cleanup()
 end
 function OnDeactivated() cleanup() end
 function OnDestroy() cleanup() end
--- ==================== END OF PART 3 ====================
+-- ======================== END OF SYMBIOTE ========================
 </pre></details>
-</section><h2 class="other">Diğer modlar</h2><section class="mod">
+</section>
+<h2 class="other">Diğer modlar</h2><section class="mod">
 <h2>Dalga Modu</h2><p>Gökten dalga dalga canlılar ve silahlar düşer.</p>
-<button class="copy" data-i="3">Kodu kopyala</button> <span class="ok" id="ok3"></span>
-<details><summary>Kodu göster (122 satır)</summary><pre id="code3">-- =============================================================
+<button class="copy" data-i="1">Kodu kopyala</button> <span class="ok" id="ok1"></span>
+<details><summary>Kodu göster (122 satır)</summary><pre id="code1">-- =============================================================
 --  WAVE MODE (Survival)  -  Melon Playground Lua Chip
 -- =============================================================
 --  Each wave drops living creatures and weapons from the sky
@@ -865,8 +867,8 @@ end
 </pre></details>
 </section><section class="mod">
 <h2>Kaos Yağmuru</h2><p>Sürekli eşya ve bomba yağar, arada ağır çekim olur.</p>
-<button class="copy" data-i="4">Kodu kopyala</button> <span class="ok" id="ok4"></span>
-<details><summary>Kodu göster (97 satır)</summary><pre id="code4">-- =============================================================
+<button class="copy" data-i="2">Kodu kopyala</button> <span class="ok" id="ok2"></span>
+<details><summary>Kodu göster (97 satır)</summary><pre id="code2">-- =============================================================
 --  CHAOS RAIN  -  Melon Playground Lua Chip
 -- =============================================================
 --  Random items, weapons and bombs keep falling from the sky.
@@ -966,8 +968,8 @@ function OnDestroy() normalTime() end
 </pre></details>
 </section><section class="mod">
 <h2>Yerçekimsiz</h2><p>Her şey uzaydaki gibi süzülür.</p>
-<button class="copy" data-i="5">Kodu kopyala</button> <span class="ok" id="ok5"></span>
-<details><summary>Kodu göster (73 satır)</summary><pre id="code5">-- =============================================================
+<button class="copy" data-i="3">Kodu kopyala</button> <span class="ok" id="ok3"></span>
+<details><summary>Kodu göster (73 satır)</summary><pre id="code3">-- =============================================================
 --  ZERO GRAVITY (Space Mode)  -  Melon Playground Lua Chip
 -- =============================================================
 --  Changes the gravity of everything on the map:
