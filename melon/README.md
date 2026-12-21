@@ -7,6 +7,7 @@ Three game modes to paste into the in-game **Lua Chip**:
 | `1_wave_mode.lua` | Wave Mode | Creatures and weapons drop from the sky in waves; when they all die a bigger wave comes. |
 | `2_chaos_rain.lua` | Chaos Rain | Random items and bombs keep raining down, with short slow motion moments. |
 | `3_zero_gravity.lua` | Zero Gravity | Turns off (or flips) gravity for everything on the map; objects drift around. |
+| `4_symbiote.lua` | Black Symbiote | A black liquid creature in a glass jar that finds a host, transforms, hunts and eats (see below). |
 
 ## How to install
 
@@ -26,6 +27,29 @@ All modes work without wiring anything. Optionally:
 - Wave Mode: `difficulty` input; `wave`, `alive`, `timer`, `status` outputs.
 - Chaos Rain: `rate` input (items per second); `dropped`, `status` outputs.
 - Zero Gravity: `gravity` input (1 normal, 0 space, -1 upside down); `affected` output.
+
+## Black Symbiote
+
+The chip spawns a **glass jar** at the camera with a black liquid squirming inside.
+
+1. Break the jar (or set the `release` input to 1). The liquid crawls to the nearest person and slips inside.
+2. On its own it decides to transform when it sees prey: black spreads over the body, the body grows,
+   white eyes appear. It chases people, shoots webs that freeze them, stretches a tendril arm to pull
+   them in, and eats their heads. After a while it calms down and hides again.
+3. **Fire** near the host: the host slows down and shakes, then the symbiote is pushed out.
+   If the free liquid catches fire it burns and melts away for good.
+4. **Loud things** near the host (radio, drums, horn, firework, machine gun ...): the host covers its ears;
+   after too long the symbiote is pushed out.
+5. After being pushed out it lies still and shivers for a while, then looks for a host again
+   (preferring a different person). Rarely it switches hosts on its own.
+
+Inputs (optional): `release` (open the jar), `transform` (1 = force transform), `debug` (1 = print the
+names of things near the camera to the console). Outputs: `state`, `hostId`.
+
+If it ignores people, turn on `debug`, look at the printed names and add the person's name to
+`PERSON_NAMES` in SETTINGS (same for `HEAD_NAMES`, `HAND_NAMES`, `NOISE_NAMES`).
+The chip can't draw new pictures, so the body is made of small objects tinted black. If you draw your own
+blob in the Mod Editor, put its name in `BLOB_MOD`.
 
 ## Note
 
