@@ -43,6 +43,10 @@
 --  screenshot of the console.
 -- =====================================================================
 
+-- Everything below lives inside one function, so its names never clash with
+-- (or add up with) the example code above it in the chip.
+local function BLACK_SYMBIOTE()
+
 -- ============================ SETTINGS ===============================
 local C = {
   -- how much work the chip does per tick:
@@ -2558,3 +2562,6 @@ end
 function OnDeactivated() pcall(cleanup) end
 function OnDestroy() pcall(cleanup) end
 -- ======================== END OF SYMBIOTE ========================
+
+end
+BLACK_SYMBIOTE()
