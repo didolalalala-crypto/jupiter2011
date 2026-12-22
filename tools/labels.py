@@ -11,8 +11,8 @@ EM, SS = 72, 4                                    # letter size in the picture; 
 F = ImageFont.truetype(sys.argv[1], EM * SS)
 WORDS = '''KULLAN ATEŞ ZIPLA FENER ŞARJÖR SİLAH TUŞ SEÇ ÇIK KOŞ ORTAK YAKIN GÖSTER KAYIT YAKLAŞ
 USE SHOOT JUMP LIGHT RELOAD WEAPON KEYS SELECT EXIT RUN COMMON NEAR SHOW LOG BACK ZOOM Atla Sahneyi atla Skip scene
-İngiliz anahtarı İşaret tabancası Tabanca Pompalı tüfek Plazma kesici Darbe tüfeği
-Wrench Flare gun Pistol Shotgun Plasma cutter Pulse rifle II ? ‹ › L Z Q 0 1 2 3 4 5 6 7 8 9 /'''.split()
+İNGİLİZ ANAHTARI İŞARET TABANCASI TABANCA POMPALI TÜFEK PLAZMA KESİCİ DARBE TÜFEĞİ
+WRENCH FLARE GUN PISTOL SHOTGUN PLASMA CUTTER PULSE RIFLE II ? ‹ › L Z Q 0 1 2 3 4 5 6 7 8 9 /'''.split()
 A, D = int(EM * SS * 1.0), int(EM * SS * .34)     # room above and below the baseline
 def raw(ch):
     w = int(round(F.getlength(ch))); im = Image.new('L', (w, A + D)); ImageDraw.Draw(im).text((0, A), ch, font=F, fill=255, anchor='ls'); return im

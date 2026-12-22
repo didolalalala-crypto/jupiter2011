@@ -32,8 +32,9 @@ function drawn(b, g, parts, w, h, ts, r, D) {
   const rows = [], room = w - 5 * D; let skipRow = null;
   for (const p of parts) {
     if (p.t === '▸') { if (skipRow) skipRow.arrow = p.c; continue; }
-    const words = p.t.replace(/\s*\/\s*/, '/').split(/\s+/).map(cut); if (words.includes(null)) return false;
-    const want = (p.f > 40 ? 54 : p.f > 24 ? 25 : p.f > 17 ? 18 : p.f > 11 ? 15 : 12) * ts * r / LB.em, wide = (l, k) => (l.reduce((n, a) => n + span(a), 0) + GAP * (l.length - 1)) * k;
+    // weapon names in capitals like every other button
+    const wpn = b.classList.contains('b-wpn'), words = (wpn ? p.t.toLocaleUpperCase(J.set.lang === 'en' ? 'en' : 'tr') : p.t).replace(/\s*\/\s*/, '/').split(/\s+/).map(cut); if (words.includes(null)) return false;
+    const want = (wpn ? 15 : p.f > 40 ? 54 : p.f > 24 ? 25 : p.f > 17 ? 18 : p.f > 11 ? 15 : 12) * ts * r / LB.em, wide = (l, k) => (l.reduce((n, a) => n + span(a), 0) + GAP * (l.length - 1)) * k;
     let lines = [words], k = want;
     if (b !== skip && words.length > 1) lines = words.map(a => [a]);
     const most = Math.max(...lines.map(l => wide(l, 1))) + (b === skip ? LB.em * .8 : 0); k = Math.min(k, room / most);
