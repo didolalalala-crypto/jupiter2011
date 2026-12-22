@@ -1,5 +1,5 @@
 -- =====================================================================
---                         BLACK SYMBIOTE  v12
+--                         BLACK SYMBIOTE  v13
 --              Melon Playground  /  Melon Sandbox  Lua Chip
 -- =====================================================================
 --  HOW TO USE
@@ -9,9 +9,11 @@
 --   3. Put a few people near the camera and activate the chip.
 --   4. It finds people by itself. Tapping a person is only a way to
 --      point it at someone (double-tap teaches it an unknown name).
+--      If it presses against something for about a second, it takes
+--      it for a body, learns its name and gets in.
 --
 --  WHAT IT DOES
---   JAR       A wobbling, eyeless black jelly with little tendril
+--   JAR       A small, eyeless black jelly with eight writhing tendril
 --             arms lives in a glass jar. It presses against the glass,
 --             feels around and slams the jar so it rattles.
 --   FREE      When the jar breaks it splashes out. It looks around; when
@@ -67,11 +69,13 @@ local C = {
   -- the jelly (soft body)
   JELLY = 8,                    -- particles around the edge
   JELLY_FILL = 3,               -- big pieces filling the middle
-  JELLY_W = 0.62,               -- width on the ground
-  JELLY_H = 0.26,               -- height
+  JELLY_W = 0.34,               -- width on the ground (small: the mass is in its arms)
+  JELLY_H = 0.15,               -- height
+  JARMS = 8,                    -- tendril arms of the jelly
+  JARM_PTS = 4,
   CORE = 0.25,                  -- scale of the hidden physical core
-  SENSOR_W = 1.1,               -- the core is also the touch sensor: its size
-  SENSOR_H = 0.55,              --   (scale of a plate) while it is outside
+  SENSOR_W = 0.8,               -- the core is also the touch sensor: its size
+  SENSOR_H = 0.45,              --   (scale of a plate) while it is outside
   CRAWL_SPEED = 1.9,
   POUNCE = 1.3,                 -- leaps onto a person from this distance
 
@@ -267,6 +271,7 @@ local S = {
   -- senses
   aware = {}, learned = {}, tapLast = -99, lastSeen = nil, look = 0,
   anchor = {}, rootOf = {}, module = 0, modHit = nil, shot = nil,
+  jarmP = {}, nearX = {}, nnx = {}, lastTouched = nil, lastTouchT = -99, contactId = nil, contactT = 0,
   -- world knowledge
   people = {}, heads = {}, fires = {}, noises = {}, cache = {}, eaten = {},
   ids = nil, n = 0, i = 1, np = {}, nr = {}, nl = {}, nh = {}, nf = {}, nn = {},
@@ -408,8 +413,10 @@ local function scanStep()
     local ids = entity.all()
     if type(ids) ~= "table" then ids = {} end
     S.ids, S.n, S.i = ids, #ids, 1
-    S.np, S.nr, S.nl, S.nh, S.nf, S.nn = {}, {}, {}, {}, {}, {}
+    S.np, S.nr, S.nl, S.nh, S.nf, S.nn, S.nnx = {}, {}, {}, {}, {}, {}, {}
   end
+  local jx, jy
+  if S.state == "free" and ok(S.core) then jx, jy = pos(S.core) end
   local hx, hy
   if S.collect > 0 and ok(S.host) then hx, hy = pos(S.host) end
   for _ = 1, C.SCAN_STEP do
@@ -423,7 +430,7 @@ local function scanStep()
         for i = 1, #S.nh do hs[#hs + 1] = S.nh[i][1] end
         S.people = hs
       end
-      S.heads, S.fires, S.noises = S.nh, S.nf, S.nn
+      S.heads, S.fires, S.noises, S.nearX = S.nh, S.nf, S.nn, S.nnx
       S.ids = nil
       S.passes = S.passes + 1
       if S.collect > 0 then S.collect = S.collect - 1 end
@@ -466,6 +473,20 @@ local function scanStep()
         if hx ~= nil and (k == "p" or k == "h" or k == "l") and dist(x, y, hx, hy) < 1.0 then addPart(id) end
       end
       if yes(R.isOnFire(id)) then local x, y = pos(id) S.nf[#S.nf + 1] = { x, y } end
+      -- just after getting in: small unknown things right at the host are its limbs
+      if hx ~= nil and k == "x" and not S.mine[id] and not S.known[id] then
+        local x, y = pos(id)
+        if dist(x, y, hx, hy) < 0.9 then
+          local x1, y1, x2, y2 = R.getFullBounds(id)
+          local small = type(x1) == "number" and type(x2) == "number" and (x2 - x1) < 0.6 and (y2 - y1) < 0.8
+          local nm = lname(id)
+          if small and not has(nm, NOTPERSON) and not has(nm, NOTAP) then addPart(id) end
+        end
+      end
+      if jx ~= nil and k == "x" and not S.mine[id] then
+        local x, y = pos(id)
+        if abs(x - jx) < 1.5 and abs(y - jy) < 1.5 then S.nnx[#S.nnx + 1] = id end
+      end
     end
   end
 end
@@ -545,6 +566,7 @@ local RIG_N = 37                     -- pieces of the monster body (see c_rig)
 local GROUPS = {
   { "jelly", C.JELLY }, { "fill", C.JELLY_FILL }, { "rigP", RIG_N },
   { "backP", C.BACK * (C.BACK_PTS - 1) }, { "armP", C.ARM_PTS - 1 },
+  { "jarmP", C.JARMS * (C.JARM_PTS - 1) },
   { "tongueP", C.TONGUE_PTS - 1 }, { "webP", C.WEB_PTS - 1 }, { "netP", C.NET },
   { "eyeP", 2 }, { "teethP", C.TEETH }, { "veinP", C.VEINS }, { "spikeP", C.SPIKES },
 }
@@ -1508,52 +1530,58 @@ local function drawBack(G, s, grow, from, to)
 end
 
 -- ============================ THE JELLY'S ARMS ======================
--- Tendril arms grow out of the jelly. mode: "idle" (wave and feel
--- around), "crawl" (reach ahead, grab the ground and pull), "reach"
--- (stretch towards tx, ty), "jar" (press against the glass)
+-- Eight thin tendril arms grow out of the small body and carry most of
+-- its mass. mode: "idle" (writhe and feel around), "crawl" (the front ones
+-- reach ahead, slap down and pull), "reach" (stretch to tx, ty by
+-- S.reachF), "jar" (press against the glass and the lid)
 local function drawJellyArms(cx, cy, top, mode, tx, ty, scale, from, to)
-  local per = C.BACK_PTS - 1
+  local per = C.JARM_PTS - 1
+  local n = C.JARMS
   local d = S.dir
-  local hgt = max(0.05, top - cy)
-  for i = from or 1, min(to or C.BACK, C.BACK) do
+  local hgt = max(0.04, top - cy)
+  local now = S.now
+  for i = from or 1, min(to or n, n) do
     local list = {}
-    for j = 1, per do list[j] = S.backP[(i - 1) * per + j] end
-    local side = (i <= 2) and d or -d             -- two in front, two behind
-    local ax = cx + side * (0.08 + (i % 2) * 0.08) * scale
-    local ay = cy + hgt * (0.45 + (i % 2) * 0.25)
+    for j = 1, per do list[j] = S.jarmP[(i - 1) * per + j] end
+    local side = ((i - 0.5) / n - 0.5) * 2            -- -1 (back) .. 1 (front), before facing
+    local ax = cx + side * d * C.JELLY_W * 0.42 * scale
+    local ay = cy + hgt * (0.35 + 0.55 * (1 - abs(side)))
+    local len = (0.24 + 0.18 * ((i * 5) % 3) / 2) * scale
+    local front = side > 0
     local ex, ey
-    local len = (0.35 + (i % 2) * 0.15) * scale
-    if mode == "reach" and tx ~= nil and i <= 2 then
-      -- both front arms stretch towards the target (S.reachF: 0 = home,
-      -- 1 = the tip is in the body)
-      local f = S.reachF or (0.75 + 0.25 * sin(S.now * 3 + i) * 0.5)
-      ex, ey = lerp(ax, tx, f), lerp(ay, ty, f) + (i - 1.5) * 0.08 * (1 - f)
-    elseif mode == "crawl" and i <= 2 then
-      -- the front arms reach ahead, slap down and pull
-      local ph = (S.now * 2.5 + i * 0.5) % 1
-      local reachOut = (ph < 0.5) and (ph * 2) or (1 - (ph - 0.5) * 2)
-      ex = ax + side * len * (0.6 + 0.9 * reachOut)
-      ey = cy + 0.02 + max(0, sin(ph * 2 * pi)) * 0.15 * scale
+    -- only the two front arms go for the target, and only from close by
+    local reacher = (i == n or i == n - 1)
+    if mode == "reach" and tx ~= nil and reacher and (S.reachF or dist(ax, ay, tx, ty) < 1.2) then
+      local f = S.reachF or (0.6 + 0.3 * sin(now * 3 + i))
+      ex, ey = lerp(ax, tx, f), lerp(ay, ty, f) + (i - n + 0.5) * 0.06 * (1 - f)
+    elseif mode == "reach" and tx ~= nil and front then
+      -- the other front arms stretch that way, but stay short
+      local a = atan2(ty - ay, tx - ax) + wob(now * 2, i) * 0.5
+      ex, ey = ax + cos(a) * len * 1.3, ay + sin(a) * len * 1.3 + 0.05
+    elseif mode == "crawl" and front then
+      local ph = (now * 2.4 + i * 0.37) % 1
+      local out = (ph < 0.5) and (ph * 2) or (1 - (ph - 0.5) * 2)
+      ex = ax + d * len * (0.5 + 1.0 * out)
+      ey = cy + 0.01 + max(0, sin(ph * 2 * pi)) * 0.12 * scale
     elseif mode == "jar" then
-      -- pressing against the glass and the lid
       local wall = (i % 2 == 1) and S.jw * 0.42 or -S.jw * 0.42
-      ex = S.jx + wall
-      ey = cy + hgt * (0.8 + 0.6 * abs(sin(S.now * 1.3 + i)))
-      len = dist(ax, ay, ex, ey)
+      ex = S.jx + wall * (0.6 + 0.4 * abs(sin(now + i)))
+      ey = cy + hgt * (0.8 + 1.2 * abs(sin(now * 1.3 + i)))
     else
-      -- feeling around
-      local ang = (side > 0 and 40 or 140) + wob(S.now * 1.2, i * 5) * 45
+      -- writhing: each arm waves on its own rhythm
+      local ang = 90 - side * d * 70 + wob(now * 1.3, i * 2.7) * 45
       ex = ax + cos(ang / DEG) * len
-      ey = ay + abs(sin(ang / DEG)) * len
+      ey = ay + abs(sin(ang / DEG)) * len * 0.9
     end
-    -- near fire the arms tremble and droop
     local shake_ = S.armShake or 0
     if shake_ > 0 then
-      ex = ex + (random() - 0.5) * 0.16 * shake_ * scale
-      ey = ey + (random() - 0.5) * 0.12 * shake_ * scale - 0.08 * shake_ * scale
+      ex = ex + (random() - 0.5) * 0.14 * shake_ * scale
+      ey = ey + (random() - 0.5) * 0.1 * shake_ * scale - 0.06 * shake_ * scale
     end
-    local mx, my = (ax + ex) * 0.5, max(ay, ey) + 0.1 * scale * (1 - shake_ * 0.7)
-    curve(list, ax, ay, mx, my, ex, ey, 0.05 * scale, 0.012, 0.03, i * 1.7)
+    -- the middle of the arm curls to one side and back
+    local mx = (ax + ex) * 0.5 + sin(now * 3 + i * 1.9) * 0.08 * scale
+    local my = max(ay, ey) + (0.06 + 0.05 * sin(now * 2.2 + i)) * scale * (1 - shake_ * 0.7)
+    curve(list, ax, ay, mx, my, ex, ey, 0.075 * scale, 0.012, 0.03, i * 1.7)
   end
 end
 
@@ -1989,6 +2017,14 @@ local JELLY_JOBS = {
     local a = S.ja
     if S.jmx and a then drawJellyArms(S.jmx, a[1], S.jtop, a[2], a[3], a[4], a[5], 3, 4) end
   end,
+  function()
+    local a = S.ja
+    if S.jmx and a then drawJellyArms(S.jmx, a[1], S.jtop, a[2], a[3], a[4], a[5], 5, 6) end
+  end,
+  function()
+    local a = S.ja
+    if S.jmx and a then drawJellyArms(S.jmx, a[1], S.jtop, a[2], a[3], a[4], a[5], 7, 8) end
+  end,
 }
 
 local function allJelly()
@@ -2013,8 +2049,8 @@ local function tickSpawning()
     if not assign() then return end           -- one group per tick
     S.assigning = false
     jellyShow(true)
-    show(S.backP, true)
-    paint(S.backP, BLACK[1], BLACK[2], BLACK[3], 1)
+    show(S.jarmP, true)
+    paint(S.jarmP, BLACK[1], BLACK[2], BLACK[3], 1)
     S.jellyPts = nil
     log("ready with " .. #S.pool .. " pieces")
     setState("jar")
@@ -2080,6 +2116,7 @@ onTouch = function(other)
   local id = other
   if type(id) == "table" then id = id._id end
   if type(id) ~= "number" or id <= 0 or S.mine[id] or not ok(id) then return end
+  S.lastTouched, S.lastTouchT = id, S.now
   local k = kindOf(id)
   local s = short(lname(id))
   if not touchedNames[s] and #S.people == 0 then
@@ -2131,6 +2168,49 @@ local function tickFree()
       setState("entering")
       return
     end
+  end
+  -- pressing against something it doesn't know for over a second: it
+  -- takes it for a body, learns its name, reaches into it and gets in
+  local cand = 0
+  if S.lastTouched and S.now - S.lastTouchT < 0.6 and ok(S.lastTouched) then cand = S.lastTouched end
+  if cand == 0 then
+    local best = 0.75
+    for i = 1, #S.nearX do
+      local id = S.nearX[i]
+      if ok(id) then
+        local x, y = pos(id)
+        local dd = abs(x - S.gx) + abs(y - S.gy - 0.3) * 0.5
+        if dd < best then cand, best = id, dd end
+      end
+    end
+  end
+  if cand ~= 0 and S.mine[cand] then cand = 0 end
+  if cand ~= 0 then
+    local nm = lname(cand)
+    local x1, y1, x2, y2 = R.getFullBounds(cand)
+    local wide = type(x1) == "number" and type(x2) == "number" and (x2 - x1) > 2.5
+    if wide or has(nm, NOTPERSON) or has(nm, NOTAP) or has(nm, { "glass", "shard", "ground", "floor", "wall" }) then
+      cand = 0
+    end
+  end
+  if cand ~= 0 then
+    if S.contactId == cand then S.contactT = S.contactT + S.dt else S.contactId, S.contactT = cand, 0 end
+  else
+    S.contactId, S.contactT = nil, 0
+  end
+  if S.contactT > 0.8 then
+    local t = S.anchor[cand] or cand
+    local s = short(lname(cand))
+    if s ~= "" and kindOf(cand) == "x" then
+      S.learned[s] = true
+      for id, kk in pairs(S.cache) do if kk == "x" or kk == "q" then S.cache[id] = nil end end
+      log("pressing against '" .. s .. "' - takes it for a body (learned the name)")
+    end
+    S.contactId, S.contactT = nil, 0
+    S.injX, S.injY = S.jmx or S.gx, S.gy
+    bond(t)
+    setState("entering")
+    return
   end
   local tap = tapped()
   -- looks around for a body
@@ -2246,7 +2326,7 @@ local function tickFree()
     if abs(goX - S.gx) < 0.2 then want = 0 end
     R.setVelocity(S.core, want, vy)
     -- stuck against something: hop over it
-    if abs(want) > 0.2 and abs(vx) < 0.1 then
+    if abs(want) > 0.2 and abs(vx) < 0.1 and S.contactId == nil then
       S.stuck = (S.stuck or 0) + S.dt
       if S.stuck > 0.8 then S.stuck = 0 R.setVelocity(S.core, S.dir * 2.5, 5) end
     else
@@ -2273,7 +2353,7 @@ local function tickEntering()
   local k = clamp(inState() / C.ENTER_TIME, 0, 1)
   if k >= 1 then
     jellyShow(false)
-    show(S.backP, false)
+    show(S.jarmP, false)
     S.hunger = max(S.hunger, 0.35)
     S.reachF = nil
     setState("bonded")
@@ -2297,11 +2377,10 @@ local function tickEntering()
     end
   end
   -- the two arms stay in the body and get thinner as the jelly passes through
-  if S.tick % 2 == 0 then
-    S.reachF = 1
-    drawJellyArms(sx, S.gy, S.gy + C.JELLY_H * (1 - k), "reach", hx, hy, max(0.2, 1 - k), 1, 2)
-    show(S.backP, false, 2 * (C.BACK_PTS - 1) + 1, #S.backP)
-  end
+  -- two arms are drawn each tick, taking turns
+  S.reachF = 1
+  local a0 = (S.tick % 4) * 2 + 1
+  drawJellyArms(sx, S.gy, S.gy + C.JELLY_H * (1 - k), "reach", hx, hy, max(0.2, 1 - k), a0, a0 + 1)
   eyesOff()
   if random() < 0.15 then shake(S.parts[random(1, #S.parts)].id, 6) end
 end
@@ -2327,8 +2406,8 @@ local function tickLeaving()
     coreFree(true)
     S.gx, S.gy = tx, ty
     S.jellyPts = nil
-    show(S.backP, true)
-    paint(S.backP, BLACK[1], BLACK[2], BLACK[3], 1)
+    show(S.jarmP, true)
+    paint(S.jarmP, BLACK[1], BLACK[2], BLACK[3], 1)
     S.host, S.parts, S.known, S.ready, S.head, S.top, S.topY = 0, {}, {}, false, 0, 0, nil
     S.hands, S.limbs, S.prey, S.act, S.upper, S.lower = {}, {}, 0, nil, 0, 0
     setState(S.leaveTo)
@@ -2694,7 +2773,7 @@ local function tick()
   local st = S.state
   -- watchdog: if getting in or out ever takes far too long, finish it
   if st == "entering" and inState() > C.ENTER_TIME + 2 then
-    jellyShow(false) show(S.backP, false) setState("bonded") return
+    jellyShow(false) show(S.jarmP, false) setState("bonded") return
   elseif st == "leaving" and inState() > C.LEAVE_TIME + 2 then
     if ok(S.core) then coreFree(true) end
     S.host, S.parts, S.known, S.ready, S.act = 0, {}, {}, false, nil
