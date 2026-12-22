@@ -2416,9 +2416,7 @@ function W.status()
 local iq, c = 0, 0
 for _, n in ipairs(W.npcs) do if not n.dead then iq = iq + M.iq(n) c = c + 1 end end
 iq = c > 0 and floor(iq / c) or 0
-local wars = 0
-for _, r in pairs(W.rel) do if r.st == "war" then wars = wars + 1 end end
-return c, iq, wars
+return c, iq
 end
 local function emit()
 outputs.string.chat = W.chat
@@ -2427,8 +2425,9 @@ outputs.string.save = W.save or ""
 outputs.string.debug = W.debug or ""
 local c, iq, wars = 0, 0, 0
 if W.awake then
-if A.now - (W.statT or -9) > 0.5 then W.statT = A.now W.s1, W.s2, W.s3 = W.status() end
-c, iq, wars = W.s1, W.s2, W.s3
+if A.now - (W.statT or -9) > 0.5 then W.statT = A.now W.s1, W.s2 = W.status() end
+c, iq = W.s1, W.s2
+for _, r in pairs(W.rel) do if r.st == "war" then wars = wars + 1 end end
 outputs.string.status = "x" .. W.speed .. " | Gün " .. W.day() .. " | " .. ERAS[W.era()] .. " | Nüfus " .. c ..
 " | Zekâ " .. iq .. " | Şehir " .. #W.towns .. " | Ülke " .. #W.nations .. (wars > 0 and " | SAVAŞ" or "")
 else outputs.string.status = "Bilgi Küpü bekliyor: etkileşime gir" end
