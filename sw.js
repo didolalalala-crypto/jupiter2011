@@ -1,5 +1,5 @@
 // keeps every file of the game on the phone: fresh from the network when online, the saved copy when offline
-const V = 'j2011-2075c6f90e', FILES = [
+const V = 'j2011-6676de58a1', FILES = [
  "./",
  "play/",
  "fonts/barlow-condensed-OFL.txt",
@@ -20,10 +20,9 @@ const V = 'j2011-2075c6f90e', FILES = [
  "js/three.min.js",
  "manifest.webmanifest",
  "play/audio/kies_audio.js",
+ "play/audio/sfx/list.js",
  "play/index.html",
  "play/js/engine.js",
- "play/audio/sfx/list.js",
- "play/js/sfx.js",
  "play/js/ext.js",
  "play/js/ext2.js",
  "play/js/ext3.js",
@@ -36,7 +35,6 @@ const V = 'j2011-2075c6f90e', FILES = [
  "play/js/main.js",
  "play/js/models.js",
  "play/js/pad.js",
- "play/js/vr.js",
  "play/js/rt_bridge.js",
  "play/js/rt_flash.js",
  "play/js/rt_jupiter.js",
@@ -44,7 +42,9 @@ const V = 'j2011-2075c6f90e', FILES = [
  "play/js/rt_scenes1.js",
  "play/js/rt_scenes2.js",
  "play/js/rt_world.js",
- "play/js/touch.js"
+ "play/js/sfx.js",
+ "play/js/touch.js",
+ "play/js/vr.js"
 ];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
