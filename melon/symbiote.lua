@@ -1,5 +1,5 @@
 -- =====================================================================
---                         BLACK SYMBIOTE  v11
+--                         BLACK SYMBIOTE  v12
 --              Melon Playground  /  Melon Sandbox  Lua Chip
 -- =====================================================================
 --  HOW TO USE
@@ -17,9 +17,9 @@
 --   FREE      When the jar breaks it splashes out. It looks around; when
 --             it sees someone it reaches out with its tendrils, drags
 --             itself along the ground towards them and leaps on them.
---   ENTERING  It stops next to them and pushes its arms into their body;
---             the jelly flows in through its arms and the arms vanish. It
---             is now an invisible module inside them. Their eyes glow.
+--   ENTERING  It stops next to them, reaches into their body and shoots
+--             in its module (a real syringe the game sticks into them);
+--             the jelly flows in through its arms. Their eyes glow.
 --   BONDED    Hidden inside, it watches. Everyone it sees builds up its
 --             attention (aggro); hunger, and anyone who hurts its host,
 --             make it angry. When aggro is high enough it transforms.
@@ -54,7 +54,7 @@ local C = {
   -- how much work the chip does per tick:
   --   1 = light (works with the chip's default limit of 1000 instructions)
   --   2 = medium (limit 3000 or more)   3 = smooth (limit 15000 or more)
-  QUALITY = 3,                  -- drops by itself if the chip complains
+  QUALITY = 1,                  -- 1 is safest; drops by itself if the chip complains
 
   -- objects the chip spawns
   JAR = "glass_jar",
@@ -65,8 +65,8 @@ local C = {
   SPAWN_PER_TICK = 12,          -- pieces requested per tick at start
 
   -- the jelly (soft body)
-  JELLY = 10,                   -- particles around the edge
-  JELLY_FILL = 4,               -- big pieces filling the middle
+  JELLY = 8,                    -- particles around the edge
+  JELLY_FILL = 3,               -- big pieces filling the middle
   JELLY_W = 0.62,               -- width on the ground
   JELLY_H = 0.26,               -- height
   CORE = 0.25,                  -- scale of the hidden physical core
@@ -78,6 +78,11 @@ local C = {
   -- finding and entering a host
   SEEK = 45,
   REACH = 1.9,                  -- stops this close and reaches out with its arms
+  -- the module: a real game item (a syringe) it shoots into the person. The
+  -- game sticks it into the body and tells us which body part it hit.
+  MODULE = "syringe_healing",
+  MODULE_SPEED = 7,
+  MODULE_WAIT = 1.2,            -- if it doesn't stick by then, it gets in anyway
   ARM_TIME = 0.5,               -- seconds for an arm to reach the body
   INJECT = 1.3,                 -- seconds for the jelly to flow in through the arms
   ENTER_TIME = 1.3,
@@ -98,7 +103,7 @@ local C = {
 
   -- the monster body (all sizes are multiplied by GROW)
   BACK = 4,                     -- tendrils from the back (also the jelly's arms)
-  BACK_PTS = 5,
+  BACK_PTS = 4,
   ARM_PTS = 9,                  -- the grabbing tendril
   TONGUE_PTS = 5,
   TEETH = 10,
@@ -261,7 +266,7 @@ local S = {
   rig = nil, backs = nil, arm = nil, tongue = nil, floor = 0, mouth = 0,
   -- senses
   aware = {}, learned = {}, tapLast = -99, lastSeen = nil, look = 0,
-  anchor = {}, rootOf = {},
+  anchor = {}, rootOf = {}, module = 0, modHit = nil, shot = nil,
   -- world knowledge
   people = {}, heads = {}, fires = {}, noises = {}, cache = {}, eaten = {},
   ids = nil, n = 0, i = 1, np = {}, nr = {}, nl = {}, nh = {}, nf = {}, nn = {},
@@ -621,6 +626,7 @@ local function onSpawned(rid, list, reason)
     end
     log(string.format("jar ok=%s size=%.2fx%.2f", tostring(ok(id)), S.jw, S.jh))
     request(C.PIECE, S.jx, S.jy, "core")
+    request(C.MODULE, S.jx, S.jy - 30, "module")
     S.toRequest = totalPieces()
   elseif req.kind == "core" then
     S.core = id
@@ -637,6 +643,18 @@ local function onSpawned(rid, list, reason)
       e:subscribeTriggerEnter(function(other) onTouch(other) end)
     end)
     log("touch sensor: " .. (fine and "on" or "not available"))
+  elseif req.kind == "module" then
+    S.module = id
+    puppet(id)
+    R.setVisible(id, false)
+    pcall(function()
+      Entity(id):subscribeCollisionEnter(function(other)
+        local o = other
+        if type(o) == "table" then o = o._id end
+        if type(o) == "number" and not S.mine[o] and S.shot then S.modHit = o end
+      end)
+    end)
+    log("module ready: " .. req.alias)
   elseif req.kind == "piece" then
     puppet(id)
     R.setColor(id, 0.02, 0.02, 0.03, 1)
@@ -1151,6 +1169,14 @@ local function prepare()
     S.footOff = max(0.3, -low)
     if S.head == 0 then S.head = S.top end
     if S.head == 0 then S.head = S.host end
+    -- carry the body by its middle, whatever part the module went into
+    local mid = 0
+    for i = 1, #S.parts do
+      local s = short(lname(S.parts[i].id))
+      if s == "middlebody" then mid = S.parts[i].id break end
+      if (s == "upperbody" or s == "lowerbody") and mid == 0 then mid = S.parts[i].id end
+    end
+    if mid ~= 0 and mid ~= S.host then S.host = mid end
     S.ready = true
     log("knows its body: " .. #S.parts .. " parts")
   end
@@ -2133,6 +2159,18 @@ local function tickFree()
     S.dir = (tx >= S.gx) and 1 or -1
     local dx = abs(tx - S.gx)
     goX = tx
+    if S.chaseId ~= target then S.chaseId, S.chaseT = target, 0 end
+    S.chaseT = S.chaseT + S.dt
+    if S.chaseT > 8 and dx < 5 then
+      -- something keeps it from getting there (it is pushing, or stuck):
+      -- after 8 seconds it leaps in anyway
+      S.chaseT = 0
+      log("can't reach " .. tostring(R.getName(target)) .. " - leaps in")
+      S.injX, S.injY = S.jmx or S.gx, S.gy
+      bond(target)
+      setState("entering")
+      return
+    end
     -- close: it stretches its arms into the body (and keeps following if
     -- they walk). No need to touch with the jelly itself.
     local reachZone = S.reachT and S.reachT > 0 and (C.REACH + 1.0) or C.REACH
@@ -2141,13 +2179,37 @@ local function tickFree()
       mode, ax, ay = "reach", tx, ty
       S.reachT = (S.reachT or 0) + S.dt
       S.reachF = smooth(clamp(S.reachT / C.ARM_TIME, 0, 1))
-      if S.reachF >= 1 then
-        S.reachT, S.reachF = 0, nil
-        log("its arm is in " .. tostring(R.getName(target)) .. " - flowing in")
-        S.injX, S.injY = S.jmx or S.gx, S.gy
-        bond(target)
-        setState("entering")
-        return
+      if S.reachF >= 1 and S.shot == nil then
+        -- the arm is at the body: it shoots the module (a real syringe) in
+        S.shot = { t = S.now, target = target }
+        S.modHit = nil
+        if ok(S.module) then
+          local sx, sy = S.jmx or S.gx, S.gy + 0.3
+          local ang = atan2(ty - sy, tx - sx)
+          R.setPosition(S.module, tx - cos(ang) * 0.6, ty - sin(ang) * 0.6)
+          R.setAngle(S.module, ang * DEG - 90)
+          R.setVisible(S.module, true)
+          R.freeze(S.module, false)
+          R.setCollisionEnabled(S.module, true)
+          R.setGravityScale(S.module, 0.2)
+          R.setVelocity(S.module, cos(ang) * C.MODULE_SPEED, sin(ang) * C.MODULE_SPEED)
+        end
+      end
+      if S.shot then
+        local hit = S.modHit
+        local waited = S.now - S.shot.t
+        if hit or waited > C.MODULE_WAIT then
+          local into = S.shot.target
+          if hit and ok(hit) and kindOf(hit) ~= "x" then into = S.anchor[hit] or hit end
+          if hit then log("the module went into " .. tostring(R.getName(hit))) end
+          S.shot, S.reachT, S.reachF = nil, 0, nil
+          if ok(S.module) then R.setVisible(S.module, false) end   -- stays in, hidden
+          log("its arm is in " .. tostring(R.getName(into)) .. " - flowing in")
+          S.injX, S.injY = S.jmx or S.gx, S.gy
+          bond(into)
+          setState("entering")
+          return
+        end
       end
     else
       S.reachT, S.reachF = 0, nil
@@ -2612,7 +2674,9 @@ local function tick()
     S.pendingErr = nil
     S.errors = S.errors + 1
     local msg = string.lower(tostring(err))
-    if string.find(msg, "instruction", 1, true) or string.find(msg, "limit", 1, true) then
+    if string.find(msg, "instruction", 1, true) or string.find(msg, "limit", 1, true)
+       or string.find(msg, "timeout", 1, true) or string.find(msg, "time out", 1, true)
+       or string.find(msg, "too long", 1, true) then
       lowerQuality(err)
     elseif S.now - S.lastErr > 2 then
       S.lastErr = S.now
