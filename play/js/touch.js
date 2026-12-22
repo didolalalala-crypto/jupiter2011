@@ -147,7 +147,7 @@ function btnUp(p) {
 
 /* ---------- labels: both languages, set directly so the page translator leaves them alone ---------- */
 const LAB = {
-  use: ['KULLAN', 'USE'], fire: ['ATEŞ', 'FIRE'], jump: ['ZIPLA', 'JUMP'], light: ['FENER', 'LIGHT'], reload: ['ŞARJÖR', 'RELOAD'], wpn: ['SİLAH', 'WEAPON'],
+  use: ['KULLAN', 'USE'], fire: ['ATEŞ', 'SHOOT'], jump: ['ZIPLA', 'JUMP'], light: ['FENER', 'LIGHT'], reload: ['ŞARJÖR', 'RELOAD'], wpn: ['SİLAH', 'WEAPON'],
   keys: ['TUŞ', 'KEYS'], camSel: ['SEÇ', 'SELECT'], camExit: ['ÇIK', 'EXIT'], run: ['KOŞ', 'RUN'],
   k1: ['ORTAK', 'COMMON'], k2: ['YAKIN', 'NEAR'], k3: ['GÖSTER', 'SHOW'], kl: ['KAYIT', 'LOG'], kq: ['ÇIK', 'BACK'], kz: ['YAKLAŞ', 'ZOOM']
 };
@@ -161,7 +161,7 @@ function relabel() {
 const COPY = [
   ['tcCoachL', 'Sol yarı: başparmağını koy ve sürükle, yürü. Halkanın dışına kadar it: koş.', 'Left half: put your thumb down and drag to walk. Push past the ring to run.'],
   ['tcCoachR', 'Sağ yarı: sürükle, etrafa bak. Kısa dokunuş: baktığın şeyi kullan.', 'Right half: drag to look around. A short tap uses what you look at.'],
-  ['tcCoachB', 'KULLAN parladığında bir şeyle etkileşebilirsin. Uzun eylemler için basılı tut. Silah alınca ATEŞ belirir: basılıyken sürükleyerek nişan al.', 'USE lights up when there is something to use. Hold it for long actions. With a weapon, FIRE appears: drag while holding it to aim.'],
+  ['tcCoachB', 'KULLAN parladığında bir şeyle etkileşebilirsin. Uzun eylemler için basılı tut. Silah alınca ATEŞ belirir: basılıyken sürükleyerek nişan al.', 'USE lights up when there is something to use. Hold it for long actions. With a weapon, SHOOT appears: drag while holding it to aim.'],
   ['tcCoachT', '? = ne yapmalıyım · II = duraklat · TUŞ = Room Tone tuşları (ORTAK, YAKIN, KAYIT...)', '? = what do I do · II = pause · KEYS = Room Tone keys (COMMON, NEAR, LOG...)'],
   ['tcCoachOk', 'Anladım', 'Got it'],
   ['tcRotT', 'Telefonu yan çevir', 'Turn your phone sideways'],
@@ -187,7 +187,7 @@ const RW = [
   [/\(Shift\)/g, '(çubuğu sonuna it)', '(push the stick all the way)'],
   [/\(Boşluk\)/g, '(ZIPLA)'], [/\(Space\)/g, null, '(JUMP)'],
   [/E \/ Boşluk \/ tık(?: ile)?/g, 'KULLAN'], [/(?:with )?E \/ Space \/ click/g, null, 'USE'],
-  [/Sol tık: vur · F: el feneri/g, 'ATEŞ: vur · FENER: el feneri'], [/Left click: hit · F: flashlight/g, null, 'FIRE: hit · LIGHT: flashlight'],
+  [/Sol tık: vur · F: el feneri/g, 'ATEŞ: vur · FENER: el feneri'], [/Left click: hit · F: flashlight/g, null, 'SHOOT: hit · LIGHT: flashlight'],
   [/\d, \d, \d: silahlar · Q: önceki silah · R: şarjör/g, 'SİLAH: değiştir · ŞARJÖR: doldur'], [/\d, \d, \d: weapons · Q: previous weapon · R: reload/g, null, 'WEAPON: switch · RELOAD: reload'],
   [/\(E basılı\)/g, '(KULLAN basılı)'], [/\(hold E\)/g, null, '(hold USE)'], [/Hold E \(or click\)/g, null, 'Hold USE'],
   [/E'ye bas/g, 'KULLAN\'a bas'], [/press E\b/g, null, 'press USE'], [/with E or a click/g, null, 'with USE'], [/with E\b/g, null, 'with USE'],
@@ -312,7 +312,7 @@ Object.assign(J.EN = J.EN || {}, {
   'Sol yarı': 'Left half', 'Başparmağını koy ve sürükle: yürü · halkanın dışına it: koş': 'Put your thumb down and drag: walk · push past the ring: run',
   'Sağ yarı': 'Right half', 'Sürükle: etrafa bak · kısa dokun: baktığın şeyi kullan': 'Drag: look around · short tap: use what you look at',
   'KULLAN': 'USE', 'Kullanılacak bir şey varken parlar · uzun eylemler için basılı tut': 'Lights up when there is something to use · hold it for long actions',
-  'ATEŞ': 'FIRE', 'Silah elindeyken çıkar · basılıyken sürükleyerek nişan al': 'Appears with a weapon in hand · drag while holding it to aim',
+  'ATEŞ': 'SHOOT', 'Silah elindeyken çıkar · basılıyken sürükleyerek nişan al': 'Appears with a weapon in hand · drag while holding it to aim',
   'ZIPLA · FENER': 'JUMP · LIGHT', 'Zıpla · el feneri': 'Jump · flashlight', 'ŞARJÖR · SİLAH': 'RELOAD · WEAPON', 'Şarjör değiştir · sıradaki silah': 'Reload · next weapon',
   'Duraklat · son kontrol noktası': 'Pause · last checkpoint', 'TUŞ': 'KEYS',
   'Room Tone tuşları: {0} ORTAK · {1} YAKIN · {2} · L olay kaydı · Z · Q': 'Room Tone keys: {0} COMMON · {1} NEAR · {2} · L event log · Z · Q',
