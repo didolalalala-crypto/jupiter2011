@@ -248,8 +248,11 @@ body.tcl .tcAct button{right:auto;left:calc(var(--x)*var(--u))}
 .w .tcAct .b-jump{--x:186;--y:6;--w:62}
 .w .tcAct .b-reload{display:grid;letter-spacing:0;font-size:calc(13*var(--u));--x:10;--y:106;--w:58}
 .w .tcAct .b-light{--x:80;--y:100;--w:54}
-.w.ws .tcAct .b-wpn{display:grid;--x:150;--y:96;--w:60;--h:54}
+.w.ws .tcAct .b-wpn{display:grid;--x:144;--y:96;--w:80;--h:54}
 .tcAct .b-wpn s{display:none}
+/* the low-resolution drawing of a button (js/tcpx.js) covers its own label */
+#tcl button.px,#skip.px{background-image:none;border-color:transparent}#tcl button.px>*,#skip.px>*{opacity:0}
+#tcl button.px>.pxc,#skip.px>.pxc{opacity:1;position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);image-rendering:pixelated;pointer-events:none}
 #tcl .b-wpn em{font-size:calc(10.5*var(--u));line-height:1.15;padding:0;max-width:none;white-space:normal;text-align:center;letter-spacing:0}
 .nj .tcAct .b-jump,.c-ov .tcAct .b-jump,.c-ov .tcAct .b-light,.c-ov .tcAct .b-fire,.c-ov .tcAct .b-reload,.c-ov .tcAct .b-wpn{display:none!important}
 .c-ov .tcAct .b-use{--x:0;--y:0;--w:92}
@@ -509,6 +512,7 @@ body.tv .menu nav,body.tv .menu.panel,body.tv #choice nav{zoom:1.18}
 <script src="js/ext4.js"></script>
 <script src="js/main.js"></script>
 <script src="js/touch.js"></script>
+<script src="js/tcpx.js"></script>
 <script src="js/pad.js"></script>
 <script src="js/vr.js"></script>
 <script>if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,once=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!once++)location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script>
