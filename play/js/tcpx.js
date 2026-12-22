@@ -16,6 +16,39 @@ function letter(g, ch, x, y, d) {
   if (m[1] === 'c') { dot(2, y + d); dot(2, y + 2 * d); dot(1, y + 2 * d); } else if (m[1] === 'u') { dot(1, up); dot(3, up); } else if (m[1] === 'i') dot(2, up); else { dot(1, up - d); dot(3, up - d); dot(2, up); }
 }
 
+// words drawn beforehand in "Pixel Space" (js/tclabels.js, made by tools/labels.py); numbers are put together digit by digit
+const LB = J.TCLAB, sheet = new Image(); let ready = false;
+const cut = (t) => LB.words[t] ? [LB.words[t]] : [...t].every(c => LB.words[c]) ? [...t].map(c => LB.words[c]) : null;
+const span = (ws) => ws.reduce((n, a) => n + a[2], 0), GAP = LB ? LB.em * .3 : 0;
+// one line of words, tinted, at the given letter size; x is its left end and y its baseline
+const ink = document.createElement('canvas'), ic = ink.getContext('2d');
+function line(g, words, x, y, k, color) {
+  const w = Math.ceil(words.reduce((n, a) => n + span(a) + GAP, 0) * k) + 2, h = Math.ceil(LB.h * k) + 2; ink.width = w; ink.height = h; ic.imageSmoothingQuality = 'high'; let px = 0;
+  for (const a of words) { for (const [sx, sy, sw] of a) { ic.drawImage(sheet, sx, sy, sw, LB.h, px, 0, sw * k, LB.h * k); px += sw * k; } px += GAP * k; }
+  ic.globalCompositeOperation = 'source-in'; ic.fillStyle = color; ic.fillRect(0, 0, w, h); ic.globalCompositeOperation = 'source-over';
+  g.drawImage(ink, Math.round(x), Math.round(y - LB.base * k));
+}
+function drawn(b, g, parts, w, h, ts, r, D) {
+  const rows = [], room = w - 5 * D; let skipRow = null;
+  for (const p of parts) {
+    if (p.t === '▸') { if (skipRow) skipRow.arrow = p.c; continue; }
+    const words = p.t.replace(/\s*\/\s*/, '/').split(/\s+/).map(cut); if (words.includes(null)) return false;
+    const want = (p.f > 40 ? 54 : p.f > 24 ? 25 : p.f > 17 ? 18 : p.f > 11 ? 15 : 12) * ts * r / LB.em, wide = (l, k) => (l.reduce((n, a) => n + span(a), 0) + GAP * (l.length - 1)) * k;
+    let lines = [words], k = want;
+    if (b !== skip && words.length > 1) lines = words.map(a => [a]);
+    const most = Math.max(...lines.map(l => wide(l, 1))) + (b === skip ? LB.em * .8 : 0); k = Math.min(k, room / most);
+    for (const l of lines) rows.push(skipRow = { l, k, c: p.c, w: wide(l, k) });
+  }
+  const cap = (q) => LB.cap * q.k, gap = 6 * ts * r; let y = (h - rows.reduce((n, q) => n + cap(q), 0) - gap * (rows.length - 1)) / 2;
+  for (const q of rows) {
+    y += cap(q); const aw = q.arrow ? LB.em * .8 * q.k : 0, x = (w - q.w - aw) / 2;
+    line(g, q.l, x + r, y + r, q.k, '#000'); line(g, q.l, x, y, q.k, q.c);
+    if (q.arrow) { const s = Math.max(1, Math.round(cap(q) / 7)), ax = Math.round(x + q.w + LB.em * .35 * q.k), ay = Math.round(y - cap(q) / 2 - s * 3.5); g.fillStyle = q.arrow; for (let i = 0; i < 4; i++) g.fillRect(ax + i * s, ay + i * s, s, (7 - 2 * i) * s); }
+    y += gap;
+  }
+  return true;
+}
+
 function paint(b) {
   const on = document.body.classList.contains('tc'), W = b.offsetWidth, H = b.offsetHeight;
   if (!on || !W) { if (!on && b._px) { b._px.remove(); b._px = null; b._sig = ''; b.classList.remove('px'); } return; }
@@ -30,7 +63,8 @@ function paint(b) {
   g.fillStyle = bc;
   for (const x of [0, w - n]) for (const y of [0, h - D]) g.fillRect(x, y, n, D);
   for (const x of [0, w - D]) for (const y of [0, h - n]) g.fillRect(x, y, D, n);
-  // the largest dot the label fits with, up to a size set by its rank in the button
+  if (ready && drawn(b, g, parts, w, h, ts, r, D)) return;
+  // a word without a picture falls back to the dot font: the largest dot the label fits with, up to a size set by its rank in the button
   const set = parts.map(p => {
     const text = p.t.replace(/\s*\/\s*/, '/'), room = w - 6 * D; let d = Math.max(1, Math.round((p.f > 40 ? 6 : p.f > 24 ? 2.6 : p.f > 17 ? 2.2 : 1.6) * ts * r)), lines;
     for (;; d--) {
@@ -64,5 +98,6 @@ function paint(b) {
 const all = () => btns.forEach(paint);
 new MutationObserver((ms) => { for (const m of ms) { const b = m.target.closest && m.target.closest('button'); if (b) paint(b); else { all(); return; } } }).observe(layer, { subtree: true, attributes: true, attributeFilter: ['class'] });
 setInterval(all, 140);   // new labels, ammunition, the USE blink, size changes
+if (LB) { sheet.onload = () => { ready = true; btns.forEach(b => { b._sig = ''; }); all(); }; sheet.src = LB.src; }
 if (document.fonts) document.fonts.load('14px Pixelspace').then(() => { btns.forEach(b => { b._sig = ''; }); all(); }).catch(() => {});
 })();
