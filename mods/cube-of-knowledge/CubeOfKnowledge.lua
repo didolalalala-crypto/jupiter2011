@@ -4721,6 +4721,7 @@ end
 function W.setup()
   if W.ready then return end
   W.ready = true
+  for k, v in pairs(try(function() return CUBE_CFG end) or {}) do if CFG[k] ~= nil then CFG[k] = v end end      -- settings from the main chip
   A.tplKey = {}
   local b = try(IN.block)
   local be = A.wrap(b)

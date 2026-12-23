@@ -10,10 +10,20 @@ starts to think. They learn, remember, talk, invent, build villages that grow in
 
 ## Setup
 
-1. Place a **Lua Chip** and paste the whole `CubeOfKnowledge.min.lua` file into it.
-2. Wire the object that should be the cube to `entity.cube`. If you don't, the chip makes its own cube.
-3. Wire **a brick or box** to `entity.block`. Buildings are made from copies of it (important, see below).
-4. Activate the chip, or grab and move the chip's own cube. That's it.
+The whole script (`CubeOfKnowledge.min.lua`, about 215 KB) crashed the game when it was pasted on a phone. The folder `chips/`
+holds exactly the same mod, compressed and split over several Lua Chips. Nothing is left out.
+
+1. **Test first:** paste `chips/test.lua` (1 KB) into a **Lua Chip** and run it. The console and the output `string.info` must show
+   `load: YES`. If it shows `NO`, the parts can't be joined in this game version.
+2. Place six more Lua Chips and paste `chips/part1.lua` to `chips/part6.lua`, one file per chip (13 KB each).
+3. Paste `chips/main.lua` into another Lua Chip. Wire the output `part` of chip 1 to `p1`, of chip 2 to `p2`, and so on.
+4. Wire **a square brick or box** to `block` of the main chip. Buildings are made from copies of it (important, see below).
+   Wire the object that should be the cube to `cube`, or let the chip make its own.
+5. Run the game. The output `status` shows which part is missing, the unpacking progress and `The Cube of Knowledge is waiting`.
+   Then activate the main chip, or grab and move the chip's own cube.
+
+The main chip starts with careful settings (`DETAIL = 1, MAX_BLOCKS = 450, MAX_NPCS = 14`). Raise them in its first line once it runs
+well. On a computer you can also try the single script `CubeOfKnowledge.min.lua`.
 
 ### Optional wires (normal chips, buttons, levers, any object)
 
@@ -138,7 +148,7 @@ names. A feature that isn't found is skipped and the mod keeps running:
 - **No scene scan:** only NPCs wired to `array_entity.npcs` and those spawned by the chip become smart.
 - **No saving:** memory is lost when the scene closes. Keep the `string.save` output and give it back through `string.load`.
 - **No camera:** the speed bar doesn't follow the screen, it stays 7 meters above the cube.
-- **Script length:** the file is about 215 KB. If the chip has a length limit, it may not fit.
+- **Length limit:** how much text a chip accepts is unknown. `python3 tools/chips.py 9000` makes smaller (and more) parts.
 
 15 seconds after the awakening the console shows `[bridge] FOUND: ... | MISSING: ...`. If something doesn't work, that line and
 the sample API script inside the chip are enough to correct the names (`src/10_core.lua`, `ENT_NAMES` and `MOD_NAMES`).
@@ -163,6 +173,8 @@ python3 tools/build.py        # src/*.lua -> CubeOfKnowledge.lua and .min.lua
 sh test/all.sh                # all tests in parallel, on LuaJIT, Lua 5.1 and 5.4
 luajit test/milestones.lua    # measures the starting brain by what it achieves
 luajit test/learning.lua 40   # learning on/off comparison
+python3 tools/chips.py        # splits the mod for several chips (needs node and luamin)
+luajit test/chips.lua         # joins the chips in the test scene and plays
 python3 tools/train.py        # evolves the starting brain again
 ```
 

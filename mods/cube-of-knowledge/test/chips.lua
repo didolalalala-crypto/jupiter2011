@@ -1,0 +1,76 @@
+-- Puts the parts from chips/ together the way the game would and plays with them.
+-- run: luajit test/chips.lua   (from inside this folder, after tools/chips.py)
+package.path = "./test/?.lua;" .. package.path
+local Mock = require("mock")
+local fails = 0
+local function check(ok, what) if not ok then fails = fails + 1 end print((ok and "  pass  " or "  FAIL  ") .. what) end
+local function run(path, env)
+  local f
+  if setfenv then f = assert(loadfile(path)) setfenv(f, env) else f = assert(loadfile(path, "t", env)) end
+  f()
+end
+local n = 0
+while true do local f = io.open("chips/part" .. (n + 1) .. ".lua") if not f then break end f:close() n = n + 1 end
+local text = {}
+for i = 1, n do
+  local env = {outputs = {string = {}}}
+  run("chips/part" .. i .. ".lua", env)
+  env.OnTick()
+  text[i] = env.outputs.string.part
+end
+local function game(opt)
+  opt.profile = opt.profile or "full"
+  local m = Mock.new(opt)
+  local e = m.env
+  if not opt.noload then e.loadstring = loadstring or load end
+  e.setmetatable, e.getmetatable = setmetatable, getmetatable
+  if not opt.nocoroutine then e.coroutine = coroutine end
+  local slow, tick = 0, m.tick
+  function m.tick() local t = os.clock() tick() slow = math.max(slow, os.clock() - t) m.slow = slow end
+  function m.run(s) for _ = 1, math.floor(s / m.dt) do m.tick() end end
+  m.load("chips/main.lua")
+  return m
+end
+local function status(m) return m.env.outputs.string.status or "" end
+for _, c in ipairs({{"all functions", {}}, {"no coroutines", {nocoroutine = true}}, {"only confirmed functions", {profile = "min"}}}) do
+  local opt = c[2]
+  opt.seed = 5
+  local m = game(opt)
+  m.env.inputs.entity.block = m.make("box", 3, 0.5)
+  m.run(1)
+  check(status(m):find("waiting for part 1", 1, true), c[1] .. ": says which part is missing")
+  for i = 1, n do m.env.inputs.string["p" .. i] = text[i] end
+  m.run(8)
+  check(status(m):find("interact", 1, true), "unpacked and ready: " .. status(m) .. (" (slowest tick %.0f ms)"):format(m.slow * 1000))
+  m.env.OnActivated()
+  m.run(12)
+  check((m.env.outputs.num.population or 0) >= 8, "the cube works, people awake: " .. tostring(m.env.outputs.num.population))
+  m.env.inputs.num.speed = 20
+  m.run(60)
+  check(#m.errs == 0, "no errors " .. tostring(m.errs[1] or ""))
+  check(status(m):find("Towns [1-9]"), status(m))
+end
+local m = game({noload = true, seed = 6})
+for i = 1, n do m.env.inputs.string["p" .. i] = text[i] end
+m.run(8)
+check(status(m):find("no load function", 1, true), "explains when the chip can't load code: " .. status(m))
+m = game({seed = 6})
+for i = 1, n do m.env.inputs.string["p" .. i] = text[i] end
+m.env.inputs.string.p2 = text[1]
+m.run(3)
+check(status(m):find("p2 is wired to part 1", 1, true), "notices swapped wires: " .. status(m))
+m = game({seed = 6})
+for i = 1, n do m.env.inputs.string["p" .. i] = text[i] end
+m.env.inputs.string.p3 = text[3]:sub(1, 4000)
+m.run(8)
+check(status(m):find("ERROR", 1, true), "notices a part that was cut off: " .. status(m):sub(1, 90))
+-- the test chip
+m = Mock.new({profile = "full"})
+m.env.loadstring, m.env.getmetatable = loadstring or load, getmetatable
+m.env.inputs.entity.block = m.make("box", 0, 0.5)
+m.load("chips/test.lua")
+m.run(2)
+check((m.env.outputs.string.info or ""):find("load: YES", 1, true), "the test chip reports")
+print(m.env.outputs.string.info)
+print(fails == 0 and "\nALL PASSED" or "\n" .. fails .. " FAILED")
+os.exit(fails == 0 and 0 or 1)
