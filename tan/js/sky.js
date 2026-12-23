@@ -31,8 +31,19 @@ const Sky = {
     g.save(); g.beginPath(); g.rect(0, 0, w, hy + 40); g.clip(); g.fillStyle = rgb(L[3]); g.beginPath(); g.arc(sx, sy, R, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.arc(sx - R * .12, sy - R * .12, R * .82, 0, 7); g.fill(); g.restore();
     // land: far to near
     const hill = (c, base, a, f, p) => { g.fillStyle = rgb(c); g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= w + 12; x += 12) { const u = (x - w / 2) / m; g.lineTo(x, hy + base - (Math.sin(u * f + p) * .6 + Math.sin(u * f * 1.9 + p * 2.3) * .4) * a); } g.lineTo(w, H); g.closePath(); g.fill(); };
-    hill(L[4], -8, 24, 3.1, 1.2); hill(L[5], 10, 18, 2.3, 4.1);
+const day = clamp(1 - Math.abs(n.t - 1) / .42), dark = clamp(n.t < 1 ? 1 - n.t / .62 : (n.t - 1.3) / .4), far = [-32, 20, 3.1, 1.2], near = [-15, 13, 2.3, 4.1];
+    if (day > 0) { g.fillStyle = '#fff'; for (const [x, y, k] of [[.13, .34, 1], [.88, .45, .8], [.7, .25, .6]]) { g.globalAlpha = day * .5; const cx = w / 2 + (x - .5) * m * 1.05, cy = hy * y + 26, z = k * 15; g.beginPath(); g.arc(cx, cy, z, Math.PI, 0); g.arc(cx + z * 1.35, cy, z * .72, Math.PI * 1.15, 0); g.lineTo(cx - z * 1.75, cy); g.arc(cx - z * 1.1, cy, z * .65, Math.PI, Math.PI * 1.9); g.fill(); } g.globalAlpha = 1; }
+    hill(L[4], ...far); if (typeof mornings !== 'undefined' && !this.bare) this.things(m, hy, near, L[5], dark); hill(L[5], ...near);
   },
+  // the ridge of a hill at x, and what stands on it
+  ridge: (x, w, m, hy, [base, a, f, p]) => { const u = (x - w / 2) / m; return hy + base - (Math.sin(u * f + p) * .6 + Math.sin(u * f * 1.9 + p * 2.3) * .4) * a; },
+  things(m, hy, near, hill, dark) {
+    const { g, w } = this, N = this.count ?? mornings(), from = Math.max(1, N - 60), paint = thingPaint(hill, dark), list = [0]; for (let i = from; i <= N; i++) list.push(i);
+    for (const i of list) { const k = thingOf(i), x = w / 2 + (placeOf(i) - .5) * m, y = this.ridge(x, w, m, hy, near) + 3, z = (k === 'balloon' ? 1 : 1.12) * (i && i === N ? this.pop ?? 1 : 1); g.save(); g.translate(x, y); g.scale(z, z); for (const [c, d] of THINGS[k]) { if (c === 'beam') { if (dark < .4) continue; g.globalAlpha = .16; } g.fillStyle = rgb(paint[c]); g.fill(this.paths[d] || (this.paths[d] = new Path2D(d))); g.globalAlpha = 1; } g.restore(); }
+  },
+  paths: {},
+  // the newest thing springs up
+  grow() { const t0 = performance.now(), f = t => { const k = clamp((t - t0) / 900); this.pop = k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 7) : undefined; this.draw(); if (k < 1) requestAnimationFrame(f); }; if (!calm()) requestAnimationFrame(f); },
   spark(x, y, r) { const g = this.g; g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * .28 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); }
 };
 // text and panels follow the light: dark ground until the sun is well up, white in daylight, dark again at dusk
@@ -49,5 +60,5 @@ function dawnSVG(key, d, big) {
   const birds = [...Array(Math.min(6, d.breaks || 0))].map(() => { const x = 12 + r() * 72, y = 30 + r() * 24; return `<path fill="none" stroke="${h2}" stroke-width="1.500" stroke-linecap="round" d="M${x} ${y}q2.500-3 4 0q1.500-3 4 0"/>`; }).join('');
   const clouds = [...Array(Math.min(4, d.skipped || 0))].map(() => { const x = 8 + r() * 62, y = 34 + r() * 22; return `<path fill="#fff" opacity=".7" d="M${x} ${y}a4 4 0 0 1 5-4a6 6 0 0 1 11 1a4 4 0 0 1 2 7.500H${x + 2}a3.500 3.500 0 0 1-2-4.500Z"/>`; }).join('');
   const sea = Math.min(5, Math.floor((d.water || 0) / 500)), lines = [...Array(sea)].map((_, i) => `<path stroke="#fff" stroke-opacity=".5" stroke-width="1.400" stroke-linecap="round" d="M${14 + r() * 30} ${100 + i * 4}h${14 + r() * 26}"/>`).join('');
-  return `<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset=".8" stop-color="${c}"/></linearGradient></defs><rect width="100" height="120" fill="url(#${id})"/>${stars}<circle cx="${sx}" cy="${sy}" r="${sr}" fill="${sun}"/>${clouds}${birds}${wave(88, 5 + r() * 5, 4 + r() * 4, r() * 6, h1)}${wave(98, 3 + r() * 4, 3 + r() * 4, r() * 6, h2)}${lines}</svg>`;
+  return `<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset=".8" stop-color="${c}"/></linearGradient></defs><rect width="100" height="120" fill="url(#${id})"/>${stars}${d.comeback ? ['#ff6b57', '#ffb13d', '#ffe66b', '#5fc7a0', '#4da3e0'].map((c, i) => `<path fill="none" stroke="${c}" stroke-width="3" opacity=".85" d="M${6 + i * 3} 104A${44 - i * 3} ${52 - i * 3} 0 0 1 ${94 - i * 3} 104"/>`).join('') : ''}<circle cx="${sx}" cy="${sy}" r="${sr}" fill="${sun}"/>${clouds}${birds}${wave(88, 5 + r() * 5, 4 + r() * 4, r() * 6, h1)}${wave(98, 3 + r() * 4, 3 + r() * 4, r() * 6, h2)}${lines}</svg>`;
 }

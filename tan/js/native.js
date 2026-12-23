@@ -24,8 +24,8 @@ const Native = {
     if (!this.allowed || !S.ready) return; const old = (await this.call('LocalNotifications', 'getPending')).notifications || []; if (old.length) await this.call('LocalNotifications', 'cancel', { notifications: old.map(n => ({ id: n.id })) });
     const L = [], now = Date.now(), C = COACH[S.coach]; for (let d = 0; d < 7; d++) {
       const day = addDays(new Date(), d), key = dayKey(day), at = m => { const x = new Date(day); x.setHours(0, 0, 0, 0); x.setMinutes(m); return x; }, put = (id, m, title, body) => { const x = at(m); if (x.getTime() > now + 30000) L.push({ id: (d + 1) * 1000 + id, title, body, channelId: 'didit', schedule: { at: x.toISOString(), allowWhileIdle: true } }); };
-      if (!dayDone(S.days[key])) put(0, mins(P().wake), _t('Raise the sun'), say(S.coach, C.wake));
-      events(day).forEach((e, i) => { if (!e.done) put(i + 1, e.m, e.name, Remind.line(e)); });
+      if (!dayDone(S.days[key])) put(0, mins(P().wake), _t('Raise the sun'), named(rota(C.wake, S.coach, day)));
+      events(day).forEach((e, i) => { if (!e.done) put(i + 1, e.m, e.name, Remind.line(e, day)); });
     }
     if (L.length) await this.call('LocalNotifications', 'schedule', { notifications: L }); this.count = L.length;
   }

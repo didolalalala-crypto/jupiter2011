@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Record the coaches: every line of lines.json becomes an MP3 clip, packed into tan/voice/<name>.mp3 with byte offsets in <name>.json.
 
-usage: make.py lines.json MODEL_DIR tan/voice [pack ...]      (then index.py joins the offsets into one file)
+usage: make.py lines.json MODEL_DIR OUT_DIR [pack ...]      (then index.py joins the offsets into one file)
+Set OLD=dir with earlier <name>.mp3 and <name>.json to keep the clips whose words did not change.
 MODEL_DIR holds kokoro-v1.0.onnx and voices-v1.0.bin from the kokoro-onnx releases (Kokoro 82M, Apache 2.0).
 Needs: pip install kokoro-onnx misaki num2words addict regex spacy and spaCy's en_core_web_sm; ffmpeg.
 """
@@ -41,10 +42,10 @@ def clip(say, text, voice, speed, pitch):
 
 for name in sys.argv[4:] or list(lines):
     voice, speed, pitch, lang = CAST[name]; say = speaker(lang)
-    data, index, secs = b'', {}, 0
+    data, index, secs = b'', {}, 0; old = os.environ.get('OLD'); had = json.load(open(f'{old}/{name}.json')) if old else {}; was = open(f'{old}/{name}.mp3', 'rb').read() if old else b''
     todo = [(t, t, speed) for t in lines[name]] + ([(t + '~', t, .66) for t in lines[name]] if name.startswith('lesson') else [])
     for i, (key, text, v) in enumerate(todo):
-        mp3, s = clip(say, text, voice, v, pitch); index[key] = [len(data), len(mp3)]; data += mp3; secs += s
+        mp3, s = (was[had[key][0]:sum(had[key])], had[key][1] / 4000) if key in had else clip(say, text, voice, v, pitch); index[key] = [len(data), len(mp3)]; data += mp3; secs += s
         if i % 40 == 0: print(name, i, '/', len(todo), flush=True)
     open(f'{out}/{name}.mp3', 'wb').write(data); json.dump(index, open(f'{out}/{name}.json', 'w'), ensure_ascii=False)
     print(name, 'done', len(index), 'clips', round(secs), 's', len(data) // 1024, 'KB', flush=True)

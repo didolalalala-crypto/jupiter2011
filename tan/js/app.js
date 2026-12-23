@@ -12,7 +12,8 @@ const Remind = {
     if (!S.ready) return; const k = dayKey(), m = nowMin(); if (this.day && this.day !== k && route && $('.home')) go(route); this.day = k;
     for (const e of events()) { const id = k + e.key; if (e.done || this.seen[id] || m < e.m || m > e.m + 3) continue; this.seen[id] = 1; if (e.kind === 'aksam' && route === 'aksam') continue; if (!$('.play')) { Snd.fx('chime'); buzz([60, 80, 60]); this.banner(e); } if (document.hidden && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(e.name, { body: `${COACH[S.coach].name}: ${this.line(e)}`, icon: 'icons/icon-192.png', tag: e.key })).catch(() => { }); }
   },
-  line: e => e.kind === 'aksam' ? COACH[S.coach].eve : e.sub && !e.key.startsWith('b') ? e.sub : pick(COACH[S.coach].brk),
+  // by the hour and the day, so the same words do not come twice in a row
+  line: (e, day) => { const C = COACH[S.coach]; return e.kind === 'aksam' ? rota(C.eve, S.coach + 'eve', day) : e.sub && !e.key.startsWith('b') ? e.sub : C.brk[(dayNo(day) * 3 + Math.floor(e.m / 60)) % C.brk.length]; },
   banner(e) { noBan(); const b = h('div', { class: 'ban', role: 'alert' }, h('div', { class: 'av', style: { '--c': COACH[S.coach].color } }, new Bust(S.coach).svg), h('div', {}, h('b', {}, e.name), h('small', {}, this.line(e))), h('button', { type: 'button', class: 'mini', onclick: () => { b.remove(); doEvent(e); } }, ['ogun', 'program', 'takviye'].includes(e.kind) ? _t('OK') : e.kind === 'aksam' ? _t('Prepare') : _t('Start')), iconBtn('x', _t('Later'), () => { Bond.learn({ push: -.02 }); b.remove(); })); $('#layer').append(b); setTimeout(() => b.remove(), 45000); }
 };
 

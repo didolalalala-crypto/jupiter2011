@@ -13,6 +13,10 @@ const pick = (a, r = Math.random()) => a[Math.floor(r * a.length) % a.length];
 const hash = s => { let x = 2166136261; for (const c of String(s)) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; };
 const rng = seed => { let a = typeof seed === 'number' ? seed : hash(seed); return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const pad = n => String(n).padStart(2, '0'), dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+// a list takes turns: a new entry every day, all of them used before one comes back
+const dayNo = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5), rota = (a, key = '', d) => Array.isArray(a) ? a[(dayNo(d) + hash(key)) % a.length] : a;
+// inside one day: random, but never one of the last few
+const lately = []; const fresh = a => { const free = a.filter(x => !lately.includes(x)), x = pick(free.length ? free : a); lately.push(x); while (lately.length > 9) lately.shift(); return x; };
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const mins = s => { const [a, b] = String(s || '0:0').split(':').map(Number); return a * 60 + b; }, hhmm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; };
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
@@ -38,7 +42,7 @@ const ICON = {
 const icon = (n, s = 24) => h('span', { class: 'ic', 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>` });
 const iconBtn = (n, label, onclick, p = {}) => h('button', { class: 'ib', type: 'button', 'aria-label': label, title: label, onclick, ...p }, icon(n));
 
-function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); }
+function toast(t, ms = 3200) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms); }
 
 // a panel that slides up; returns a close function
 function sheet(title, body, opt = {}) {
@@ -53,7 +57,7 @@ function sheet(title, body, opt = {}) {
 const KEY = 'tan-v1';
 const FRESH = () => ({
   v: 1, at: 0, ready: false, coach: 'nil',
-  profile: { name: '', sex: '', age: '25-34', h: 165, w: 62, act: 1, desk: true, wake: '06:30', leave: '08:00', start: '09:00', end: '18:00', sleep: '23:00', commute: 'araba', days: [1, 2, 3, 4, 5], faith: 'ikisi', lang: UI === 'en' ? 'es' : 'en', mood: 'sakin', need: ['enerji'], tone: { sert: 0, coskun: 0, bilgi: 0, saka: 0 } },
+  profile: { name: '', sex: '', h: 165, w: 62, act: 1, desk: true, wake: '06:30', leave: '08:00', start: '09:00', end: '18:00', sleep: '23:00', commute: 'araba', days: [1, 2, 3, 4, 5], faith: 'ikisi', goal: 5, lang: UI === 'en' ? 'es' : 'en', mood: 'sakin', need: ['enerji'], tone: { sert: 0, coskun: 0, bilgi: 0, saka: 0 } },
   scans: {}, bond: {}, supps: [], meals: [], program: [], closet: null, aff: [], dua: [], playlist: '',
   bag: [_t('Phone'), _t('Wallet'), _t('Keys'), _t('Lunch box'), _t('Water bottle')], tomorrow: null, off: {}, days: {}, chat: [],
   settings: { voice: true, sfx: true, hands: true, haptic: true, hidden: true, remind: true, ui: UI, units: /^en-US/i.test(navigator.language || '') ? 'us' : 'metric' }
@@ -90,6 +94,11 @@ const waterGoal = () => Math.round(clamp(P().w * 32 + P().act * 150, 1500, 3200)
 const drink = ml => { const d = today(); d.water = Math.max(0, d.water + ml); Store.save(); };
 const isWorkday = (d = new Date()) => P().days.includes(d.getDay());
 const dayDone = d => !!(d && d.done);
+// mornings finished since Monday, against the number the person picked
+const thisWeek = () => { const d = new Date(), lead = (d.getDay() + 6) % 7; let n = 0; for (let i = 0; i <= lead; i++) if (dayDone(S.days[dayKey(addDays(d, -i))])) n++; return n; };
+const weekLine = () => { const n = thisWeek(), g = P().goal; return n >= g ? _t('{0} of {1}. This week is yours', n, g) : n ? _t('{0} of {1} mornings this week', n, g) : _t('First morning of the week'); };
+// back after a gap: the last working morning, or the last two days, were missed
+const isComeback = () => { const past = Object.keys(S.days).filter(k => k < dayKey() && dayDone(S.days[k])); if (!past.length) return false; let miss = 0; for (let i = 1; i < 3; i++) if (!dayDone(S.days[dayKey(addDays(new Date(), -i))])) miss++; return miss === 2; };
 // consecutive mornings; one missed day a week is only a cloud and does not break it
 function streak() {
   let n = 0, cloud = 0, d = new Date(); if (!dayDone(S.days[dayKey(d)])) d = addDays(d, -1);
