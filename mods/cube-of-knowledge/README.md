@@ -41,6 +41,10 @@ Uyanıştan sonra ekranın üstünde belirir. Beyaz düğmeyi parmağınla sür�
 
 ## NPC'ler ne yapabiliyor
 
+- **Baştan akıllılar:** Küp yok olduğu an düzgün konuşur, plan yapar ve işe koyulurlar. Başlangıç beyinleri önceden evrimle
+  eğitildi (`tools/train.py`); el yazısı kurallardan değil, binlerce denenmiş yaşamdan gelir.
+- **Zekâ yalnızca artar:** Hiç kimsenin zekâsı düşmez. Yeni doğan ve sonradan gelen, halkın seviyesinden başlar; ölenin bildikleri
+  yakınlarına kalır. (Zekâ, oyun içi bir puandır: deneyim, beceri ve bilinen buluşlardan hesaplanır, 110 civarında başlar.)
 - **Öğrenme:** Her NPC'nin kendi küçük ağı var (16 girdi, 18 eylem). Yaptığının sonucuna göre kararları değişir,
   uyurken son yaşadıklarını tekrar oynatır, sohbette ustasından öğrenir. Çocuklar anne babasının zihnini karışık miras alır.
 - **Hafıza:** Kim vurdu, kim yardım etti, kaynak nerede, hangi karışım işe yaramadı, sen onu ne zaman havaya kaldırdın.
@@ -48,26 +52,35 @@ Uyanıştan sonra ekranın üstünde belirir. Beyaz düğmeyi parmağınla sür�
 - **Buluş:** 18 buluş var (ateş, balta, tuğla, metal, tarım, top, motor...). Tarifler söylenmez, deneyerek bulurlar.
 - **Kendi aletleri:** Aletin biçimini değiştirip dener, iyi çıkanı saklar ve ona isim verirler ("Zanmi çekici").
 - **Şehir ve ülke:** Kulübe, ev, tarla, atölye, sur, kule, meclis, kale, fabrika, Küp Anıtı. Meclis kurulunca ülke olurlar.
-- **Siyaset:** Lider, takas, gerginlik, savaş, teslim, fetih, barış, isyan, göç. Liderler savaşın sonucundan ders çıkarır.
-- **Sohbet:** Başta kesik kesik konuşurlar, konuştukça düzelir. Söyledikleri gerçek anılarından ve bilgilerinden gelir.
+- **Siyaset:** Lider, takas, gerginlik, savaş, seferberlik, esir, teslim, fetih, barış, isyan, göç, terk edilmiş şehirlere dönüş. Liderler savaşın sonucundan ders çıkarır.
+- **Sohbet:** İlk cümleden itibaren düzgün konuşurlar, konuştukça daha çok şey anlatır ve daha iyi öğretirler.
+  Söyledikleri gerçek anılarından ve bilgilerinden gelir.
   Cümleler hazır kalıplardan kurulur; bu bir dil modeli değildir.
 - **Sen:** Eşya bırakırsan "gökten hediye" sayar, savurursan sana güvenleri düşer.
 
-x1 hızda ilk ülke yaklaşık 5-10, ilk savaş 10-15, Makine Çağı 10-20 dakikada gelir.
+x1 hızda ilk kulübeler 1-3, ilk ülke 2-5, ilk savaş çoğunlukla 5-10, Makine Çağı 13-21 dakikada gelir.
 
-## Öğrenme gerçekten işe yarıyor mu?
+## Gerçekten baştan akıllılar mı?
 
-`test/learning.lua` aynı dünyada öğrenmesi açık ve kapalı toplulukları karşılaştırır
-(kişi başı dakikalık ödül, savaşsız, 25 dakika; sayılar test sahnesinden):
+`test/milestones.lua` aynı 40 dünyayı farklı başlangıç zihinleriyle yaşatır (test sahnesinden, eğitimde görülmemiş dünyalar):
 
-| Topluluk (40 tohum) | İlk 5 dk | Son 5 dk | Ortalama |
-|---|---|---|---|
-| İçgüdü + öğrenme (mod böyle çalışır) | 4.84 | 2.69 | **3.83 ± 0.02** |
-| İçgüdü, öğrenme kapalı | 4.39 | 1.77 | 3.17 ± 0.03 |
-| Boş zihin + öğrenme | 4.10 | 2.33 | **3.48 ± 0.03** |
-| Boş zihin, öğrenme kapalı | 3.67 | 1.84 | 2.47 ± 0.02 |
+| Başlangıç zihni | 3. dk bina | 6. dk bina | 6. dk icat | 10. dk nüfus | 6. dk buluş |
+|---|---|---|---|---|---|
+| **Evrimle eğitilmiş (mod)** | **6.8** | **11.5** | **10.4** | **15.3** | 8.6 |
+| El yazısı içgüdü (ilk sürüm) | 1.0 | 5.2 | 0.7 | 12.3 | 12.1 |
+| Boş zihin | 3.3 | 8.4 | 2.5 | 13.4 | 12.0 |
 
-Ödülün zamanla düşmesi beklenir: buluşlar tükenir, inşa alanı dolar. Önemli olan, öğrenenlerin her dönemde önde olması.
+Yeni zihin önce yurt kurup alet geliştirir, bu yüzden buluşları biraz daha sonra tamamlar.
+
+Öğrenme bunun üstüne ekler. Aynı beyinle, öğrenme açık ve kapalı:
+
+| | 20. dk buluş | 35. dk buluş | 35. dk zekâ | 35. dk nüfus |
+|---|---|---|---|---|
+| **Öğrenme açık (mod)** | **17.4** | **18.0** (hepsi) | **183** | 11.4 |
+| Öğrenme kapalı | 13.2 | 14.3 | 167 | **17.7** |
+
+Öğrenen toplumun nüfusu uzun oyunda daha düşüktür: daha iyi silah yaptıkları için savaşları daha serttir.
+Savaşsız, kalabalık bir dünya istersen `CFG.WARS = false` yap.
 
 ## Neyi bilmiyoruz
 
@@ -95,7 +108,9 @@ yerdeki malzemeleri kullanma (`SALVAGE`). Telefon kasarsa önce `MAX_BLOCKS` ve 
 ```sh
 python3 tools/build.py        # src/*.lua -> CubeOfKnowledge.lua ve .min.lua
 luajit test/run.lua           # testler (Lua 5.1 ve 5.4 ile de geçer)
-luajit test/learning.lua 40   # öğrenme karşılaştırması
+luajit test/milestones.lua    # başlangıç beynini somut başarıyla ölçer
+luajit test/learning.lua 40   # öğrenme açık/kapalı karşılaştırması
+python3 tools/train.py        # başlangıç beynini yeniden eğitir
 ```
 
 `onizleme.png` test sahnesinin çizimidir, oyundan ekran görüntüsü değildir.

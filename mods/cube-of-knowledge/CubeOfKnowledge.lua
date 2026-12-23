@@ -508,7 +508,7 @@ local L = {
   era2 = {"Daha yeni başlıyoruz.", "Ben yarını merak ediyorum."},
   sad = {"{e} öldü. Onu özlüyorum.", "{e} için bir şey yapamadım."},
   sad2 = {"Onu unutmayacağız.", "Başın sağ olsun.", "Adını bir yere kazıyalım."},
-  wake = {"Ben... düşünüyorum?", "Bu eller benim mi?", "Neredeyim ben?", "Bir şey değişti.", "Işığı gördün mü?", "Merhaba dünya."},
+  wake = {"Düşünüyorum, demek ki varım.", "Her şey bir anda netleşti.", "Önce yiyecek, sonra barınak. Plan bu.", "Küp bize akıl verdi, boşa harcamayalım.", "Birlikte çalışırsak burada bir şehir kurarız.", "Etrafı inceleyelim: su, taş, odun nerede?", "Bu elleri kullanmayı biliyorum. Hadi başlayalım.", "Demek dünya buymuş. Anlayacak çok şey var."},
   recall = {"Hatırlıyorum... daha önce de yaşadım.", "Bu yeri biliyorum!", "Anılarım geri geldi."},
   fight = {"Bu {s} için!", "Geri çekil!", "Bizi rahat bırakın!"},
   hurt = {"Kim yaptı bunu?", "Ah! Bunu unutmayacağım."},
@@ -516,6 +516,27 @@ local L = {
   no = {"Sana güvenmiyorum, gökteki.", "Hayır. Kendi kararımı kendim veririm.", "Beni savurduğun günü unutmadım."},
 }
 local WORK = {gather="toplama", build="inşaat", fight="dövüş", craft="zanaat", speech="konuşma"}
+-- tools/train.py ile üretildi: 6 + 22 nesil, yaklaşık 26880 zihin. Elle değiştirme.
+local BRAIN = {
+  eat = {-0.43, 2.89, -0.00, -0.05, 0.61, -0.05, 0.08, 0.32, -0.13, 0.01, -0.19, -0.19, 0.08, -0.52, -0.29, 0.17},
+  rest = {-0.11, 0.02, 2.08, -0.78, 0.38, -0.04, 0.40, 0.03, 0.29, -0.40, 0.08, -0.32, -0.08, 0.02, 0.53, -0.19},
+  wood = {0.04, -0.14, -0.06, -0.13, -0.22, 0.11, 1.67, -0.23, -0.02, -0.17, -0.07, 0.15, 0.24, 0.09, -0.28, -0.32},
+  stone = {0.24, -0.29, 0.16, -0.11, 0.09, -0.14, -0.19, 1.26, -0.11, 0.12, -0.05, 0.19, -0.38, 0.42, 0.11, -0.05},
+  ore = {0.17, -0.07, -0.26, 0.16, 0.00, 0.02, -0.20, -0.18, 0.06, 0.73, 0.39, -0.15, -0.13, 0.10, -0.29, -0.05},
+  fiber = {0.13, 0.06, -0.70, 0.60, 0.32, -0.29, -0.11, 0.55, -0.26, 0.24, 1.20, -0.17, -0.31, 0.24, -0.14, -0.33},
+  food = {-0.09, 1.26, 0.16, 0.13, -0.04, 0.22, -0.57, -0.26, 1.68, 0.00, -0.10, 0.44, -0.17, 0.10, 0.17, 0.15},
+  explore = {-0.60, 0.04, 0.12, -0.08, -0.03, -0.25, -0.14, -0.46, -0.02, -0.59, -0.43, 0.79, -0.06, 0.48, -0.19, 0.09},
+  experiment = {-0.01, 0.11, -0.04, 0.02, 0.24, 0.36, 0.15, -0.13, -0.34, -0.12, -0.23, -0.10, 0.40, 0.43, 1.30, 0.00},
+  craft = {-0.10, 0.08, -0.15, 0.20, 0.17, -0.02, 0.16, 0.16, 0.44, -0.76, 0.09, 0.15, -0.33, 0.15, -0.05, -0.30},
+  invent = {0.30, -0.23, 0.80, 0.11, 0.12, -0.06, 0.04, 0.60, 0.40, 0.32, 0.78, -0.07, 0.89, 0.15, 0.15, 0.08},
+  build = {0.68, 0.11, 0.15, -0.09, 0.02, -0.47, 0.36, 0.24, 0.65, 0.37, 0.40, 0.61, 0.02, -0.33, 0.21, 1.36},
+  chat = {0.09, 0.17, 0.35, 0.27, 0.02, 0.67, -0.04, -0.13, -0.47, -0.15, -0.10, -0.33, 0.35, -0.25, -0.06, 0.13},
+  fight = {-0.94, -0.08, -0.08, 0.76, -1.80, -0.19, 0.17, -0.09, 0.29, -0.34, -0.52, 0.17, -0.28, 0.80, 0.27, 0.12},
+  flee = {-0.56, 0.15, -0.25, 1.43, 1.17, 0.41, -0.02, 0.36, -0.10, 0.19, 0.31, -0.19, 0.31, 0.18, 0.27, 0.12},
+  guard = {-0.16, 0.34, 0.33, 0.18, -0.08, 0.23, 0.00, 0.06, -0.23, -0.33, -0.43, 0.19, -0.39, 0.81, 0.26, 0.34},
+  move = {-0.28, 0.13, -0.20, -0.16, 0.33, 0.00, -0.18, 0.54, 0.13, 0.27, 0.11, 0.19, 0.03, 0.06, 0.10, 0.13},
+  idle = {-1.03, 0.09, 0.07, -0.27, 0.17, -0.14, -0.17, -0.59, -0.31, -0.37, 0.04, -0.23, 0.00, -0.19, 0.03, -0.37},
+}
 ---------------------------------------------------------------- zihin
 -- Her NPC'nin kendi küçük öğrenen ağı var: 16 girdi x 18 eylem ağırlığı.
 -- Eylem bitince ödül hesaplanır, ağırlıklar güncellenir (Q-öğrenme).
@@ -526,7 +547,7 @@ local FEATS = {"bias","hunger","tired","threat","hurt","lonely","lwood","lstone"
 local NF = #FEATS
 local ACTS = {"eat","rest","wood","stone","ore","fiber","food","explore","experiment","craft","invent",
   "build","chat","fight","flee","guard","move","idle"}
--- içgüdü: küpün verdiği başlangıç zekâsı; gerisini yaşayarak öğrenirler
+-- elle yazılmış içgüdü: BEYİN eğitiminin çıkış noktası (tools/train.lua)
 local INSTINCT = {
   eat = {bias = -0.6, hunger = 2.6}, rest = {bias = -0.5, tired = 2.0, hurt = 0.8, threat = -1},
   wood = {bias = 0.1, lwood = 0.9}, stone = {bias = 0.05, lstone = 0.9}, ore = {bias = -0.1, lore = 0.8},
@@ -539,15 +560,19 @@ local INSTINCT = {
 }
 M.LR, M.GAMMA = 0.08, 0.85
 M.learn = true
+M.brain = BRAIN                      -- küpün verdiği akıl: tools/train.sh ile önceden evrimleşmiş ağırlıklar
+M.sigma = 0.06                       -- kişiden kişiye küçük farklar
+M.START = 8                          -- bu akılla gelen hazır deneyim; buradan yalnızca artar
+M.SKILL = {gather = 0.3, build = 0.3, fight = 0.25, craft = 0.2, speech = 0.5}
 
 function M.new(parentA, parentB)
   local w, cnt = {}, {}
   for _, a in ipairs(ACTS) do
-    w[a], cnt[a] = {}, 0
+    w[a], cnt[a] = {}, M.START
     for i, f in ipairs(FEATS) do
-      local v = INSTINCT[a][f] or 0
+      local v = M.brain and M.brain[a][i] or INSTINCT[a][f] or 0
       if parentA then v = U.lerp(parentA.w[a][i], (parentB or parentA).w[a][i], rnd()) end
-      w[a][i] = v + U.gauss() * 0.06
+      w[a][i] = v + U.gauss() * M.sigma
     end
   end
   return w, cnt
@@ -603,7 +628,7 @@ function M.imitate(n, o, trust)      -- ustadan öğrenme
     if g > 2 and (not gap or g > gap) then best, gap = a, g end
   end
   if not best then return end
-  local k = 0.1 + 0.3 * trust
+  local k = (0.1 + 0.3 * trust) * (0.7 + 0.6 * o.skill.speech)   -- iyi anlatan iyi öğretir
   for i = 1, NF do n.w[best][i] = U.lerp(n.w[best][i], o.w[best][i], k) end
   return best
 end
@@ -630,7 +655,38 @@ function M.iq(n)
   for _, a in ipairs(ACTS) do c = c + min(1, n.cnt[a] / 12) end
   local s = 0
   for _, v in pairs(n.skill) do s = s + v end
-  return floor(70 + 35 * c / #ACTS + 6 * s + 2.5 * U.count(n.know))
+  n.iq = max(n.iq or 0, floor(80 + 35 * c / #ACTS + 6 * s + 2.5 * U.count(n.know)))
+  return n.iq
+end
+-- zekâ yalnızca artar: yeni gelen halkın seviyesinden başlar, ölenin bildikleri halka kalır
+function M.community(n, town)
+  local c = 0
+  local sk, cn, kn = {}, {}, {}
+  for _, o in ipairs(W.npcs) do
+    if o ~= n and not o.dead then
+      c = c + 1
+      for k, v in pairs(o.skill) do sk[k] = (sk[k] or 0) + v end
+      for k, v in pairs(o.cnt) do cn[k] = (cn[k] or 0) + v end
+      for t in pairs(o.know) do kn[t] = (kn[t] or 0) + 1 end
+    end
+  end
+  if c == 0 then return end
+  for k, v in pairs(sk) do n.skill[k] = max(n.skill[k], v / c) end
+  for k, v in pairs(cn) do n.cnt[k] = max(n.cnt[k], math.ceil(v / c)) end
+  local list, sum = {}, 0                       -- en yaygın bilgilerden başlayarak ortalama kadar buluş bilir
+  for t, v in pairs(kn) do list[#list + 1] = {t, v} sum = sum + v end
+  table.sort(list, function(a, b) if a[2] ~= b[2] then return a[2] > b[2] end return a[1] < b[1] end)
+  for i = 1, #list do if U.count(n.know) * c < sum then n.know[list[i][1]] = true end end
+  for t in pairs(town and town.know or {}) do n.know[t] = true end
+end
+function M.inherit(d)                -- ölen kişiden geride kalanlara
+  for _, o in ipairs(W.npcs) do
+    if o ~= d and not o.dead and ((d.home and o.home == d.home) or (o.bond[d.id] or 0) > 0.3) then
+      for k, v in pairs(d.skill) do o.skill[k] = max(o.skill[k], U.lerp(o.skill[k], v, 0.6)) end
+      for k, v in pairs(d.cnt) do o.cnt[k] = max(o.cnt[k], floor(U.lerp(o.cnt[k], v, 0.6))) end
+      for t in pairs(d.know) do o.know[t] = true end
+    end
+  end
 end
 
 ---- algı: dünyayı 16 sayıya indirger
@@ -735,13 +791,6 @@ function W.say(n, key, v, force)
   v.n = n.name
   v.s = v.s or (n.home and n.home.name) or "yurdumuz"
   local s = U.fill(U.pick(L[key]), v)
-  if n.skill.speech < 0.25 then            -- konuşmayı da öğrenirler: başta kesik kesik
-    local o = {}
-    for w in s:gmatch("%S+") do
-      if #o == 0 or rnd() < 0.45 + n.skill.speech * 2.2 then o[#o + 1] = w elseif o[#o]:sub(-3) ~= "..." then o[#o] = o[#o] .. "..." end
-    end
-    s = concat(o, " ")
-  end
   M.practice(n, "speech", 0.02)
   if force or A.now - (W.lastSay or -9) > 0.7 then
     W.lastSay = A.now
@@ -954,14 +1003,14 @@ function W.node(id) for _, nd in ipairs(W.nodes) do if nd.id == id then return n
 local S = {}
 -- üstten alta satırlar: w odun r çatı d kapı s taş/tuğla g pencere m metal f ekin F bayrak k küp
 local PLAN = {
-  hut      = {rows = {" r ", "www", "wdw"}, house = 3},
-  house    = {rows = {" rr ", "rrrr", "sgsg", "sdss"}, house = 5, need = "brick"},
+  hut      = {rows = {" r ", "www", "wdw"}, house = 4},
+  house    = {rows = {" rr ", "rrrr", "sgsg", "sdss"}, house = 6, need = "brick"},
   farm     = {rows = {"ffff"}, need = "seed", food = 0.16},
   workshop = {rows = {"rrr", "sgs", "sds"}, need = "forge"},
   wall     = {rows = {"s", "s", "s"}, need = "hammer", def = 0.12},
   tower    = {rows = {"sFs", "sgs", " s ", " s "}, need = "brick", def = 0.25},
   townhall = {rows = {"  F  ", " rrr ", "rgsgr", "ssdss"}, need = "hammer"},
-  castle   = {rows = {"s F s", "sssss", "sgsgs", "ssdss"}, need = "arch", def = 0.45, house = 4},
+  castle   = {rows = {"s F s", "sssss", "sgsgs", "ssdss"}, need = "arch", def = 0.45, house = 5},
   factory  = {rows = {"m  m", "mmmm", "mgdm"}, need = "engine"},
   monument = {rows = {"k", "s", "s"}},
 }
@@ -1155,6 +1204,19 @@ function S.tick(s, dt)
   end
   s.pop = #ps
   if not s.nat and #ps >= 3 and #s.blds >= 4 and W.t - s.born > 240 then W.nationFrom(s) end
+  -- tek başına kalan komşu şehre taşınır
+  if #ps == 1 and W.t - s.born > 150 and not ps[1].trek then
+    local best, bd
+    for _, o in ipairs(W.towns) do
+      local d = abs(o.x - s.x)
+      if o ~= s and o.pop >= 1 and o.pop < 8 and not (s.nat and o.nat and s.nat ~= o.nat and W.relOf(s.nat, o.nat).st == "war") and (not bd or d < bd) then best, bd = o, d end
+    end
+    if best then
+      S.join(ps[1], best)
+      W.tell(ps[1].name .. " yalnız kalınca " .. T.to(best.name) .. " taşındı.")
+      return
+    end
+  end
   -- doğum
   if #ps >= 2 and all + (W.births or 0) < CFG.MAX_NPCS and s.stock.food >= 6 and S.sum(s, "house") > #ps
      and W.t - (s.birth or s.born) > 110 then
@@ -1168,6 +1230,23 @@ function S.tick(s, dt)
       local c = W.awaken(l[1], a, b)
       if c then S.join(c, s) W.tell(T.at(s.name) .. " bir çocuk doğdu: " .. c.name .. " (" .. a.name .. " ailesi).") end
     end)
+  end
+  -- kalabalık şehirden terk edilmiş şehre yeniden yerleşim
+  if #ps >= 5 and W.t - (s.resettle or s.born) > 60 then
+    local best, bd
+    for _, o in ipairs(W.towns) do
+      local d = abs(o.x - s.x)
+      if o ~= s and o.pop <= 0 and W.t - (o.claim or -999) > 120 and (not bd or d < bd) then best, bd = o, d end
+    end
+    if best then
+      s.resettle, best.claim = W.t, W.t
+      table.sort(ps, function(a, b) return a.tr.lead > b.tr.lead end)
+      local g = {ps[1], ps[2], #ps >= 7 and ps[3] or nil}
+      if s.nat and s.nat.leader == ps[1] then g[1] = ps[4] end
+      for _, n in ipairs(g) do n.trek = {x = best.x} end
+      W.tell(g[1].name .. " ve arkadaşları terk edilmiş " .. T.to(best.name) .. " yeniden yerleşmeye gidiyor.")
+      return
+    end
   end
   -- göç: iddialı biri yeni şehir kurmaya gider
   if #ps >= 5 and W.t - (s.colony or s.born) > 150 and #W.towns < 5 then
@@ -1246,9 +1325,19 @@ function W.declare(r, a, b, why)
     if h == a or h == b then M.remember(n, "war", a.name .. " ile " .. b.name .. " savaşa girdi", 4) end
   end
 end
+function W.draft(nat, pop)                      -- seferberlik: en cesur ve silahlı olanlar cepheye çağrılır
+  local l = {}
+  for _, n in ipairs(W.npcs) do
+    if not n.dead and n.home and n.home.nat == nat and n.hp > 60 and n.hunger < 0.8 and n.age > 40 then
+      l[#l + 1] = {n, n.tr.brave + (n.tools.fight and n.tools.fight.p * 0.3 or 0)}
+    end
+  end
+  table.sort(l, function(a, b) if a[2] ~= b[2] then return a[2] > b[2] end return a[1].id < b[1].id end)
+  for i = 1, math.ceil(pop * 0.4) do if l[i] then l[i][1].order = {a = "fight", t = W.t + 14, k = 1.6} end end
+end
 function W.endWar(r, winner, how)
   local loser = winner and (winner == r.a and r.b or r.a)
-  r.st, r.since, r.cool = "peace", W.t, W.t + 160
+  r.st, r.since, r.cool = "peace", W.t, W.t + 300
   r.op = U.clamp(r.op + 0.25, -0.6, 1)
   -- liderler savaşın sonucundan ders çıkarır
   for _, p in ipairs({r.a, r.b}) do
@@ -1277,13 +1366,13 @@ end
 function W.diplomacy()
   for i = #W.nations, 1, -1 do
     local a = W.nations[i]
-    if a.leader and a.leader.dead then
+    if not a.leader or a.leader.dead or (a.leader.home and a.leader.home.nat ~= a) then
       local best
       for _, n in ipairs(W.npcs) do if not n.dead and n.home and n.home.nat == a and (not best or W.clout(n) > W.clout(best)) then best = n end end
       a.leader = best
       if best then W.tell(T.of(a.name) .. " yeni lideri: " .. best.name .. ".", true) end
     end
-    a.tired = max(0, a.tired - 0.06)
+    a.tired = max(0, a.tired - 0.03)
   end
   W.revolt()
   for i = 1, #W.nations do
@@ -1305,8 +1394,9 @@ function W.diplomacy()
         local d = W.t - r.since
         local ga = (r.k[a.id] or 0) * 2 + (r.raz[a.id] or 0) * 0.25
         local gb = (r.k[b.id] or 0) * 2 + (r.raz[b.id] or 0) * 0.25
+        if d < 130 then W.draft(a, pa) W.draft(b, pb) end
         if pa == 0 or pb == 0 then W.endWar(r, pa > 0 and a or pb > 0 and b or nil, "conquest") return
-        elseif pa <= (r.a == a and r.pa or r.pb) * 0.4 or pb <= (r.a == a and r.pb or r.pa) * 0.4 then     -- ağır kayıp: teslim
+        elseif pa <= (r.a == a and r.pa or r.pb) * 0.55 or pb <= (r.a == a and r.pb or r.pa) * 0.55 then     -- ağır kayıp: teslim
           local w, l = a, b
           if pa < pb then w, l = b, a end
           W.tell(l.name .. " teslim oldu.", true)
@@ -1334,7 +1424,7 @@ function W.diplomacy()
         local ld = x.leader
         local war = x.pol.war + (ld and ld.tr.brave - ld.tr.kind * 0.7 or 0) * 0.5 - r.op * 0.9 + U.clamp((sx - sy) / (sx + sy + 1), -0.5, 0.5) * 0.6 - x.tired * 0.8
         local trade = x.pol.trade + 0.25 + r.op * 0.6
-        if CFG.WARS and W.t > r.cool and war > trade and pa >= 2 and pb >= 2 then
+        if CFG.WARS and W.t > r.cool and war > trade and pa >= 2 and pb >= 2 and not W.atWar(a) and not W.atWar(b) then
           W.declare(r, x, y, r.op < -0.3 and "eski kin" or sx > sy and "fetih hırsı" or "sınır anlaşmazlığı")
         elseif trade > 0.3 and rnd() < 0.5 then
           W.trade(r, a, b)
@@ -1379,6 +1469,7 @@ function F.die(n, by)
   if n.dead then return end
   n.dead, n.goal, n.hp = true, nil, 0
   n.deadT = A.now
+  M.inherit(n)
   B.tint(n, {0.35, 0.35, 0.38})
   if A.has("hp") then A.e(n.root, "sethp", 0) end
   A.e(n.root, "kill")
@@ -1396,6 +1487,14 @@ function F.die(n, by)
     end
   end
 end
+function F.capture(n, m)                        -- yenilen bazen esir düşer, zamanla yeni yurduna alışır
+  W.tell(m.name .. " esir düştü ve " .. T.to(n.home.name) .. " götürüldü.")
+  M.remember(m, "captive", T.to(n.home.name) .. " esir düştüm", 4, n.name)
+  m.hp, m.order, m.trek, m.job, m.goal = 45, nil, nil, nil, nil
+  if m.nh then A.e(m.root, "sethp", m.nh * 0.45) m.nhLast = m.nh * 0.45 end
+  S.join(m, n.home)
+  m.trek = {x = n.home.x}
+end
 function F.hit(n, m, dmg)
   m.hp = m.hp - dmg
   m.hitT, m.enemyId = W.t, n.id
@@ -1411,9 +1510,11 @@ function F.hit(n, m, dmg)
   if W.speed <= 3 then B.push(m, U.sign(m.x - n.x) * 2.2, 1.8) end
   if not m.grT or W.t - m.grT > 30 then m.grT = W.t M.remember(m, "grudge", n.name .. " bana saldırdı", 3.5, n.name) end
   if m.hp <= 0 then
-    F.die(m, n)
     local a, b = n.home and n.home.nat, m.home and m.home.nat
-    if a and b and a ~= b then local r = W.relOf(a, b) if r.st == "war" then r.k[a.id] = (r.k[a.id] or 0) + 1 end end
+    local r = a and b and a ~= b and W.relOf(a, b)
+    local war = r and r.st == "war"
+    if war then r.k[a.id] = (r.k[a.id] or 0) + 1 end
+    if war and rnd() < 0.55 then F.capture(n, m) else F.die(m, n) end
     return true
   end
 end
@@ -1478,6 +1579,7 @@ function C.exchange(n, o)
   end
   table.sort(opts, function(a, b) return a[1] > b[1] end)
   opts[1][2]()
+  if n.skill.speech > 0.7 and opts[2] and opts[2][1] > 0.6 then opts[2][2]() end   -- konuştukça daha çok şey anlatırlar
   M.imitate(o, n, trust) M.imitate(n, o, U.clamp(0.4 + tr * 0.6, 0.05, 1))
   local warm = 0.05 + 0.08 * (n.tr.kind + o.tr.kind) / 2
   M.feel(n, o.id, warm) M.feel(o, n.id, warm + got * 0.08)
@@ -1892,7 +1994,7 @@ function X.choose(n)
     -- az denediğini merak eder; deneyim arttıkça daha kararlı olur
     q = q + (0.25 + 0.35 * n.tr.curious) * sqrt(math.log(tot + 2) / (n.cnt[a] + 4)) + U.gauss() * 0.12
     if a == "move" and n.trek then q = q + 3 end
-    if n.order and n.order.a == a and W.t < n.order.t then q = q + 0.9 end
+    if n.order and n.order.a == a and W.t < n.order.t then q = q + (n.order.k or 0.9) end
     list[#list + 1] = {a, q}
   end
   table.sort(list, function(a, b) return a[2] > b[2] end)
@@ -1920,6 +2022,16 @@ function X.step(n, dt)
     n.seen[b] = (n.seen[b] or 0) + 0.1
     for _, nd in ipairs(W.nodes) do if abs(nd.x - n.x) < 9 and not n.sites[nd.id] then n.sites[nd.id] = 4 end end
     if W.arms then X.pickup(n) end
+    -- iş yaparken de yanındakiyle laflar
+    if n.lonely > 0.22 and n.act ~= "chat" and n.act ~= "fight" and n.act ~= "flee" and W.t - (n.talkT or -99) > 14 then
+      for _, o in ipairs(W.npcs) do
+        if o ~= n and not o.dead and abs(o.x - n.x) < 3 and W.t - (o.talkT or -99) > 7 and not W.hostile(n, o) then
+          n.talkT, o.talkT = W.t, W.t
+          C.exchange(n, o)
+          break
+        end
+      end
+    end
     local e = M.enemy(n, 6)                  -- tehlike sezerse işini bırakır
     if e and n.job and n.act ~= "fight" and n.act ~= "flee" and n.act ~= "move" then M.reward(n, 0) X.choose(n) end
   end
@@ -2007,7 +2119,7 @@ function Z.de(s, i)
   end
   error("bozuk kayıt")
 end
-local KEEP = {"id","name","tr","w","cnt","skill","know","tried","mem","bond","met","hunger","energy","god","age","x","total","blocks","made","child"}
+local KEEP = {"id","name","tr","w","cnt","skill","know","tried","mem","bond","met","hunger","energy","god","age","x","total","blocks","made","child","iq"}
 function Z.pack()
   local d = {v = 1, t = W.t, uid = W.uid, tech = W.tech, chron = W.chron, creator = W.creator, wars = W.warsEver, npcs = {}, towns = {}, nats = {}}
   for _, n in ipairs(W.npcs) do
@@ -2100,7 +2212,8 @@ function W.awaken(e, pa, pb)
   n.id = W.id()
   n.tr = M.traits(pa, pb)
   n.w, n.cnt = M.new(pa, pb)
-  n.skill = {gather = 0.05, build = 0.05, fight = 0.05, craft = 0.05, speech = pa and 0.2 or 0.05}
+  n.skill = {}
+  for k, v in pairs(M.SKILL) do n.skill[k] = v end
   n.know, n.tried, n.mem, n.bond, n.met = {}, {}, {}, {}, {}
   n.sites, n.seen, n.inv, n.tools, n.jump, n.xp = {}, {}, {}, {}, {}, {}
   n.hunger, n.energy, n.lonely, n.hp = 0.2 + rnd() * 0.2, 0.8 + rnd() * 0.2, 0.3 + rnd() * 0.3, 100
@@ -2118,9 +2231,10 @@ function W.awaken(e, pa, pb)
       M.remember(n, "born", "dünyaya geldim", 3)
       for _, p in ipairs({pa, pb}) do n.bond[p.id], p.bond[n.id] = 0.8, 0.8 n.met[p.id], p.met[n.id] = true, true end
       n.child = true
-      for t in pairs(pa.know) do if rnd() < 0.3 then n.know[t] = true end end
+      for _, p in ipairs({pa, pb}) do for t in pairs(p.know) do n.know[t] = true end end
     else M.remember(n, "cube", "küp yükseldi ve düşünmeye başladım", 6) end
   end
+  M.community(n, pa and pa.home or W.towns[1])
   W.names[n.name] = true
   W.npcs[#W.npcs + 1] = n
   n.flash = 1.6
@@ -2446,7 +2560,7 @@ function W.settle(dt)                            -- nüfus çok azalırsa yeni g
   end
   W.alive = alive
   W.wander = (W.wander or 0) + dt
-  if CFG.MIN_NPCS > 0 and alive + (W.births or 0) < max(2, CFG.MIN_NPCS / 2) and W.wander > 60 then
+  if CFG.MIN_NPCS > 0 and alive + (W.births or 0) < CFG.MIN_NPCS and W.wander > (alive < 4 and 40 or 100) then
     W.wander = 0
     W.births = (W.births or 0) + 1
     A.spawn("human", W.cx + (rnd() - 0.5) * 30, W.groundAt(W.cx) + 1.8, function(l)

@@ -8,7 +8,7 @@ local FEATS = {"bias","hunger","tired","threat","hurt","lonely","lwood","lstone"
 local NF = #FEATS
 local ACTS = {"eat","rest","wood","stone","ore","fiber","food","explore","experiment","craft","invent",
   "build","chat","fight","flee","guard","move","idle"}
--- içgüdü: küpün verdiği başlangıç zekâsı; gerisini yaşayarak öğrenirler
+-- elle yazılmış içgüdü: BEYİN eğitiminin çıkış noktası (tools/train.lua)
 local INSTINCT = {
   eat = {bias = -0.6, hunger = 2.6}, rest = {bias = -0.5, tired = 2.0, hurt = 0.8, threat = -1},
   wood = {bias = 0.1, lwood = 0.9}, stone = {bias = 0.05, lstone = 0.9}, ore = {bias = -0.1, lore = 0.8},
@@ -21,15 +21,19 @@ local INSTINCT = {
 }
 M.LR, M.GAMMA = 0.08, 0.85
 M.learn = true
+M.brain = BRAIN                      -- küpün verdiği akıl: tools/train.sh ile önceden evrimleşmiş ağırlıklar
+M.sigma = 0.06                       -- kişiden kişiye küçük farklar
+M.START = 8                          -- bu akılla gelen hazır deneyim; buradan yalnızca artar
+M.SKILL = {gather = 0.3, build = 0.3, fight = 0.25, craft = 0.2, speech = 0.5}
 
 function M.new(parentA, parentB)
   local w, cnt = {}, {}
   for _, a in ipairs(ACTS) do
-    w[a], cnt[a] = {}, 0
+    w[a], cnt[a] = {}, M.START
     for i, f in ipairs(FEATS) do
-      local v = INSTINCT[a][f] or 0
+      local v = M.brain and M.brain[a][i] or INSTINCT[a][f] or 0
       if parentA then v = U.lerp(parentA.w[a][i], (parentB or parentA).w[a][i], rnd()) end
-      w[a][i] = v + U.gauss() * 0.06
+      w[a][i] = v + U.gauss() * M.sigma
     end
   end
   return w, cnt
@@ -85,7 +89,7 @@ function M.imitate(n, o, trust)      -- ustadan öğrenme
     if g > 2 and (not gap or g > gap) then best, gap = a, g end
   end
   if not best then return end
-  local k = 0.1 + 0.3 * trust
+  local k = (0.1 + 0.3 * trust) * (0.7 + 0.6 * o.skill.speech)   -- iyi anlatan iyi öğretir
   for i = 1, NF do n.w[best][i] = U.lerp(n.w[best][i], o.w[best][i], k) end
   return best
 end
@@ -112,7 +116,38 @@ function M.iq(n)
   for _, a in ipairs(ACTS) do c = c + min(1, n.cnt[a] / 12) end
   local s = 0
   for _, v in pairs(n.skill) do s = s + v end
-  return floor(70 + 35 * c / #ACTS + 6 * s + 2.5 * U.count(n.know))
+  n.iq = max(n.iq or 0, floor(80 + 35 * c / #ACTS + 6 * s + 2.5 * U.count(n.know)))
+  return n.iq
+end
+-- zekâ yalnızca artar: yeni gelen halkın seviyesinden başlar, ölenin bildikleri halka kalır
+function M.community(n, town)
+  local c = 0
+  local sk, cn, kn = {}, {}, {}
+  for _, o in ipairs(W.npcs) do
+    if o ~= n and not o.dead then
+      c = c + 1
+      for k, v in pairs(o.skill) do sk[k] = (sk[k] or 0) + v end
+      for k, v in pairs(o.cnt) do cn[k] = (cn[k] or 0) + v end
+      for t in pairs(o.know) do kn[t] = (kn[t] or 0) + 1 end
+    end
+  end
+  if c == 0 then return end
+  for k, v in pairs(sk) do n.skill[k] = max(n.skill[k], v / c) end
+  for k, v in pairs(cn) do n.cnt[k] = max(n.cnt[k], math.ceil(v / c)) end
+  local list, sum = {}, 0                       -- en yaygın bilgilerden başlayarak ortalama kadar buluş bilir
+  for t, v in pairs(kn) do list[#list + 1] = {t, v} sum = sum + v end
+  table.sort(list, function(a, b) if a[2] ~= b[2] then return a[2] > b[2] end return a[1] < b[1] end)
+  for i = 1, #list do if U.count(n.know) * c < sum then n.know[list[i][1]] = true end end
+  for t in pairs(town and town.know or {}) do n.know[t] = true end
+end
+function M.inherit(d)                -- ölen kişiden geride kalanlara
+  for _, o in ipairs(W.npcs) do
+    if o ~= d and not o.dead and ((d.home and o.home == d.home) or (o.bond[d.id] or 0) > 0.3) then
+      for k, v in pairs(d.skill) do o.skill[k] = max(o.skill[k], U.lerp(o.skill[k], v, 0.6)) end
+      for k, v in pairs(d.cnt) do o.cnt[k] = max(o.cnt[k], floor(U.lerp(o.cnt[k], v, 0.6))) end
+      for t in pairs(d.know) do o.know[t] = true end
+    end
+  end
 end
 
 ---- algı: dünyayı 16 sayıya indirger

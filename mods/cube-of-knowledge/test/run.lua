@@ -72,6 +72,7 @@ for seed = 1, 5 do
     if l[2]:sub(1, 1) == "[" then r = r + 1 end
   end
   print(("   tohum %d: buluş %d, icat %d, savaş %d, ülke %d, konuşma %d | %s"):format(seed, b, i, w, n, r, o.string.status))
+  check(r >= 150, "bol bol sohbet ediyorlar: " .. r)
   agg.tech, agg.inv, agg.wars, agg.nations = agg.tech + b, agg.inv + i, agg.wars + w, agg.nations + n
   noErr(m)
   check(m.count() < 420, "nesne sayısı sınırda: " .. m.count())
@@ -145,6 +146,38 @@ do
   check(felt, "havaya kaldırılan NPC bunu hatırlıyor: " .. tostring(felt))
   check(has(m, "[köprü] VAR:"), "teşhis raporu yazıldı")
   noErr(m)
+end
+print("7) Baştan akıllılar ve zekâ yalnızca artıyor")
+do
+  local low, down, worst, newLow, broken = 999, 0, 0, 0, 0
+  for seed = 21, 23 do
+    local m = Mock.new({profile = "full", seed = seed})
+    local W, M
+    m.env.CUBE_TEST = function(a, b) W, M = a, b end
+    m.load(FILE) m.run(3) m.env.OnActivated() m.run(8)
+    for _, n in ipairs(W.npcs) do low = math.min(low, M.iq(n)) end
+    m.run(40)
+    for _, l in ipairs(m.log) do if l[2]:sub(1, 1) == "[" and l[2]:find("%.%.%. ") and not l[2]:find("Hatırlıyorum", 1, true) then broken = broken + 1 end end
+    m.env.inputs.num.speed = 20
+    local iq, avg = {}, 0
+    for _ = 1, 20 * 60 do
+      m.tick()
+      local s, c = 0, 0
+      for _, n in ipairs(W.npcs) do if not n.dead then
+        local q = M.iq(n)
+        if iq[n] and q < iq[n] then down = down + 1 end
+        if not iq[n] and avg > 0 then newLow = math.max(newLow, avg - q) end
+        iq[n] = q s = s + q c = c + 1
+      end end
+      if c > 0 then worst = math.max(worst, avg - s / c) avg = math.max(avg, s / c) end
+    end
+    noErr(m)
+  end
+  check(low >= 110, "küp yok olur olmaz en düşük zekâ: " .. low)
+  check(broken == 0, "ilk cümleden itibaren düzgün konuşuyorlar")
+  check(down == 0, "hiç kimsenin zekâsı düşmedi")
+  check(newLow <= 5, ("yeni gelenler halkın seviyesinden başlıyor (en büyük fark %.1f)"):format(newLow))
+  check(worst <= 6, ("ortalama da gerilemiyor (ölümlerle en büyük oynama %.1f)"):format(worst))
 end
 print(fails == 0 and "\nHEPSİ GEÇTİ" or ("\n" .. fails .. " TEST KALDI"))
 os.exit(fails == 0 and 0 or 1)

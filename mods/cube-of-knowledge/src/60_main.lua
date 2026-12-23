@@ -55,7 +55,7 @@ function Z.de(s, i)
   end
   error("bozuk kayıt")
 end
-local KEEP = {"id","name","tr","w","cnt","skill","know","tried","mem","bond","met","hunger","energy","god","age","x","total","blocks","made","child"}
+local KEEP = {"id","name","tr","w","cnt","skill","know","tried","mem","bond","met","hunger","energy","god","age","x","total","blocks","made","child","iq"}
 function Z.pack()
   local d = {v = 1, t = W.t, uid = W.uid, tech = W.tech, chron = W.chron, creator = W.creator, wars = W.warsEver, npcs = {}, towns = {}, nats = {}}
   for _, n in ipairs(W.npcs) do
@@ -148,7 +148,8 @@ function W.awaken(e, pa, pb)
   n.id = W.id()
   n.tr = M.traits(pa, pb)
   n.w, n.cnt = M.new(pa, pb)
-  n.skill = {gather = 0.05, build = 0.05, fight = 0.05, craft = 0.05, speech = pa and 0.2 or 0.05}
+  n.skill = {}
+  for k, v in pairs(M.SKILL) do n.skill[k] = v end
   n.know, n.tried, n.mem, n.bond, n.met = {}, {}, {}, {}, {}
   n.sites, n.seen, n.inv, n.tools, n.jump, n.xp = {}, {}, {}, {}, {}, {}
   n.hunger, n.energy, n.lonely, n.hp = 0.2 + rnd() * 0.2, 0.8 + rnd() * 0.2, 0.3 + rnd() * 0.3, 100
@@ -166,9 +167,10 @@ function W.awaken(e, pa, pb)
       M.remember(n, "born", "dünyaya geldim", 3)
       for _, p in ipairs({pa, pb}) do n.bond[p.id], p.bond[n.id] = 0.8, 0.8 n.met[p.id], p.met[n.id] = true, true end
       n.child = true
-      for t in pairs(pa.know) do if rnd() < 0.3 then n.know[t] = true end end
+      for _, p in ipairs({pa, pb}) do for t in pairs(p.know) do n.know[t] = true end end
     else M.remember(n, "cube", "küp yükseldi ve düşünmeye başladım", 6) end
   end
+  M.community(n, pa and pa.home or W.towns[1])
   W.names[n.name] = true
   W.npcs[#W.npcs + 1] = n
   n.flash = 1.6
@@ -494,7 +496,7 @@ function W.settle(dt)                            -- nüfus çok azalırsa yeni g
   end
   W.alive = alive
   W.wander = (W.wander or 0) + dt
-  if CFG.MIN_NPCS > 0 and alive + (W.births or 0) < max(2, CFG.MIN_NPCS / 2) and W.wander > 60 then
+  if CFG.MIN_NPCS > 0 and alive + (W.births or 0) < CFG.MIN_NPCS and W.wander > (alive < 4 and 40 or 100) then
     W.wander = 0
     W.births = (W.births or 0) + 1
     A.spawn("human", W.cx + (rnd() - 0.5) * 30, W.groundAt(W.cx) + 1.8, function(l)

@@ -4,6 +4,7 @@ function F.die(n, by)
   if n.dead then return end
   n.dead, n.goal, n.hp = true, nil, 0
   n.deadT = A.now
+  M.inherit(n)
   B.tint(n, {0.35, 0.35, 0.38})
   if A.has("hp") then A.e(n.root, "sethp", 0) end
   A.e(n.root, "kill")
@@ -21,6 +22,14 @@ function F.die(n, by)
     end
   end
 end
+function F.capture(n, m)                        -- yenilen bazen esir düşer, zamanla yeni yurduna alışır
+  W.tell(m.name .. " esir düştü ve " .. T.to(n.home.name) .. " götürüldü.")
+  M.remember(m, "captive", T.to(n.home.name) .. " esir düştüm", 4, n.name)
+  m.hp, m.order, m.trek, m.job, m.goal = 45, nil, nil, nil, nil
+  if m.nh then A.e(m.root, "sethp", m.nh * 0.45) m.nhLast = m.nh * 0.45 end
+  S.join(m, n.home)
+  m.trek = {x = n.home.x}
+end
 function F.hit(n, m, dmg)
   m.hp = m.hp - dmg
   m.hitT, m.enemyId = W.t, n.id
@@ -36,9 +45,11 @@ function F.hit(n, m, dmg)
   if W.speed <= 3 then B.push(m, U.sign(m.x - n.x) * 2.2, 1.8) end
   if not m.grT or W.t - m.grT > 30 then m.grT = W.t M.remember(m, "grudge", n.name .. " bana saldırdı", 3.5, n.name) end
   if m.hp <= 0 then
-    F.die(m, n)
     local a, b = n.home and n.home.nat, m.home and m.home.nat
-    if a and b and a ~= b then local r = W.relOf(a, b) if r.st == "war" then r.k[a.id] = (r.k[a.id] or 0) + 1 end end
+    local r = a and b and a ~= b and W.relOf(a, b)
+    local war = r and r.st == "war"
+    if war then r.k[a.id] = (r.k[a.id] or 0) + 1 end
+    if war and rnd() < 0.55 then F.capture(n, m) else F.die(m, n) end
     return true
   end
 end
@@ -103,6 +114,7 @@ function C.exchange(n, o)
   end
   table.sort(opts, function(a, b) return a[1] > b[1] end)
   opts[1][2]()
+  if n.skill.speech > 0.7 and opts[2] and opts[2][1] > 0.6 then opts[2][2]() end   -- konuştukça daha çok şey anlatırlar
   M.imitate(o, n, trust) M.imitate(n, o, U.clamp(0.4 + tr * 0.6, 0.05, 1))
   local warm = 0.05 + 0.08 * (n.tr.kind + o.tr.kind) / 2
   M.feel(n, o.id, warm) M.feel(o, n.id, warm + got * 0.08)
@@ -517,7 +529,7 @@ function X.choose(n)
     -- az denediğini merak eder; deneyim arttıkça daha kararlı olur
     q = q + (0.25 + 0.35 * n.tr.curious) * sqrt(math.log(tot + 2) / (n.cnt[a] + 4)) + U.gauss() * 0.12
     if a == "move" and n.trek then q = q + 3 end
-    if n.order and n.order.a == a and W.t < n.order.t then q = q + 0.9 end
+    if n.order and n.order.a == a and W.t < n.order.t then q = q + (n.order.k or 0.9) end
     list[#list + 1] = {a, q}
   end
   table.sort(list, function(a, b) return a[2] > b[2] end)
@@ -545,6 +557,16 @@ function X.step(n, dt)
     n.seen[b] = (n.seen[b] or 0) + 0.1
     for _, nd in ipairs(W.nodes) do if abs(nd.x - n.x) < 9 and not n.sites[nd.id] then n.sites[nd.id] = 4 end end
     if W.arms then X.pickup(n) end
+    -- iş yaparken de yanındakiyle laflar
+    if n.lonely > 0.22 and n.act ~= "chat" and n.act ~= "fight" and n.act ~= "flee" and W.t - (n.talkT or -99) > 14 then
+      for _, o in ipairs(W.npcs) do
+        if o ~= n and not o.dead and abs(o.x - n.x) < 3 and W.t - (o.talkT or -99) > 7 and not W.hostile(n, o) then
+          n.talkT, o.talkT = W.t, W.t
+          C.exchange(n, o)
+          break
+        end
+      end
+    end
     local e = M.enemy(n, 6)                  -- tehlike sezerse işini bırakır
     if e and n.job and n.act ~= "fight" and n.act ~= "flee" and n.act ~= "move" then M.reward(n, 0) X.choose(n) end
   end
