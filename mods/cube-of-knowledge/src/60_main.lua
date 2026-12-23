@@ -257,7 +257,6 @@ function W.rouse()                               -- the wave has passed through 
           local n = W.awaken(b.top)
           if n then
             W.woke = (W.woke or 0) + 1
-            if W.speed <= 3 then B.push(n, BL.on and U.sign(x - BL.x) * 1.5 or 0, 3) end
             if W.woke <= 40 then n.reply = {k = W.restored and "recall" or "wake", v = {}, t = A.now + 0.5 + (W.woke % 8) * 0.8} end
           end
         end
@@ -489,7 +488,7 @@ function W.wake()
   W.seedNodes()
   H.build()
   H.setLevel(3)
-  W.tell(d and "The minds have returned. Everyone remembers the past." or "The crystal burst! A wave of knowledge races across the world, and everyone it touches begins to think.", true)
+  W.tell(d and "The minds have returned. Everyone remembers the past." or "The crystal burst into light! A wave of knowledge races across the world, and everyone it touches begins to think.", true)
 end
 function W.setup()
   if W.ready then return end

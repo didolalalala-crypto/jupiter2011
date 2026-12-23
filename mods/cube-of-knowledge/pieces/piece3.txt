@@ -1,3 +1,7 @@
+t.put(Z,b7,en/3-0.05,0.35+a2*0.42,"pane",{glow=true})end;t.antenna(c0+d5-0.15,b7+1.5,1.2)elseif
+ei=="terrace"or ei=="garden"then t.put(c0-d5*0.6,b7,d5*1.2,0.8,"stone")t.put(c0-d5*0.7,b7+0.8,
+d5*1.4,0.13,"coin",{deco=1})t.tree(c0-d5*0.8,b7,0.9)t.tree(c0+d5*0.8,b7,0.9)t.flagpole(c0,
+b7+0.93,1.3)elseif ei=="pyramid"then for a2=0,2 do t.put(c0-d5*(0.85-a2*0.27),b7+a2*0.5,d5*2*(
 0.85-a2*0.27),0.5,a2%2==0 and"coin"or"pane",{glow=a2==1 or nil})end;t.antenna(c0,b7+1.5,0.8)else
 for a2=0,2 do t.put(c0-d5*(0.7-a2*0.2),b7+a2*0.42,d5*2*(0.7-a2*0.2),0.42,a2%2==0 and d2 or"metal",
 {tone=1.05})end;t.put(c0-0.12,b7+1.26,0.24,0.8,"metal",{deco=1})t.antenna(c0,b7+2.0,1.1)end
@@ -540,8 +544,3 @@ end end;z.op=m.clamp(z.op*0.985+fM*0.05+(h()-0.52)*0.14-m.clamp((14-fN)/14,0,1)*
 h()<0.055 then z.op=e(-1,z.op-0.35)au.tell("Tension between "..o.name.." and "..p.name..": "..m.pick(
 {"border stones were moved","a storehouse was robbed","two hunters got into a fight","both want the same ore field",
 "the leaders insulted each other"})..".")end;local Z,_,bf,bg=o,p,dv,fJ;if h()<0.5 then Z,_,
-bf,bg=p,o,fJ,dv end;local fO=Z.leader;local ca=Z.pol.war+(fO and fO.tr.brave-fO.tr.kind*0.7
-or 0)*0.5-z.op*0.9+m.clamp((bf-bg)/(bf+bg+1),-0.5,0.5)*0.6-Z.tired*0.8;local fP=Z.pol.trade+0.25+z.op*0.6;
-if a.WARS and au.t>z.cool and ca>fP and fH>=2 and fI>=2 and not au.atWar(o)and not au.atWar(
-p)then au.declare(z,Z,_,z.op<-0.3 and"an old grudge"or bf>bg and"hunger for conquest"or"a border dispute")elseif
-fP>0.3 and h()<0.5 then au.trade(z,o,p)end end end end end;function au.revolt()for s,y in ipairs(

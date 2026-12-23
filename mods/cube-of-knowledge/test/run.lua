@@ -36,12 +36,19 @@ if part(1, "1) The crystal, the explosion and the wave") then
   for _, p in ipairs(o.CR.parts) do if p.z == 60 then wide = math.max(wide, math.abs(p.u) + p.w / 2) tall = math.max(tall, math.abs(p.v) + p.h / 2) end end
   check(tall > wide * 1.3, "it is shaped like a diamond")
   local y0, top, t0 = o.CR.y, 0, m.time
+  local at = {}
+  for id, e in pairs(m.ents) do if e.human then at[id] = {x = e.x, y = e.y, hp = e.hp} end end
+  local hurt, thrown = 0, 0
   m.env.OnActivated()
   local boom, order, awake, wrong, reach = nil, {}, {}, 0, 0
   for i = 1, 20 * 12 do
     m.tick()
     if not boom then top = math.max(top, o.CR.y) end
     if o.BL.on and not boom then boom = m.time end
+    if o.BL.on then for id, p in pairs(at) do
+      local e = m.ents[id]
+      if not e or e.hp < p.hp then hurt = hurt + 1 elseif e.y > p.y + 0.6 then thrown = thrown + 1 end
+    end end
     for _, n in ipairs(o.W.npcs) do
       if not awake[n] then
         awake[n] = true
@@ -56,7 +63,8 @@ if part(1, "1) The crystal, the explosion and the wave") then
   check(m.shaken and math.abs(m.camx) < 0.01 and math.abs(m.camy - 5) < 0.01, "the camera trembled and is back in its place")
   check(m.env.outputs.num.population == 6, "every NPC woke up, whatever its kind: " .. tostring(m.env.outputs.num.population))
   check(wrong == 0, "each of them at the moment the wave passed through them")
-  check(#o.BL.list == 0, "the cloud is gone afterwards")
+  check(hurt == 0 and thrown == 0, "nobody was hurt or thrown by the light and the wave")
+  check(#o.BL.list == 0 and not o.BL.on, "the light is gone afterwards")
   m.run(10)
   -- speed bar: drag the knob to the right with a finger
   local knob

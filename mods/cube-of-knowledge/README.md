@@ -3,7 +3,7 @@
 A **Lua Chip** mod for Melon Playground / Melon Sandbox (game version 36.0+).
 
 A diamond-shaped crystal with a question mark floats in the scene, circled by seven symbols. Interact with it: it rises, the
-symbols suddenly shoot into it, and it bursts in a giant explosion. A shock wave like the one of the nuclear bomb races over the map,
+symbols suddenly shoot into it, and it bursts into blinding light. A shock wave like the one of the nuclear bomb races over the map. It hurts nobody,
 and every NPC it passes through starts to think, whatever kind it is (melons, humans, robots, NPCs from mods). They learn, remember, talk, invent, build villages that grow into skylines, drive, fly, go to war and make peace.
 
 > **Status:** the script runs in the game, but this version was only tested in a scene that imitates it.
@@ -170,7 +170,7 @@ the mod keeps running:
   body), notices whether they really got anywhere, and keeps what works.
 - **Finding NPCs:** a body is anything with at least two limbs (head, arm, leg...), so the name doesn't matter. If the game gives no
   list of objects, the chip tries out their numbers one after another, which takes a few seconds.
-- **The explosion** is drawn by the mod and hurts nobody. The name of the game's own nuclear bomb is not known.
+- **The burst of light and the shock wave** are drawn by the mod. No real explosion is used, so nobody is pushed or hurt.
 - **Layers:** the back rows need a "sorting order" function. Without it all buildings stand in one row, so fewer of them fit.
 - **Resizing and turning blocks:** the detailed looks need the game to have a "set scale" function. Without it the mod falls back to
   plain blocks in the right colors. Without rotation the roofs are built in steps.

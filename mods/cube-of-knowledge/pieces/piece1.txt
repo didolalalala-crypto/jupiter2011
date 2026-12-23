@@ -543,7 +543,3 @@ white=true,cloth=true,flag=true,gem=true,water=true,fire=true,crop=true,soil=tru
 goods=true,coin=true}function cE.item(cJ,a4)if cH[cJ.role]then return"glass"end;if cJ.role=="garden"then
 return"leaf"end;if cI[cJ.role]or cJ.fix then return"plain"end;return(a4=="wood"or a4=="brick"or
 a4=="stone"or a4=="metal")and a4 or"plain"end;local function cK(x,as)local t={parts={},r=m.dice(
-x),look=as,detail=as.detail or a.DETAIL}function t.put(Z,_,ao,aw,cL,J)local bc={x=Z+ao/2,y=_+aw/2,
-w=ao,h=aw,role=cL}if J then for o,p in pairs(J)do bc[o]=p end end;if bc.deco and t.detail<bc.deco
-then return bc end;t.parts[#t.parts+1]=bc;return bc end;function t.beam(aE,aF,aG,aH,q,cL,J)local
-cM=f((aG-aE)^2+(aH-aF)^2)local bc=t.put((aE+aG)/2-cM/2,(aF+aH)/2-q/2,cM,q,cL,J)bc.rot=m.deg(

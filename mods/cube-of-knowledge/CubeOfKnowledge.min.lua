@@ -4630,29 +4630,29 @@ end
 function CR.clear() for _, p in ipairs(CR.parts) do P.drop(p) end CR.parts = {} end
 local BL = {list = {}, r = 0}
 local function piece(o)
-o.a, o.rot, o.t = o.a or 1, o.rot or 0, 0
+o.x, o.y, o.w, o.h, o.a, o.rot = BL.x, BL.y, 0.3, 0.3, 1, o.rot or 0
 BL.list[#BL.list + 1] = o
 P.put(o)
-return o
 end
 function BL.start(x, y)
-BL.x, BL.y, BL.g, BL.t, BL.r, BL.on = x, y, W.groundAt(x), 0, 0, true
+BL.x, BL.y, BL.t, BL.r, BL.on = x, y, 0, 0, true
 BL.max = CFG.WORLD_R * 2 + 12
-for i = 0, 2 do piece({kind = "flash", x = x, y = y, w = 1, h = 1, rot = i * 30, z = 80 + i, c = i == 1 and {1, 0.95, 0.75} or {1, 1, 1}}) end
-local n = W.fancy == false and 16 or CFG.DETAIL >= 2 and 36 or 24
-for i = 0, n - 1 do piece({kind = "ring", x = x, y = y, w = 0.5, h = 0.5, an = i * 2 * math.pi / n, n = n, late = 0, z = 75, c = {0.92, 0.97, 1}}) end
-if CFG.DETAIL >= 2 then for i = 0, 23 do piece({kind = "ring", x = x, y = y, w = 0.4, h = 0.4, an = i * 2 * math.pi / 24, n = 24, late = 0.16, z = 74, c = {1, 0.72, 0.35}}) end end
-local turns = (CFG.DETAIL >= 2 and W.fancy ~= false) and 1 or 0
-for q = 0, turns do
-for s = -1, 1, 2 do for i = 0, 4 do piece({kind = "dust", x = x, y = BL.g + 0.3, w = 0.5, h = 0.5, s = s, i = i, q = q, z = 72, c = {0.80, 0.74, 0.64}, a = 0}) end end
+local rich = CFG.DETAIL >= 2 and W.fancy ~= false
+local light = {{1, 1, 1}, {1, 0.96, 0.80}, {0.93, 0.88, 1}}
+for i = 0, 3 do piece({kind = "flash", rot = i * 22.5, z = 80, c = {1, 1, 1}}) end
+if W.fancy ~= false then
+for i = 0, 2 do for q = 0, 3 do piece({kind = "glow", i = i, rot = q * 22.5 + i * 7, z = 72 - i, c = light[i + 1]}) end end
+local n = rich and 16 or 10
+for i = 0, n - 1 do piece({kind = "ray", an = i * 2 * math.pi / n + 0.1, long = i % 2 == 0 and 1 or 0.62, z = 69, c = light[i % 3 + 1]}) end
 end
-for q = 0, W.fancy == false and 0 or 1 do
-for i = 0, 5 do piece({kind = "stem", x = x, y = BL.g, w = 1, h = 1, i = i, q = q, rot = i * 23 + q * 45, z = 66, c = {1, 0.75, 0.35}, a = 0}) end
-for i = 0, 11 do piece({kind = "cap", x = x, y = BL.g, w = 1, h = 1, i = i, q = q, rot = i * 37 + q * 45, z = 67 + i % 3, c = {1, 0.70, 0.30}, a = 0}) end
-for s = -1, 1, 2 do piece({kind = "skirt", x = x, y = BL.g, w = 1, h = 1, i = s, q = q, rot = q * 45, z = 66, c = {0.8, 0.7, 0.6}, a = 0}) end
+for i = 0, rich and 27 or 13 do
+piece({kind = "spark", an = i * 2.39996, v = 6 + 9 * ((i * 0.618) % 1), rot = 45, z = 78, c = U.mix(GLYPH[i % 7 + 1][2], {1, 1, 1}, 0.25)})
 end
+local n = W.fancy == false and 16 or rich and 36 or 24
+for i = 0, n - 1 do piece({kind = "ring", an = i * 2 * math.pi / n, n = n, late = 0, z = 75, c = {0.95, 0.98, 1}}) end
+if rich then for i = 0, 23 do piece({kind = "ring", an = i * 2 * math.pi / 24, n = 24, late = 0.16, z = 74, c = {0.80, 0.70, 1}}) end end
+for s = -1, 1, 2 do for i = 0, 2 do piece({kind = "ground", s = s, i = i, z = 73, c = {1, 0.98, 0.88}}) end end
 end
-local function cloudColor(k) return k < 0.3 and U.mix({1, 0.95, 0.6}, {1, 0.55, 0.2}, k / 0.3) or U.mix({1, 0.55, 0.2}, {0.42, 0.40, 0.42}, min(1, (k - 0.3) / 0.45)) end
 function BL.shake(dt)
 if not CFG.SHAKE then return end
 local want = BL.t < 1.1 and 0.35 * (1 - BL.t / 1.1) or 0
@@ -4664,80 +4664,58 @@ if x then A.m("camset", x + sx - ox, y + sy - oy) end
 BL.sx, BL.sy = sx, sy
 end
 end
+local function radius(t) return min(BL.max, CFG.WAVE * t * (0.7 + 0.3 * min(1, t))) end
 function BL.tick(dt)
 if not BL.on then return end
 BL.t = BL.t + dt
 local t = BL.t
-BL.r = min(BL.max, CFG.WAVE * t * (0.7 + 0.3 * min(1, t)))
+BL.r = radius(t)
 BL.shake(dt)
 for i = #BL.list, 1, -1 do
 local p = BL.list[i]
-local k, x, y, w, h, rot, a, c = p.kind, p.x, p.y, p.w, p.h, p.rot, 0, p.c
+local k, x, y, w, h, rot, a, done = p.kind, BL.x, BL.y, 1, 1, p.rot, 0, nil
 if k == "flash" then
-local q = t / 0.55
-a = max(0, 1 - q * q)
-w = 1 + 15 * sqrt(min(1, q))
-h = w
+local q = t / 0.8
+w = 2 + 24 * sqrt(min(1, q))
+h, a, done = w, max(0, 1 - q * q), q >= 1
+elseif k == "glow" then
+local q = t / 2.4
+w = (3.5 + p.i * 4) * (0.6 + 0.6 * sqrt(min(1, q)))
+h, rot, a, done = w, p.rot + t * (p.i % 2 == 0 and 18 or -18), (0.34 - 0.09 * p.i) * max(0, 1 - q), q >= 1
+elseif k == "ray" then
+local q = t / 1.7
+local an = p.an + t * 0.25
+local r1, r2 = 9 * q, 3 + 20 * p.long * sqrt(min(1, q * 1.4))
+w = max(0.2, r2 - r1)
+x, y = x + math.cos(an) * (r1 + r2) / 2, y + sin(an) * (r1 + r2) / 2
+h, rot, a, done = 0.42 * (1.1 - min(1, q)), an * 57.29578, 0.8 * max(0, 1 - q), q >= 1
+elseif k == "spark" then
+local q = t / 2.6
+local d = p.v * (1 - (1 - min(1, q)) ^ 2)
+x, y = x + math.cos(p.an) * d, max(W.groundAt(x) + 0.15, y + sin(p.an) * d - 1.6 * t * t * 0.5)
+w = 0.34 * (1 - 0.6 * min(1, q))
+h, rot, a, done = w, 45 + t * 200, max(0, 1 - q * q), q >= 1
 elseif k == "ring" then
-local tt = max(0, t - p.late)
-local r = min(BL.max, CFG.WAVE * tt * (0.7 + 0.3 * min(1, tt)))
-x, y = BL.x + r * math.cos(p.an), BL.y + r * sin(p.an)
+local r = radius(max(0, t - p.late))
+x, y = x + r * math.cos(p.an), y + r * sin(p.an)
 rot = p.an * 57.29578 + 90
-w = 2 * math.pi * r / p.n * 1.12 + 0.1
-h = 0.45 + min(1.5, r * 0.06)
-a = r < BL.max and max(0, 0.9 - 0.7 * r / BL.max) * (p.late > 0 and 0.7 or 1) or 0
+w, h = 2 * math.pi * r / p.n * 1.12 + 0.1, 0.45 + min(1.5, r * 0.06)
+a, done = max(0, 0.9 - 0.7 * r / BL.max) * (p.late > 0 and 0.6 or 1), r >= BL.max
 if y < W.groundAt(x) - 1.5 then a = 0 end
-elseif k == "dust" then
-local r = max(0, BL.r - 0.8 - p.i * 1.5)
-x = BL.x + p.s * r
-local q = 1 + r * 0.03
-w, h = (0.8 + 0.35 * p.i) * q, (0.7 + 0.25 * p.i) * q
-y = W.groundAt(x) + h * 0.45
-rot = t * 160 * -p.s + p.i * 40 + p.q * 45
-a = BL.r < BL.max and 0.55 * max(0, 1 - r / BL.max) or 0
-elseif k == "stem" then
-local q = min(1, t / 1.6)
-local top = 8.5 * sqrt(q)
-w = 2.5 - 0.22 * p.i + 0.2 * sin(t * 3 + p.i)
-h = w
-x = BL.x + 0.18 * sin(p.i * 2.1 + t * 1.5)
-y = BL.g + top * (p.i + 0.4) / 6
-rot = p.rot + t * (p.i % 2 == 0 and 25 or -25)
-a = 0.95 * (t < 4 and 1 or max(0, 1 - (t - 4) / 2.5))
-c = U.mul(cloudColor(t / 5), 0.88 + 0.05 * (p.i % 3))
-elseif k == "skirt" then
-local q = min(1, t / 1.4)
-x, w = BL.x + p.i * 2.6 * q, 1 + 1.6 * q
-h = w * 0.7
-y = BL.g + 0.5 * h
-rot = p.rot - p.i * t * 30
-a = 0.85 * (t < 3.5 and 1 or max(0, 1 - (t - 3.5) / 2))
-c = U.mix(cloudColor(t / 5), {0.62, 0.55, 0.47}, 0.6)
 else
-local q = min(1, t / 1.9)
-local up = 9.4 * sqrt(q)
-local outer = p.i < 8
-local ang = (outer and p.i * 0.785 or p.i * 1.571) + 0.2 * sin(t * 1.3 + p.i)
-local R = (outer and 4.1 or 1.7) * q
-x = BL.x + R * math.cos(ang)
-y = BL.g + 0.6 + up + R * 0.42 * sin(ang)
-w = 1 + (outer and 2.3 or 2.9) * q
-h = w
-rot = p.rot + t * (p.i % 2 == 0 and 14 or -14)
-a = 0.95 * (t < 4 and 1 or max(0, 1 - (t - 4) / 2.5))
-c = U.mul(cloudColor(max(0, t / 5 + (outer and 0.05 or -0.08))), 0.92 + 0.12 * max(0, sin(ang)))
+local r = max(0, BL.r - 0.6 - p.i * 1.6)
+x = x + p.s * r
+w, h = 2.4 + p.i * 0.8, 0.5 - p.i * 0.1
+y, a, done = W.groundAt(x) + h / 2, 0.6 * max(0, 1 - r / BL.max) * (1 - p.i * 0.25), BL.r >= BL.max
 end
-if p.e then
+if done then P.drop(p) remove(BL.list, i)
+elseif p.e then
 A.setPos(p.e, x, y) A.e(p.e, "rot", rot)
 P.size(p.e, w, h)
-A.color(p.e, c, a)
+A.color(p.e, p.c, a)
 end
-if a <= 0.01 and (k == "flash" or t > 1 and (k == "ring" or k == "dust") and BL.r >= BL.max) then P.drop(p) remove(BL.list, i) end
 end
-if t > 7 then
-for _, p in ipairs(BL.list) do P.drop(p) end
-BL.list, BL.on = {}, false
-end
+if #BL.list == 0 and BL.r >= BL.max then BL.on = false end
 end
 local IN = {
 cube   = function() return inputs.entity.cube end,
@@ -4992,7 +4970,6 @@ if not (type(hp) == "number" and hp <= 0) then
 local n = W.awaken(b.top)
 if n then
 W.woke = (W.woke or 0) + 1
-if W.speed <= 3 then B.push(n, BL.on and U.sign(x - BL.x) * 1.5 or 0, 3) end
 if W.woke <= 40 then n.reply = {k = W.restored and "recall" or "wake", v = {}, t = A.now + 0.5 + (W.woke % 8) * 0.8} end
 end
 end
@@ -5215,7 +5192,7 @@ end
 W.seedNodes()
 H.build()
 H.setLevel(3)
-W.tell(d and "The minds have returned. Everyone remembers the past." or "The crystal burst! A wave of knowledge races across the world, and everyone it touches begins to think.", true)
+W.tell(d and "The minds have returned. Everyone remembers the past." or "The crystal burst into light! A wave of knowledge races across the world, and everyone it touches begins to think.", true)
 end
 function W.setup()
 if W.ready then return end

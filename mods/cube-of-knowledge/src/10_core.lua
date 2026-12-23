@@ -28,7 +28,7 @@ local CFG = {
   RISE       = 2.4,   -- how many meters the crystal rises
   RISE_TIME  = 2.6,   -- seconds until the symbols shoot into it
   WAVE       = 20,    -- speed of the shock wave (meters per second)
-  SHAKE      = true,  -- the camera trembles during the explosion
+  SHAKE      = true,  -- the camera trembles during the burst of light
   BLOCK      = 0,     -- block size (meters); 0 = measure it, or 1 if it can't
   WALK       = 2.2,   -- walking speed (m/s)
   TPS        = 20,    -- ticks per second if no clock can be read
