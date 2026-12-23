@@ -13,7 +13,8 @@ They learn, remember, talk, invent, build villages that grow into cities, found 
 
 1. Open a **Lua Chip**, delete everything in it and paste **`CubeOfKnowledge_CHIP.txt`** (one paste, 920 lines).
 2. Put the NPCs you like into the scene. With fewer than six, the chip adds copies of them.
-3. Run the game, wait three seconds, then activate the chip, or grab and move the crystal.
+3. Run the game. After three to five seconds the crystal appears. Activate the chip, or grab and move the crystal.
+   If nobody touches it for 25 seconds, it starts by itself.
 
 Nothing has to be wired.
 
@@ -21,7 +22,7 @@ Nothing has to be wired.
 (`CubeOfKnowledge.lua`) is twice as long, so `tools/chip.py` shortens the names inside. It is still plain Lua. Packed code is no way
 out: it freezes the game when the chip is saved.
 
-The console shows four stages: `[cube] 1/4` the code is running, `2/4` the crystal is built, `3/4` started, `4/4` the wave is running. If not
+The console shows which object names work (`[cube] object crate_wood: ok`) and four stages: `[cube] 1/4` the code is running, `2/4` the crystal is built, `3/4` started, `4/4` the wave is running. If not
 even the first one appears, the chip did not read the whole code.
 
 ### Optional wires

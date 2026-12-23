@@ -255,7 +255,7 @@ function B.hold(n, tool)
   B.release(n)
   n.holding = tool
   local kind = tool.kind
-  if not (IT[kind] and not tool.own) then n.toolParts, n.toolKey = TL.make(n, tool), nil return end
+  if tool.own or not A.state(kind).ok then n.toolParts, n.toolKey = TL.make(n, tool), nil return end
   local m = tool.m
   local tone = m and U.shade(K.color(m.hk, m.hv), 0.2) or {0.7, 0.7, 0.75}
   local function got(e, own)
@@ -508,9 +508,9 @@ function S.plan(s)                             -- decide the next project
       end
     end
   end
-  if not want[1] or want[1][2] < 0.6 or W.t - (s.renewed or s.born) < 150 or #s.blds < 5 or not s.know.brick then return end
+  if not want[1] or want[1][2] < 0.6 or W.t - (s.renewed or s.born) < 150 or #s.blds < 4 or not s.know.brick then return end
   for i, b in ipairs(s.blds) do                 -- no room left: something small makes way for something bigger
-    if b.bp == "hut" or b.bp == "wall" or b.bp == "campfire" or b.bp == "farm" and s.stock.food > 40 then
+    if b.bp == "hut" or b.bp == "wall" or b.bp == "campfire" or b.bp == "well" or b.bp == "farm" and s.stock.food > 40 then
       s.renewed = W.t
       for _, sl in ipairs(b.blocks) do P.drop(sl) end
       remove(s.blds, i)

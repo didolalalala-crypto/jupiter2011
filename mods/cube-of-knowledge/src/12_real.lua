@@ -43,22 +43,23 @@ function IT.work()                               -- a little on every tick
   IT.step = IT.step + 1
   local k = ORDER[IT.step]
   if not k then
-    if IT.ok and not A.alias.human then
+    if IT.ok and not A.state("human").ok then
       local l = IT.match(U.split("human|melon|pumpkin|corn|apple|cactus|robot"), U.split("gun|slice|seed|chip|helmet|armor|arm|head|leg|juice|pie|hat"))
       for i = #l, 1, -1 do insert(ALIAS.human, 1, l[i]) end
     end
     IT.done = true
+    for _, k in ipairs(ORDER) do if k ~= "plain" then A.order[#A.order + 1] = TOOLKIND[k] and k or "mat_" .. k end end
     return
   end
   local good, bad = PICK[k]:match("(.*)/(.*)")
   local l = IT.match(U.split(good), U.split(bad))
   if #l == 0 and not IT.ok then l = GUESS[k] or {} end
   if TOOLKIND[k] then
-    if #l > 0 then IT[k] = true ALIAS[k] = l elseif IT.ok then ALIAS[k] = nil end
+    if #l > 0 then ALIAS[k] = l elseif IT.ok then ALIAS[k] = nil end
   elseif k == "plain" then
-    if not A.alias.block then for i = min(#l, 3), 1, -1 do insert(ALIAS.block, 1, l[i]) end end
-    IT.plain = true
-  elseif #l > 0 and not A.alias["mat_" .. k] then ALIAS["mat_" .. k] = l end
+    for i = min(#l, 4), 1, -1 do insert(ALIAS.mat_nice, 1, l[i]) end
+    for _, n in ipairs(IT.match(U.split("crate|box|wall|plate|block"), {})) do ALIAS.block[#ALIAS.block + 1] = n end
+  elseif #l > 0 then ALIAS["mat_" .. k] = l end
 end
 function IT.match(want, bad)                     -- up to five names: exact words first, then parts of words
   local out, used = {}, {}
@@ -75,10 +76,10 @@ function IT.match(want, bad)                     -- up to five names: exact word
   end
   return out
 end
-function IT.has(k) return ALIAS["mat_" .. k] ~= nil and not P.bad[k] end
+function IT.has(k) return P.nat[k] ~= nil end
 function IT.report()
   local o = {}
-  for k in pairs(P.nat) do local n = k == "plain" and "block" or "mat_" .. k o[#o + 1] = k .. "=" .. tostring(ALIAS[n][A.alias[n].i]) end
+  for k, st in pairs(A.alias) do if st.ok then o[#o + 1] = k .. "=" .. ALIAS[k][st.i] end end
   table.sort(o)
   return #IT.names .. " items, " .. concat(o, " ")
 end
@@ -143,6 +144,7 @@ function A.body(e)                               -- the whole body an object bel
   end
   b = {top = top, key = key, core = core or top, parts = parts, keys = seen, name = A.name(top)}
   A.bodies[key] = b
+  A.seed(key)
   A.kinds = A.kinds or {}
   A.kinds[b.name ~= "" and b.name or "npc"] = true
   return b, key
@@ -192,7 +194,7 @@ function A.scan()
   if type(t) == "table" and U.any(t) then A.hunt.on = false A.how = "list" return A.list(t) end
   local h = A.hunt
   if not h.on then h.on = true A.seed(1) end
-  for _, nm in ipairs(FIND) do                   -- the first object with this name
+  for _, l in ipairs({FIND, ALIAS.human}) do for _, nm in ipairs(l) do                   -- the first object with this name
     local id = A.m("find", nm)
     if type(id) == "table" and id[1] then id = id[1] end
     local e = A.wrap(id)
@@ -201,7 +203,7 @@ function A.scan()
       if not h.found[k] then h.found[k], h.n = e, h.n + 1 end
       A.seed(id)
     end
-  end
+  end end
   A.how = "search"
   local out = {}
   for id, e in pairs(h.found) do if A.valid(e) then out[#out + 1] = e else h.found[id] = nil h.n = h.n - 1 end end

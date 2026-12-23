@@ -45,6 +45,14 @@ function Mock.new(opt)
     function E:isAlive() local h = raw(self).hp return h ~= nil and h > 0 end
     function E:destroy() local r = raw(self) for _, k in ipairs(r.kids or {}) do M.ents[k] = nil end M.ents[self.__id] = nil end
   end
+  if opt.real then                               -- as the wiki describes it: objects without a number, relatives as numbers, a scene that is only counted
+    E.getId, E.getVelocity, E.isAlive, E.setSortingOrder = nil, nil, nil, nil
+    function E:getRoot() return raw(self).root or self.__id end
+    function E:getParent() return raw(self).root end
+    function E:getChildren() local t = {} for i, k in ipairs(raw(self).kids or {}) do t[i] = k end return t end
+    meta.__tostring = function() return "Entity" end
+    opt.counted = true
+  end
   for _, k in ipairs(opt.without or {}) do E[k] = nil end      -- imitate a missing function
   meta.__index = E
   meta.__eq = function(a, b) return a.__id == b.__id end
@@ -75,6 +83,7 @@ function Mock.new(opt)
   local spawn = {
     create = function(name, x, y)
       assert(type(name) == "string" and type(x) == "number" and type(y) == "number")
+      if opt.batch and not valid[name] then M.spoiled = M.time end        -- a wrong name spoils everything that was asked for at the same moment
       if opt.silent and not valid[name] then M.unknown = (M.unknown or 0) + 1 return 900000 + M.unknown end      -- never answered
       return request(function() if valid[name] then M.spawned = (M.spawned or 0) + 1 return {obj(M.make(name, x, y))} end end)
     end,
@@ -111,6 +120,10 @@ function Mock.new(opt)
     if env.OnInit then env.OnInit() end
   end
   function M.tick()
+    if M.spoiled then
+      for i = #M.spawnq, 1, -1 do if math.abs(M.spawnq[i][3] - M.spoiled - 0.1) < 1e-6 then table.remove(M.spawnq, i) end end
+      M.spoiled = nil
+    end
     M.time = M.time + M.dt
     for i = #M.spawnq, 1, -1 do
       local q = M.spawnq[i]

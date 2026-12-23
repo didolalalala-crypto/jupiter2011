@@ -74,10 +74,10 @@ function Q.go()                                  -- somebody touched it: remembe
   A.log("[cube] 3/4 started")
 end
 function Q.make()                                -- the crystal and the invisible core that can be touched
-  if Q.asked or not IT.plain then return end
+  if Q.asked or not (P.nat.nice or Q.t > 3 and P.nat.plain or A.state("block").dead and A.state("mat_nice").dead) then return end      -- a nice material, or after a while a crate
   Q.asked = true
-  P.take(Q.x, Q.y, {0.7, 0.4, 1}, function(e)
-    A.log("[cube] 2/4 " .. (e and "crystal made of " .. ALIAS.block[A.alias.block.i] or "no object can be spawned, the crystal stays invisible"))
+  Q.none = not P.take(Q.x, Q.y, {0.7, 0.4, 1}, function(e)
+    A.log("[cube] 2/4 " .. (e and "crystal made of " .. P.kindOf[e] or "no object can be spawned, the crystal stays invisible"))
     if not e then Q.none = true return end
     if Q.st ~= "ready" then return P.give(e) end
     P.size(e, 1.3, 1.9)
@@ -91,14 +91,14 @@ function Q.tick(dt)
   local e = Q.e
   if Q.st == "ready" then
     Q.make()
-    if Q.t > 2 then W.fill() end
+    if Q.t > 2.5 then W.fill() end
     if e and A.valid(e) then                     -- touching or moving the core starts everything
       local x = A.pos(e)
       if Q.lx and x and abs(x - Q.lx) > 0.1 then Q.go() end
       A.setPos(e, Q.x, Q.y) A.setVel(e, 0, 0)
       Q.lx = Q.x
     end
-    if num(function() return inputs.num.start end) > 0 then Q.go() end
+    if num(function() return inputs.num.start end) > 0 or Q.t > 25 or Q.none and Q.t > 6 then Q.go() end      -- if nobody touches it, it starts by itself
     CR.x, CR.y = Q.x, Q.y + 0.12 * sin(Q.t * 1.8)
     CR.draw(dt, 0.9)
     local c = 0
@@ -197,9 +197,8 @@ end
 function W.fill()                                -- too few NPCs in the scene? then some more of the same kind arrive
   if W.filled then return end
   W.filled = true
-  if not IT.ok then IT.step, IT.done = nil, nil IT.load() end      -- the list may not have been ready when the chip started
   W.discover()
-  for i = 1, CFG.MIN_NPCS - #W.sleep do W.newcomer(W.cx + (i % 2 * 2 - 1) * (5 + i * 2), W.gy + 1.8, function(b) if b then W.notice(b) end end) end
+  for i = 1, CFG.MIN_NPCS - #W.sleep do W.newcomer(W.cx + (i % 2 * 2 - 1) * (5 + i * 2), W.gy + 1.8, function(b) if b then A.mine[b.key] = true W.notice(b) end end) end
 end
 function W.setup()
   if W.ready then return end
@@ -210,6 +209,7 @@ function W.setup()
   if not x then x, y = xy(A.m("campos")) end
   W.cx, W.gy = x or 0, (y or 1) - 0.5
   Q.x, Q.y, Q.st = W.cx, W.gy + 2.4, "ready"
+  W.discover()                                   -- starts the search for NPCs
   A.log("[cube] 1/4 the code is running, " .. #IT.names .. " objects known. Activate the chip or move the crystal")
 end
 function W.step(dt)                              -- one step of the simulation

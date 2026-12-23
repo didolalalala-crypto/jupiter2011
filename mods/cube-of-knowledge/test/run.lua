@@ -270,7 +270,7 @@ if part(9, "9) Looks: buildings and tools follow the materials") then
 end
 if part(10, "10) The modern age: towers and vehicles") then
   local best, tech, rides = 0, 0, 0
-  for seed = 7, 9 do
+  for seed = 7, 10 do
     local W
     local m = Mock.new({profile = "full", seed = seed})
     m.env.CUBE_TEST = function(w) W = w end
@@ -305,9 +305,9 @@ end
 if part(11, "11) Every NPC moves, whatever the game allows") then
   for _, c in ipairs({
     {"velocity"}, {"force"}, {"force", heavy = 25}, {"position"}, {"top", counted = true},
-    {"velocity", counted = true}, {"velocity", counted = true, firstId = 48200}, {"velocity", nolist = true}, {"position", without = {"getSize", "setScale"}},
+    {"velocity", counted = true}, {"velocity", real = true}, {"force", real = true, firstId = 9000}, {"velocity", counted = true, firstId = 48200}, {"velocity", nolist = true}, {"position", without = {"getSize", "setScale"}},
   }) do
-    local opt = {profile = "full", walk = c[1], heavy = c.heavy, counted = c.counted, firstId = c.firstId, nolist = c.nolist, without = c.without}
+    local opt = {profile = "full", walk = c[1], heavy = c.heavy, counted = c.counted, firstId = c.firstId, nolist = c.nolist, without = c.without, real = c.real}
     math.randomseed(5)
     local m = Mock.new(opt)
     local W
@@ -345,30 +345,38 @@ if part(12, "12) Real objects instead of crates") then
   noErr(m)
 end
 if part(13, "13) It always starts, and soon") then
+  local few = {"crate_wood", "human", "melon"}
   for _, c in ipairs({
     {"everything known", {}},
-    {"unknown names are never answered", {silent = true, nolist = true, only = {"crate_wood", "human"}}},
-    {"the list has names that can't be spawned", {silent = true, only = {"crate_wood", "human"}}},
-    {"no object can be spawned at all", {silent = true, only = {}}},
-    {"no object can be spawned, no list, no scale", {silent = true, nolist = true, only = {}, without = {"setScale", "getSize"}}},
+    {"like the wiki says", {real = true}},
+    {"like the wiki says, large ids", {real = true, firstId = 73410}},
+    {"unknown names are never answered", {silent = true, nolist = true, only = few}},
+    {"the list has names that can't be spawned", {silent = true, only = few}},
+    {"a wrong name spoils the others", {real = true, silent = true, batch = true, nolist = true, only = few}},
+    {"a wrong name spoils the others, with a list", {real = true, silent = true, batch = true}},
+    {"only the names in the list are right", {real = true, silent = true, only = {"glass_panel", "plastic_plate", "melon", "corn"}}},
+    {"no object can be spawned at all", {silent = true, only = {}}, true},
+    {"no object can be spawned, no list, no scale", {silent = true, nolist = true, only = {}, without = {"setScale", "getSize"}}, true},
   }) do
-    for _, early in ipairs({0.6, 5}) do
+    for _, npcs in ipairs({4, 0}) do for _, touch in ipairs({1, 6, 99}) do if npcs > 0 or not c[3] then
       local opt = {profile = "full", seed = 5}
       for k, v in pairs(c[2]) do opt[k] = v end
       math.randomseed(5)
       local m = Mock.new(opt)
-      local W
-      m.env.CUBE_TEST = function(w) W = w end
-      for i, k in ipairs({"melon", "corn", "human", "melon"}) do m.make(k, -14 + i * 6, 0.95) end
+      local W, X
+      m.env.CUBE_TEST = function(w, _, _, _, x) W, X = w, x end
+      for i = 1, npcs do m.make(i == 2 and "corn" or "melon", -14 + i * 6, 0.95) end
       m.load(FILE)
-      m.run(early)
-      m.env.OnActivated()
-      local t = 0
-      while #W.npcs < 4 and t < 60 do m.tick() t = t + m.dt end
-      check(#W.npcs >= 4 and t < 11, ("%s, activated after %.1f s: everybody awake %.1f s later"):format(c[1], early, t))
-      check(has(m, "[cube] 1/4") and has(m, "[cube] 3/4") and has(m, "[cube] 4/4"), "the console shows every stage")
+      m.run(math.min(touch, 40))
+      local parts = 0
+      for _, p in ipairs(X.CR.parts) do if p.e then parts = parts + 1 end end
+      if touch == 6 then check(c[3] or parts >= 70, c[1] .. ": the crystal is there after 6 s, " .. parts .. " parts") end
+      if touch < 99 then m.env.OnActivated() end
+      local t, want = 0, npcs > 0 and npcs or 6
+      while #W.npcs < want and t < 60 do m.tick() t = t + m.dt end
+      check(#W.npcs >= want and t < 11, ("%s, %s: %d awake %.1f s later"):format(c[1], touch < 99 and "touched after " .. touch .. " s" or "never touched", #W.npcs, t))
       noErr(m)
-    end
+    end end end
   end
 end
 print(fails == 0 and "\nALL PASSED" or ("\n" .. fails .. " TESTS FAILED"))

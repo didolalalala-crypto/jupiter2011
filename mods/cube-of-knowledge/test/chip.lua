@@ -17,11 +17,11 @@ f = io.open("CubeOfKnowledge.lua") for w in f:read("*a"):gmatch("%a+") do WORDS[
 local seeds = arg[1] and {tonumber(arg[1])} or {1, 2, 3}
 for _, seed in ipairs(seeds) do
   math.randomseed(seed)
-  local m = Mock.new({profile = "full", seed = seed, hills = seed % 2 == 0})
+  local m = Mock.new({profile = "full", seed = seed, hills = seed % 2 == 0, real = seed ~= 2, silent = seed == 3, batch = seed == 3})
   local mine = {}
   for i, k in ipairs({"melon", "corn", "space_robot", "human", "melon", "melon", "corn"}) do mine[i] = m.make(k, -16 + i * 4, 0.95) end
   m.load(FILE)
-  m.run(3) m.env.OnActivated() m.run(9)
+  m.run(5) m.env.OnActivated() m.run(9)
   check(m.env.outputs.num.population == 7, "seed " .. seed .. ": the player's 7 NPCs are awake: " .. m.env.outputs.num.population)
   m.env.inputs.num.speed = 20
   local worst, sum, n = 0, 0, 0
