@@ -1,5 +1,5 @@
 // keeps every file of the game on the phone: fresh from the network when online, the saved copy when offline
-const V = 'j2011-ad4d780166', FILES = [
+const V = 'j2011-cc4d837991', FILES = [
  "./",
  "play/",
  "fonts/barlow-condensed-OFL.txt",
@@ -12,8 +12,9 @@ const V = 'j2011-ad4d780166', FILES = [
  "fonts/pixelify-sans-latin-500-normal.woff2",
  "fonts/pixelify-sans-latin-ext-400-normal.woff2",
  "fonts/pixelify-sans-latin-ext-500-normal.woff2",
- "fonts/pixelspace-OFL.txt",
- "fonts/pixelspace-regular.woff2",
+ "fonts/tektur-OFL.txt",
+ "fonts/tektur-latin-600-normal.woff2",
+ "fonts/tektur-latin-ext-600-normal.woff2",
  "fonts/vt323-latin-400-normal.woff2",
  "fonts/vt323-latin-ext-400-normal.woff2",
  "icons/icon-192.png",
@@ -45,8 +46,6 @@ const V = 'j2011-ad4d780166', FILES = [
  "play/js/rt_scenes2.js",
  "play/js/rt_world.js",
  "play/js/sfx.js",
- "play/js/tclabels.js",
- "play/js/tcpx.js",
  "play/js/touch.js",
  "play/js/vr.js"
 ];
