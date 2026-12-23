@@ -3,25 +3,9 @@
 -- When an action ends its reward is computed and the weights are updated (SARSA).
 -- They replay recent experiences while sleeping and learn from each other by talking.
 local M = {}
-local FEATS = {"bias","hunger","tired","threat","hurt","lonely","lwood","lstone","lfood","lore","lfiber",
-  "tool","home","war","curious","project"}
-local NF = #FEATS
-local ACTS = {"eat","rest","wood","stone","ore","fiber","food","explore","experiment","craft","invent",
-  "build","chat","fight","flee","guard","move","idle"}
--- hand-written instinct: where the training of BRAIN starts (tools/train.py)
-local INSTINCT = {
-  eat = {bias = -0.6, hunger = 2.6}, rest = {bias = -0.5, tired = 2.0, hurt = 0.8, threat = -1},
-  wood = {bias = 0.1, lwood = 0.9}, stone = {bias = 0.05, lstone = 0.9}, ore = {bias = -0.1, lore = 0.8},
-  fiber = {bias = -0.05, lfiber = 0.7}, food = {bias = 0.1, lfood = 0.9, hunger = 0.7},
-  explore = {bias = 0.15, curious = 0.1}, experiment = {bias = 0.1, curious = 0.7},
-  craft = {bias = 0.35, tool = -0.4}, invent = {bias = 0.1}, build = {bias = 0.2, project = 0.9, home = -0.2},
-  chat = {bias = 0.05, lonely = 1.1}, fight = {bias = -0.7, war = 1.3, threat = 0.6, hurt = -1.6, tool = 0.4},
-  flee = {bias = -0.8, threat = 1.0, hurt = 1.4}, guard = {bias = -0.5, war = 0.6}, move = {bias = -0.3},
-  idle = {bias = -0.6},
-}
+local NF = 16                                    -- bias hunger tired threat hurt lonely, lack of wood stone food ore fiber, weapon home war curious project
+local ACTS = U.split("eat|rest|wood|stone|ore|fiber|food|explore|experiment|craft|invent|build|chat|fight|flee|guard|move|idle")
 M.LR, M.GAMMA = 0.08, 0.85
-M.learn = true
-M.brain = BRAIN                      -- the mind the cube gives: weights evolved beforehand with tools/train.py
 M.sigma = 0.06                       -- small differences between people
 M.START = 8                          -- experience that comes with it; it only grows from here
 M.SKILL = {gather = 0.3, build = 0.3, fight = 0.25, craft = 0.2, speech = 0.5}
@@ -30,8 +14,8 @@ function M.new(parentA, parentB)
   local w, cnt = {}, {}
   for _, a in ipairs(ACTS) do
     w[a], cnt[a] = {}, M.START
-    for i, f in ipairs(FEATS) do
-      local v = M.brain and M.brain[a][i] or INSTINCT[a][f] or 0
+    for i = 1, NF do
+      local v = tonumber(BRAIN[a]:sub(i * 2 - 1, i * 2), 36) / 100 - 3
       if parentA then v = U.lerp(parentA.w[a][i], (parentB or parentA).w[a][i], rnd()) end
       w[a][i] = v + U.gauss() * M.sigma
     end
@@ -71,14 +55,13 @@ function M.absorb(n)
   local p = n.pend
   if not p then return end
   n.pend = nil
-  if not M.learn then return end
   p[4], p[5] = n.phi, n.act
   M.update(n, p[1], p[2], p[3] + M.GAMMA * M.q(n, p[5], p[4]))
   n.xp[#n.xp + 1] = p
   if #n.xp > 30 then remove(n.xp, 1) end
 end
 function M.dream(n)                  -- replay during sleep
-  if not M.learn or #n.xp == 0 then return end
+  if #n.xp == 0 then return end
   local x = U.pick(n.xp)
   M.update(n, x[1], x[2], x[3] + M.GAMMA * M.q(n, x[5], x[4]), 0.5)
 end
@@ -121,23 +104,17 @@ function M.iq(n)
 end
 -- intelligence only grows: newcomers start at the community's level, the dead leave their knowledge behind
 function M.community(n, town)
-  local c = 0
-  local sk, cn, kn = {}, {}, {}
+  local c, sk, cn = 0, {}, {}
   for _, o in ipairs(W.npcs) do
     if o ~= n and not o.dead then
       c = c + 1
       for k, v in pairs(o.skill) do sk[k] = (sk[k] or 0) + v end
       for k, v in pairs(o.cnt) do cn[k] = (cn[k] or 0) + v end
-      for t in pairs(o.know) do kn[t] = (kn[t] or 0) + 1 end
+      if U.count(o.know) > U.count(n.know) and c % 2 == 1 then for t in pairs(o.know) do n.know[t] = true end end
     end
   end
-  if c == 0 then return end
   for k, v in pairs(sk) do n.skill[k] = max(n.skill[k], v / c) end
   for k, v in pairs(cn) do n.cnt[k] = max(n.cnt[k], math.ceil(v / c)) end
-  local list, sum = {}, 0                       -- knows as many discoveries as the average, most common first
-  for t, v in pairs(kn) do list[#list + 1] = {t, v} sum = sum + v end
-  table.sort(list, function(a, b) if a[2] ~= b[2] then return a[2] > b[2] end return a[1] < b[1] end)
-  for i = 1, #list do if U.count(n.know) * c < sum then n.know[list[i][1]] = true end end
   for t in pairs(town and town.know or {}) do n.know[t] = true end
 end
 function M.inherit(d)                -- from the dead to those who remain
@@ -178,20 +155,14 @@ function M.enemy(n, r)
 end
 
 ---- knowledge: nobody is told the recipes, they are found by trying
-local RAW = {"wood", "stone", "ore", "fiber", "food"}
-local PART = {"fire", "blade", "rope", "gear", "brick", "metal"}
-local RECIPES = {
-  ["wood+wood"]="fire", ["stone+stone"]="blade", ["blade+wood"]="axe", ["stone+wood"]="hammer",
-  ["fiber+fiber"]="rope", ["blade+rope"]="spear", ["rope+wood"]="bow", ["fire+stone"]="brick",
-  ["fire+ore"]="metal", ["metal+wood"]="pickaxe", ["blade+metal"]="sword", ["fiber+food"]="seed",
-  ["metal+metal"]="gear", ["brick+fire"]="forge", ["brick+brick"]="arch", ["fire+gear"]="cannon",
-  ["gear+metal"]="engine", ["fiber+rope"]="flag",
-}
--- hard discoveries need skill: required crafting level
-local HARDNESS = {brick = 0.12, metal = 0.18, seed = 0.08, forge = 0.25, pickaxe = 0.28, sword = 0.32, arch = 0.35,
-  gear = 0.42, flag = 0.2, cannon = 0.6, engine = 0.66}
-local HOW = {}
-for k, v in pairs(RECIPES) do local a, b = k:match("(%w+)%+(%w+)") HOW[v] = {a, b} end
+local RAW = U.split("wood|stone|ore|fiber|food")
+local PART = U.split("fire|blade|rope|gear|brick|metal|steel|wheel|engine")
+-- the number is the skill it takes: hard discoveries need practice
+local RECIPES, HARDNESS, HOW = {}, {}, {}
+for _, r in ipairs(U.split("wood+wood=fire|stone+stone=blade|blade+wood=axe|stone+wood=hammer|fiber+fiber=rope|blade+rope=spear|rope+wood=bow|fire+stone=brick12|fire+ore=metal18|metal+wood=pickaxe28|blade+metal=sword32|fiber+food=seed8|metal+metal=gear42|brick+fire=forge25|brick+brick=arch35|fire+gear=cannon60|gear+metal=engine66|fiber+rope=flag20|fire+metal=steel50|fiber+fire=medicine30|blade+fiber=writing30|gear+wood=wheel45|engine+wheel=car70|brick+steel=skyscraper60")) do
+  local a, b, t, h = r:match("(%a+)%+(%a+)=(%a+)(%d*)")
+  RECIPES[a .. "+" .. b], HOW[t], HARDNESS[t] = t, {a, b}, h ~= "" and h / 100 or nil
+end
 local GEAR = {
   axe = {use="gather", p=1.7, c={wood=1, stone=1}},     pickaxe = {use="gather", p=2.4, c={metal=1, wood=1}},
   hammer = {use="build", p=1.8, c={wood=1, stone=1}},   engine = {use="build", p=3.0, c={metal=3}},
@@ -220,7 +191,7 @@ function M.afford(n, c) for k, q in pairs(c) do if M.stock(n, k) < q then return
 function M.learnTech(n, t, from)
   if n.know[t] then return false end
   n.know[t] = true
-  M.remember(n, "tech", (from and ("I learned " .. TECH[t] .. " from " .. from) or ("I discovered " .. TECH[t])), 2)
+  M.remember(n, "tech", (from and ("I learned " .. called(TECH, t) .. " from " .. from) or ("I discovered " .. called(TECH, t))), 2)
   return true
 end
 

@@ -9,8 +9,7 @@ function F.die(n, by)
   if A.has("hp") then A.e(n.hpOf, "sethp", 0) end
   A.e(n.hpOf, "kill")
   B.release(n)
-  VH.drop(n, true)
-  n.fly = nil
+  VH.drop(n)
   local why = by and (" (killed by " .. by.name .. ")") or ""
   W.tell(n.name .. " died" .. why .. ".")
   if n.home then n.home.pop = n.home.pop - 1 end
@@ -33,9 +32,6 @@ function F.capture(n, m)                        -- the defeated are sometimes ca
   m.trek = {x = n.home.x}
 end
 function F.hit(n, m, dmg)
-  local v, o = VH.near(n), VH.near(m)
-  if v and v.force then dmg = dmg * v.force end
-  if o and o.armor then dmg = dmg * (1 - o.armor) end
   m.hp = m.hp - dmg
   m.hitT, m.enemyId = W.t, n.id
   M.feel(m, n.id, -0.25)
@@ -83,21 +79,16 @@ function C.exchange(n, o)
   for t in pairs(n.know) do
     if not o.know[t] and rnd() < 0.7 then
       add(1.9, function() M.learnTech(o, t, n.name) got = got + 0.8
-        local h = HOW[t] two("tech", {t = TECH[t], a = PARTNAME[h[1]] or KIND[h[1]], b = PARTNAME[h[2]] or KIND[h[2]]}) end)
+        local h = HOW[t] two("tech", {t = called(TECH, t), a = called(KIND, h[1]), b = called(KIND, h[2])}) end)
       break
     end
   end
   for k in pairs(n.tried) do o.tried[k] = true end
-  for sk, v in pairs(n.skill) do
-    if v > o.skill[sk] + 0.12 and sk ~= "speech" then
-      add(1.2, function() M.practice(o, sk, 0.12 * trust) got = got + 0.4 two("skill", {w = WORK[sk]}) end) break
-    end
-  end
-  local war, foe = n.home and n.home.nat and W.atWar(n.home.nat)
-  if war then foe = war.a == n.home.nat and war.b or war.a add(1.5, function() two("war", {c = foe.name}) end)
+  local war, foe
+  if n.home and n.home.nat then war, foe = W.atWar(n.home.nat) end
+  if war then add(1.5, function() two("war", {c = foe.name}) end)
   elseif n.home and n.home.nat and #W.nations > 1 then
-    local c = W.nations[1] == n.home.nat and W.nations[2] or W.nations[1]
-    add(0.7, function() two("peace", {c = c.name}) end)
+    add(0.7, function() two("peace", {c = W.nations[W.nations[1] == n.home.nat and 2 or 1].name}) end)
   end
   for id, b in pairs(n.bond) do
     local e = W.byId(id)
@@ -106,22 +97,21 @@ function C.exchange(n, o)
     end
   end
   if n.hunger > 0.6 then add(1.3, function() two("hungry") end) end
-  if n.home and n.home.project then add(1.0, function() two("plan", {b = BUILD[n.home.project.bp]}) end) end
-  if n.brag then add(1.8, function() local i, k = n.brag, n.bragKey n.brag, n.bragKey = nil, nil two(k or "invent", {i = i}) end) end
+  if n.home and n.home.project then add(1.0, function() two("plan", {b = called(BUILD, n.home.project.bp)}) end) end
+  if n.brag then add(1.8, function() local i = n.brag n.brag = nil two("invent", {i = i}) end) end
   if n.ride and rnd() < 0.4 then add(0.8, function() two("ride", {i = n.ride.name}) end) end
-  if W.tallest and rnd() < 0.3 then add(0.8, function() two("tower", {i = W.tallest.name}) end) end
+  if W.tallest and rnd() < 0.3 then add(0.8, function() two("tower", {i = W.tallest}) end) end
   if not n.child then add(0.6, function() two("cube") end) end
   add(0.3, function() two("era", {z = ERAS[W.era()]}) end)
-  if n.handT and W.t > 0 and n.god < 0.2 then add(0.7, function() two("hand") end) end
+  if n.handT and n.god < 0.2 then add(0.7, function() two("hand") end) end
   if #n.mem > 0 then
     local m = U.pick(n.mem)
-    if m.k == "born" or m.k == "voice" then add(0, function() two("era", {z = ERAS[W.era()]}) end)
+    if m.k == "born" then add(0, function() two("era", {z = ERAS[W.era()]}) end)
     elseif m.k == "loss" and m.who then add(1.1, function() two("sad", {e = m.who}) end)
     else add(0.8, function() two("past", {x = floor(m.t / 120) + 1, y = m.s}) end) end
   end
   table.sort(opts, function(a, b) return a[1] > b[1] end)
   opts[1][2]()
-  if n.skill.speech > 0.7 and opts[2] and opts[2][1] > 0.6 then opts[2][2]() end   -- the more they talk, the more they have to say
   M.imitate(o, n, trust) M.imitate(n, o, U.clamp(0.4 + tr * 0.6, 0.05, 1))
   local warm = 0.05 + 0.08 * (n.tr.kind + o.tr.kind) / 2
   M.feel(n, o.id, warm) M.feel(o, n.id, warm + got * 0.08)
@@ -186,14 +176,13 @@ local function gather(kind)
       if not B.walk(n, nd.x + (n.id % 3 - 1) * 0.5, 0.6) then return end
       local tl = n.tools.gather
       if tl then B.hold(n, tl) end
-      j.w = (j.w or 0) + dt * (0.5 + n.skill.gather) * (tl and tl.p or 1) / 1.6 * GD.boost(n.home, "gather")
+      j.w = (j.w or 0) + dt * (0.5 + n.skill.gather) * (tl and tl.p or 1) / 1.6
       n.swing = max(n.swing or 0, (j.w % 1) > 0.7 and 1 or 0)
       while j.w >= 1 do
         j.w = j.w - 1
         local q = min(1, floor(nd.amt))
         if q <= 0 or room(n) <= 0 then
           n.sites[nd.id] = U.lerp(n.sites[nd.id] or 2, j.got, 0.5)   -- learn how good this place is
-          if nd.loose and nd.amt <= 0 then A.destroy(nd.ent) end
           if j.got == 0 then return -0.35 end
           M.practice(n, "gather", 0.05)
           j.back = true
@@ -257,7 +246,7 @@ X.experiment = {
   end,
   tick = function(n, j, dt)
     if n.home and not B.walk(n, n.home.x + 1.5, 2) then return end
-    j.w = (j.w or 0) + dt * (1 + n.skill.craft) * GD.boost(n.home, "learn") * (n.home and S.has(n.home, "observatory") > 0 and 1.3 or 1)
+    j.w = (j.w or 0) + dt * (1 + n.skill.craft) * (n.home and S.has(n.home, "library") > 0 and 1.4 or 1)
     n.swing = max(n.swing or 0, (j.w % 0.8) > 0.6 and 1 or 0)
     if j.w < 7 then return end
     for _, x in ipairs({j.a, j.b}) do if KIND[x] and x ~= "brick" and x ~= "metal" and M.stock(n, x) >= 1 then M.spend(n, x, 1) end end
@@ -274,9 +263,8 @@ X.experiment = {
       local first = not W.tech[t]
       W.tech[t] = W.tech[t] or n.name
       if n.home then n.home.know[t] = true end
-      local A1, B1 = PARTNAME[j.a] or KIND[j.a], PARTNAME[j.b] or KIND[j.b]
-      if first then W.tell("DISCOVERY: " .. n.name .. " combined " .. A1 .. " and " .. B1 .. " and discovered " .. TECH[t] .. "!", true) end
-      W.checkEra()
+      local A1, B1 = called(KIND, j.a), called(KIND, j.b)
+      if first then W.tell("DISCOVERY: " .. n.name .. " combined " .. A1 .. " and " .. B1 .. " and discovered " .. called(TECH, t) .. "!") end
       return 2.2
     end
     return -0.08
@@ -310,18 +298,14 @@ X.craft = {
   tick = function(n, j, dt)
     if n.home and not B.walk(n, n.home.x - 1.5, 2) then return end
     local shop = n.home and S.has(n.home, "workshop") > 0 and 1.8 or 1
-    if n.home and S.has(n.home, "powerplant") > 0 then shop = shop * 1.4 end
     j.w = (j.w or 0) + dt * (0.7 + n.skill.craft) * shop
     n.swing = max(n.swing or 0, (j.w % 0.7) > 0.5 and 1 or 0)
     if j.w < 3.5 then return end
     M.practice(n, "craft", 0.05)
     if j.v then
       if not M.afford(n, VH.KIND[j.v].c) then return -0.1 end
-      local r = VH.build(n, j.v)
-      local first = not (W.firsts and W.firsts[j.v])
-      W.firsts = W.firsts or {}
-      W.firsts[j.v] = true
-      W.tell(n.name .. (first and " built the first " .. VH.KIND[j.v].name .. " in the world!" or " built " .. T.a(r.name) .. "."), first)
+      VH.build(n, j.v)
+      W.tell(n.name .. " built the " .. n.ride.name .. ".")
       return 1.1
     end
     if j.mk then
@@ -341,7 +325,7 @@ X.craft = {
     local m = TL.materials(n, used)
     local g = r.d and r.d.gene
     if not g then g = {} for i = 1, 4 do g[i] = 0.3 + rnd() * 0.4 end end        -- everyone's tool is a little different
-    n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft) * TL.quality(m), name = r.d and r.d.name or TL.title(r.t, m), far = r.g.far, g = g, m = m, own = r.d and true or nil}
+    n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft), name = r.d and r.d.name or m.hv .. " " .. r.t, far = r.g.far, g = g, m = m, own = r.d and true or nil}
     B.hold(n, n.tools[r.g.use])
     n.made = (n.made or 0) + 1
     return 0.5 + j.gain * 0.8
@@ -349,113 +333,34 @@ X.craft = {
 }
 X.invent = {                                    -- design its own tool: try, measure, keep it if it's better
   start = function(n, j)
-    local s = n.home
-    if not s or n.skill.craft < 0.08 then return false end
-    local ideas = {}
-    local c, v = {}, {}
+    local c = {}
     for t, g in pairs(GEAR) do if n.know[t] and M.afford(n, g.c) then c[#c + 1] = t end end
-    if #c > 0 then ideas[#ideas + 1] = {"tool", 1} end
-    if W.fancy then
-      for t, d in pairs(VH.KIND) do if n.know[t] and M.afford(n, d.c) and (n.ride or VH.count() < VH.MAX) then v[#v + 1] = t end end
-      if #v > 0 then ideas[#ideas + 1] = {"vehicle", 0.8} end
-      if #s.blds >= 4 and W.t - (s.styleT or s.born) > 240 and M.stock(n, "stone") >= 1 then ideas[#ideas + 1] = {"style", 0.7} end
-      if n.know.gear and s.stock.wood + s.stock.stone + s.stock.metal * 2 >= 3 and W.t - (s.gadT or 0) > 60 and not s.plan_ then ideas[#ideas + 1] = {"machine", 1} end
-    end
-    if #ideas == 0 then return false end
-    local sum = 0
-    for _, i in ipairs(ideas) do sum = sum + i[2] end
-    local roll = rnd() * sum
-    for _, i in ipairs(ideas) do roll = roll - i[2] if roll <= 0 then j.what = i[1] break end end
-    j.what = j.what or ideas[1][1]
-    j.item = j.what == "vehicle" and U.pick(v) or #c > 0 and U.pick(c) or nil
+    if not n.home or n.skill.craft < 0.08 or #c == 0 then return false end
+    j.item = U.pick(c)
   end,
   tick = function(n, j, dt)
-    local s = n.home
+    local s, g = n.home, GEAR[j.item]
     if not B.walk(n, s.x - 1.5, 2) then return end
     j.w = (j.w or 0) + dt * (0.6 + n.skill.craft)
     n.swing = max(n.swing or 0, (j.w % 0.6) > 0.4 and 1 or 0)
     if j.w < 4 then return end
-    if j.what ~= "tool" then return X.idea(n, s, j) end
-    local g = GEAR[j.item]
     if not M.afford(n, g.c) then return -0.1 end
-    local used = {}
+    local used, gene, d = {}, {}, s.design[g.use]
     for k, q in pairs(g.c) do used[k] = M.spend(n, k, q) end
-    local d = s.design[g.use]
-    local gene = {}
     for i = 1, 4 do gene[i] = U.clamp((d and d.gene[i] or 0.5) + U.gauss() * 0.3, 0, 1) end
     local p = M.power(g.p, g.use, gene)
     M.practice(n, "craft", 0.05)
-    local old = d and M.power(GEAR[d.base].p, g.use, d.gene) or g.p * 0.95
-    if p > old + 0.03 then
-      local nm = T.word() .. " " .. TOOL[j.item]
-      s.design[g.use] = {gene = gene, base = j.item, p = p, name = nm, by = n.name}
-      local m = TL.materials(n, used)
-      n.tools[g.use] = {kind = j.item, p = p * TL.quality(m), name = nm, far = g.far, g = gene, m = m, own = true}
-      B.hold(n, n.tools[g.use])
-      n.brag = nm
-      W.inventions = (W.inventions or 0) + 1
-      W.tell("INVENTION: " .. n.name .. " designed a new tool: the " .. nm .. ", made of " .. TL.recipe(m, j.item) .. " (power " .. ("%.1f"):format(p) .. ").", (W.inventions % 4) == 1)
-      M.remember(n, "invent", "I invented the " .. nm, 4)
-      return 1.4
-    end
-    return -0.12
+    if p <= (d and M.power(GEAR[d.base].p, g.use, d.gene) or g.p * 0.95) + 0.03 then return -0.12 end
+    local nm, m = T.word() .. " " .. j.item, TL.materials(n, used)
+    s.design[g.use] = {gene = gene, base = j.item, p = p, name = nm, by = n.name}
+    n.tools[g.use] = {kind = j.item, p = p, name = nm, far = g.far, g = gene, m = m, own = true}
+    B.hold(n, n.tools[g.use])
+    n.brag = nm
+    W.tell("INVENTION: " .. n.name .. " designed a new tool: the " .. nm .. ", made of " .. m.hv .. " and " .. m.wood .. " (power " .. ("%.1f"):format(p) .. ").")
+    M.remember(n, "invent", "I invented the " .. nm, 4)
+    return 1.4
   end,
 }
-function X.credit(n, name, text, big)            -- everyone hears about a good invention
-  n.brag, n.bragKey = name, "proud"
-  W.inventions = (W.inventions or 0) + 1
-  W.tell("INVENTION: " .. text, big)
-  M.remember(n, "invent", "I invented the " .. name, 4)
-  M.practice(n, "craft", 0.05)
-  return 1.4
-end
-function X.idea(n, s, j)                         -- inventions other than tools
-  if j.what == "vehicle" then
-    local d, k = VH.KIND[j.item], "v_" .. j.item
-    if not M.afford(n, d.c) then return -0.1 end
-    local o, g = s.design[k], {}
-    for i = 1, 4 do g[i] = U.clamp((o and o.gene[i] or 0.5) + U.gauss() * 0.32, 0, 1) end
-    local p = VH.fit(g)
-    if p < (o and o.p or 0.95) + 0.01 then
-      for m, q in pairs(d.c) do M.spend(n, m, math.ceil(q / 2)) end
-      M.practice(n, "craft", 0.05)
-      return -0.1                                -- the prototype was no good
-    end
-    local nm = T.word() .. " " .. d.name
-    s.design[k] = {gene = g, p = p, name = nm, by = n.name}
-    local r = VH.build(n, j.item, g, nm)
-    return X.credit(n, nm, n.name .. " designed a new vehicle: the " .. nm .. ", made of " .. (d.c.metal and r.m.metal or r.m.wood) .. " and " .. (d.c.fiber and r.m.fiber or r.m.wood) .. ".", not (W.firsts and W.firsts[j.item]))
-  elseif j.what == "style" then
-    s.styleT = W.t
-    M.spend(n, "stone", 1)
-    local st, new = ST.invent(s)
-    if not st then return -0.05 end
-    return X.credit(n, st.name .. " style", n.name .. " designed a new building style for " .. s.name .. ": the " .. st.name .. " style with " .. concat(new, ", ", 1, min(3, #new)) .. ".", true)
-  end
-  -- a machine with a purpose; a better one replaces the old
-  s.gadT = W.t
-  local fs = {}
-  for f in pairs(GD.WHAT) do fs[#fs + 1] = f end
-  table.sort(fs)
-  local f = U.pick(fs)
-  local power, lv = GD.power(n)
-  s.gadgets = s.gadgets or {}
-  local old = s.gadgets[f]
-  local k = s.stock.metal >= 1 and "metal" or s.stock.wood >= 2 and "wood" or s.stock.stone >= 2 and "stone"
-  if not k or old and old.lv >= 6 then return -0.05 end
-  local q = k == "metal" and 1 or 2
-  s.stock[k] = s.stock[k] - q
-  K.use(s, k, q)
-  if rnd() > 0.45 + 0.5 * n.skill.craft then return -0.08 end
-  if old then
-    old.lv, old.mark = old.lv + 1, (old.mark or 1) + 1
-    return X.credit(n, old.name .. " Mark " .. old.mark, n.name .. " improved the " .. old.name .. ": Mark " .. old.mark .. " makes " .. GD.HELP[f] .. " in " .. s.name .. " even better.")
-  end
-  local nm, what = T.word(), U.pick(GD.WHAT[f])
-  s.gadgets[f] = {lv = 1 + floor(lv / 2), name = nm}
-  s.plan_ = {use = f, seed = rnd(100000)}
-  return X.credit(n, nm, n.name .. " invented the " .. nm .. ", " .. T.a(power) .. " " .. what .. " that helps with " .. GD.HELP[f] .. " in " .. s.name .. ".", true)
-end
 X.build = {
   start = function(n, j)
     local s = n.home
@@ -484,7 +389,7 @@ X.build = {
     if not B.walk(n, p.x + p.w / 2, p.w / 2 + 0.6) then return end
     local tl = n.tools.build
     if tl then B.hold(n, tl) end
-    j.w = (j.w or 0) + dt * (0.5 + n.skill.build) * (tl and tl.p or 1) / 1.5 * GD.boost(s, "build")
+    j.w = (j.w or 0) + dt * (0.5 + n.skill.build) * (tl and tl.p or 1) / 1.5
     n.swing = max(n.swing or 0, (j.w % 1) > 0.6 and 1 or 0)
     if j.w < 1 then return end
     j.w = 0
@@ -493,7 +398,7 @@ X.build = {
     j.r = (j.r or 0) + 0.3
     M.practice(n, "build", 0.03)
     n.blocks = (n.blocks or 0) + 1
-    if done then M.remember(n, "build", "we built " .. T.a(BUILD[done]) .. " in " .. s.name, 2.5) return j.r + 1 end
+    if done then M.remember(n, "build", "we built " .. T.a(called(BUILD, done)) .. " in " .. s.name, 2.5) return j.r + 1 end
     if j.r > 1.4 then return j.r end
   end,
 }
@@ -552,7 +457,7 @@ X.fight = {
       if j.w < 1 then return end
       j.w = 0 n.swing = 1
       local def = 0
-      if m.home and abs(m.x - m.home.x) < 12 then def = min(0.65, S.sum(m.home, "def") * GD.boost(m.home, "defend")) end
+      if m.home and abs(m.x - m.home.x) < 12 then def = min(0.65, S.sum(m.home, "def")) end
       local dmg = 2.6 * (tl and tl.p or 1) * (0.5 + n.skill.fight) * (0.6 + 0.8 * rnd()) * (1 - def)
       M.practice(n, "fight", 0.03)
       if reach > 2 then FX.shot(n.x + n.dir * 0.7, n.y + 0.15, m.x, m.y + 0.2, tl.kind, tl.m and K.color("wood", tl.m.wood) or {0.6, 0.45, 0.3}) end
@@ -570,8 +475,6 @@ X.fight = {
     if not B.walk(n, b.x + b.w / 2, max(1.2, reach * 0.6)) then return end
     if j.w < 1.6 / (tl and tl.p or 1) + 0.6 then return end
     j.w = 0 n.swing = 1
-    local bomber = n.ride and n.ride.kind == "plane" and abs(n.ride.x - n.x) < 6
-    if bomber then FX.add(b.x + b.w / 2, b.g + 9, 0.2, 0.4, {0.2, 0.2, 0.22}, 0, -9, 0.9, {g = 6}) S.raze(s, n.dir) end
     if S.raze(s, n.dir) then j.sum = j.sum + 0.12 j.r.raz[j.a.id] = (j.r.raz[j.a.id] or 0) + 1 end
   end,
 }
@@ -586,16 +489,7 @@ X.flee = {
     return (M.enemy(n, 10) and -0.1 or 0.5) - (j.h - n.hp) * 0.02
   end,
 }
-X.guard = {
-  start = function(n, j) if not n.home or not n.home.nat then return false end j.x = rnd() < 0.5 and n.home.l or n.home.r end,
-  tick = function(n, j, dt)
-    if not B.walk(n, j.x, 1.2) then return end
-    if n.tools.fight then B.hold(n, n.tools.fight) end
-    j.w = (j.w or 0) + dt
-    if M.enemy(n, 12) then return 0.5 end
-    if j.w > 6 then return W.atWar(n.home.nat) and 0.12 or -0.15 end
-  end,
-}
+X.guard = {start = function() return false end}      -- the mind knows this one too, but nobody stands guard any more
 X.move = {                                      -- moving to a new home
   start = function(n) if not n.trek then return false end end,
   tick = function(n)
@@ -613,7 +507,7 @@ X.move = {                                      -- moving to a new home
         local s = S.found(n, n.x, k.nat)
         for t in pairs(know or {}) do s.know[t] = true end
         for t in pairs(tried or {}) do s.tried[t] = true end
-        if k.nat then W.tell(s.name .. " is the newest town of " .. k.nat.name .. ".", true) end
+        if k.nat then W.tell(s.name .. " is the newest town of " .. k.nat.name .. ".") end
       end
     end
     n.trek = nil
@@ -648,9 +542,9 @@ function X.step(n, dt)
   n.age = n.age + dt
   n.hunger = min(1, n.hunger + dt * 0.0055)
   n.energy = max(0, n.energy - dt * 0.004)
-  n.lonely = min(1, n.lonely + dt * 0.006 / GD.boost(n.home, "joy") * (n.know.music and 0.8 or 1))
+  n.lonely = min(1, n.lonely + dt * 0.006 * (n.know.music and 0.8 or 1))
   if n.hunger >= 1 then n.hp = n.hp - dt * 0.2
-  elseif n.hp < 100 and not (n.hitT and W.t - n.hitT < 4) then n.hp = min(100, n.hp + dt * 0.5 * (n.know.medicine and 1.7 or 1) * GD.boost(n.home, "heal") * (n.home and S.has(n.home, "hospital") > 0 and 1.6 or 1)) end
+  elseif n.hp < 100 and not (n.hitT and W.t - n.hitT < 4) then n.hp = min(100, n.hp + dt * 0.5 * (n.know.medicine and 1.7 or 1) * (n.home and S.has(n.home, "hospital") > 0 and 1.6 or 1)) end
   if n.hp <= 0 then return F.die(n) end
   -- look around and remember
   n.eye = (n.eye or 0) + dt
@@ -660,7 +554,6 @@ function X.step(n, dt)
     if not n.seen[b] then n.fresh = (n.fresh or 0) + 1 end
     n.seen[b] = (n.seen[b] or 0) + 0.1
     for _, nd in ipairs(W.nodes) do if abs(nd.x - n.x) < 9 and not n.sites[nd.id] then n.sites[nd.id] = 4 end end
-    if W.arms then X.pickup(n) end
     -- chats with whoever is near while working
     if n.lonely > 0.22 and n.act ~= "chat" and n.act ~= "fight" and n.act ~= "flee" and W.t - (n.talkT or -99) > 14 then
       for _, o in ipairs(W.npcs) do
@@ -683,21 +576,4 @@ function X.step(n, dt)
     if j.nd then n.sites[j.nd.id] = 0 end       -- unreachable place
   end
   if r and not n.dead then M.reward(n, r) n.job, n.goal = nil, nil end
-end
-function X.pickup(n)                            -- discovers a weapon or tool on the ground
-  for i, w in ipairs(W.arms) do
-    if not A.valid(w.e) then remove(W.arms, i) return end
-    local x = A.pos(w.e)
-    if x and abs(x - n.x) < 2 and (not n.tools[w.use] or n.tools[w.use].p < w.p) then
-      remove(W.arms, i)
-      n.tools[w.use] = {kind = w.kind, p = w.p, name = w.name, ent = w.e, far = GEAR[w.kind].far}
-      A.mine[A.key(w.e)] = true
-      A.e(w.e, "collide", false) A.e(w.e, "freeze", true)
-      B.hold(n, n.tools[w.use])
-      M.learnTech(n, w.kind)
-      W.tech[w.kind] = W.tech[w.kind] or n.name
-      W.tell(n.name .. " found " .. T.a(TOOL[w.kind]) .. " on the ground and is learning to use it.")
-      return
-    end
-  end
 end

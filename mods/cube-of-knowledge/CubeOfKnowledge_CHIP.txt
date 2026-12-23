@@ -1,1001 +1,920 @@
-local a={DETAIL=1,MAX_BLOCKS=450,MAX_NPCS=14}local b=[[
-!(kpyg#V;ws**/McN)bQa8RzLMRN+hcA8)0^Vk4cBYrd;9*kz~nuiR_0.$+m?NK{QGQjK)gs:/j6i}Yn
-G3tazoeoT7?&rMXj.lY9{4nS!CXXE=UWSslPyhb$$6C@6b|nHHcTm|;ngsXktjoCy#rP?,r##:oU=|&x
-P!SsLYtp{YZSjQyv0k{Xpb$v6C%Ue64jR*biFt:78Kj%,b(9^t,uLSQFK;IW)J#|U&0&9lT*C*ljItUu
-o3V1/XLm*mTf=J:RxxIcE;N$n*u^cg:9lR}e2salgDbY}g~MwO=QoLICQSS,X5|v*os|aeUu.^d(52uV
-,*F*L_0ca9^2u86Rtv;L7x6f8O)$MPb//iV7?q$ctagy8M8,@JEw7Cj/9Nabj1i7vBcqr$Qv#_ja39Ul
-6l|io.fVokA(;Y!toAMi)Q#lm7;K#S6Xf#bp^l.FJn8KUjpSE=h0Ta=NVb#{bJL5!h!x=mhtvl8U2W)P
-bhXdhw:lf_Zz^Cn!TP_(N.~yHq%K?o_5?J~jRH(6R14btsqW,:{0!JuvKfX5J.&femQMwULWJxEc&l9N
-zL~bh#MOY)m,GwH+VTsDfWywK;bf5}tuZL$.ZzP2LSbVw9:k=+5ibmAu:m#g,DGi=IvVw:fD77&o$i.D
-X7:taX*eYTqje@c3pzV?5DD..skw*),f}/1276V~d!x{etup1aACCBq(fDA4upGbd#*(dtHH6/de(z##
-Dn|WaDElIfpahr#Iw+w9w;Fa!K0!D82w=xWr):b449F#GO:HjhI9nw?cKh34CVoly0m||&R=zXKfMvq}
-E+,$4eovco@q21yU:X;@:ugWiTll5$)6c^ayZG+y/R;|rxq66NX8Zx!%_|Q00)iK6%KXyqE(KAQzM|:z
-TK=}Gy!MB##k@Hfk~|u_*XEPvJo_;X*edh7/LQTjk|*qld(K)ReSs!&k7FO9SdGf:Xu*YHxIRIZcxJ|4
-0zzeSHTM?dt~,JD(c%4;_t#VoAnxVO*vbqNX6IN;mU12*HN_D@qyukE@6NION@u(kqJVU&flGV?E896u
-tx/2X+(z#NVBlP1@GcK{+W&}K94:UNs4&yy*JR(rlysg+V^9Zf2|{mEBQP+=(nzd4HnOqQ=QJrU;xcXs
-{$DG.9cGuC=r!UQ0EAqA79./:GZQ_Ak?39@.(%4Y:uxh:o9T{ep4@odKM1d{.TD%$lKEh~d}A%J:cO?H
-XX)DGRXd=MnlbZH$nqoG!C{dYLcg&MLj$&/A$TXVO?8)G;L~m00N*AF#Z;s%Q4f2f.b1w(eFTnecBbnI
-%/Ue#7ToB?sGlBi%W$mz2d6)AwBC|x?l!pdDf_ezYJkj^a^r/S+eLt%R+CZLiD5*tf1;h6!Hfcf+uTFU
-^+1E!Q&MJz;PY)X&1!I+P(xWW+Vv(I.A2R=8=$O+b)i%Lha62*CR_?LG}CX).*S7O%,~C:,8L4pOtF4n
-^*iy2HSg9)C.RrY#KieRxrantZDapxf27arfAj:KC)T~HMYGmJ3)3TTR1^FoGo|J)8,44u#dm{T!#Kq4
-J!eiDZlQb=(?9_?U+2S2cb2Z3)*wJho(+{Z8qR59Ftl;VPp35^6;t7nAtpEbg@J%mwX.:0zOdc)MO(/N
-.9XfB4+Vu$rl(D^nvd(jGctV?kN!tpDRsjxJ5u;j6e7Ztw%i{819*QbWOl;!$MFs.9#Cl_P;XKMkSvKr
-U?YWAFW6vNVsI.H6Oi}jPw@r.DKoDr+:B9Cz?^yLMN!!K#ze5e01{F{;SJnQg^&/zq=|znuc6^)jA3bF
-FMl%gZp3wV3pE(r3Az+DU9n14TgJKloF2KuAmi+t%?)T5EQf1XL+l8Ha_?Y36QUgsFcFSc&Wj%Jtr9gq
-l2B473_TC^?$quIQ5SbyQ8Qel.&W&:KojdG&LbMUxIfLk@*4mFVRY*}8yFQJd&Y1~&W:j0C;V2ZQkLu=
-TRiF.0ui.,Y}ZHa)Hqint+R(%lAh,*=$mz+tp72fHY20yv8so~n^4ZK.9Jan^bs#dYrr*qMl3eKbWc@g
-@RZWv_TIw|S,aewUajBA%UocsB=4S8F#7MOlK3BH(GpZKp8H&kWt_qPXC.jP&uwlzvljouNz67vsQmB/
-H0b;r.t%sH#}pk*{,U.w5_SB/1zJa/uR8FFj,h+f_7c}n#$75?)b=voo#@UfY=5f}+!mPE@z97A0N3W7
-%&xxtg:Hq)&1.OhLvKRMLI,bCsGo#35wJw+Kj6GIC7yF5KSN(u?5.w@v9&x^Zr1&&X{z+7CV_/.Xn.x0
-vi6Ah+d=9}v^m_Z@4b)!sduD/W{~65kOAVu;1jIIHnk6y!&,^:1b$j,%g@p%;s&%HI}2whscI3)JSyQ=
-,si~P7l1xX^No:NKx43gs!c~RD|{bjGH{c5*bEc87_Pt3h$ZqNqdq#B=vg2..eiHSj$id8uM+!gwC/9$
-nAtZ$!@jvrA?HE$Y}$G^vcInmU/:oc,1mqjtwVYIe3F!A!=PynZc7;D_F9l(sPuBq&1+A0rDPcXh?l;0
-v~.(8$,|~/uNKa~G/lb)+0=X~Zct=t:_}:M+a:)9K@KY~/!KWHuW^~5khQA!8O$p*g:aZrNg6r*&Kv@,
-Jv^!,lJQv$$cnP}99PUjjeW?Db?08lU&IyhC5j8sc.jPsCyGY)zcVf;W1w^|=4j*!S;LNJ50CbU&p}N=
-+rrJt_#(2:ne~Tki&ueMF!eUoszl1%lq79%besePTUEoL6yAou_WKP1HKXg1uezFj|1CGgiCS+FDya7b
-XWP2XM=1j{nbO1_/goG~,Xb5H1Js;nzd9_(4PeQtOzCJI6IhRAXXYbDge:{M7hl?a7gU%mUzb$H,C(_(
-?f|mA1?!we.t1*4pnsblH:$uaus?HmB}I2xZ6j:H0=MJ.^5#sRFKbFsT8)A5sq$$ox38{x&wzXSN_n8C
-BAX}R4Bnz{s_zI(^15=g0LKCE3jjPgAybs/*f9x?HE#uhSz;i$JI@MJj(9}RVGd&KtRBGM^peDfpm2dS
-Tt{#sRlpQ|+1.c#x/K;R$,7C*%h_0jR={n@3A=};o*J|W@#&KoRy$@T{t~YrNj?DGoBU*4RAe=4^38#u
-s~aO%!k{G$n(F@tmJ5iW4y!$rUY2)#,/Ge;LiwD~3w=4J7x4srK%k4C{w&tM=HGJ+6nepqx@XE.F}dP7
-E6?cgpJvPcws(vb2}HMz/j9e=9wH9EAsr4TtCMVYKHLy4ZZI20S&w~uOs(Vm?Wub5k6NVa{XPRlXVa;;
-x|Pl/OV?jbr_:+iuxr1J5yI^Bz575IF*og9t(oj2Ln5}G:^R(fE,)t=u:zN*+64e^YL1n_S.@m3W@/@$
-+6dl?ex~k2m/BCh*86.~.wCamwo}GHsa$hYNRWMazuvyoEktSfba$79(q#6VOU_O$%O6TN^tk,j3~F1v
-EGR}.Nq#oE6G=Jf!)2o{$x=?m?/UT1z!gqRs|;8PB){F%lY.Dt)SKGrw#C(Yz1{vKK1*1wCu7r}=S|dP
-N$D(LPx%l*FGQ?(#ijV_RL4qjQxZ?aP00E*Eq$p7ewYhF?yxP#3@r$3S_As2_A6wA()JQXYsBneUJrJU
-vwSRFNW&zAGj_rhS(v;nVKmm:J{DC_/lc*r?ij_@!?@XKEqcl5!/%/AH,Gs|,Qev,qClp^?=)pnpuei%
-f4_X^LeS().J}1?_0bRPs3cnk|(Sg3XIfI^L(khYOM^$(6Hm(U#|G*o+kdZWtF7+62k&t8N{LL^O#Lo_
-XOtn8lnqs;)cQt3M~{Hggv?KHSvVon01+x3=ygL|:7Abi3zE#A3}#;/8O&9qj+{4iUZvqXypE|lLP|nr
-84I/{Fp!|24(kHd=7=ujI*j!YBa=AyShowqA89ib6li.#3|@!pUY$=M(a$(J@@QGlQaRFO3p+%GpXCv3
-duF.TBXC.6a/wa6BY9||3WeIYX;XTz)?vZ^x.&e+I&G7QmYA%?{qJCzhio~_V!NL#)BJy@pxGg&vrzpv
-g7gbbQtB^=zNUbP)Z$?I#sM~fJdVrO#aleEBPwR@a|J5g$*6L(yL:@T66vos:pz48^n#V{9$o6ggb6ER
-Fs/AnajQ_fKw3...,C$fuQ|*r0Obw+(R&&nLJzD38)vVnM9.Znm@?IV@#k1MvPLv1b&+06z}!r{vhomo
-teRjh0(d0CdwB;3lf+:RWurc~;MkR/EemLw9g@aQ$B(z=4=k~npPC?*SCoqrs87_c4VI:/qVRg_w~(Bx
-WtPhr+T,ZBd^S_c)VZrp!W~M*3R=:*&_{_?1O03V8;_UT!ooqAEt_8qnLJ1=p}1{rl!:.C!mCWPc?)s=
-N1xpEfJ%1FHZx?19$rGIFS9tG@=C!$&X:IIa,2#eVOl%mdfDHNCRPc$v2V{T*W0kk^/K/TV)|:0osT;~
-fDE(y6yYcrw)bnfw0;V_2h:KnnMSrU#A6Cdnp:ydFZd1#.9l&Te6xt?@LG:on&z;1$vVd{UHeC/aiMBn
-H@PA|+,C98?okf~))Xq9W7/;c@uy}Gq$l9*YbS9*Y+T9rYzS#=:}SZzCc9IVE**e^KypbwhX(dy4wBx3
-MZ|UqPDf.@BVbM&ht~5KpuFza?&ZDE|!_:2w5?+eBii@8E1bi~(W^D1TlfbO2O%Nau6~F7axD00R@ILn
-e9Lo$7z8(b2rb3zWk(6#do)k21q~}0$*%xP.VBll$}ye5xuPf{LCWD9?{oL|A*FsX:GPtw_NGn/V26bW
-oO{$qYF${1YfapW3clZXWPqmsbkO&jQR{!)v!B*py,Ixuj8}@|g_Z&7:;H*)7}7zoG^cA&h/{6,.tIA5
-#l@xQj2P2jaXXKZg(by,.lyT2#H$TM)}kT|{HH}ymb#A};y$^lz}pU1h~F%7l8NhSGzurzcvCe?NbvR~
-XI3{z1V^fUwodp;q89VTiqhx.?gkX1P*ndv.zbD.{+T!u2HH9h{^y)}6Tw8)yK:KR9}C2CJPq6IjR:!l
-u//Vwm7^g8z|^kmb5=Q6sxxyEcUA&)HFNPBrz,+Vfq)s+U6/ULcZJR@NOyeHX{aurk.J2{:@7%7VlB&?
-SUKEr%i4f3Z5d(1C9nvJb6AepQ&^{6Ber^7hgooXi&5}_YBbyK/jNm{u&VjDcv(,~hNW3|UgKled0}J|
-19U!,7BUSv)S{xH%4hk~J^/znQ(pnk={ZTh3r;!+4=3)(7/:+WkT.ZRe5?8Z{unQ*.D7P~b8Qw;UUS6*
-c_nUNAn|Z:qsHkzZ?rE9Pl5Cfk7?7VS=BXMqIVp~Tydxw8t&N1;M2j4A.A^zLNT(s739(0r$@ERAcJD+
-)3BSF%/nnDwt/rVEmuQfui6}eHI@giO3D/9fNI*9A@nu#Wqef/N7e=3*.NBR(v:^{_Z,Mww;=ZbN(E#a
-Yd,~Tu67tf@No%$Uc&:2BM*s^tIas41(*fB1L~zr&UHPDbz8|SL*iz_X@KVpMbL=787&N6C5FE0!IO;I
-fm#j}^eThRCetnJ^Uk)/:ZO|Uyt1V?xb+eDXoqVmrygi7eR?XI6+z^1xGZaPpcG@netk1HCFW^{Z{!NP
-9&s?rQl8}x_C5F#8z,RAq=&H(icwthc9Z)4li%B$)L9WqRc1B7dTe6%:g5}.8L)/dAcIbei0)8^yu?;=
-Gz7GRL3P9TqFBF.%Pq{1Gw@5X{Ed2DyrAU#8@BFsm;{xbBL7^ewI+SZXi7A?q|+okxdbXal(w!k/KJ=U
-BIRe7VPp+eab(d7*0!:4qMjZy9Gw2p_7g+yT,V|#:T@Tv^8#|N%Yu1C*Hg:7hc0okQF##,D!,9Z,cc,m
-c3=:CCA2k1zIPd.1z0J;r)s@984wrp$Zsh)U{x}3?+a}+?eEH=,ww:C%=9wkWWx}@&Hy*{KNM}~p;Ih:
-Nf0$N$V==PMxHpDL+uuk|+wkDMf0gN9ePdRbQTjpX8spDn!vpUlbN2fFk.#e_@hS6G1zU=4m_vR0yd65
-RRZ*ng::Mq2lh!2PUP^BA*6r/&IUVyyG/zFM}t^sKPfCyn8*~)rpTg&={!vhH)Cm)snPR@:+uk&.+|v,
-%3YEq5zP=J3qIYB5L|UCv3{nqZOHrdKn~B}HF@CNL4w%G?@@RfC,hK/|)y4hM{LQH%XDPT%BGn^QlToP
-bKKAjfTmv~vPR^:1D}9TtB4T+5O0NwMOs^m3n+rOgATMBGO7;Onn#t#mk;MEhCZ{u?G.F~PNT%wb9~4A
-EiudVD!a%@?g2^rY|P%Os?y(4j~,3HtW(&sdUNIS2?h{7D$aO54##mA%h$&xrL(n^LyO*+1,Jv/lNPpv
-nraYq*I.iGNl!Gv!ds&%hNE4XO?/2pBr:y$W~ZMkG^X5%$46&tQJN7lZ0*Qjv.ghd#|hHY:YlG}SuOzf
-kp^TJxRmgV*f(le+dSK+l!=O39.8j~:$a4b;FRa$::m(Ujtbbln0{#8TsdBUZcv{+Bm#Vq@NR#sEhcV2
-+Z+qOl;uYoc5zv1vyW9,mKGkLrec:iFmMBY%$ojZHfh|be98EZ;uC;o:Z0by:Bh$gFW{)KpP56zphuN~
-)5zlonYQfCtxUwZ{bpk/KGv{1AOM#$l6I}zm+J{Y7s/OKr#10o:2%nUsf+u#=jq.$=FQpaVQYEQ2ukTT
-@W4W(54s+W6+QQY%cOZk:4My!D.g+wLI_I4Y*v,|UTu~HB@.@Txrvx#:OA?ydrzc_ZYJ/FYUYx#aKGpl
-K)ZQN$XClY&=R^%ecv^6QW|u4mfBSj)OjkthxtEY|.qM2G$#eeKat/|gB~o^nuJ}5C%yx;oxSt7ZubST
-|/%sg@2nIcrbO.0OY#f:oLDYYDk#+L3kXxB$9W%ifhML0!7=6k8X|#DanRWhboFG|S)jrs/=!cdR9xVV
-l#t5Tb@CXqvcF7Eh(#lhd%%WtGUO&VXE@Hu1PV?Ki@IV0OI^KNU!xcGWQP.4zKrLzN:yH|Lz~kDAW77v
-zPQ3,LCBnXCU6w=HkEThP&5ass8hI$jKq)LFJLGzwu*S=A^PgrD^it6#ynIC/9.A=ar1(DTW#+h@PkSQ
-hJ$8U:3%WXh_@z%f(&7VX*OqQO*ih^{7I5P;%:AEQ4Mnt7}}/#Afb.c@239qbs/nwNuV/zKrPsO,KQt,
-vtij3I:t=zbVUz333d4xK1,L?k_;ea4VOwquyng_$U^F=z~RjbOb,nzetGm}1kDU0(ZNlqb9O}17ia$a
-+T:Vj=zs1J3No7#Ct5+w0BEQfgT)M_Afe21(v&Jc6)!i%F{TNmsM4MvnsuL_)5:ng:?T0*BtZf|Ac=y5
-I399}LGK$i85mkl=WPv&qWRrhGXV..GWm0=Ig99#4E%#*m7k|R##)uCwm.Q|?rfSJ@:XHwA8h^qyWmWE
-kG2CNr&vmhxS;,@!OL/cm4~_DkcWL.,=g&U#oEb9rs/hL5f^pASlbsms6/Vw0$t)zd1Vljvp25PgIAf,
-IZf~57X^yYrH#.{i6@!DI%e{R{1=R4^gZ~seWE;z+hDwAuRBTH/l{d!(9D65+L%KLhDdMya(CRZ:5ByI
-1/0^PKO$*}#lRYP^1kl+cUgLgea|Xr4V%IgVMrS3&(p@cw^0?pXlC9CSx178rf.+z?))h%%/^RJ&VpXW
-*@3hoIs=^t$F}U%(#Dr@jRQP*J!p/NSe)Z:1P*3a=*XrLyX0NE9#8XlL}z}_UGymf9cLXr6{neV)10X$
-6_Iz;hz;B242sD;DT!gD@u1=worlON16:9:MJJ7eIN@W7!l{YX,xHoZm1QkV@^p7A!.9a,9(#v;L2ow/
-kdmJ*_8_Rj/cEVpIJ/u2u*xb6?|@G0kne9TqF{E8/Zzf*wXoch5%u)o+O4BHMT^bvqf+uN%_/.9r(Mc_
-Z#dNfrXCGkcklOgknavK=3MMyFji=nDslRTOu:J2xR6!Cbwl:uid;^tJlBdVF5tW{o5E%IPvQ&1_yVxU
-vJa@w:M~F+Gbj!&zrX7eXU@|WJR;aJRP/0A&@0N),6~p6&@Lp^(cS)}HSq78v&BFNdE*Ok{G76N$##{g
-{j6J.v{i0oa=v0QpCtBs1kDBk0qV*aTeQb/VG3}}7Zs5lrx!p!IyJ0Eyi4mNOZqal?YdO|i5d5lBy}D#
-GdNGWJ9:oq/}}K18c*iSgC61xEdeH#4)u=vC7j7.m6190CNy9M2M0!iW~jJeC6rhs)s=QQI(cvXsHe^(
-7!?4RtMN.F*/ZZ|zK(:pLbE(Q=ZRomZQlc0U9Y_XwS?P%zmc:5%H%y^G1K8/f!w/hZmnW5;opufpcpFd
-Q7_sAq|r~=x=:Z:,j7PbNXv1vk2Fi8RgZ+|sQGCK8A8(A(kN60+NkYTvtlDtP|HqcYMc1E&CimTg7$Ke
-HYTgi7@Y_Ybr$gPAFXJNo4eot)r{@yofWqKa{SWs{*a5*&9cErtbwls@92ZwrK{GKnZuu9mesnXcvfo(
-sV^G}r(7_/FAP8B)/LwLm~LRD=}z!)xZhw?L7JCBG_f|B?G8BL=lF:%9FVg_P68688KO+5kDIjvObcqZ
-^^lAzX6QNz&ybJT2{S5r6~laO.qi2|qcf{))DX3pOK$#44hsyfeRgz=0eX0|D+vOr2b@7rbViLC(f2P~
-#|tvsO..k}^V*Gfn3lS&%vzF+2p2Vr$=A3+c6ERAgH@F%0qH0hBE2:Phw4UhD_SPp=9ip1,t#=lL.%it
-uWgd@(@{M1N}C.5WTE|Y/:LLH9Ye}XP?Do}F^~TaETdWK/W&Iu#Idn*?q&ZnZC*#M8kb7iIxhtF@*q9#
-WINaL{^?P1pg2UE5C4GZ)jpzWyHEA6B2Cg,@Px_tz1pYaLDZenbkx@Su!b%i@{E/):upD:iRiPf/1ha,
-+2%?BjzV/?h2UD7r5z/YLp/yfFUzdlL+O4W*Iat$r6X2GiM$:RZ%}*Q?n(A93scY^T3#_/JE?$mP37G:
-Xw*0#/74y6Fdevef|vTpH=JjVFyaO5PgCbl(^5n,mE$eftl{#|#7p}/=d5O&El*ZgQf_ZXtX4PVYAnoB
-gDh@K4vEc+_tc?*OOle*wn8Rj9NPH*tLPct&:I}6w:yxkDvNcHoJsr%XgujzQ#cqg/A7s;AA7^Fa+X+0
-_)M8TS!%1$#dz5um4t1q+A.8e1_Q0kMTQ4S60m06?Odke1/sZWqA@~k7#Gq)oLd/Qx0JQY;p_.XuKyd)
-F?N=E&s|WQjZ,rc+^IqxP)YBm$_lZ!)8D/_M|$2u^M3,B73b}5p?o({@m54Iv#c0bS*Oruyu}_l8K)%D
-sgONc,TS(W%FZ6y6wUi1!Hw6X2wyqUcO#)QbFG@!/*&?xOqHhaKtViD4DqK#lwmx_+oK_~/Di~hCB?4{
-api8ck4d4N|6FnhwSQisQ^xE$jP8LrkGL){J*W7stGf!1(R:noq(H_kThuw3tf3WMmjbz|lA:=@SE!gw
-z~U+$0PL*G,Q=LiS=,^nnavzlj0zNQ(i3cxk*U_T@q1EY3!c1oUk:h}G&%a6nl(mbOiK.&S!HTtt@J$p
-$Z4IOcOc+jQT;Zj^AHtbZOgau3{8;)?8W42oUO*6lxfWQ/)=?f!/}$KT|eH7{KI:f?2evx{^C(n/k;DD
-bk4F$(:oo8X7BC*;fdAZG&h=d(~UwY8PG4kFcQf_(T~hW=%9kT8I1@hIMCX*6I5NtY~#5{d;jATrMa&J
-=+xBQMa4yx@Ph#wGQ.F,^vp&ZhV.v0?nzL7T^F*L:|=:Q.9:.i2M=2t/UNriMQ.P)JvdFj_Mx)6sHZOA
-YpODi2AnBO8:WBAo*v.1Jiq4SOuunzRlstRL:a0DRSB+L#LJr*Ws!9(3}fCe)q_A+=;J+V+cj7_,j~&i
-AeF*/yqHUnESJ/vyv2^:C(;Qay}!O%U~,f.#K@xyM@.rF!*n.Hx&f%/n^SR|Pc6k|p0nmhf~qYQF*}$*
-gE:|x;s#D3u+=/UTpu1ZbvAxIV:IV:e1w?}xPg,6_+hZ@cmD#$i+NQhy$Ky8Phf##3}HTZ%hC$)W;PrG
-@Y)#MXI/RyIey3:OwEg1mY~%&KfkH3m(6!*,0==iW.l)PkTy6ES6@R._V35X/u^KiDtr(i/GC9!I!r6u
-:gwd!wSus2xYX_X_~in!!SIwe9=K7r1{^6p$:zj15NBg^.|P.2V|0L=1$iSF4wwm$TsJK60x$nSHFDI2
-I6FKABkCP*D:lSPuc#{X;@AK|ZZ%Qw+TTe(J6;wh_bGcVf&2#),GRP}0|@Me$,vAMuW;/#a8Xai03(VX
-XAqj@k/TL/L.{CJr42PQcLW#mZ3,~hiyJXH?K_ImMUT!p$(;%/K!~$*RxMA$)1lc0!QkPj3/Th=_b6eh
-fJ!p$$%%Ix97cQ2eq4t:ZJ7SD64+JG?2:fp|9!ym/WR@H(gZk_hkvm)21uDB?ak|ONyM_g_I~vvYi7d0
-jDXsNP+}2?IDI^exZE4=,SST3B:n5xS;|rl*bbC3i*yTcn@yxcnNl:1^M8vXXdajm$at8RVm93EnkQ%?
-i,0fUAJQ%fI=aPdv0fpIPz/7e6)YAXoHaUQ6VeY|B}!&%@U.R0bcZ#loT@,Go^$w_UqYkN/G5Ws8T7&z
-sj}{,7T(Q_{bF3Kjv9.K7KZOL20Fm(8lo4+10Fi+aW*HQV(llvrv^JkNvB+6s8GG)zl/5vjkU|,QJ5)S
-84VMC14zeR5yoB&wLJJ!Eun_+#1m)mudEdpJGKT*aZlMgoRd.lzAAo5;XzeHl#iYY%iPI90.mbO0HA8O
-KsKpD@NvZA3J9#FYGV8/YAzkK!E(oX#e}x^P}|NMNyrFt:Z83m{w)_6:8ciM?=TkuM:vkdLrwfQU$*tJ
-#_a=+_{k*+_NhS)=c7D:sVWH#18j$15)6s#vLe:i7tPLic~mR(gEQp#,=L@GC;xWJzwO(_z4uJ,Jorfb
-nlyb&$01uha0)aa1)!m*K;r8?hSTSd@zIBbS(5!7lZIjt#?SxIG^Zf#0BaOh$nYXDRF/)M64itf.pVc3
-wrM49{2Q_Mh:8?w&g|{}$4eS5)fEo1z8{3;j)7%_%99:a(|IBByu#9zDV+mJ9(FesHQixuVXQ!Pd4d3G
-8De!MFQtv%^n}T7oYSt{:X}33!:u*N%l8(Ra6b}!yyKSgbrbWs^AYKDPki^C,Vp5@mdENr5patBW0&Q=
-X?A@n9.:AQ_xRxhM&lBl!M@o+;x5Ll9PnRt.1IUQ=}g&z06WgpsZJhGXkAxNbZr;D.?(GOOZWu8r#QD:
-Si|~U*hL/:24x&@TC(O6V3E%f{ZbO*m/c;MH)tld7L|gY61fHb3p@+B_tdE7vbo~O*=,I2#;xM4db!}R
-Wl7mm6ia2B9qD!6&mWt+5lJRD/~}/2U;ZF.CT:j;Z{h?#3:2a#7WkF;FWmrSs4baVMTM5AgE.FJ(ca|@
-{fYGxjB.T(Ahrk++u*B&cP?A63@z=PZ6{7bLQDc*Lf873B4d8ux:I+&DN#h1Z%a_pF3NuqaqT8,^R|u~
-PW@Q/%obB6BC{g47|%s+)W_=/hr5ff+5_6oxW$LAlBt3GV6^Y~N?*,3k}6k9w)V?NQ!!w+UIt9,+a*0k
-)&ESbFP@2oIGb&io%Y{rlxa|PWRyi9Ned*ikdt^x7ZcjChA7qyFxm0)+C=*!4/pF3(@O9oeVcfO**rvJ
-m2/!Oznw(f3c8imv,9FQC9&(Atm?EhPC3$Q+BM_}&F(VRr#^En.=&!VSWL*$k?Jj2BqE1%{ZDy(s,$i#
-CIJ?5tV!O11m3jMj&PnhI2Y3mKn8i|h8RI8+M{G#P~I5qPaQpek2:&):z5)n=b)l_LI~(_Xxt8{Y!bPn
-A#TVAv)O?;qpX,A&MNSyl*y=8;K34$)nXr0@^^EfNlotiBX7a971(3v9QGV_feONE#:Eqhj*/:&8Qn64
-NM?^cD&fp,2OmbQ2^Lp$EmWyrdZ+v#c5yI=H@!Af(}IuARrdA{ijCItp*}%F7#H;Z/7(p?F+obubs7u0
-f5fIZoJu?mA|8Sp9h$GOOLY;fNE~gkChzL%J8bA&{7@uZ&dYSEY,ZS~y$C~|Jitzivurl6QLH}x8&fq^
-J%Iy/bZNP!/T=5q*nt;!:^k94(L#J&$rX/6Ke(:Vz;$C)jiFHQbiS7K/D)ztBeF!g*0K1J2hz@u@RG@C
-Zxvo/aY}{PZAazyX)Yke#y^URzmyVMr,b*;H(H#fKtcsoqq$lzY{jy(s:F|IBzUe1ll^pf!PI_61Eer)
-2!,EgqL8#IimFsgeer2Pe%KUPR3RK60@9XVEZzm|{cj&Re|iD/9^xfYhoTDi:2Efs..&#IJwSp,R;{1g
-TQx9LTg8rC0IxUH6ePgWnX^xy4p*6y(bD*Ochi,(a!xT*2ERHWv9/#JlzolLxDV,_1*kO5(AJ60m^+mR
-g{@@^od@}ITKZ8%,?e_$G5WNgb6&+{gcuAa%/VR27$}c=OcksH0:p(pA?X@@;zDetr7KpQ8R;*P/5ZJ+
-Mptfa#ikdeiV}bDGLCEiq5TbICNU:{%P+tf#&69#OW1Qj(_:/ToHhK{/H7fYo#R&r;VUVG+)VzZ#I(%Q
-@Z5w0Zg}2:XVjAmx*$S)Ivn=eSbd;10)Ys}zR3KW&|WP=_yJr2JXIQpaOG#hIQZ@FCTe^,uOv11ST&XX
-Ct:phaP*7I*C*A)cJ)D;8DFiU62WGF#R|jEW;V|*zX!6rKy!A;r8szuZq97|M,npInvGJp;o/hCMjzNI
-Bnmi+G2czU;x21i/,l527}+zX@YWH6Tj{I!7e9*NH9z6q(3,K,Y,AtpNS}:2T~037WQAz(orqV%{1Xb~
-SZ@UNi;X~.i8M)VDIE0ARwphpPN9P#W|1=:3+lIOfet+,j&s&5v2@~RBBJpo.im0ge6_0Kgrk{s%!VP8
-Br1G,s);Qr98}7bZm}{zwC{doo^#V;qp+DpD@uqe&_Nuj9152&e#JDXxO2U@{C~!+&5~I9e}LSN,j!p7
-G{oFM:)y&P1FOEbW2;z)V(sRY(*PjnG|Sd@:?eTSc04z=7DV~N.GXYrzmea}$Upt,iK=}fqBlTc(}JG)
-/A+^Pxr1S%J/J|wUzANuscbo+@N,F4|0NeQO!DNIMC16Gw&x#C^$/?{ZI,q71|!=^oVssY9.!gS.ORX8
-jB@h+C@k@UMW/T#q;nLLuWcYlHP|$rGX7c|X9$6il}npX_1}&mp}l(^g3%(NkUxkJNq+J|*~X_N_jqiv
-#:9*I*CD;xFz~+iwE?}s!#5&)C&|zUC{S&gl,g2LkE4r1Q~+)poKu6bK:QSAz~I{?LTp)jag_fw:,i#@
-09skcC#6@#nztWzQ+e!Xy)$^:WL0Xt/:4~GTJ++CJM18Pbb@R#!,+WRJ^=S/DQ9SOX@.dT,4ENN)Pi_d
-w!2NHG;$QJb{e*jd}e(Is#bwXnf~3OHtc2?xzWU)0~$L}R;kqDSE);9,=bVRzDrAZLbbovACNGxw3&~|
-W,OH5ejd=sEcDI1^mi!6+U7r7JHB~NkN@;w^H:9.pUbXSYu,QbEg!&NNhg^g&%~=8P*g55Ti0y_wB~f=
-zC6Jp:Xm;nQ_Nlp?qc@gZiu^nAdnxtgB%T!XVw(pB4JKxjqd4^!k$b3JvO8cfcmP;ss@4S#627Xe1L0B
-dm*2#%GPGPUiK(%PJG)gew!Zq(X~HV@iM5D|*j_&6#01btWgd_%BGkIOs;D.dAFkPmXkk$r^;Xb_:iVN
-=.2!.E;F4ua?*rIZG_brfvudV:eXec!TBRHr+eaK++Jm5%WNkdEz)vZzYTWV+{wOu%htE)z_QkD?2ki|
-s8/#*J(@)5lqBBS.:%DO0tzqMaL,8L(QOqw4X_^@QiYyPv%bKK#GadYtHNL%C%q3ex~i_l50BOR0w%$F
-SsO_0j0TM{;.XigPKuisMXASmQ4vwdy3+IkL^RM872=JtU^ZY7N_d:fnTKMUB!)ip?U.aXtGlR.%B#A|
-6{F#1;o32J#efx+/l}4Y=;)GlN7?KPk3#3T;t~Nhgydw=1zr:TxH!,BmMjiVU+5T2!wh7h^+T_qa!Q6(
-IwOSqKfwsiWa9ETrex6EB.&ZuJNZZv!q7@#hJY2t=r!fvy6EZ#pZ2&cW&+{A/;wR5NFjk+or~e)yGxhG
-Da%C/dpmJU{kX*iA7ba&e;9j3Cdke&3Mmz{pn~wdWC:qyG5+EXoGl#4ER$kNN)fq{IU+CswlEt=O+f?H
-@7#cuW/SWJzrvqD_E;s?L?IVWTPl9g^@l5bR=jgOP*lb%Z~Dq}7Wa.MbMG+9ghShK^SZ,2#ZdiUoL68R
-Trexdn@iKz@=Q4_(y9lR|2}A70R_/Khq/&e9&?XR,{FTH$1y8LLTV$S$MAaqIa=Zb6CZDfy)i1fLJCgm
-rrHR@Y%V!Wx?y^HRI/?I&N9nQykejkCG4GRsr4YBv#I0JRSUpP(?N@MMQGs8LYt3vxw=p?XK3zqi3?Mb
-$b64.X7f:?Gfa(qJ7!Z#N4gkfr({EmL4{64X_7?y@0tuVuuHL7?wmemBXPl,6lf&hDm8Mmi#/9agA59b
-yW$C3X|MwF({0Z@J+@i3*/|y?;HO^h5lNth)n.uWC0QeXFDGt@Rnk~ym2_u@4Rq=^xEIt!Fj)T@DN9(%
-@j7HI4PxIl:2Gh=8{&LTC=C,HBx8fv!5|@Y1s8xUe$+^2b=~GL$F^:*kH0%#6QzS%ffc)l6TB0,Y$:iE
-)18D&xw7x{,T=AlvJjUJmQbd5$nNQm.A,t5UE}A,YG^zpT_D5:DglaQ?#7#*(HZ|}hxkMPr=V#Zdt6;J
-3.||TV%IUpag~FwLPr1^vxgtj2N%xFt,CIMuX$xcZw1(5V%p{emTH^7u)0*YH5Nbc7~v1vXWA$IP9J^u
-{n*rnGw%4j@Fe6A#R&r(YZZ^8me?k0I4pO.=;N+sEIoi#W4aBZF/5qh6sJ$m#jc*=fRM8gF&$?$:|&v8
-63yUeOcDUG4^Zh/!dg;CiWVj*vg?r0bg?JPZQ:l|!t)EQ)1BJG$yj=dD*DGrx/)~3pQOWBGF:dX=d0Ae
-DvOo7?,wzZL@cor1{q8DHKk4ARSHF@U|w}I#ONJao,5v%{e^E|oQ330?8VD%f;d:_SwQ!iD5#O^q8/dz
-IsX0Z_%8CUY19vLq+P.)4E38;y._Jol0%2Vh~6(*^ws9dl@E;Xu&UT6rB80Ul@:X}^XlT!C+Shvf}tv2
-y9SS)4&Jw5L=gl(XZ4J)b5M5JlE1JSF{GK^z=x~8bX_xj?Y$pr6b^}_@1d6esgg3ZExe8oZg,K|,k;WO
-1xr:6FG^r{7qU#IY}fCaNLZ+!_}FS@jPRmgF(IDGKz9QnaX2=3Y,h6eLga#IW+N0S2LYY5$TV4H2EWeD
-uSU9#{9H}Ju*.cD|4UegdF;Y;s,5_f0c:(Ja?,eIM1|q.{U}ZjNDJ+78$}HV&a|lw{_AG?LOi(oPw,Kr
-/&mk$jv0qf@hn41W:PIw;L%Uv6FpZKDrhM=r5+#}k8wtn8SYC|+HHn&zIO4=4nZ9y,OQ1r4HA86dH{Wc
-rw@W+.ChV1q&n7CBTtMRWp@1_=y}#?7u!Ft#RYUOb5}a*X1,Z)4$@orLXCV7r%T=Ql*!.9IZ?Pf{AM%P
-sg*M|wJZ=rNC9#*c}jwjkrFg%(?K}Lvo4.!Q%%:#!?xkS#jvAUqLMKWkvjdr)caY/b5b#7NKj,mG:^c8
-+B!3Yv/XE5eb5ge$pD3^SCS;G.ukR.FQJ0_=;RQNP7)sOVjK%mu#B4ROB(Y6Lu7i},!Z9^|/AyaEQ93(
-AqBhzD@uxVWz0%;)~ADqowBybVTgv?iR54CM1Z@f6VmC0%9{}QcC6B#Sa.wn=7eR9kLT~&tN}$9LDZxq
-S|NjkgyO6qC^+zl1SbPplYt9=#LhGW3CISKYPSY{NV0/{lVl#Dp*o{AP(%!C+^o_YN/,}T%gY0S.bFeS
-5=,cHNy|^/p9.Chq;It9tp1$PtZxdgam^jlJiKd@71@;523t=v{1:@Oe#&.Y7i4^HG.43:ih,b#FJ=q;
-JSXdym%:r^16hVY(Z,;vk1MG{(=Ywk^!/lEK#)op{?uG5N9YTJRbovttQmdzoxN#n8:L1EN{hC#R!WD(
-NchTj!2qQ%K,A%ouSn4n1coKAh7cRY!T3bjz;h|YMQ!*PH)oFqVw7H|2+35B)(Y^R|*bbp9O2+U/5BuL
-&I&!L:E08kZV@N%qJ6.DbuKr}C2hVG29:l&0Fc=4+3l)+/Pe@.r=wK|2L/s~9A;,P0O~:/6(&}VQjLd9
-rt%J,=@Ytq3dzReMMV&=E;8H*ImpY3@VzXzxw;(|o3UGSjyrR6^SCU7LfmW2NXJ*!zN8b4z.E@nVVPKP
-GRa@bb5+&y.n&i./1H3zZi;G%czgMX^@dXD&8(bF?lCG^jxGZI9jgyA{r!RjW=hNV*^8lf3DqATRJs7_
-l4FWpL:zWW)5F)LOg;bzbi:R}x?@j6R7D6?%^s($y+GFLs_ruj,Z1XLWl/z|D*31x=88~Kj%.w0Zw=|F
-{k,(_ZAP@dvHoz3rVz75{E^=L;I(*bs6FxXLR8kPOT;|AZkuF@/~IPeIGpy&A,#V#y,J5I/jL!U8).Km
-VKSHuH)fxv9B{E@?OSb(m(0L(*C=~=sH;OA{J6WR/ZiUu?sF#PAeOG{JRxKf5c4O$zC4ekw{H5F1z#?b
-2$rKe7x3qzt*.)N!Gme+iXvoh+W#G%%264Cpy{xI=:(2j42kY3)^doL:LzX+g|)I)h1wqk?SFUS9|I7:
-8e%2SOhmSqyQQxm{$IOz%GyUku@TBNI1n}%L5NdDz2#Lzm/zt3A65%7djZ;Sn(h:?TJws~4B2:MOt+k0
-FklgTFwMwdn1qbu,{;fb?$8U%*8RK13Xa/RY@TQW#~5IRgGTG^Y7Qo#DCR7{^,+irVOdAWk7~Wa!+|^a
-WCtXsYYRn(#~~H3U{#*p{GQgi^+!ElvnB(R.8jNT9y:m1K:T|CSlXK&gATT0Cm)d.R9jxw5IKa$QGJ7h
-TNMGfPs}hz/|N0cZZ3QHt8XAc^{HF^dNso4OR+vJL0a.mQuC0Oc}R{.)dI{Z?&m1fya}={jtkuG6;*D7
-f{KN2Yd#e!DDo?.f}n.zeK|prcxGLQf^(L?S!8p;qQ_D92^_pGGcepsX19)xudGSl&0e(QQQ8}{gQ/kU
-aNO%nidOD@#;1M,Le6Gcp8tsX$v~nMU#y~%DCb(MX9UxSGa.ZJ1aS,ze~UJ#eY8/9(42=%K(Gc)4Rfpe
-xq(L;4bGBJ&:XdK5)T}_Y{}zKXv+z!41l;O#neUkx4ASw@C{j;_vIOdo)#OoMF=lj0y!j.9n$7}cho4b
-o.PKkgGg$^7/?aRbAVOylIRCK3bDai).H.L^:e~4QxPsvY#|3~VXCDFeuk$:bmrmvU)BI8^qA)Rk0o3M
-OO}rHOR}Ce2{0Cy3(wuZ_u10CJ,cc5bddUsbsW&_V8Ya+uFP|if/@kb{LY^p:9)gWpIS_;SXL+,UDqE1
-6C5w#GL;us$7SZwnd+OhT4gH3JO6glZhe)8p?pZ#DRwreJP,/=!0U6~,nycQhp,WfP9o@K_zur7,aVP}
-!XlfYQmR;6Etw+.cTNiHY{$6hFzjWf*do1zC$(z!TN3Ga.j0*a+QNudv(M6/JWLKdnYt/4.%w!dG0!=W
-84#ojI=UMLL{;2RJLWROAn~1rbtR&kKlK|KPL/S?H4zt(1L{I7zUjx&cf*txso8y_0T4k13~wz}OR6h3
-|6xMcU=:E4&d_O!&aJ;uwA3Y0oE%l4.!xY*7RNLPb|uVml86&X#566CYSHaA%enw5G;%WBTv2:)_e|QW
-D$/0u!$s*ntA/wUYYxp5wyQdTV{AoDeBiouC1hvtJi##?8/QJ9kWGQ=vkV{QgJJl5w56^s|97;vdxG#E
-$U4g?JmL?U9B.:3%5NwA%vCOt3K8IstnA8Q85d=gVev#xyQ_95$1:5CvhG$$^Zw!I9Hv8KwD4U#2fZYD
-.Ftf1ZdF2#7}aH*2qCe{C,@A2dJxl?L0Vr(emb#|D#DA&b$wt$/b19U#nEDu1.V))HxeIj)&OH!3sq&Y
-A=Zmnvy+CyY2)aI{sW2qfgHJ(DT/%DlYnjX&d2td7:;@fuUss)5k!*^@PBj0uO.a;xs0$%@@kqM5|(eM
-o^WQycDp~Lu:O%TGx2__yf3.jcjYm#7S0Yvbl|OvV!qQ+T{h%7*~1SIYpw;|Kpv}|!Jo$6Hw}n0y,Dmo
-EuvWd=TVm{IUfXeFV@~,{yM1SiCVQ{$oKbg:5dX3T$ms{B5he(ou@kX@~1lh(Sw^!AuhyOZ_WW&SGBhm
-G5)URzPTgEbh;3=eiU!19;Ib:QVL5wtz?Qnz#9reKTB6AgYy*Gq*76U&ZN,j&1ZL,Dix.T3G9%)v)(ew
-lBacLP)&Qj).))QZQ~n9vm*)1o7j6B(B1;dR}pDq4DS{V3r5oH;1wp1Sg_K{qJ7,WLxTDjGo9|j:f?S}
-0XUfGt8(zTD;C=(HzZR2FzY=ymnu*q@03,LC?b!Y(UwM6TY,mTmjD=:;F6gd*jTi{bdOmJ#gR)Zd&6Sc
-xjiG$U$aC^nkC~T(CmMY@_ihz3+QQmj9NuBA%FE*#10p_,56EBMh+Y}{{OvT6ajM#S&0r@T4ny~qb$Kg
-37ToCmu!YGLWUN=boWG+ZXCT95(sS7tH__Nsu5Lw9;cTL#i}b.+NP7uv^5y#E;KoWfPCVjId&JlHhUj0
-0,Lh+)L33jaqh6~?UmC+q82t@0&X/xzacHCaEF#u0j;NHATn,wk*3A7iW@yvFt&t)8|xN(_yjons;LLW
-5d@5^E0NeZ9E?IP)|8/eJVaBhQ|;wd.eN=csXPU!sP/=!r^UE6AI(Q?Zqq;X@?1aMMQ2(85Tz4ibPsq5
-qTcrEj)&eeLH//j2SCt3VYikV_u/seMif42mM@R;,3&LfFqSWMytxRZrt/$=mi(J}ojexN82{YQY%dfM
-LkeN/xZ)y(_,JB4dh*N)Tvp),teFR0IS(IL&vj~BnqcSi_5lL&gi$.P%*otYTx$h1JG,Vi4$q8nS:;Lp
-z(7Vl?1fGiAinFV45P{sV5k2T_N@(2^vQ;t?{=B1x;AXIH_i+ZSOLv**?%nJ#_BAD^O_lyytf#To762g
-^*(i_^Am&RE3BqV1GWC5n$paHMy}V(9emv^r8e8q;w6=z$H9=R#rvf;7)L}Q&k()4foph:ps.i4/tz?u
-/@ti@ETAApfPzMNhFboDJ0_DbXWHlLr%Mgx5OspBS4#^es=3wOOm@pm:H)5s#b${@glCpaRWwT~y(cZ3
-8%:lx#Q#{/V7GX67D*R#h!?jdEGsM,#gTFL4|m=K=YU^I4h9W71zUl9R/YKxV(dlV|.${%_D@KWek4=W
-4y2}W|1L*ae%cr7+GhZs*Vm!1+tuz+85{.(mMsh,25Kz#*agwgviCjj*JZS*OD5D?_^*}^+*#dL+4JnL
-1%z#A,ctUs&|~fDF7+UL*MLyBmicNl!^h:pV6=WFkrJ3Ww;a#OWgEV.puhj@yqaOUf#::67DhgB6Eaaq
-UX+rYBL_X0SXiMUJI,DC5I&L@v4R:zP(HGsMILn!HiME=.vZ/w(D*}T9Y.}$68L=HABoot/~nYATxDw^
-aSH:TbZ9KP#v2;?j_w{+P%Sd*sp81:jrky=qHFHwFjAFR*guol*H8WiH#lKaMU~0JqMg0t.y_Egf*n_a
-$(mhG%hltxxyKya(z=P1(C9Sq6NTQ,*Vw}3Wt%gDy42B!ho,~sL0T?kPQz#3c/WLP#2Q)=U$|VnHh4fA
-mn9aWI#EWwfUWS(duD14q~x_490v|Qg:Ba2_IpbYL$VD*i1nrAth!QT/yNL0XlE4o?+{BV(&Gib@fMv1
-;E2hIC=G^zXd^3SU+/s2vE3DI)XwrIwGe=t:(Hp=p6O~MswR;m1UogPVG+^^8e(dG)8z!wfwPlY@yuu.
-w7/XZ{5w.%.,hthqjGf;jmExDmwX;bS@g#R21TM~rdr:p@LhaBBqejkwfY1Z8kCqtV/itOaT5|d5pyyX
-s|cT5,z7cK4nx3,!%L4Z7}A5{T+$~j4d3*J{sgmQ?aQ39N|,&prThjeVx.&YOOkF$#!F,NVdy;JXFrUO
-,^ZyWA|%U?aaY|;j14*(Bv;z_,uOq+aygkG_zdT)?3$T*1h?crPLkHvEp6h)f~p6N+(9nLw{E|/4A0Hs
-4}nAFf^s5{sg_3_,9=ggO4v8r$v%M^Os7D4FDM?}^hjWB5Nb0$tb^k*N^?,w8(MEfT7eZZy+s&f7f(VK
-5HDaiIs,?R7bjPr0pf@2WebZR256tFnOBNz_&d{4dznsAUczjX9:IWG=fviwvRm(?U|INiE!^hZ1U/ua
-t{L7r?$O3vFQS7x^ycWKw(JWjTn1vdAm~|G10y}cVPPi}4reWp*GH#J2Z?p%(Pwp88Fj%dEh}gi7Y:,i
-sN&(q5M7WVsvj%Q{}CJGCJ2H,IEFhykNcDS+guZ|ZloUvLB,XsTW$3Ct|E6DXnW3o71(@57,UF9nz_0~
-x9ccyo*xDXM1=5b0=_58wdI}yI&NTYWWnvY=G(._^+necgn~~pUz*Gxe2t$DAAuMw(bocicLzUUxHQNO
-$Xg0MMS$SJ;4+REJf)LvoQ6&iUUm*K2BT.xUzCwphG={pZ)h+b$/J.u(UsB73jpzZ^F{NIwjWQ2bRL~0
-1Z,%ZoG:CG^a8/jVG92wwmrF#3qrHm,kYI=,2GX_2GT9je&,;fC,f/lb88E#bW1Ral~Q_%Eu!FM7Q%pa
-00wfRcT=rahRRg}V,f0@muA#kkv6GAewlSABYDFiiTNDemU8R?wai,ov=:|48tH@Q;Y9Xe&Kl%=Y$D^n
-r|s6_/NS@9F*yjf&aW}sl|Z.z{k$TjV:92DGRu.Dk{a^h:hC4O8mr:(OKtr0ylL1QKgt?m2~G$oljDV&
-LCSZ11Ck7ZqeuT7sc(}461TYN&z3F}R,J!Y8?fbODJ$R{?Up{.M&efOW%2+a!rNBcZYf3ys%cpJZ2Huh
-a01/._=MA2*_#)E,7.Kc9;GTw%D1F/GF/=mZOAXVc^jv?Q%ZYx!+w_&Y#+XJ5GFGA+r3.KZo#BjJTO_k
-Gj#uotVEUqI%T(u2HuyK7RPoGW*P_WmBKWcb=(cVN#BkcDvmLAN)eHsH+rb.HjU|Gdzw;=g.X41x.D@+
-^D5=Ksc:BSZ&:{JT7}81csT|2@E2vypabviu)cImSjIt)3#/jF).E.PnWEp{xX%Q@S&EaUrzf5uOKgR}
-UN2T#YfG:LZmkY!K$3hG,;e|=N?@=WQ.9HCFpH_m7mv|vwsF|Z98N3.wbCvqpD!tAzx64!O@h&cLP))#
-0NC,ASM18iA;yCpG*^aGhzyHoXlpZCEM+{;L{0HX!2w%tp,yIhLfP,&@sav|^(riPPbaD@b:N9(z;e}K
-BU||%*@T@}#_jC,fgA6kcgb!|#hmJ*@=,Wi!Okbi&lEqd./5g$D}2%jnr/6&zY3Ku+N#kg5yVI8W{1Xp
-Os}5H/EqKtZlclZ&qKD84o*552v}jrCo!vuaR2wgTudyJHx(:2i=N5}s*phFYm6}E0G5QW6=Ab#qy%N(
-vBRpsB$06%N+=4&A3eg.F6Xdk*98^E35/Z2l!f)By~htf{v0dy#mH+,r_l5a0o3up&(ioGCJ0l0Tre@8
-Ymc@nIlp5$q:jOK=wV(i;3U~Z+c1o9tTGRW4f}$.{I.aicv&WeF/N0*_*j5IW%hMOmU:6!lQ8hVkuI&G
-xMs8_0a!gJ)eD@GBg5:YqEng)$0ZwXV|%~d(bh9c*vhM3e5)gVS_eEH(?:F95K^.9J15LfQitGa;CCGQ
-znO:9{9~B2px=5qm@8G5;=z6}RH&=.x^:BCpHQ{sCwM/c1Z*7*HOM7)Eaxl28N}Nc_oS)q&Wwbj5_7TZ
-DE_*K_QISx$lcsBwggz$6tzl%&aA}e*s1eytvR:{wv7SoJ|EEeAh2q&;3fBc9VRQhG?%R:.,D$tI~$&B
-7sD;.nFx!C+$^7/MeJvl/3#;Z_qQah(7wx?FTbuYK*9wTD4SY;4Z%K&SS|,6^RcfyR^yUz{y*vK%MGy.
-0+7r89YY*aVj!Vz!mn}UJS%vz)o6MVQv%PqWi:5BC7J71wX!,v$X*nrw5ksY58m%^gdb._?W2bXbgQmg
-XakS^q!G,k=U_jgX=l|ob{*IF2g3;56PO0bu^_Q:C4H0NmKJ6rP6TL..98.8Fx0~Ai9@,lT)WNpy@,;b
-Pv4Y1O$A5}Ti=7X4$%Y7&#F.;gr7/Uu{?;UT&Dzy0GSIu3oc~4VYZq^0.}5*(y6Z:oqhOii/I$CtrWm9
-t@S;&,&E4mUl3C#0Zrx$Wk0?J@WT)WR!qy^F_Uq~#g/QMEI_c,C4K{2f9bdv8OWDuk/_iFD!hS01K}:h
-Z9Ot:,1yN0mjQz&*0vEi@HJ,7meyP1M/t_Tl,gqq!4APas338CaNTBrK(GEB@,XJjuRXV2?Xoo/b7!rN
-?4D3NZ3/vm=c2Ex:sADuq^NcNaBDBomU{rBDNaPwJ*a,~4XVoyzQgMJ50Wt.W_@^{z=lTKVyt+/TJvgl
-%piPsdB%^H08^L@n}za*n)pME+iN_IF6QlZ*yF:$Kh(Vzxnc2ZgI9FNk}%S;wKv.8,Lv$PfE5s.7oyLb
-?Uw}UoHEj##An#u(ch;{l==YyIZ1VD5=Xg(,%D6=_:10_z&_PJ$zACFbg%{F^+?#oJ/PB(=i0w*cEoUL
-:QVZWcDxh))Hz.aWT%Y6aS)}ld}ks&?{^,T$Kp,h8=RLe1oz2_ms}NsITIlWabn:OKr5Gy0lvyi$_wjh
-Luvasxymm*b@x2?Ggwn?!@q/:i0ENOWI%t5i{cf3AxmHINW}AZ+Q%)5{hhKhM^y$5{gD_^uoj3f92BR?
-KDl|bOC,|NB,EbO/cGfVkT!*8%FLL__.%)d4GSB,cU*|+(4ALRlEyVMKZ~nfs%Y{owc2TQoOJhYitU|?
-G~V(TLSsO_RG+hgU||CwMwY17aUL0NCT0!eY=~UW*aKb~)V.UXmw9T?ql*;J6|{IQ+n_*mW!.xq34|Rz
-3uKU=N|LYc:kh((WYjCINd78u4jzZK(_lhlNK}5z%R/J4KqHfy?|_,d%NT(@&7|{M1%~!PJl?lE9g:T)
-3S}6&YNeMt*qBJNXiEeCVZ6nZ&|.MH{):w{%0c:xYdVv3E#ceGS=0tBGth%~g_k=e*e!/|A3mD3s5^88
-bR2gJzRp_sNZ_|K8CE?}L}N^RSh,Bw3d=:8JIcpxTC/vAC_~K:AawpNS:=,ULFROzIB}(%Uc3H6V7Ch5
-{+.P~aq#yq$1._an^1}?n~,PQgNfii4vjw6_w!eMJ@~|bcI:Nw)IQJ!Lw_%,Rt1iNW#fAbg}Gr~Q9E.P
-3J7H28Ww7pG2)c1#Rx7Q03~4nOysGP&#1SKFxxzOAEn*irkt0/=i+ZO2,iC4G(rcq^fE0p)~xQ$4o@:s
-IRHx+e~|dBq)|693Fy8hmrN!xcjh$/*oQNPveD9QU)gX@z~{@rjHJ$*R_2~#r%B03{}A5@,W2ODO=lg$
-g#Df3zT9(+u7GQ&sMlxCWC@LKh*ku{$5):U0TcIjnhVhK?oP8LE}CCOAie/@eZaWw*5hZYO,0FXj$&T,
-yl+I3H&}D}.tKUT^VIr%zlGPw1r.~.ubL@Vh+NLsj3VcM4A_{qUq7}G9|Peta52tuzP7rp(f2ScQB(,h
-e|4H@YsFQ%&LR_g0j4*gspJMKoRYkSwk+|9YEA6I0$}kVTrbnG9CqCBhc,ro9U8|bOBv_fKpe&gSIAz{
-KphrTpA)KSU&69(3OWtsVWXFm6#Wu:qPAT.UB_?c&;sQNY2cA/?lSKq^o1iwMG/!7*lI3HhGH&J7@P#x
-0y?A27E:!IwSxK&AcMUSVVB@56g~5m@I%V9g|$KC.$&pY6Z^#AwAR|R4ra$PK&#!P9M@CV#f:{/hY0(l
-L$)h!;U1^*&iA.Sy1Hl*8i}6MiV#Syg72C_cWTpF%m&ynqg=S1;RWi;f}QX1owVb2SsKpwM/@oSq|UXv
-4_*0{Vi}P2R&U/wu#8c)weh3O|2=e=x6KYl%@v?NP6x3d?xobG{w7|RvV7.|6^9j=s5Xg_C1tI9^/?BZ
-YWc/Hw_fI??/{.J$su(cLT_Knzk(!eeob4s2zn1Lt{*V3gP@c4u~OUn.fFHq5M^FHFNieB6khGEem7(2
-Nht/7Kg2:PVico2VqW#:fP1IGY3bUw%8.l4*U_AHZb@=hvLA!)Mu3lt7vE0b!kb4~KhO,:G0;QS20B@I
-;MF4l@.,*e8Fw1_(rHetulC(Qm%G_J;:IV97xbt.M_oD!wcjV352$hsj,;ZDh$W_1vlR^Lwvw%)UB=m3
-BIQo:F(RyY&x9H/q{RcKBXI,)/xAe4uH&%w:FOj{J3&o/bJg^D^jty?wZX_,%@$a|u%%sRe?9m66J(WG
-{z:pC^g^GbpyFsX3ubIOB3/M#FiplR:)p^_hH4x5S.:P*=Fw,$S(ZwYt8/,YPZ$n;METe&/iejOU|=Y5
-1Q#p}xqmI=p?dOLT(ScG51K);9,,EI(ICRL,yBV2yg@l$9pdlD&W0RcqE4zA/Y%_SgC/9}iLNF&qj4z:
-T.V^:=u|Je%jjjNr=qb1C2/l|6d.0lh/SGHX$BIuctM(7:ph4Q2hlf,$;OZ,Vq(3CY17kudI?Ns2.ar:
-;K31rg(i7x^qGKSC7hg1.+G~XJr?@Ep#prwMK|49JSul{vAk;?32Iz=Q*uKLrN|:G!ORED9!la1Wh8P:
-;?q~Oe//WQ^RYp7O/#ekgQntM;b40|0)_9xZz^pg7s.g#Ix8DVT0VZD9W2IVWG8%NVA1|@i(=?}PJy$u
-5M=PaW1R|GFg*IMq+nCMmd/|2g+Zhxc#OM?UG#?u!WGtSxX/RxwEba$mcTnK3pF0:kk|BQ7/VUmUWu:i
-s#3Q5dsWTsN/~7:Jf5$?JUeHvrV)$qYvH:zjF3$MTqc1%xU#.wxy^a@1z$q}&~6/KudKO5$0P0jqfQZ4
-G){uQkm:n~ulPQ{:i$P?.GF%:xf+,&41X7|dMYO&0dUErIlHIeC,x9!c%1T{B^RsSulwSI/4BFFP(c;8
-xi+4oB1=;D{n?TMlX{V5o*=txJa,,(P1UD&drV/P=tqrT,swS_lb5DQ*lyLnK}Xnlcu}?$+KeCn_hA$!
-dx$U_F{u|HQ^o{qNUPc@*fqFDB+2!r+xrW/&qCgQPgTD|jrz(lTC4_j4D%%FRMHP_gY?E&3=r+Rdj35d
-#Gh@^JJ_xF!MAG0;~;:F+;=p)_Z&z+GFD1q/2!N1SsilnnGliPPdUS&4WMZ)yIStp!p@MvOEh27RE$QJ
-?:4,JnePW&SYw~JRwECZQDYIod&65bq8S=Re7@63Vk#kKVTKKwI9dR15NtiYq4i|xw~0&&GJ3rit9y&@
-32(8)EqxYA%1_$FLFmeNKO$;3;VEr58do+)d.ESLY8Yiv1g|#/VIU#Rr+GxLd+.CS##l(VushFTL_pej
-rt,(r_Wy28lY)nxxA{bUrQIB?DP5wP|9x/iLw.q^mXg6a@3Z?7EK0+0jxn:R^.#hzM9h$j^Wb$1SX/Ek
-Rq=jiBDUO=Vk.s=sk;o8W}}~i7mhmaf3Waq5?/afnkyC%M*==!Uk^i/o(%U6AF%_yF($W2_Y|+_?n16{
-QYT*R8P2B;T{It@Dr^a4y.ifdYoITb=1tE/;Y~g8,v4_9cc&C@DF3wFh|^.N!xSI*xtv@YHK@Qz,5CCL
-$$3L*gwJ1k:yyJZd{CYX2%gyq=LR$gx.)tclY{HMt4|832~_yp$+L5jKkVyiBo3+H3X^4WFExVWY:BxI
-v!bmRiF@?:A^F#gebbD0d=GKPA:nAlTT?fihzMqz,mwQ8Dr_PJS..oJA8hp;JVy_/9..f_72Zupn?mkV
-1T@&B$RHOY!%R~tnqc)MUu8j(/{T}mR)Ox3/*_pDf0AEf7~k0aKzoAUE;LU{w.MMc{PoXiGXA1VX/Awh
-VrT?hBbFQ3)T9jbwn;7z1QWdkxpkjDp4=Z4Jvv6{4!05}QlIIiA!}QUS)C&&jEGhYm!z.u;DcS98Cw(s
-SsZcBreG&:W{nTmir~zFX_Prk4!/vIC&PeE7UYFWNG!r7=*Z,=o$+peu2sFviZrz:wYpV.4Nm.8pP9M*
-0;UJE:*wqC2T18LI~c!?E?RV1yo;*h+06.}h$8PM.cLjGoRCHSsrBAz#8~!KlMp84vMMO|(G}ZfR0QkG
-_V,S^q~PYt/jq4!IEl)@N&{d2t61$)$!s|RFH8jFFzYi=Yh=0L^?Yhw2WLHER%.LC8H;{pzKd2UB0n~F
-hS;5x3rgv&Q_kp/|1lO20FR1?pnHINa=8g:CAkp.IHUMqS_.VEjtzEgJ~A19Z+?Ze5oF1ez{yin:ygt5
-r::kztX^&^{x^E/iHP|e;iXY13|S3iDHX;Q1@Ikx{3b7^#JzOf9/3D{+=F,gIl{PNPuiB@POjxj1m;$)
-hap&iMD/$V/IqIfz|GqGRkdrdQC.WXy|*qzNkETRwr~XN;pt/5sn=@8Kp{u4MlbWL:tp3B!iKPi@tQ:;
-^{ozCJ?n8sbj,F/1O,/$aegzb%n)St&3VEC,hk8Bq?m$|#bngSJX6rFT/^}~(wI)48|_%.T~K!p9k4it
-1QdF89m0lX+|VB&y}6(YpLuYo%z?eQgptr6joD+;&n@EFO.2nooUb.D,A1=!m@sb8CD,ezV4y$@:(};*
-I=qQerV^.BWFV~Ce=f#DhXN=|=fO20e(x7O/tYmupQ!ua?gtU^zwK+ZG%DBT,+h=BJLUWVA|%25Vr1?3
-eDl.IJ&a1qv;eZE:;,O45+l2jgqu2*M*cQyt(JSi=x?8U;AL+Qu:EavZerX1@MuL(;61_),1$.iy|Xep
-^W,LYl&l69a8@ufqu9_l7P68inE2jM=YuYllINE|t(:qPI$,H7_O&R2VPK=mJt=&WCF~50r7~3@yLcHn
-?09}9AKp_PG67{J$cB!qZNC8e#C1SGC.3/!kjOwJCwK84QuJSXj.E#J$9I4f5pIJq3c^G;@5knB*~Qs+
-Z@n#AU_e,0{L_cmCnyctnwD/#oQQv7RD+4^:F8?0(m$}+;V+Lbh).n2GBtMqR2t&Y@+4nw02Eej&rENR
-lOg:+Us|HX3#6ZU&#H2(T,zo?e1oLCa+o^~zT%%naqT?sifB&t.)ybkJ0O,Uqx|ULy4Gfeol.^9p/@rN
-v+~wQixU4arm(qg$~_@eEv9BD=02T|4_}&~2Cpjz,4:gHEzC@9yV!^uM?!0yg2cX/UNNtNZE+ch;#U5|
-hnvCO3xxp0YMfaoaD8h)8MC,(BH$Xo+7PfT8MY#=7iGO&z^/$;u{+Y/P9N..lf&f0CS{I532;?@Tiz=G
-,c9Lev2fZqr#D3t*7;_;xT6,g_SBK5=r*a3n~?O|qCgDg4#C+lM)L8So6}hGjU}fcQ/zM.f=59MX~_=~
-{@flZy0$H?8/UTfvjB2@RUlV~1otu@n_.6PH4.}AxqW;{v(j%n:2)pbXnq(g6HV#9VPAU_4vsuzKvSK/
-,Md9&NbcL{tv4T?mDmbl_r?cYy6Dt;e9^kyw.XV_L?Q.{BC};c6i!nQG$mRR/#77d=Gm8!m4r%=#7;YD
-OBq0y4(PQhdM,@^4rR_qHYe4UG@f%or^)NYAIEced2;&5mZV6l/!n#gF#Whdwrz:q.V1o}UehUyw):bq
-f;*(q!YrYYV}|F6|7te2f5}hD3BH4~Z#kxK#{S&Guu*(:1x)*triFDZFvHw;rmS1UhGEUs),G_7jcfC^
-cN1*,.Unv7Z7}9TzI;1.FqYWjtDy&nQl/dQwds:Idhp95i7:EElq/7Aj=))#d_O,i@1w{Ry+LmV;b*yr
-C%x)ymXw^qNAqL,#C2gfu0%jJH?kM~RBdUnLb$/9Ww;gs4#UFj0?U99vW^}sx%erXZK+x7tUWRG#lxCj
-Uvp|F(E1u:PtOm0u(*h+h#f!w&#cqV%C}E#IOdaQhpP(b$apuAjnaSVV2iGqO91ro^rEUAm}UUv{{7*E
-.fV5+$(S^fy=ixMe&(3o(5+m&WFXC*?k7lDu)={O9wC29fpTG:?Hkj==f|S.,Hu+WqMn0#olQLs#w!^w
-G1Eh=fhY|AQ.ob)PoJ|fk0.{0I1Ugl{lI68)I!(U91wE|ln42rlpnw1|2n3~6cI^7t^$s!u=EWFlv8,N
-_4OxCcTj&lqB6I}Z~j|)S*dGlpJ0O(3^i{m8l7*9NXpUa@#w&UVxPzn2+7x&#@TtNf2oLgz9GtJ79pxy
-_!$qH42OT%Bq6nAW:Gcy$Oipw#TQ+%uQ3K0?tb?)h4_^~&sBw%V3;wBq{K7Gm(L3{a.nia$Omvj?HGe_
-ri)hjZLs+^2Yg(Pjwb)+yds6;k+(.pNUtn2HD1Lugl5sHz)9Hipd^1$5TX6W&U.^8f)sA+TKUYNRu{d&
-%$CJHX0);H/_,wz@9Y(5&KbHV@MK.8iUZp53zdnn:XkQ3r;nDFT8(nsl=_.~t3!!NWZ{j}uWBWj..aGZ
-GANvRE1I8chr6jLrx^4$,%Zb?M/eXrrRH@SsrRBxCoxX{8ez7LzwEqBK3s}B^m7k5QR0iTQ;y/C%9rqx
-(RlkthwejXQ}t%F&6Cr9n8+jnVyrFu@f9!wbM0osH+qn+Y(k}iao5jPgKKz@%z/bO:_!CBY!k7,4@j}S
-fC~CQYk1E~,:oP;v%jC4ZUsqpZZJCFv_3|Hb_2m_*Uq(&!8(#OD_;;f?U3zi4aC5@x3oMe7Z5)gyKC+N
-!aj@;N|h=}Yl#xzV.3y1ffZ*|4xugSt&6FLwa8|wJUm/7*KX?z^pJ7qtI^yo718xi;fz,7u~W:Z!=1DA
-v!qI28ZX9kK+yN6pzsBn?TYEr{0TZ*)Ggik/~O~!BMW|{0IMqKl5Dr{l?}ZfIP:c+YYn#GxN&MeeD=vl
-9P!HvUE?=fMAFfKIpFf$$iCM),+l+Mft:}n.M5Ym?/_1nYjiS&u@?tBf^.8mrMfDj0sqAf,(9(MVB/_9
-;}$,6J!EqzNgb0plXXF;5CbpaXSaafxmU?;@K5MhV(oa?{pr}(uYJ4+lCJ6oj)hO9?j*1KDfV$|j5I0.
-BPi:bH:ZnoclgWmyf@xu:1B)~F/^r5GHgia:/;9?d53nT)p0x?OPr2F(Z:y6J#CJ|2,1kNkOj5*;s|Sb
-NF@hYGGTHO{)|K9VAX7gezK^qLju{,aQbsgUFtt.bb~V!(T@%Xur+y(!|nxEssz_H4u0e!Y?#(JlGx#x
-ncd~C/~tfHaM$?EvMydBSuXT*ARF!1,p,!OyDzhOp!12p.g=f@x&&sF3z~|ya500oxgH6mlRcHyqhcNy
-/ta#JX,n7vkrAE+9?Fzu)!gI&G!n@Ipk&ATT;0NkSO4&J+9tGqwTmNW*2&wm=E|DvsVjr/elF8Y5tT_a
-P;Y}gKkM:y&,{Rx5YB|PcOdAR^VMrP9vy/oZszN:kEU&r.zWDdQ#)E&uf_*J$$CFv%Z|sWJ?R*=@md9!
-4Z|gcyVr5xT7J8b_SiS0bXnYva?!S+kVa56T$CI(ms9}AWYGSn_OHV_g.S?=ZA6mZzxNv+$^x}q!6JGB
-k15jegpH#%5E?6Gbm0hoe_vsr69_B*x5{(psHcbXr&l{)$jZ}.+a*29xDtw|mUPw77d8),#11GLc}:v9
-#Ql6Y)?D0%OuefUSP&rHzhVy5)ABJ7Os(Ai)btaTW1yhs7%t*DRKgDXJ|0=T*J,h3u(f~!itC$iC/lBx
-4LZ^Bf^^MEQ+KD6k+wzO+4dmxtojiYdZdp!#}Q=CP&gAa+{D?O;TF/@(;wN2$PFOf.*LQMA~5lbNry=M
-kz*HcaU%.Vud$4h5Fib=L!=JUB:Oy)1r&wZPq1,8oKLbI&IX(xh5?d4Dnqd.rlHmS(|iLV=4AV2E_4/l
-{ei!R=n;&}SmMssT?KZUkGI6&+:P#IL1pfvwRpwm(OV%0BWWTx7pPN*,$2AIP%GXnBSmx|h+qUEWccF1
-Mk3f_V/1y9CRhJumN_VFnM_4MNt&mHq=^=jcZ;/^4UNAl.YDV=v|6%F$=ASCJTy(5{I_Wdvze78sfUwg
-%q)CKdCMC#nDAMQ6$D!vgFNXn#nA~dJ+C1y@!HjFlksk(#5AO)dQoXg=OkV301s!t0d/BjBMPIk*PC/S
-SdaL*6qh4#vgN=w,Z39s7(fdW,).6*EET;~Kn&e~jFP0xQlA^IWxeT.y?U$i{%_IA$+Rd,#KqjurS0z:
-Bl%c{%t%I~fOEU1lBJqjB:DSf.s5~!?KbRiWb/K8ZOhatxE(ly@k%e/ka7gZQ8(%E5%U~05bOASe.4MX
-a26HwFjIyCTX&!1dQg}N(@c9N&rIT03xfj?H,m;*gftqXU=oInoyn$.tU21^WU$i8R^1mQP24aE=QOT1
-D=L1vY=8^T.ZTbry&xP^_MHOSVHP??{UIq5DQ$lUpwTe8/Y?H=q4nIN%0IV&Csf~}sHpXXsx;1,j;(D^
-kWXe,e+)y2$n1RAsxC|*?QkBHBFxxFkJ|&67l;PZ#ptR0sRdKuQ;UACoJ7y=2E$DwKYh%YNPRzB^r7KO
-r#e;?5oMW@O6{WtB_&N1m$9BUBewl3E*B1)Cg#sZ!p=+=/%VFFj$r}nv?.f;:Wz}95qLFgHXrk%AA$ga
-CMi$}DSwZw{gI~,pD|!N8zrC_o+xgdgG68nb=+JDIFQH^bdfF=0R^86!Fz8QXFQU4)4GN4dKlA~xJL1S
-2~B44ez*C8@?4~eMmq^)5H,BD@;Rmev|UNCO&_8P^uPhxHO9Q8?1&dgym#vA:|{PAV^@y0?NIl3|,_kt
-+e}1PV2lsi4L^|:,MzSQM*(IKLxdgcq:_9It_!G_.5RQCfYi|oo4ltT4bD/D/5.26%ZdTTi@or8?{lo0
-@vxO$sS&H9IDpkk%1a#sT/j*(B_:#FWBM?ZVe.FwxIg(MFBj.OPUzlrNsI9B.q3JC7Vwts1TUkAR=hk#
-oSFD._9$?VQmSoaT$vcz(ttWyR:OYo&|DTdu2IfB=cFLyJXj}25Ss6vut!em;)jo,|,bK+4OS5oS)pCR
-^1%FSc(kVHZscO~5X3MKKdoci{MnOWH}M$aehiR7U{hzM5B:kur;hDWNB}NJOLLB?knq%Klm={zT%BmF
-@uQcYqogXs*)kr!;g/za,7RUCF&NZeVO#32#19389iDaBFC@nDS9I;9h2gOjfB2B5Ql2:gJ6;Nh|;Px#
-0ZB~u@Zf4aXMl~du;q%6#fATe#w{ED&X_E.C~,.o33&HuYv0NH@/v3vBSdhDC?3,&{:n}GT)X,+5q0%O
-i*gPr5A0{(FLH~t9YMHYc_k&z8VuqRcG#.mDhIjv:M,k4/AT)&$hP=!JEpixwtjL71P3Y.!FjvwDp,:p
-jT.#JEcOS2#~Qg^Bc4K@ANN5A&4}dF$Y+wk#,N/^Xb@W)ngP_z_ax;rvX8c+Hp!cg%A}oMF{|+xK1IN#
-I=Bz3r0TP4e.@CY!dB7^8y,9+?M2j96b5)#x58:j6lV!sfnDlhFJgpH!&Q&hy~l1h4AzGVt}qkQw*5Ee
-mMD8^C4.&lTYNCm=F}O+AMrJ+.pZxNH4:WLcjTAK0JHsfId*_wMx}b(.}L7rg=Lkb7mh(+9rf$N2f2gy
-Q9)GgyB2@eHh8iL#g.?{Z3vYs.N/aPy|Qtugbcg(WFl,#Ti)_d5?L_4K#E_^%.~,0w*wW0FMbI6$&UW9
-ba9wNlCNjo&ra_oPQ7ui=$)9?RD#LwQBoC(kewSNKefP1r;^3F2YNs$;+x@r%%Z&YK8|f8b,DPC(n_aD
-lCtO33rNUNxMDV&Uf1}&FCpyP=+zWfr=gk1TzfY2p}FDYOu%J{LOjAQa+(EBdG|K}K#_#&5|{@i8Vq=)
-C)If~EX7fZ@iU~hYQSg=fvQ?;zNgQ6zATxf1&.*!nX@4YR~T?d6r#|ZLe^=(XO*qrPK~{E42sTZQ0n3*
-h2V@MaF&QhKZLUwQ3Tl!vOgBe6OVn11;8$%cG!0qjI&UqkoyNw)EMQmhcJ2GyDq{lPKpeC$HG8r!5&_.
-4R41VXQs8k:5*2R{3al8{=f:$_jSCE(y}wHhiGC$*nfHlx$=V~mme{}$FgaZMmTHN)LLBAo}fZl#NgBb
-v},?NPK4/8p@JW43%Nq|F/()TZdxJValk6H=ucAMze$b,.3$0Hi@~8b0w5vTH3}QVWz&G2q=8J.duQ96
-&D6U^@=b}SPqqR0j$JqUkKa7t#OC.hXi.3PHE3qi9!Aj9j96Xf06ISI^CACLNbTEl;y_P27=/nhz~Qb3
-^@4Ndh?1N~kiXBA7GY3#cyqXj??h~(c}L1FA{9U4.|TB)LC_OPk@^l%3mSQ3w2Hy#{{9I3f9Tg;TU#G_
-2~g@ZdhX6_bvPm$_8(N/s9G=),^vCU3F^jT8e266Eb#m:*#%/GsM|Z}W|B7F$0q1~tV?erf8Mc(XQ{5B
-V8gfk%VyyIco*fzvdwfR%,f%HfLNSrH;CtK2Db?6tCBb1O_r|=x2@O2w43tD@Gt.u_r#p+zMAjZ#e;cH
-5)5FNT!;T!iyNMWaL7uUZ}7T.?;sKRrR0qncyp^L0%C@Y+,)Rce=Ko8)thP5$I8ZY4521(f~Fbs%Nqh$
-=0W|+0HXq4I?_(Sc~{2*cPWxHAAzw4HLe@Bd463U@m9VT2@rh)$2nswYR+/2U@T,8:hcMnYm7KgTo1HF
-G2+8P^1hofbj{tM0I~eH=jXmdjb4f{g%1)Itt(Ll%Oa0BQRmXypR45lup}%w.*KhYilAKhAb42~qPbZ|
-SB$kbdeU=?nQS{&xI(;S.MW25a:{djcDN{j;g);s_(UupkA,q0u=FUdKqUok7lxZ$S,M};?SbQQBhUTd
-epqt!{~7:#1|e1*CS1IhlwkNQzRP(d*Dz)thSxJi{F(m*k&rki{HS!_(9@/%P*XOi*LLRS&.87rDN;Y/
-DPhro9Styz?Pyz+.IB;ZS2.nxXKQ)V!~}VHr##@)&h:dmTTA(m%nk4N../b=p=JR/EcSyPs@Y}ZSiVPS
-Ai~q)1ZPEQ2!qU_@KPc$RhqIuxHw@a_k4FsUJN(2wVivR?U*b/*Ua!Yo,uic{o+5#.$15tK.b?9Mp*Wp
-J{QL$ydF28G^w}z,6J6juCj)n2$){66!Yzr:BGZOY,Qny5o/|98F.ok0o)fN1KvrkYLmQw:bAjz$W2cu
-w1!_m4=t?k57;(=Z22)6$v:MXfxU#FY)%;:0#y)J@}t5Nj^f5fO3N4!lHb=1CKQ@Cl,hmf5m^OS(?5^8
-#3_)h)oZJ7z)I7Mop$jHa^fnnsVtSRY470Z?{+Y@ufk=uHL_kbj.{2#Rfk5s#u#NEq;VS3?)v@_:?K&C
-BRO(d@/z5T4j:VDVbFQ%ZWS4+yHnbOe,i&sauMAM)z=^@UfVf|otrRw;p%%5dzknr?+N@&HHr._RDJ%R
-eGNi~FjV+oiMX7SFkC7mFw#%X0Q6BH47q77mLez,8(miZD3T!@1V}!JNg2Mn@Yub+PqVlK=;{n7NtbYP
-QLB~NFw.~=cZ@mWu06|GlquTQvJ?pD*De/o81Cll1P@RJ9ZSZi#egX~_#ZG~dqUq+Ps9%4|%b&NY_Yl~
-f@r);o$,7#tO1/I#1U32sv,8LRXcN&je,=M.h{hzomy$D%QJ}d5Q%Ggv94U!UqqKK5.W.,u/7dV5gFVA
-_ZI!XDg;b:L/kVh{jl2X6aMhC#?E~E#P,Y{)3}EO#w^jE|5SH!t!1BWN2NSC/#&Asm%8+cq!qq^u$cE;
-7Y1XZiQqU/V$fNVvd_,SL8z&ec,rURQoy/XC+AF|#^:SD1FoZ:4tRn8L/EyvnR}b9U4~|_fA7aIZkM2x
-;#;U7=W~rQNak7q|7H!R#Nv|P:&.nXy=7^wTdFE@/,Wj9xb!4p&PZDDn(Dm7?7qc7_^P!^dkuA3TCAh#
-SkWY:DsTN^uN4BcGE#zU*ya78Nn_,UWE3,;tOxwm(JW80AU*K4J;0?zk2+)zg5r{0#SQZYqe*VYSghF2
-VexVfJc{L@wSPOGU0B~J(_Sb.!hV5lEXGXELm8h5M9F_jmscR$,5j99f~IZ)4/e#ytl9|cr(BK_#ufO5
-B|pP6ELG/UM_mh{l_h?{UWSGmIRDh8^(iJ+?SgqT+t^Pg.8^R,yYP!:h7uPrZK(+{#{0)g=qMNH?J:vm
-!,kyhUsU#Rsu878fNovt;;OM&Q#rX%Ax6IU^s|1ONm7nyZ&r)bha2CMoP}OD/EH4:)Z32^3pV##37JVi
-$T!.C+|8egGSb?Ovg#IhX?EKUENQXxRj/Z$0^G_T9*x8jmbU~TF1!zM1x~kDtehX!)7d;U7./wnX/rT*
-L9@(qlOu($Y{*tX0T)BT.D5z~)ZH#LH9S/^wHlQBlik$|Z2^f?HUw;ORRJeuT=R{xA|:A!tX4S=qr4hq
-.J&!{z&R{gdG9:1,9R@WZvD5?qfz_5s.J1*!+)4(b7A&BNXonA^/_uA%lM3q*,GkIv4g*k?:ROWBm/Yh
-ib!WL*9{LKxo|Z6l*$hYzwgk=cry}tGPC1qFIV,Yl9H(Lz:/u}e^^yeoJv/r@Jo7PNM^BDpLaG@)NbbP
-e3qUW6CXLlRtE3Y0{sGkwXc;N?9ZMz{ZqAS35+RwhytRl:?;gFTd/AK_s=R~612C9o9m}=q^3!B*x+?N
-,g:8OY;CJ|bkxWM9/U?/kDGX7M/HkcTT60kT,5RA0a%pH8)&lOlq#/9xUTKuY@e%FyXNbT2RM=Cr6$x_
-CLz72/P@2spd2mdGhI)iq)UdUH;K,Pe@zb.uNYb~REjB^w*hSVw!6wdbak0:xlfq?g;kPXXLr6pgHSue
-EvQ&RJVWh$Nnoh~5.{saux}fD{41nds+Y*3NtJn$(X5);6*(k7OSpS}h=kO1bH*s!.5t^)uZ=YKUBix;
-2a^!$*_aT|(so#yxNTA;NcQT?%=|p=fTW~nkuYLyv2I;egs}s!s4)*7jd.P}DC5hQuQLd{5p33Cz~9U$
-VkRm&13(Z:vNBmt7bCn}LOhFzBNl1NWtd}|uAc2Ya$/EurxlDcad_XAxb2S&6xmEz9qnCsVL7e/e.,;z
-GrIbJP9wQ&Ed|1B1DzM9!xS2?:OiM5h.7^Ew:pZCgF1/FTe7{h1)2P&4mj71{H:~8i=fGVA)CcMc7:|A
-PDx/wh.?@xA3La9K0y@U1frUHIm2pe@{lc4vy?G.*v7|~cLvENT$YXGWtH4qJ|eI^kTA=AV0f,Oi;@5l
-ohA,r7;jy}niK7?@G,xL8,W!5HlL6fdd5kl@H@Lays)0ba%K3!xmXYp9uf(Q==MF0ZGv0jm+_N#vOTXs
-TaNJlPut&Wr&Xgwpz;&UfVp!:HXu0UoiW|K$2|#IbIcz3)CZ)NFHMulby=TtFk1Km/$U%%R/s=YNf.Zc
-810ZEmYR9FAGpNM$LC1YaF3;V0NmD6+tErdi^qQ/U6/C+m?XM),6JJnkZf|AN;z}2UvMHw_,I*9&gFDD
-Gs8gRY#_3@^3/i?fGVuGis!avNxqbWY1JYUMM{&h6PB:DS)X8uUW|csy.z_9T)vK}3q*|.h%MmHhpm@6
-AHk/4lp+@(:elpHyiMqSoLmj:bZTY,c8cOkJ}E+c?Vy#i(tp2lUl9Qw|9l0sYd_n^Ry$%d9xkY=6ZQ~*
-:}euITYs.|kG%x&xJ,Q,)C;z/nkJbBJ4L~lB9OV.zhM7B1@ayL*3zsG_V4Sr{JJfeewBMY.Sh.*.(^CA
-q.F*ax~eym;?k((2iPxC1AIctwAu^Ze^_u@yRL%tEZ&yw,V@Qossk&{1Hu|}mh|TwmZY)Qz$=?}bcCVD
-4!Du^Y!Soc5KCiI@s;f:+L.hwA.!i!/wACU(hLu#_Dn82zxgYP.q@L1X5wh:s;o_3Bd(gEgpZ+zG=~oz
-9=E4v+l;z_Pks=iVH=/sM:Nbw41EiK0wn$uyZB*eQLK0}(hc?4{Ly.2?NnXn&?GnU?iQ/#H#6L{s~XRb
-+82{,7#~8UoEt{K)FBjD;yWzy/cJFi|.0r&$;;25iWhRQ%nKdPZGXna07}N4gMuoF#?d^#df|C,rUm!O
-9Uo^XQvHG=d)@E+rO:)B?iTN~wc.dj,Boy:v8}WEz;w/74/&Ei48Pq?SUTd8R1KeRt5LZa2pf%!ua{sh
-Rh0Jh;|HM!98|=9ie$Vr+^R%YH%!Ha%+/td,2Vd}&sWSakDoF(5:QZ!xNeP/)J7|wTQBk4(BH=c9BC{Z
-KhIaZ)aAcieQ#7Gp.Mva#d}OeDf3BN+odCa+/O!sLf=GGRZ,AAS69Z9#Hie@i#Hxj7yg9,X}u;EMLi5q
-Ig9S,On2v@t:4aFV.EEFjpD|BoCg@n9~xM?{X914fP^ARPx|}tIZ{9EaV37X{Xmvmw_R;oNiJ|;s@zn9
-y&s}7Ckn5ZtwCCre*F%IXy1Wy7!}1Ra#G}wAI(&H?**Fz@$nxMh/:7T)!dcMw=N:A;T7?pje.s|IyGrS
-lrr165JV:UV#LtJkVV@R(ok{=CrV}ODMU*3.DN&wBaYWlMdQZIzuaspL|w?5J1#yO=ssfIxdB:4jTt%P
-/PA5lz+bfo7N*R?odnIjRmwJ,ZGH)&luLR7K}xV/=uV7UA7E;!a?46&svs~S09Jh$:.Vb$^#h!j=+@cM
-3U1zLWonI.(JEQ%F,KK3do8l,ln0qUjP&?@#/Mv07p=$0mmO20ry;,mPARtmu/BIhfld~Zy.Sx13BHvR
-hv|w;88N+DgkKm_8KWWk%gY=r0Ml%/3,IN}5DoA|*aiLcwLxz!Fsc9/fjGWFIbWhw(Q0X$%|zcVJn!,n
-!qW&:v{/s61@eME0u/8+RE^G}p=n@MY6)m30wotuS%KQY,tlgA+aL%^*|*O2gJ+C$OTG}xookM_TnGRo
-Fy!sEAb6Cp.UTtq;_6HxEU*jmdX9x9r.l~mA^C}m9Su7{#wl6X!Y{zk0Vo5RO4.fUl=/C8rJnv2LN_z.
-ai1t:N7m.4%.$uhZst_Le6SnspO&(n_*+K.//~(;YKc~Q$@v4qeeBXy3^IW5_uQGi%~rRB?.$%RQe0!O
-ukKg/mc+Gfp&5S$zgO{inUe)?n1W)R!)GUY$R;ZOD~qW&vv?RzqthHcPW_V%ZDbA3$,?OCb#PV@(l@S(
-3XoFEY#O_aPOJgB8v7;&I,}ga+K7Z@:j?Fm#Ki(&CcPd(!CS=Lmma&3,^U|6?@KO)&)5o9&I+d9)nvPN
-p)8?l;46~w{=6Nw%zq2JAawarIA(*X(k#I)@o@!x,@*|xRyPEU33Q=2|%g7w/.*W635vLevU~(B,D_az
-hM7YdBTBb@MDD1en!)BzfI5FssDK)wL(j|{3hkA*YGkAEIIEw,J$!I_aGm8!2!p2XVZ#:s3{5aOx(H~!
-ZGmJsqmB}|9aeHeBn=aEu^g/.={ys2.u&l6W(le2hvOp03%t:z+0#kWza7:TJE6lQAY;E}NhwQjWNXNX
-TVonCr$mCjHrmah+h(H+YCPj1BaVTpjwi)PC#IpLtc68:wS?J:+lHHFTZv;++N*=5+&@lx$1rBY+Lw27
-FfH#THSXxx=M*^nBhZt(aU{.c@W)D}KBh9F7J6_d+o49s{a?CKWQDZHIu:vbB_k9lRrjPN:ZY/(DgL+2
-u4)^O3Wa!qWjH;xA+5wPIHB^JL,mQGbX%Lw!;Z(|i5&?8YC*4x8:wr7lM&$V1eHh~vIo}@;i,%U?ZotB
-38GC|FF^H7gOqqoyQOPi9HNuzc9H!PHuw8wl{&MuXq&{{3EgMsp7TPvngvFQSVLQoc2cuVy%&Z0b8?9*
-Y!p@AoLq+)la#?p5I8W~7MKHBVR~sZaNQ~Xcs7v;UR)Pdi@@oh,ojLjMK_:7q16i9n~/48Y&)c26G(K.
-g6AS18/jWpq$!d^G:D|wgVFUAOpVU^sXi%)V7LWfbR#oU?R6E81UsC}{PL^XO}CGDv2)m%(x6K8m,D$Z
-1K9%}RA}}r7NCQ/x,k9cC4,NdKu|P1v^n:5Ur}UsxOZEwCV&1c3X|?vX229Z)8=sYl8bS@S&5Z:6R6q4
-M6/BFG37KggIGXABaEo=#o2Np+9|y,Y14a3hK{y5.y:4^$d&DpLPV|_z$U@rgT5,ie#9F%Gn5cX+cb#U
-zeq$eiNP?Bh7pfs=~z2{7=Nz;u=1T+E#P%qYm$W!Mya~LeE5^oaaUZ*f)+zj;O+{qSx+SbO3a&,N610z
-q(9JRW*GR:qv_t*u$sRhi^!!eXUVtrUk(Q;p(9iev_D+wf@Jg+%z@IDS1Je+Q&/gh.RcZV{QKs80u3!k
-9osE40tJxzY!@FOr8,HX{gS/McFzZ@e:DdWVt99v*~Fh1$o.f2IriG!{5Le)5zX@/5%)BM@0a))lm?pO
-j+mmY*mR.kxBIkN4xVjl0n{TG#;1_G_ea,~SXYfAI.)=wr:8FjmAzqf&5E8C!rTT1hQCZ{8c0v5n.gen
-Q9!o$7JaE!xbgZQ+W.oG2}g&r)$:9bgN4XyNm7TNAkHAW8j?m=#iaxAYe;PcoFAWG/Y!mguO#HuJxlU!
-nA2PH??6r8YbWnACEQ1YZc.FKCLBp1*h2pjk(2Es7N+iD3/T1@m_Enhy_Yi^XeHW}xtLTfylM;M)+k7U
-HSC=4KRHt34/UO{&{iVcu9oX?Py0OnZL,kkj=hdb&3QW8%eotz9;%#1zW#^&ZVv53*NtIoWMAZJlr+z^
-N9|S&le|w:xWG95)i7e{wc,ojr3r04YF0ay4Y:gLD7jymJ=+71.n}G^SHN)gPrW8:N*cTb@PJO*7xPU2
-QFXu_8W?k$Sr)Os.9@R;*h$Zw4XtQX,woDW;lcCC;bcbApFOJC1H*E,::.VO0}IXQG&6F#2ZA34q;XU2
-fy0q)oM{fqIqU}^XO2%dDzr8)f_*,ma6H@K!v?^#CVwiKJcYwRu09+B,D(lLMa4(~sw..|0DMRx_cxp_
-J${kzi;Q0nKCmMzlk@m3W6mAykd$xrfShst2RX%nTu}*A3WS8@d6BW@9/c7X^Sp{)7GCw38rvJ?Jwkwd
-!1=u,o@liPf~XDCvz.0X/apVZqo*$Vluou=b%&S8obvx^5Ks/1L7UQ;%)@bz4oxt%3Sk{6kxw}c#LcVx
-RrOrDihN+y6DTp(OWT&.eh#AEP1xD+RR@:zckaqWTc{7))BeouuCD;C*Y35OlJdBkqUl(u3It}y^w#y#
-lTu({jI^v{?|D4:+4Wm^IsA4snYuodj&_N^%%DH06F3/e|(=&u5|~Pvj#a+IhiG+wkj*$Eh+kws(;$Z5
-Heog#XvKf=eF8RJ4)Zgf0e.=%Q0+Sp.QNT).15IeClPLI4v*&7V)U9&QT=H$i|Rr9oF87Mg$_#E$GYn.
-@Ja@Ed;!:Y)}|r(Ri0E!:CHpH;!X7xixjA8kMX{xP#kCP17~F$U/ZRmy3^vioR3IHacbB^(EN3p5N1m}
-aqEN(YIM~Hdv~?0WP^G^Ee/)zEqc9$&)*Bhc4My*Vd5(Jl!/R&j~Bx.Qb|mczQf8rOa.NP)XK5{V0b/q
-FC@%;o!@CqON:usPdTAT)4*94=~ulUkV9z/prkR$qH/Z4DUp#m7wMiSaEX|SJcy2NJ1%qE4XV;5?SpWX
-C)m,Gj$=R1f5@e$2TS+kwCn3b;kF:z{VT!jM{VNn=TUa&@8;yifV6E)K|w26DUxy%=ThnC?!6LSu|,iG
-s~Z:W0pUPn&MKRsfo&BH6l21kss|Ux3xUY.CN3GLjA7.*{ty|3hAms3a&U?%%,Z7m3ZfB}2tVwG8F67C
-fJt/Qro!J512$2I$y,H1At!BCDlkUEo1O{uPpb7eZE&9!oA9g;qDq/;Of%Qxd^:4t)iI8#cc5a&fN)r$
-gD!z}WK8sT%#!O_Xe8erO5Y(+(4ZzPzN*W/DZP_pKFp@Was@O0n9vw|rI7kt8qgsD%W}oxX|t7J+brMW
-PLeJTof;#Yp0^VR,Lh(GOUOOSd}b*w?tAU}h?n3+GcJR3h_pA,?JRz9HrVt*r(I/H$r2g#y2oI$ux=|+
-u~o|PB1sJ%J2yxsI3^hUqK;zHGr!~3GMp#ormW^krC%6);(wgkmHJv(V8h_3Q~TqXCGddG.pjy=WJ;wh
-G7e4yh_0w+YZ_(vFwi!HP!|YjCzy=!8S0!jyKc5C6(0#q7@uAsjC8,MWMGv5:_NM=,G=V=5fFPrL398o
-^KsgK^678&{KiUexXqPYsV?ZoQP.MM7{d.J,6cb2_+_C3M7!%mKxxcDv#,j@b!RfT!uVFG(9!xEzi6=D
-M=A%kC;&Dq&R#mc|.Ij+SHH?n/uV?r4uB|t%_uC&tc35kAbLj{$sUs(w7t78riAHQru1.f;Zx%FHEr1*
-LPM!6l^lUq483&ep7YpXYLkkV_y&pY#9LPW+dK&A0{U33S_I&}mw!;UP3P+q*JZ%*A}ff9#Xv7d9;vrW
-{(qu;4!MJ}_R!e(Y1uRN2cxLyQ57=V.6}DK,^sD4Fm$Jg{M8Bh3)ZB?)UO0?FJd_}zzz8(CPIMb!8I2e
-#F2:WCw&&tq.!,p.g=aiwS}OcE{&{PICG6DbpI7JDxPlaNO5i,?+GT~upyT*cVq4gc8DdJ9xon(E?C_Y
-Ux9d)hrIV2tL=k}?MldY0J3o|$k0I8{b~NBAx225=Upl*ddo4f$J3E?EE{nPL6~ujXVVRpl0?BmgGpb2
-$y.@FJ_QjO=aP+RK?ETRvm{)yzEEfu.qAASiHzf?@*+N9ITZl1:TUKxXO.A$qf8w7z&s}@B+LH/UeA^e
-=bht^Nz:+*x#Qpo^KU$%ok%_TYqcfQGk#DFW|m}/xd8sSciRf%e?mF0duxjkoc@(),Gxk;MtT_yd}U65
-)Ep4)?#;CU!Z$jQuy!q(Sk*x;4fvGA51$#u3Tkh48Pkf7ePkxm{xcL;MpJWLE(tEs?M&/UnW@@_J=keg
-RsTFs@jh*TSU!Vb+HaUB!ZO8qr1dNVP{Uf%Mz0+@Ur|yP4oz%+34~6)Q/6q_3%WxW6BjyNzuW!tG?I@0
-age&g.k08.T=a:z{zRA0.wudzqEEoq9jH?voI7^du7mT!xsav99Zlm{.jU337Vr&78joZ3jX%UgC/*:{
-u$}#7J*^IMs@x@*Av&7:tcok0d3_!Mbz)Y*q}.M&F=CBGECI.e+VytLu&X}NM91Oxsw~Seni#H9)BWkM
-*u6;mvmF*gq{gxb^;!ytW%}^vq&Z,299g%sFVfP=6R6A0x}dY6T=_.dOXbVvBxl3@{V/HKCALUMkk+b&
-sc.,HW3vB%,Lcz8Z6g+FaZ#ARhaFN5*@A:VcW)#8hH9lR5kxWi%ypvfu;#ExnS:(Fqx=7/6T91F;|AEE
-{Yk6#m{(1p{de39HJ&vz;~jvD/@yIa;3sxf$6!Pb@{5Zr.@w_Bmo;zM*XNv{{TAW2iNpb9Lny6/,c*;^
-jnQ{ZeLn$@M$@vDkw_Oe(QQX|jTb$H#n&U7O;f+|0ML4v,y*e!8hm.YvwsM7Lks86rZBt,(Ze1/dlw?Q
-+oXLQZcpWUAaoz90n*rgg6p%(q1hK%N4BiK6.}w/Y{^Z,(%wA6q=H:a4vFr&yb0aieh:F(h;n/m^D1=X
-UyP17yFCsIqD4_@X3*qhq}7J!by&h8&TRzxc42.22=.n6Bqe_Y9I~Go@2A9u&%aI(^0CLDMChpX)r.X)
-l)Qgr3MZMg#(}mCIi07cN6eJ5{).psmfMXS8%h9~ykMVNNH/!wNbmM|q~E}wVQk!u^*Ij$ikAaxFZHMZ
-SpKi#=$2n{?5ZS?1jIjx?;|v(RLe0q7zRm#f.%k7aM:qm@$WUILdD{1NK{Y=8|2cM4x|e{tHAsv#S0jC
-+Zdh(_PAV!0&N4_lfL{@4.3j)Js;$gznCmcPu+%;r%9=g/B+N&PWk1*jpo}_)HX4O+u}:0_IMXhrMRYP
-ZrZ#|VxXlUKjcU?$^YR:jgyRL(P@oEEh%G%EC+#n&!ZvzjJ9;ZX8AkbVH1ObMl72PV=ys$KFr3wn%$E1
-s(ZwSXp*O#GFbOf)lf|&Q.y6E$f;/K8axgj,/sM*Z.c:HUw?|RTYw+Sbm*Cd#3o8Pqzi}sJ;2{vMCRli
-OHh0$fa^9g+$L;/*rz,o5Mw+bzsaYmc9iO3G!^XOaiQGx#~{?%7!60U&h|*/lthT|oq|N1Nl3T3Z)LNs
-atp}AvGNt97p:+z9hoAn,1uL3c2$~q1&Y&_@(Su}7hbl7k+&PaNL_@B/0&#O(w5nnmTjzPt?||CHCaI=
-_X=5pVdSDMBl:d!X#v8Ob+R&Eir@l;sfLyIC36{)(_#m,J/NnQv?yepv5sl$96adH.;dt9&ubMG=f.Mz
-v^Q~JUX_x#P0o8VyZH{DI9RiWORofCa)t~#epqRuz~n&a7{XlQ4n5&ip_^P4n7u$l2,JQHK?|kWg9KhJ
-3a^AQr~)()9(CwF.gd@*&:J#w%hpawSAoCrODJ_zTQL@kp4q~3Z?~KcJ:Vu:b}XE9jq8lC9K65d(TVr?
-SZ}d585fSyl&!JM45ez(fCD}}.f)Xx?k74Ti}N?dBqEZKGC^Ui(WgO.kG)W|;cRhhj=Ktp?YHTB+D&mc
-B#M@UwOAvSxz)tqUOYY6zUN/,Svdh8Ui/8m@tW%=94^R6UyYQ1(!$bawn!0R!HW9t_xaPh+B5qg:kL(p
-Z.=%rFI~7GKRM0T*_/z,XIi~Q#QpPhAJ+_xAd2Z_@JedbB0JeMW!z3XWsNCq{3ceHVNIF$SYh}(ZLjr6
-MXZoV#M3/okHWmu;{ymXXV*,%YKEypJt@)0#y}ST2HM0mQ5bi$uL7ziUpzJDeS}E(E2H1dVoGwj4|Z0*
-3PQ5D_nIaC/km,&RJF|sC.PS3aOSRQtgkqCvi$&jCv.)c{RR:=d{=5praTFME_IumT|:CMTdB=#eOq3%
-+q@)1j?vJu1}zn9Zu8.ZmdWvzS.Gr9VR!C)n*T4|K9$F}6L@tq?(ERI#@cFrx}@v{dx/1hrsHz&n&JRN
-zkQYf?2Hd,NxP^K6||XINFdhbJU9Wa1&$c^*SQv4i/ArYK#wsg^kvh2ZGb5C,x3(a:Co5;j,*6(8_?z/
-R7IDradur!p5,4M;Lpa#S;hcRbnhDN5XT*J^BL2@rUVIJYoL:k?oC6DgnnD35&%C39tNL&/F}8M0A@3d
-b|t@}+b;g76rn(2,)IE0C6$RS*tPg+:f5no0yw^r/kYKmCw~bqM0l}EO?JZXqY58(@Or(TG5b!FAM!|x
-8wSCG1EtPNHmYS:4QGY=hVlM/ye3BK_C!zABnOOci,*?ZSc_H%,Wn43Eaw8+HD+xOqQqD#^|wiVJKrUi
-;_AMwIlz$${I7++6GDhm{KQ^^z4a_Xz4svhZyeaNvs5YeZ5T;:!uG!X9Jdg@{T%xJ$nHH45V}RXZ2hO@
-fs!4:H&&TRLu6*^T?_!PwiOsK!M)keoOIQi9R}zmo:{tZZ:*t^1Q$!)_BZIch::?HqYW|Ti.r|~=51Bu
-U5&=$,SYC2/(ZWQ8tIvJ.InqxK8x^)h_.8N_~njq4$%dPzx:ZFY2NT!QOoEWD=2s(WjBRCPV4z033${x
-,6o0i%x(LFK+bi?/mk?RLnXgsW.kvMuOcv1.5{}+zA{D0%RyVfLtq&sbH0X7!5Vh~Ub03,qQ3&e7$lw/
-Sk1qVK3685LHEj8xABa/P2dM7XVq}8EemFL!*&Zd@%mw=6:nkF!^yXCy1vd%,;8cj6d2&z?9K5k^q=03
-)~cJe7=u(vBbf5obLbM*:e47N?qjH_J~uU_*I_vayR^f|Z@AXrHRoU3bG#%fA_3;1uLh3ky6+h8z?|*N
-Gb|nj86Nk2L_eJq#j?mx=Grog)uZWC=8kFeagVI(A2ExTnfmWjqt9Roh,/KD*4GTk(r%{d@b=;K7MMkj
-t~Su#!c1&ol=C+XcoF;HDQEc7vonza$9YD5cP8w#+6djpiQ7@A&@KeP_t*6rYS9T/RJXr/o$s@%p%882
-IDp:D!JEUX;sYu3&|/GyMu,(NJMn/HoTKq:&xlBe7i1EaF:A0^C~6w1XR0?eA{t?NLlI4@sB?M;ugHWm
-JbDB%cx*OhfTcq6$V.k#a7}Cx?=%i,!$N_*&Y4O,X.p|H!RmT@XLI#xW=2eoNwWoGn41ah8|09DSAjn@
-YEQ~1yoJ9T;%Ff}CrCmJqpe4sjih|,zG5!mbEtx}oftw$tt67T1EUbDjIxZxtQ{_vw10Lf&Yz{nJs%iN
-ulIzx_:sAfyNxncWRH.z6Q76DmzhXiVX)h7VI@Hx=dC{@awDRWgXh+|%lYc)MHUpijBK.)!ou2An./Cz
-4mul?w(#u{:Cr*uiAE.806#~r?T5!9{#8xW$~qou,R9=Wuj{Ls2!X,~y9$JBfYJD1#U_{dA489QjiDQW
-2kZKiCZN|^j$@CLcIIEV&3Bc3KA|94flG~fU*|rH_v572:tOq6w5{f9La{ZmMMVUOF#fV:nUv~O%zjRa
-EL:HcqA$69PMVX$*NC,bG;Lk!MQT2R:S7T2^g)Ikl~Hlsv#X_Q#P%#J+{?Aye&1/~OC5&*xcqj4**KZf
-c8tu=U%oMM$*$s4q3?B1jW7DIRhAPyrB@kEQU.=NGKrGjVxbodcTlEylL#mXmE.umChykPz%5!{o)kEC
-U&Ui4oauvh/kbln/_#%Xdm7$4C$?kA.Y?;.Ux)g&uaLi:Wt=Ez?/~Sm^4e~S?owDXG.hB)@BUHr5DD(9
-772o)HABf;P?F^9Gihj=3T=Tlvz7~:+jr(g.r:|?CHJ6Fs|!EhFE}{e#$,_vcBPl6I2J4@i+S/;kCXgz
-L,Og@{~4OuI5N}L02/)zm^q/hQ#d^)rwls/gfxYT;F&HfKm0t:GcVOZ5bDqo#7x$xs}l75{a^,zLZ2q0
-8Gq0r^dxl=zEAA~,+vVm#_.n+GDcx+A2jR~Y(6_A2Rs4FDr^Od6Xa5QB:R8)iuTUTQanb}:N2N66x_@~
-kr{r))O$+?*M38mCDD0mUvp@o?bkxO3TBKijY)d#.3T~aSS,iLu~OiNcx2uV6J}qkrC6E*ij7*XgV7{8
-+%hNUn|y3@FD^|2=l&EdkyGdd84wF~G(leJEl1/Lg_!9AIw$KsUH/d(c{GSWPGTUcN;wJ8.QL~A5(JOJ
-88^!B49b_4Tj@}:eqtFhT;Af09S$&|4%KphqDLFZqW:!=NtG=f{D;2bi~pD3,A~SN.(7e(0;{Vym;9hG
-e94bgrN@b0gQaVoClI.*c:C;BiaJpeIRpLq&/=*bh)W)pxUUg7t97|_10tRQMB;7OtWG:h,N)74gMST~
-+R#{s8w?Kb?dev:da|oA&YK;y+|P:!xr)x9ZIw6(AjN&2?0=?GrV(*l9RqICRqQouUPW^d{*=Jp.6rFP
-G#V3hYttC2E+(58f=X1Gc;=7ZaA{Lkomxvcb,YBf6c8fUaJYgw%Og*:XvNvmnKIW8SJe$u.x1cubEX|I
-_/6,i*6|:.,y7^HJmV1^#1Zonyo(pv$hPFSMGovTLhpQx+_He!eu)4Oak@)G{wn_u5bk39Z@um4UY=VT
-cdv3Lf.rT&SZWZnA4lxK*m%V*DkOQ~Ik7HkR8+t3c@:gP,hPWR5s{ojo(LokW4y+?sYP4nQJ6Vfdea:o
-._vBlbbJ^QivT$XyP_i;w{C(T+qL;ac/DEp&QA8ZPCPErvx!{@g8JtV&oPcLu5c!EwGJ5wtaaVWnN2CW
-uhRIUP3j_wNH:X{&%)0+=4ljt,JhrA5,Fb(kp+T@JwP#L_*WJ.aYZvmUj$zkm@AkeFk6.c6X^n/LaCQY
-*B;XOUg1?^*m&?.(X(USjgxK),)QPCAdpg@^G#;3BpVQC(nnip0iMf@i@9DDT/UxxhcqKffJ0G;1tsGl
-Th)HAJVaAbtm5i;jF4);o+.//tpmX8X%I?y.^(;z+ir$@9Ta?{;vrJ*8f.A#2T@@ryMCQvmV?z9S6*VI
-2_Zg^1UA,*YQP#?z9bAo5khx%PHzHfmOn#/RjA%!La8m:X)LDQ;c4L1TsH(/d%!/:8p4as9|;i!AL|?6
-mM)A^ob8~HSv,LLIoLA,z^/#VN^ufp*Dr89it{@/VSr2|lT0J,277542$iUR@Lul9kbeK,w1@HwjSed#
-G_JNHPfkw(wIrVjr:k#|R7:wJYiuSo1{=DUJ2zh*!Q,/6f,*PdhlY6?rCt89pNeJ+HF)kSbY}T@4{f+z
-YSwu2,By*q?ULWw/GpkQqDRJdsCE+omWf!;O^V4hUzln4V%+,6g+1#Q%:XCa**FPk0x$2X^{rr9@LZ2}
-aO%2h7w9;l7,T2l3DCLo&e_(WkwS*RWOX$47VKKE0J$#x+%tO1)@q)UkME_8Rsw1,u94nCmc68~p%i5V
-oH1CLj#&lT53k,7xp5qTiy%Vh#m=Jf:eG.rm&Hl9fXMsxA/pJ|D%=/0Ua^1ew?81)bK@%,h/#OYY#+uz
-:6$=Wb%I4JRwZ9WEfpXe)20.9$r%!531QTU59uqUad.E~xT!H+2pw3H2/SXcw9t|4%gHq0NxtFTNkMPh
-4~uRi*$;cust*oF!*cK5Ji2^MgG81dZks&=4KIe=dz$GoZ&emwi4OY@lV4I(7+j{,Ezc1e3v7A}o)Ujj
-4woDSbIK)bN2#zC^aG1RNqyEKVouGYnCz6N7q;{MNSDS,3.0N#ipyPR2TT$Ldt4EQK0_Q+2f:68BeJcG
-b(%{lLsH.N?VMipHngvtmq+dbSqSb*%B??tOI{4N,RcrU2XP*Z*ah._7mB+Qa6=CTCT5dDq=Su?;UWL}
-1%+K{a^_?Mo=mk!Otxbu4S&%/sU4a9R!}=mc/~L&Tpz~1^buV?$~C1;_qt%wjk.:BmC1pBIvTg}EAHsC
-LIV%(E(rr&AYHyjc*,UJcpcM71PxBcCHAV{L7=o/va5HW(h^z$nkQ95KLyGOMPul&0E@^=i:kqOjPbRX
-efAPmgY{OaP0OCWwP4;Q1=GtAqVWr0ctI_nUuXAZH}cBjXFTqt3)h6lu?X4.3ynG5=69MUC+Fy&*E_Er
-(!&ESRBg!nl4%LyRT~(WGr,7/H.G$c4A@Tce+5aS0U}n6(^yS?peTA$FdOpGf$c?H*9?p0:(.ZNtg,x6
-##!4|/DmoSV5iIL9pMOx8TXjK$ZP6~;2=3Xeh1Y(?=%AfdB2Q+cmDmgHU&n4:N=w?DgkdO,s^Z/ayU1q
-Ezj3LeUy#GM9G,DLYOTSseF5n&N{oal/0H%b_|0Ff$t0E.ZXkpb&KTGKt;rh4ljBP2@cYO79^;SZLfOF
-T*(cR=BDHd_#:4O9J1y&05TSxZ}/IsmUJ22r=z}XK{o=Ul1P#X;1x}1s&$WjmPBY2t0T3lD2*;Q.}sD~
-bif|@X2JssN2_.X*@N8%_XKj*CT;^VichSAF7nvfZ.TMbSs5pWfSBADpyDT2Ck/|L^f1@R4TY~ATOki:
-=PSjK.F6*0_yZsgvViEx+fEoprpAouGoi#4HIZf?CMl(XGTb,UIA$Q2TwFz@yg:0w{h({Ri.U0Z2X49H
-wxF62I{_{&6H:M)mTZaCM|A&5.!k;4felqK8QMh..DWn*nGQQSU_H6*ZBVCYP0SZe8U9~:Mv;Tu48k.2
-V?G*(KL}y4e@aEGd+HhO_)s/IliITp+Ql5pFZ+RNKf23,{:,|0#u.8VP2RAS1gSB5I|Zxid&Df!ez)YZ
-jElm,68pfq={__qDPSxgXs~H0435uLFC=nnl8{diWeROlWEy$v@MsJ+;sq&eObSIQOA?DNy?yub=w/0D
-&t!fpJ=e6xev^=D8GvFN8PNoOmiqpSB4L9#@7TVMXgvYBbK7vaG7Yj+x*:!i$4*n/m|v5wemSS(LhW(D
-G.=RadONxPX1lvUd6!&iz%=LQ,f^&R+WzmC@SjdmVq0uY:y:^OT|3%_LWtaiw*kt{Xg7J:*^%x:cZQ0n
-lQ6rj@0PdX!7JQYnMh.7wCjb7s_N*z.n@(TY!y.YMx6;ormbs5uK09{JtQS4%t=sja{P5pNZBdGDwI0G
-ij*hzN^Yn=fZ@hZ(1W0=4%&MV1;=W?^s,FyC/vw25svkj&Iqix0:cv:wfQ62WfCS9mLhgU6am%M0_d9:
-zDFR+7#&Sh)Q%hVA3BgdZrL,r,zhpg6/cXvXrNe$)C@Hw6nm}=Mb;)(BPR%1y4Ctfz0UL:ns3zf,DN$(
-H6~chXamf42kZk$Tz^)mN;/WIsH6#(:/:,Wqq/c_f.H5&WEDtOE4U45IiC8iM@UwiornR?4EnY?pww).
-@P$Qasng#raN|DD)O=#7/qkJV5cY1sVW=&X,rWk&xu*%aY&Am*yUcbNH^:l^:No}8BZ4~=8j.VAkX.;M
-{40C~$Jh,A@@*8gg%AbGJlZl/RvVi}d*hE2+vMN5IV?;QRI3Ayr3}T2MB%yc0KtQrUv{{mfB#N3Dzn6N
-KvM!r3ySOfo*lEU,|o}^F*W_LSaMezl;rXA26MVS?ca8)x&G:;O0HV|W|4^wth+M)ijcLc.@uGjELFX5
-w:=GIItK/+m!z&4#)0)kH~6KL*f%%~n72LzqPvg3)f^r0aFEr^a%|9I$GNy0j!BvGSA!?tR;i_,mAVqa
-bQ,VSe!Px4ATDI3Ut2j.Pz1%jvEw+B&2%pLa}WPSICCSj;Q0GCrAK&9n5LB6M8*aeA8^F8d,MQUja80J
-kgkYfbtGzl^@3C%gQeW0LRHV))byyd,0L,(0Q%LXXHNH^BL!Lr_jSY+E1L)NR8;d6.X/*e6PyrK(k(@1
-M=K/gC^4=,pf}GAQdxwk$BF=5Qf,y29:!JJZ=eFeqJUX4#eQ?cFYW)wYe0VKc{R&#:y8V)!d$/Z7eKMS
-k7pnwG.hxUX(L+OG1m/qkDNI^n0;@#0n.|FLnhRhJazc;EkI=G9{g_E+Y8iU(Xi?HCF)7cUQL#,&jZXT
-m+|f1o%4r.:I&eVTgE{56|naiXG6I$*^8PKk|4S?yRRqWZ.A/{E95UJv!;!O%$F%W0bJCjx6%uSb*YDz
-yw^i;p&}1g(Llmqe,9?Hzv~opH;,4F#NSI*4H;4%ekAU..z?FlYMwIw{pYwUh6?j9i84MUehHzcF)~}Z
-w:,;6{Q&NvWo5R*y&HPJovp._oug0J{DjvX#d@3~XfU,W%!eSUTk5)$ogMiLabWc:kt+U4_,98ln5tQl
-ZUOyjZv1uEUpPjVJ:d%MuIk%TzjG.dwC/{_d)8Cr.P@KI?c;F{JGkRGx@axf,4~qC8S(U{+;gA2ev@@@
-WXiou;?yvl3|3XqL)I}qt4=^Nt$~U+E{QM9$*=3NC9!oEHCFC}m#um_/Cp)wPR.qw)/u_.cR8Wsx.3fM
-;h/9z,Cgo,ld^an84Bjpz1V^,6J(Lxx=~.EQH|LDG.$@IIbe*~Jk~=TIoHajIDAN:j54qwG)#W6Ljys+
-TzgQ$zCu^geIN,~C^^6)@|g;mMh?&42*ZIs3GZ_,{H0JJZ|X%!s^gZZewak8Oa.6J#!i/HmcCfSi,OC@
-cO}#}P?Bw|I6nSQA}5wv/oNaaTu)@5ozER^rRb7y/XfBFP+rP=cwWs)(1#AIeDn^9$kG8nrSp_Srrssf
-aHh)SPY2KCazhN^)i)Bzod#o{/.KKV5Tzf$ES4.#/xV6&3=gXy8{l)SbnoNzaoAw=O&ps}{t|mduF}=Q
-wKW}jT+SZ|.s}1f/(8$+anm&juFAAM9UeYjGmTFvC$!j&hdWAT&nFl{OwMqG$kG#Tv~bNk886Q!ri$jG
-m*rd:+XpzL_MuRywkAKx4zWBm7t8|16rZF{#sjZIc{6ePNNeq2mAn@mEsXWkrnYXoJCFhV,q_FAskPOH
-R$jSec1OdKY@kH}8#7yA&cop~w!C2U{ddIc4j_,Ga}CJ7o0oPMWzS8f+Sz1{Hez_&C?SVN.DBW3)7Cpf
-55J4rLih=~x66GDiWAf~;=Xv(ye5j#5X,WrxC8nf$B,y}y98:l|3TpyTg9@q/x+t(B!JuJOP;$*AM{1~
-{%:~q2rwnCD)X&,=Iy~5sm6iN^*;$AN$x8$_Ft+2c711gNDaEAK:ASR5gYCat/eXy9d5JU!HCQc=l4:~
-uwCK7oXJzz+6bP:vQWgHN*F{8m~oOBtT;A:./@W)M3/l6s0bS0$t(pROqdLE:5nVOXu*tRT4%PGHpB~V
-T5i(kbR6F22dhkGTuoGqnp^UtfcK&Znq)oekCt36aCJU,On!=yKFU#tC/8g8Wc96w@S,v^=,f#OsRuwO
-j4+zojS&1$PPgU(&:UFuqf7PYGyqf)Z2SH$yhe|5$t#!cyB?TU,+|U})5XAfB~57:HE$:bq57klh,YGm
-O)4$Hb~sJ|ZkIdVKVB|vwffRebb3H!M^R9%j55EoFY/P/5!O9*7jx,gh?x@ZHI,;y1&5k|e_z.Ic/:.*
-#Nl=D@)R022q)7uuS429U+YxrwUQ;W_.V@dU1e*VeOYEV$iBhrN/c:9^S4itVxNf=A%@2^b@N|%HjkCK
-R0e9vR.Ogil1*X}NXQi:$,FEd/eG}E.Noj:nx^k^)=YV6v*m.+C/YP*;5o^}6INu}O1t%C1tbJ.gW=Wu
-#9Xn4o0mVYf9)p(3,CT40#jfFHv_)%l$c&^U9^nTt,^PL%iDs|/3n1eqlbPEtnHM|q(+ulBk4nrUORO1
-t;0U1CeA}djf5?Av:YRtm7ytGQ;b}5u7T?4V=e_y6lc/jU:#28vX6?n/:6&s:yCCa0jx*cuwf@k06M1E
-$KEA1;x?m2oF|#eCeNXlN.maOpB^?$Ixzi*sx{%P0d$F^uCJ;u3^BHrUc@w5V=hB,1eB4NZ/Luh@cgSK
-Ey)D7DOrzblzNv+cC~AQ7cs2;,|lBdB3,,4zjy54qqxyEh+Jn/XAe#x+v|}0LAG74q(/7bRxzo^!PI:2
-MopfGZ(/kiH)SqPUHt)4/$odl.s_bjh9o03H|:c}GldM,8xRV:_Tlf2H#OBO5fk^K/V*MaD{WWXcd{b~
-G3%5f5g+z3Yu{Req4Uq?/8(C;UMiF|Rg.cAWa0,Vf=,z(*9%DDM=USyAaJpJt&w{%RUkg(HE6W^z#:m4
-E^$y&%,cbMZJYcX!Ww^zeT$ePQ^AyobwuWyIvpG&VZ!UqzQqtwkxUkSwq}GdeXO|@P9S+1PS,DDh@g:a
-R*,zHs9%vxvr!pONkik0AB9+dWPqa}s7cLCfYP&AaZ0W^@EZbS+2OV|GaAh(XM.D.2ly}U9HneE;Ksu7
-yLJyH/86bpExZR8,6v{fsq3S4b|=TV,d9teu6caqY2+Z2,.nvY{3v/Y:i~SbU=Y9kqb.YbT$B({wB^1_
-=.j4ETPr7#_=iyfL86ggthxm@tj9+~gbjh2*G5}&gYf+I*Y3^rZ$82BoKArWr%&pxE.rdkkGtUqfi+|j
-mTxnHLt}_mbae,X2*n^kJ!=?.(2g?XQR^G08NR^y2kzI9r//2ddn*w,efh_Nt}jno!7v,h^PA^.Arv?)
-D/xJ,DqJ&&QU!iHb9^oxX|R,{lu(ATkob.t%LUR9SXt|@ju#56FV,XV43i8?hIewnER?@f/K&)s0:lWj
-7,7GMLnHgPFi{.!%j7t?c$,FE_;p9.Xm@(~WlOO/9:X}^dbcOH{!=ZAqG;a!!,fnRA;Bh!#q,Xlw3.@(
-fB@F:)WsBoYpv;sZ8nl~J~b8.2I{o+M=u^0fgCZdZC&TzG%sG1ST!A0ldhxf*DU*=?TlO0DK.ZZqz+ou
-*|=DheJ$uI&K/*@cP6HR6%*.jvnSpB@t~:=ZXFG8Dwawu)K/K1j:z|bMrD4m^*7o0HECbu_MFkgu^Z&O
-2qfH2Ft^wxN:^IHmg4Z~HL%N~gK1Ub8:xxC?q7#Ig;uve:GB6$8SSHPQ,zJGB?Q6w0PwEL?i}8TOwbl6
-b5FYUS#{iD(h6AE:vB+)Lfjq%u,O6?FFKUxCwQ7T=~oHUTzw5CzEK^Jh94H(VYjf:)jBGWLar0g0s:(;
-jaw;ysF#8LeXT^woX5Y63S7B+cn.k0AwUJ6K;/mQgE9GjmMCSyi!iQTH9iLB81VPuM;vRZYG}X.,yKmt
-+MI~Z&saA41^n.,V3|X~=(R:UAG.Z*LLgn4#N9h:oLBY:Z2/?{TdIeOKhe:?IHEeIXTn=a+/R6ffTarf
-V?rKP20#:He0ghI3os4!:)Xm&&KWigFEo0F0!d:N/M?.a8bi_;U7GOZ2OEt6OaYbNA#ei8r7APNU8KS^
-v.|y.u/;x2C@o:JaIx(MA6.z$o7*pYy&9(8IC50/2!Jk_cH~kCN}~F$P145O9#|~8CVDFb^2E)|L.,x*
-Ja@ceW(715iF|)Pi3HL+cW.P/p3;TGpl:WBx3@#GP5;ef:nnT+T+6^#R0t!Ajdw(ui$&&}CAE!v^hPk,
-O:Urzkzs|q6Vw@3JqJ,r9bgUv=SXfYE4.+1$@g%{cObv0ei5EOdwm89p9Jdb5)29+*TSEvI~p45SF@Bh
-,&cpv8Dy6PQ=t^@2T?~*hXdyVWKHGgA~K}5JjyvD$O/&$mXH3DjV?ffBm1dXY,)rzRj0%;1sLU)$:JY2
-fJR:2(rxN+VkT+Rubi7X#gn9!?.wRvG!Hu/hY:F,=?;+jx,{d7v^p4R=C0AB6tlXVyZ2f0Oyt~2;6Ehz
-CLu;ThIGoOpDKchg//2Q:IBq#2W8n:I3qCRhtX:uwd8Aa/!.Tksktfk;Y^1&j==QhyBscATDx4kvC6LN
-+d188qCHKo.kt&lY$lYFdEvw;{$#lgO279#&1auhHmoEt8oeVxmLH!0;@}(@UlxDt5EyW88=MdA{yW^_
-VgIb{xFs4Zj|S:CI/*Y@Emz+kfKr.x/}s.r@cs6qkZz15GD20mFK:Na_BPrYOJXf:tgsSsy^*nYtHOr{
-Sr=22$?^*,R)S=OK.KcLs3*RPp*3^t*!L?d!9SPd%dlDDP}gNXW!?m!8t8nRJkvMI*NtlM_&c!/vL/0N
-s7pDQ3$hWDbuyk@g9M/^Z4_2Zjs},TIxNd/vs6|rmwX}18lrf4T0tkew5{qN2P{MRrrD^MxcsU{MNtJd
-FOf@+a*#;k=%al(+d;!~gF&|A7?7D=(wzIev)yZ2T4tZ/qhK%}Q%f;ipYE4:R3ZerqT=}/#7~%y(%Od}
-1Kg.}n&}WsoK2o*szuSxMgJB3U(~@db4y73;XtW=cpfM;arUthuzW|zFHKifC8$)Qv3!sbC,j{)f8QjX
-hKUIHpj#nwPyLUhvxlh$j&koc:.im1z%*Eba%o,r/De{_{Isb14zqu:XTNUWh.a_JO%+y*Mz3MNSAWId
-$i.boOA9$K2?}GAkc.r)wHrqAjZAT.AA:WdF!FT@2,6JO/,=nF3%cdDg;%M(bkTyP.I,}_?br4:c}DfF
-hw^:JelqorVx(_P*M^oA^vo.LLtTtmdTR3h(zXE%OpoT&b20sgqg6h#FEU|?XRGlGS{FXggi6UQ#m&iD
-+1}GwzW~er:,FT)c#gaH1B$gBnPGjL@@rx%pi.?Fa#_MQqC9r,#u/1B#p1,_8S4tw{aR;D;%{*AvYeoS
-wPLF&4jE2{l*Y7I)q/OkhZff;60Xhy@,!*TqFv3dmk9L)OTtD|8vwWmyRLl*CL:bNKtWibSP2%RiKPiA
-UeYbGeT!%~rb0=9N2Pz0HyA,%I;2gzvD$i$s#FpU4$,}BHzKS1=UmBTZ7i^OPq$@n^+L@C6{kJ.JaGM;
-2R2*7cUz~lnKR1m9QGz1Du7{bcb982!)uiZfF(2!l{C0jR}mlRcpHwK/oZ5sG;p@mG0@|XwiJS~LWi/b
-bfzgMM^5?^*IRUzc?*6LiIj@{Z,t{lYTk42c6E,sMFgs+,;W780~/pJ=.~OOyV&4,TQ!xfYIrvOX$)}x
-HAL0xSa^ryu0;@|x0b6w.PwA8sI9{U6${/.oBi&JvjGBo{GCxAOBe6h5EmQOjMb&CRb2r02G4DLh;|Uf
-YW5xAcBV1HeeCQrLCV^GbtyS2YbWq0w??S{p;($(aiiZCf4Gq3Biu2&n|NjtEA1a*)5C||7JUq;w;Z%7
-&Yd!pVoG@cL1UEMyOWhJP4A$NWP|sIEtplxjbWS|p9VZmM3A2rfsqS4jb1UImUIg#3Y/~f^1}r0@x35t
-&x^4.RwcSJHf)sq8cRc(Ry!ePUi(&$d&YjiPAY&z&u4=%p@jbXk@54sm;~+xR&~OzB6/QlcRA2y@etli
-Zc1j+RMTjCg*6f(H/jOFLidsoK)Uc{n@Axb&x:=vIxXnAVGH~F*pL?6EAWy0dy;9eMZ0@Z,b_u)9cyOX
-$qt3$h6QOUNMtwd%^BkC|$st8dgb,3A.*4N8k1o7rb0U~wK)R@^nJWKRx5G:lCnqe/89l6=#=symj80t
-m%zw{B9a_V!Fhjki9s@w$Nf).awvr/.Y8{3eu8k?7JyB$^gydAEt(x?eHGG7z$;&:ioH.kuT2%k+r:/k
-1cV{z1gJY4A%.I;Zyx7u_zPf^myA)&F8tj|,RSu7D!~cUq9.Jo7N)t{#I^0GF1$^_DO:~8V319,PHZvm
-0y:GbLPkWP_zrckvH1_#xZm%J.4LVZ1fp;s:?(zLqCsiGb6S1A*8HDGp+c3*:;l5V^Ki+KNe~;;?D%g0
-i7aHTmq&:Ce$EDiy%+^9n7ZOzwaoUa#.hw:&fotMg|*NV(xGkHDLg:Dk;heX;_kBI;cE)DZIW)yu%SZ^
-)kFFzhbUqip%ABgFt:P#%7Kg^x!r=c!wtU6K8qv?G6J$z5/Sc^{taAi(g@#l,2L0/SE0.r@Ie)R3j%7F
-)*^6=%1)L1Qfm#c(:tQ|AEp~Vjm1927Oi|*PkBi{T|m*?i_m?qgvWIHpmWBvn,3W@JVZZo6sGiANS4il
-/Mf}mHKSCiznf*ZvuR?|5$b3@S#Ezc?kQz$e4a4LDvv_JHF!,,{c|nv$e1Dd8e4ETQ6m{hjG(VIGLLyw
-{^CX_g+pigyv8Gat^plg0}3AhB9Db+5NBiEF6q/m14tWyy}RvG.&7!L^h29oOjGC;W5s3W5qW!}pyNi?
-G{O_dL:7(^ON;f&sg(J_/IEc;e^Jzi.X%/x7u9JL4qhMgg!G:2RNH(5nea#8?+|Qm,fdV!Tom0!1Chu/
-WJlf&a$i7%,9vpy_i@*UW|w*n&RpekXG!s$&~8mI{iTlw/g}_IBYawz(KGmFLYW;rGM8=XE8:Cb.7~=.
-/3~W}^^!S{)OHRahrTJo/7s%|68rW/DvQ5WQ1nNyw@3xRXawn7IsPzC61Mle9;4x9W{zQ2jICWcI&L=U
-8RW&^@5(7%b?%$SkUy+_?}Y3v#Kt6d,}8(fhf:L+dFwZjEZO_Hf(Li/pRo2m$/Z0,1Q~G7ZP4YdqgqA)
-XCr}z=Set,.xK~28h*Dn{rK0rvtZIUbC5k4y|)S^lAlUf3BRA|ks^WFb+fTIFzz|Sc~9dOHU:#bvfZeH
-7uc6/^;g4iZifieO#}~};xr@,vXeYU9NuP1%aBb1d{oLW{}wx{^^C0)5R9#j,Cz?,iUE(yILXVinM;PW
-bDA_FaU:x,VXWdIEPX=w*c/#NV#(6&W/ta{B4{:qhNZJLc$f?1qL0Ab)I%G.P64Wzi8hT.%ZxQ$G$hP~
-,^k,i2Zc;IE$sYTV!mXz^dbCBeaA2|z$!brb1+FK7dj,OpFnbw!Ed#XJ,T*UAnUKUs#di)nQWn%V_KfJ
-2oQ?N&w(.H(OUy{!:@0{%Y1K#:kGQ!&vI!:K?oNw0iXzHAg7}TdZOIiKv,av*_bcprYfLq+g*IOw_7*c
-FDzMG2a?T~CvUU!A8mu|H1)oMSO^5ZX(8X17ggH6$%Z,5$|vP)%1pD9zlHIQ??Puj(ye(+Y)16Tqg~B{
-+487bpd3,GtU5a+A#,D=LNO^&*lERzJD,5$HF0_R?%6j0tC9=U/VT2x^VV_1g}&6LCml/5kf8BjeE%K{
-l1!${Z?,z1wH!GU!alH%Ny);LnD+qk:i2b+x7(idqI#S?6^+GtX8kX#T.3iz@+z2UX,SRyys:wc4=$%B
-B.pp845i5M_C+5x%.qZg8ww};?#ZyCCc3T0w8A/s)nP&}R)~sK3{&^q+M35itq}I*RC;RF?acbj7=M{M
-E97}el#XjzBMT6r(BsBf(bjxkg{N4I1A+@Bnkdr?*6:smhF:E3#ycdgkuJe2Is#LPVeGvDFHG:M2h9ZF
-pZgJ$PawU@P6DRb(k#R6H}O6J{B8z8FLl.{VpVcjCbmcFIw+ZL!hcD8:p1xWg5lk+X#~TBTd@gQmPu^p
-Z4drYR%joCM1tn$$A~O(H$q5)N40TM(M$IqPMVq#(n=^dJk1+/oe?kI=#Q:UD^scyGAVTXD^=L{OWsTc
-l0oO2Y%e;bSyt:&83y~Cx)3ZyNnOvDK2/=TbZ.PcII#SK$Z*.qlN):7Bv~+ZBOUr&gVkc|HzFa4dm087
-YYr;g*|S1&EvHyOuOoXR)y(CUdah:jHkcidAVDq~_AU7Sd12*0HuZ%Vp)o6:6|gfQ5~_bn0vLlm*d*}8
-0J=QYTo|J^;mo?5@sAS)g|H/a_X=hxEHn2zho9CJR/A}9=A_#@byRK@*g3xYktO+f)$RxVhB#y:OOra#
-zYlDwrVvT:U+kem)m.f^zpKsdWv%_8RJl9(KfEgIiTL)IhVTpalknYxbRIGPq:WBY^nfXJ&9FG2eS|/G
-,57(TvbG_pqphBT(*~u8!$3l9H~&y@O1b_T:bRXAlHmDZwvRk@zY!#0cWt5_a5voj?@ssopAiBmuF@?.
-xI5#7gh=xq/3:s:D_GT:#^1sF3uYnx;cp=w*8)FD=)5+ITKvmLa&nzhdT#ydQ5Ds9R%^+LA9uc8V5RU4
-u^L|zJ0U8sdebxJdH1gcV)}^:Lu*n~(daMp0oPiS4:TgTX:5}y?x~s&Wzzu0DU,rbmSsiIj.*B|nW13D
-XCLxFLagYUK^$&U18*2vjqXRG_zPNYTwQ?=im/m.i$F9x_PMsuVdwqr?e0X~w+@F97#SOF84Lth(rU$e
-N:4BNpR9.zOeQZ#EZ%lf%seUE@NG{YSGHC7%Wk)7vyc3NN)IR*).WNNcZ3l/53WHqU%@k?zuKHAl_$6O
-l#.HbhTQ%B4H96tr0m/V^?b^L?&U7yrk83SL:Z3.e_eOP7S6XurpC!%XPl{%O3nan2bE)sW_y9wT{3RK
-DO9:sM#Q3~Tsa*).RsUmW=NR}b;ZYMIi.Vxx5ODY;rVI=9*ErhaKiQ|5s{=n8{,ntC8;^6gkFERSu:2_
-.Aj@M(05(^WkyiD#1OW92?iAUqN..N.8~^a*3V&2CBc7%nPe/_Oa424Id4|;.}zr60|#BmD:uPuD/;@7
-LZs9ucCV+q$/|99UV(FatwDe^8}j5BMRclg^3iYaydy#ZHo+LMQb)5!:LoeIE?)AW1/J&m*wIAx+;6eR
-u{(28zd_w/#TMBVXCk~,0H!f1K;.j;,*n?na+?_.^ax?J@M/d@5ux(dcg@j(WWS0eGzBtFxJihNY;Xbv
-osYm?Px&cZcvYA+N|oECw1B2Jv^Wjn/=I:g75FF~Sb(5Fx?Gyff70y_Q9P7~1lB}LUu5sUL1edp+Wm3m
-Sr%fz.?ef#GqJS%&hEbO:XR8IwxrThMzIhZF^Q*h2lkxV2ny=S0$a5BnqnS?+*;07QOA_9uiQfAl+Pqr
-)?ceeGnFc@%fD*GgVm$u%=;9O@4O)PVaO(!SGfKEhEC=8q1OHqvSvBJ{LyX}!.r|Y?Ny(lgkBQS:_+Y&
-WfW)=7RLF!IfpzWKpL&r@j@phPBBBs/3=F8QI&H_4T@cz)R7NmvITo_cFxrMd&g#&hJiQPMW0+A)RY;8
-^tyz3nr/n;aKEQ*6|j0}lU4SMwiu|?RL}Vpd?C@6IDJ#Va&@bY?$?+h+b_:Mv?ml,DN/IzPg|jOKatCb
-ZboXUe?BcQ+Y~nGLk92zWXa6mlF*4)!KqhOA3SXl@QnHESAqDrpfst2ZEW&Jx|NRXXSr_oD}wk%*xflC
-Kpopha)lo|I|V_))qX#Z,HQs_xaED=x,j0Vv!iUIS2N2ej;ku!;9H$i84E3u!}bXC3YaW?X%8e#kaSoF
-oz?,.;zRSj2{c{SRtOh|cVG^Z!P|^si8z73z^(#$/6y5@28Gg/#jxsJ:}AFIChVob_6WLAV&y5gL/aJb
-j7ENY:VmN.)iU/9NlseEz9ax1/n,V78)T$|:n;l_*94{De.L4Wj.88lWNC}n8u;)mB{~!i31X3G$Ljg{
-W5xgE@d&RgCPpm^YF6z6@eqDG,I@Jh41.Hp1vu4oRCEkm$?jy}7RiI_(JaM/t(8K7FR(}nT)0VHdjFUt
-qv+(PeA%TZsB!KEfcqTUi_b=|ciyD#:b.Lv,)gJci4TSCY+fK;rj6q/?4&kW0RZ=@YZPKA_1Pz^9l5{T
-H#@b$X#HSc?axO^O={3kUUZFegAr%@6*_WUZ=whO*dW)(Ims(H,!&b=AsTnaSioU1oG4zxwOt,tt~8ak
-3tDkT+WJqkTYtpK?@b0n+nIc0p}~|6&YvxUIs0G1vn:bd^KY~i)a+GKs/:4y^;o3#E&(BE^|xkUc;4@{
-wFx4KaZaxNn^ya}0L+XX3/sCrmVD!oECMvu)$z5yvrfULG|s&km0n!#4+U27#k&G&9;C3r1FZ!B*!Cn?
-XtIc8cVuArJHP{Rhe{(V!!Nr2VBBE.JKk&@4WoEsU~}DR+|F$Pj.Ubw:p1XYc*V={8pKWk#B56.F~Z)e
-4I_&1C(sF9g};csWJk;t+V{9z{MHP:S,GPzoy*pn/8Na{PSh)od7HKY@e{_^qll0p*amYdXXl+3yny:V
-;$+eobYfjW*vNguftcG{/Ys5&8%J5FEtBm_@U45p#jmBPXCkLHm$Pjx$E$G0Xs5bV72F+~fck8DY0NG9
-;B8y.I4vHB/NT!_w7=pA*bys?bRL66ZFLS4ot#l.SDR@gR3!f.%ijH+8ec9PE*L}2vS8j#fB.{AwrO^?
-NY?r{TZHa.!^=gKodB+Sh|TQ.HCwCVre2odLe!wSmI?zcL!Nyu0bvTBQAEegGD5/RWEL^GB+y2giu:R4
-VC~o7aqL|HC)UResTKX:a$~o(L|Hh@gM)iyxBS(3P2TpNAd&A.:)puHs=zrbO(GT0vkTKI67DK9=(3,l
-x)zTA5=4MChcd@Fq!&v^;8GkteMxRm39yOr29&^Lv6Ai%WL5j5f4#.7A+&:rV{{Uz!7C7+Upx2EOHtI:
-J)sNno2;LKugGsr#tWDS:d7+%mlQPSK8u2?nBL:%L#0wbZMWz%Mr{_e%XF)JbVoI=FT~8b{V}R4=s4=k
-R&yW%^j$$NSCJ;!zPLnn.!ZTBanDz,N8jP|;e!Zl/b7UcjZWp/El2)+$RfF7#$WE#y=a:U;5|{Bw*q3c
-{BnzRGr3O4;v)EbM(sp=M6t@KIWLvFVjmdZh;gsdAY&wdC94=3!8pa{lvobeunHoAS%Dw(w@2pX3{AXh
-!?90$osOBd5?4aHhHTK~St*Q2#&5W;=$JoQ29qKl)rNn+KNTAfm7KYh/2jf}(0=3e@Alh^_0)9,z&WCS
-NXCPH:uM}kq{0W9Q5fp{6&,Fh*sXDzOjUr8;Gb{5$Ez.,=q.hOa0y6Hb43,yU/dUm#/&$~2&uGCIlQq}
-NHvuXVs#=l%4)CPmn7z?exv+&wCZyko!QmN(2TcDE|ikds0(2#Hfk;D;/cV:&wCQ*)XtE*t@Ea&n%%WG
-10tw(OSj9MgVZ&Eyht;Xm%=3#IC}i~bCf~8kgZF?F:@|O)Q0/_o~ur_o8Dk$P5)dB#MB&tth+Dl?|eR,
-:m_M_o$Wee%@onecUmjbdD0?+%%1lf0I{!J:$7T*vM8dochNm&./fGr=9qlBNTj7P?ycmb1:^xeAJ$t3
-XgS#n6u,:_.8@I1ON|ae/6:%Kdl{XGLFfpw.YGF);|%(Nzu}Yb;50cz6ulV?6ZW*MHTEcwn~TH%qOo){
-&8.,Wsq:l:PyXv;Fas#~n7BLrAZ9%ERj{&Q,aC,Na$t98nF)S5.yjSFf+9mYJ8j()8RF9w7=sPG&4JLA
-U!+n:|1gM:enx(hNTTrxrB_5PR$C.8lMGJ4Bc|wrei*&xB/Yn7*Vp+?aen4?hoKpb7BYnE)m#~s!i/+W
-i8ysa%s|r!{lZ1ET!C7hXp,Ws6ZGQE7/D&ATobawH5RbVya(dN0r_fQ4=$+:SL:Z877~J{aA.#yAd+!%
-nl7U_j!v%:EBZmSn8M;Jd(GS@sKZCD=rnPD9b0fY|.kPRiW86*D09+kb0XAU05=WA.1gYxvJWgghzv|P
-6@&c/t*J~ndp}P(&?eUepQW$/?.wIhA5!z%^qd1AGKGXer.R$$_DCDzXv~wUaO7:/752{AYygaoMts:5
-Ahws0M:C,1vL*W#Z*QVe5pq&i=:ca:FQ,#Y#R@6lB1A){*lN7^OGDE!kMc^MCp.qU50*QK*I0ynC_!n|
-tv;YdOlf@$m=Sh/RT~bz_k1^v,|cgL!{R_=BCdCMr=?}~qO1jN/^oWciIEhByERkHUd_{%_!_y{T4,9!
-pn|a/Wq65Izmhp2cAI5^o+.PrPxwM@;OfR~i~MsghRLF(U(BBZXaVb3IK$mmU_)l&LQsMH,;35;+HKy}
-O:vcq3ucuKp_.h;B,cLd|!CQsrFRRA{RPjYQ/vCj!3ROOwF9~%yGrRVA%?#$QC=GCjs:kg^&_Y}n+)gB
-cnR)BHbH:#ch%EYd|%f?/vl7%6q;!kwYN(Rbr,lC;K{};MrT,B:T@.ujLDbM3FO(B7D;q9PLq;5_QvW)
-E2ah8iFZD~Y3(V^WJI}C4&}A#6by^;g3/_U+sHp3iT=d@fji}7Wz~^V/swsCe)6%Gu{86(VU+H.u8Q7j
-Yy.I&NE,6K=NO:n4{b{G6G)1/xbceR!zod_v5ggXwby|itoNN/3N2VzxYm@mLZ|Zyj6U#iMssILpN~0w
-hZi:5RpCm;!qOe+TO6^pv6,Rx{ArEGnw!lR^o7b%r$Ad.HaO&^6mTCrHzl,C%T8OyI4@;ALQvOeZUs:d
-Al*~KM{y4Vvoo5.e0fF!h+=6U08em{Byk.v*ZzLrb0c=p4~{jZDMm)nJ._G%KMG+g=@v3h6}aWJ*dP(3
-%aRN9OYguQ)=)b/Y=%5tz9C38L2Q$x0a_C7r}(.AfXs9u*vjil0P(ds{)@BQ4+yUb$5hoS*VMj$T$r*}
-B/LwMBCZ3}(l9,x?JwkIK.ExHIU{W=wO#$Sg5fC6tv,t.(lm}stu3y}c*E;a7Fi4Gne:__.kHQ~+4Z{R
-/?n2)i}6iQ&p_sD?H;8lUOJvrap8zvn#Chk/3TlyMhTP(Co;yIJJ,s,(B$R~G=$ozYbub1b}P7C4Yxm/
-%!q_amw/%~*EnzSH7(*&lbu#OB/Ayqz4i6~h/{B;KsL7*SD?0vMSG^DF(n0U2YeCWaKX9=SF5i@)I~w^
-LQmC24EU=Nt9yEyg5ClHAE_;{Y8f8RH*D2Y?sr(p;^$nRfDl@FFSwB5Aikp0KLkn|PR6vYg4ow4Pz;vv
-y;XL#qQS@eF_0@gHwh:1_ePKPO^I&JG2m2.9Ku^ynVAQUh3u~O82;;LVHnj12Ub+6SEvFAMeG^9ga@7^
-0VTqRYM:x?juM4Dwy9x0D=eq,us1)kXHew=zm(011c;_{n+Q~L!EEK(xp3I9aWx?i?pA#S^AIHx*t3AY
-*,(c!8;PDk:nfA#4Y8|6Iw6Xw5iN..;nkw&aM5Xhq!v9^dYI~C%T(|L6WK8RkW(;5t7VmSx3${E/5{#L
-5!$$@9&{oGzUV^YpXTy,QxOe~chJYuQLKg}P=@G(w{H^%Aj!.;NUdl|KC,=d#/Ay.z/?v0+Iu476Xmx:
-,:)CDAn5lmOhCgmvP{~ew6=d8V^kvA(j3&qz|+9&xD^TG^+4e+HLee5mMQrUbK!$h_Vg?KnwmWmr.#dp
-dDqp*zcj!jm,FJ&9B)AOF^KA?ax_eIjZ_H!mU8TvyPpn9ZU8n~3nzc{LOWAm70VKd{DScFR&wB:b?T2Z
-O/)3d@nl;^BLwJagn/OsYgS6y1Iz|gZp7F/@od|rgM2&z2cni!JHC8wbJnMvxG$Gj^6cJyC?nx71nhv)
-E,Kc4q35@M/F(7Fl9NH+{~+~Jb{agI!Lc8r1P;2B@;*9a*(P88WX0/Wd7J.~f@lG4nJ?,xyq0SYgm)l6
-20gxdZjJ1xX!Q/AAlFkxW+SNEY+}RSc?;9G8_I^Vsaa{R2q/~#@3%uKlhJTM5l_9lY:$4Jxv;jj5)O{E
-w&u_KUe1Ox@{:xo!(co1Y*!9,iJ%z@:{XGjlNf68&Y(h7pJpI9Q*o;r(I2mF@}}n(9LIgPb@Irx.WRDJ
-ig%JKckKlp),9erIrHg3Vk5i:joOse)^Xsl3PJX7@}YCzLVD%Zj1*=gLuT@(N*i#(L$b*)drI_e6ZASR
-%H*WKVzlBBiTM_ai?ZXW+9sWWT{Im!/$9oTIIh^zjgD8C=R6~kS.;X})09JbS2gjp?yG~E+Iqt#ea4r&
-*J/u^o?&i;zh~P9=aoExkiI1^HvwGT!bX*2I#3sd02z38:m4:!l~_w63wv!ZmC=iWs00mkpz1sT)Gn$T
-gVwP:=??*n53,ROIK6^_F2+&%1A3d6af7qXIk5pwrI2*Jm3cM8MT.E1ooN)Wo$bX}BJ!d0/ZdG?P^P7Z
-MIr_ycY,+nCwSk9kB@Mb/Rw2^x3B|ZB)wkQe;x:S/P(_HjMfcAFwH62yl:Z$Tgk)ae7J|Da^KMNWRG;t
-0e/_VTn:M0ygK:ubsvtdf?X*geoHoej60Wb|1d3i*:nIxw{lr7G:+Y4Nmto/b;hQh@m|_9Zdw*@7o+R.
-zqma{Xtq%Oukv6fvq!Exx},~L*4IBcW#y.c/eP,oi3YnoR5b8,&gqfSf7sCm*~EpkPEGao2Ab;G$77TF
-4YjIR8pjTh&P2G(GyxHZKE!g*rvu6?YH&WeP87sD#XT=Yup)j=g2UhZXre~:qJrreGgk${QU*az,nHOA
-1m,&Fy+RhUgaW@3ai%9G;)tsk51nrsDwD3Fa=s3PO,{T*(v~WIdYb/%0gK1rYrSCSGA!NzCC#{/euM}v
-BN+sn17o58EB.5Q#?1YfzXocI*tTL_p2PL?1ZMIJaD8Plz)}F1o@jgUB#a(?)0TwA$}+Nx3W96VA&x_h
-oc6a%#D.e(y+zQ?WYJ7b;}20p=!&jFkvOhZ&:gnN!+YJ$Oo{=Otdw;R@JMX^gSgJg*o|WoV57)i0&(nk
-y|aHC),u_Ijw,7(FKZ|cZhZje{!jd5t~S84_97b:0qy|jze!5D/*bke#czhv{J~;*xY/Y5f#dR:pU#61
-$(mv2fdHwEHbm?fJdKak5y&@O#(;jgLpa3s,zMLO1QlmZb&wiUIQ~3poX$|?u:8~/xJ6{b#h)HPL|j,+
-1?q_ZqDy5u*.q}E)y(~KdfmZ~7MR=LEA,QvMTmV!xS^gd3qPvD9lDtL?,)eBB.1ml8kKCoS,YL=@TOO?
-h2br,Ku9*|XLScC/Dy1R,sb{7l}dDWVV6#*ZJ,m@#}7xb,SfwuL_E/Psg+N}0gTR4eIY|tZpHF^X!*($
-@%#^qrW~w+t0ogTXq.fQn.yN*3XKniEoLwK(2k9yr~3HWhltD9Mf65wuBie^3B{0N#,U$f^^LfjotT5a
-SoRtaG(!A{KwBRth&O1Kv!{_RKf,RFLN:qbgODEJ;=L@#@PR_O$nk~f$@)o}:#LZ7I|g/ht@$t&oZCA#
-T$/sYBp.mw+vdc;r!0W1*^66E7HjjR8l=$tfv;~56(X9~O}C2(a2^1z.jl3}cJ3*!r{vs6KvjhM8idF!
-8JRw}1vwJP_^l18nHyq+4mQ1uavn7DE;/a*rH}C#,ki;@nSgwt5/UiU(T1zabh7Dx%^$VZ^TwqJ+J?Kw
-Qv#Vq0s3Gi:OZP$Dgmt19or20C_E0i!Dc{BB,3EgUjKhnyzr{PfFIm|^aGobzFd#wDbe.G2PB2!3CnZt
-?i!YsPMcm1SP9&Rz_nQG_Oa_$f!~nbwFadLVP&_(MU:1CXKacnhDFN,o1+P3zyrbe9ejhn(2IZDpByU7
-nY@azYa#Yh)Mau3%#:?U(T62lfZ|,C7s9C?nDzpN:jhewiKW3c3R}_)LNx,Fm9WaV9J@9|)6P}(oaO&$
-wN9n./142sM0dFq^gJjU59)Sk+oca,gB&09ZdG}mQ{DW:y,5^I_oAvxPHv*qa7kWE+?CBEM:8$XQG,L4
-wtra).3S)Vf)iQDP7Xv3*^!RQiEKN2.3luzDHa%v*)C(y.E&rACzr5vI*l:qTTc/#4uLI(OcD+}XN.Z$
-9MOsagtcu4aQbYIbU+0WRLQk7NPu?J,?FPelKpE#ALwJdi1K(Hju3+$DhO%kwW^FoXO0uc1V/_,u%NJy
-N3ocW5#}Xkt:D3C,.|+K+b*u.o7lo{zDq1lf/$:6/@*n0xp}?a)wRt}hhqj*H{5I4Fwjyr,aY5%3b@+a
-jbXba$91X2Tn8x{^WYiw55K{lv&T0oiSK~}/4&zzcrWIJ@zr!~Dm@Z#MGb;&M2vOQLw0mW?:zQXs3dCf
-C?b*k=lXRG&kDd%HNzfX;MAD#^r?s_xD+}M{!~B408s#?{w&eK&8W(*SHH5gg*5ZLkVnOFO|4cpI|R^,
-yc)t9I$HYK;u&&mTFZ(x9Q|UmvW7%IJCY6z&67#;EOBQ(IJhk$3hoz3)?nj/S!.EA/4/A@eR9yR.xz(o
-l&h|~MC|hc;zQ&Ga|V6yGc@bWZEG2x^2XJpRf9i9/HH)#RC1dE(yCqBQ=zl!p;)5A=|70o#Y)C1r(e;/
-n;H8Lb7pTg&A=2|=y{BfXpC$38RWC=S({iSJYcnuS,5w;Ji4L_n9fE=*(HJU)wu_B!YO?8kVsGJ.cP!3
-8!=;WEm$kLyAoAP?j,rCa(vcNuBv*U=oeX=;|L^1nh}2fRBd60DQiDDeE670#1u1rI9!t4o+bU34kPS+
-0,3fTWc#S+;mZGX{dITUAV6va9?LR71N.4uUwp~me;W;W*x8v)+hD,4QVeEpyO6:Z9a3pX2CH?H7rS.W
-g}M+DHvJbX#)Cek2,hIa$ub(,=p#KfS,2wbW};.IAKaUzJ.1k2QW}*?nNS@=acEI5_BLPMQ:+v=1gu.X
-UbE6,+AdFpL+@GJ!DpYcSFIEfbf0flcb?XCUZ;q$RXkfkpb0nILoDAqqN@T+diZ~1avO6;h2d9$R*InU
-STVDGU#j?JQq%VdBep2cPuiR*E,i.=cm8C=%c1Jo,4S&TC55v{J0vO3Zjv!pLvA;(B3U$jsJstuRQf#}
-ZFq/b^QNw%u@CsCz:{4rFEaSx$gs/FeDy#VoogvWMw)fYJlX}2)G*Rv.dLkoWz~iUPo{ROV|?~I*,|@}
-7NUadepwuy,z%nHtk*gwhyYgbT6F~}Y#EdJj&tDVPmk=F62(v%.y/5a|4ig*E4:gsC3!bAA$DtgjYG|T
-1_#^Cp_l}OTh=Vk%(gjaaSS8oPQ9m0u#sb+ZPv2+u.AO|;6J9Sl{/cQ=:?/}8dKDp50//O%um?SS^_h}
-{4Nh|o1e3g9MY#Cz}mk%.Z@PLD.BBf!YNo*gupByfXr7T1;O~voR.3}mM2cqXB4NzAwj,^TEUpnsR^;D
-qr_()qnGR*DzM^4d0}&mXp=v:n9Hn,9x%KxYF$wtf*pL:?gO@Y?hB87JhA$9?1Ppr8*X=5J/s0KM(O.i
-epvD_S^,}42(j#h?ROR_C?XD)VC@!zjmCA#oE50W:0P*FeM1W&d*kdjL=r_Z8f?HBOMTpwQgHoFxTUF*
-F)kO_Uj7x~AE.e$vx{Lbhz+M(!2^&sNbFqNa84L16@=mA%fulPTB:,v(h(%o121YaM/|_8x#pM$#k1vT
-C~JyS%1U)U0Z9ZVy(.qk+4Sa{^*jH@1H#R%p~daoR_}Q:@Hbr!:tr(yrV?9o{vmS:=ElM;oIv|zrUJe8
-lKNIRE|hXja^7gcCAr8)a3a*e74.}fF4u+nZv{SZf6D=3iVaW?w&)Xl07PNgu^$EGnsR+t{e_wcMaaN{
-LJ,K20md?X&BA1v900~VuC)}_RwKl5vB;R)N;X}~Y;LEa.Y@&qho7u2yBFd3hw=1i^S%uC&Ebm=@;z4u
-gymf:V$I;wd)q)tg)1%mxc|D3_wb427hvZU9FHaPsqob.i4t;H07GrX$GG0Gxw/dQl(6@~u$s/;zD%}{
-#YF4u@D}SXJ}SPF$}q;*yi@A#r+dP*(bi%qlVI5qHY5&Wtydbf4Fm(E%#UUOeY^e.o!rTC/0w!deWGM|
-j8Z~1:$p#y*#tskYknp5F4ITyUDw1h)%jZ.*%u}BQujx^+hCxQK5X2+KVFhaj56O)OV=adaZXnMB_$=*
-b%0I8QpW5xu4Nk0_gobuAdc|rF:5_:X!hdzjx5(5(%|e%%K;UyOJKB}=P?nq6A7A5%9EcZyMLfR@/0V:
-2VBNcd$2Uj6i&AWo9!k^xT;p?1XGHke,GTrXh3@^kRnq4I4nTMc)h:vDt{|TC{EZqkGy:&Kdjkm$ycc3
-OEjtO.!La}c/vdC+fO_c+UEnz+z7o(XrM@Hr5s0=?tcc,%g)8diqR0TSOe_q#}8&St3XP@TFw?Z@F@7j
-)5;4|SicZV$;r8Dp/f.}qwousy5Pv&C@f|OAL{+I$Um8xm=#bF7JO8#WKmviU^sEG)7kK*1ZZ3=E}eJL
-f@71Iww%NY:XBAuWQrX76X.a4*swgA4Etrpjn^oZg~Q)!!179Qh=Za60RoAYnzHTdbFiwnU,Gd?:u!!:
-0RE;FtKq),$kem|OuHzIb{8t_k817XHuZ;}alo@SzqxE7bjD.+2$Vpv;Ga&V7m.QY;b^:vu(/PML4tOm
-=pY%Q$MDC:0V5GRUjC5dg++_{u4HP0Z!w1Y4L;YiP33AgQ$G}3$732KG+B2Uba$8=xYiU2/#RywLG/nQ
-obYc|X};6ewMPdF$ft^KRaFl}^o1GO)OL*u*!Sg*Nu?}ghGS0=F$M@TF1XSIK(XSF%z:x^A,bC#J/+YV
-?i,|=etN2O$Ts@wDHQP(_pEL^Kqbz4U}!WiXDbYd$yNZMdbHlCKYn;zK3zb1y5~CoUvPg@H(Gv_$bbUa
-_1edZN~Yb2,ii}*$)yhNg7,98%#3_OY=OObgs{R|g=TD|htNt8maKqP;n8*glR@jGY#Xw}?~px,pE54n
-kj29lJA^,x42_9sg?&xEJnW6|8_kMd0{__uSCU25mLiY*z#~d1En8*)$f|lRGvm6Q)*V:Cp1*QWD)yx#
-vxND2pQSKscgumpH%:2;@~q7R?/!UxWf#!O2jjREameqj2Tm%jW;73QgUR!JzEjW:SG$2!;jT.@2y8)~
-U,$y6oA9}_Kkm9A/b36zInd9LFR,Jk3zF,Od)$dMgRFgOsa3Am9iMo&j,!Yx9PDj!*}p4e8}N!j*ZBhi
-WPpqGiFO#oGhb07c*PnQ34+5%ICXexPDR:VFYIw3Koanz4Ci#d=~L}UbWGJ)!$B1XFKsOKJU*RvDqGC.
-K,..G{d+:)eZ=:&il.zPMAK(5F=3g0u/Xe(DdN?Ic6(MN=ZqU6s^3&+w{zCD+aAr18Zm?w.JVSfM$oe#
-.5U9&U*WK?buLNQG1|Kn1bm+I4Y%V9ZfI;!Pctc1x*xC*NW&Oj+/?5B4r=TYAHD:#,pqXI/lr;tUNc(o
-D+U{.r|B&924cL@mRi1&M;w+,WhNVFkww4~p~yGJZb6ke5N5G/4DZxG$__${IF3Swp0PE38SR2gYO3D:
-hhe,br5!Rg1bED2.eNBiy89bK!j&6MB*A#ZO9}/k8KTktwBqJD+l6kW%7PJ,=EN2DOPv)NJuvncU*|vY
-/iS8KNBPJnYxBqlzC&lo5~OSS%jA+k&S2WcFftt3#07ER$Cgw9/c1+g,Y{:}EuU!+,w~}$hpp~$D2JVh
-^EwFMr^cc~f}I0}F,tLE@}_iIs@KKaoKW5:0pXl!Di|UIhI|c9i2C{W{2}vPIDX*h:jo{C4M^*Wu:DJ6
-)pC8l/+Rnd3FX$E88ewb?JBWLUqILaR/$892%arm3k4diMN?HFq@yxJ=E$K(%9=Yb0FJZ.^7e?eyEz#f
-_aWnW_9W+g+$8&!t_RD)g6Ng@!AOJ3T9h=}{:&iTo=x7McfR4@qga}Y0Y7gIcQGh~&Rs0V;OPZ^cKGw5
-aN:,R(WM@XnN#qIG{#%2Gy+=7AV?!GjNnH:6FBrX=Jr{tJ)$8p?0~pv+m1r;KjV7vOfZ&jKrVUN&c$~a
-CQ}fGw2C8V25.%|8|LBuBF!A1DD.5H5)Uz&i5KQXnmV~x_o8_yPLER6_KPc{Alrceni%EDAw^hHc}i#H
-?m5M1DCfwkQ~l%E{B_z}6M1;hor:UWy9pkM18}NlCi*h!onzSLl|+(!my)&(xsosjgtAPnJ.UcW5!!3+
-rinDs&&RDxxP%U;zEcE4h,9~^Fe6PJ!2muoi,U^e(=_HR3P=2CA76Q@N)=MD1L;J^S+j::C=JgKdp{fP
-7Ad(j758,*AM{VntzEAiXu;LX@t_37jt,#^dnpLzoQIddlPwJJl03pldsF~0i==y~:J%jpc/VKznmzjC
-nB9D|O,}QeNOT3#{7r}Gt:fsT*_,Z}o^ed&Y+etEO9#I5Z/$,hczqZvZ,lr6^xxfzN~9Kiy{@5A_tMVl
-/N*wqsiV(hqDm@XU3(e~UX(#t4/Z+u(/2@pNZ}H8%_JX+KCN(qZ#@1R2oJ21o{w&t25SWIds@afxELkE
-S$eyjd~NDeu{/g&MX1_w#~K?M6oYR~WLG8iU1B!!z$4;LKd0cu+Ca8Ct:xiZS0^VFM|8~HH,Vd}%#t+x
-vKSJeVcLfAG3*j@+.l._r^tIN/&hmaV@$ckrYyFJ4YVtID==J;yvA~(jdjgTuBbet$G}o7mu8bbUaaDC
-wQ~rt^x@aAwE17MtPuWbTqc#98h&=Vl#i1YsLBXj$FEU.;MpeyDqRoIFA_yf3vIZWOU%+3hINk~00@kd
-%/jy_cCmXo!J_t#@D66kyzbMu%8uA7=mJC)A%wr!Q1S(iMkp{PyCAWCPaL8Q^:GPnxY&3UPedc|iUB3_
-:&K/H@8|Yd^6OapRQ(aKZW2rYT,au#XeY*;B;N^(qh4=;TSdAQ4ltAe|0Qy#Q$iiwJ*hSYjGZ9Ln~%@U
-FFlUnLcOl28cCm=x%.bVInHsgSFY)e#!9xxD.HlMmRy2|JB_?U^rXTP):wWwr3YHm!mWqxvoZUW=R&Zh
-1*+TD/Xqt3Pqw?07Z|XImmM:eEWn*SVbXA8lvI?jyM:HAfjuAC(BSR;RkJ/|plc:hk)?$*X4aq_lQPio
-ER&i|$VF4%%ns0@g#EkIH44cU&==u?S.oMaD_r)GX2?7^QYYZ(Z~:iBGsbvoK0Bl.+3EG84zzL_gr5Zw
-0D^WB/EKDHB$)h=idEMsNNhBOi5.%^QjZiEe}HYhn@5S#fq#C7OtRH=59?!eHAc^c/0gG4v5dTC;n}XP
-o7.^R1$,z)&OeN.ZN|((4O^D=BTqhV/p3(*Bx{yamPtYmN7qyt7!}VBw&3gnq=jFW{*cs??^U2xKpetC
-3?.a!cQDwfOB&rWd=1NORPc?4ip5AMWy{7fYND,|W65yFo9*r_:9PgE!7G{uStv#gqwe?|0sdiW1h*le
-NLQ@}NN#_!8JT{7/5^s*)^MjU/4$tK,LGiZptH!^_BB{zPM#r&nn+h*(d}.)FglO&KSH50Alx6(noMJ5
-/r(%;sG~8DTI;Uk@N}e;dc}U+h9yYnq$4mTetcTDs=~RKY/)u(iN9d}X#/jO4vjKYy4pTI4d#Fy|5Xj,
-lY$9=1MWD~L44#cSjT+w.Fp+pjmp~N=4B~cC6zxX_!ej/^BkJ}4&*MiCd**~oV.w:QH9x;cx{IS+P_.s
-PrvcKd9XJ8(~j6Lo6Jvo!g~N.Dp/x=.xeQX46R}|K,OOgvHb.1h:)L%D;r0&n^Vk;mCb#MAfW)uT.^U@
-Kq%ikRNvyR4LUQ4vH~i}fJ1{.u+oKg+$Mx~s#~nc:xyYM.sW(I9N6oX=V?DsDvc!5?lFgdRnQAX#q/Vy
-=cv.T$b2V0{nUj$O&e(bv.#Cin5bR|xXmr+ZkVT*eXG8fpKI;YY.h8B+VK1=Al;T7u#u$RB4m/LU3XAf
-Z#&Bn@ELsJkDZ2aNv|Nss=dp&XXDgxEmUfUzwn3*9/B0K:1Fvi=t$JOWN.VW/aNZ{3E{44nvO/@$TsM$
-G(rvYfk$x43_oGi$ZPysFbfjAKpuCq(k+)C^T+G2W&|;v{lfNhv6C7!&E7R,,Lj3jgW6/Q$;O(MCrGZ?
-A2=Ga4JG2j8OnwDMAXODezo$^6}Lox2Fk}_cPGQQ7P0p|k3&nZ5aK|u=8rlM:_~7u:M%cnk8J+xl|0{n
-td#SDoQ92GwzbMkB+UMRc6$P6UHgdt$}v#okcAz1HQ0i@4S0qup!O=fG{Tp2+.No+N#x9$I731%joswT
-;r/)ao&RNL+ZQCrbMI*#Wd(}=NA=XJA!J%*bVm/SUtRs8XM5ldRejV.EVnGO/dN#UL{tZLT+bUOb_2cy
-t7Z(mgjSM$YNU,oqxqXD2yCwN*Mo=.XMv9HEr9&fNRt{FF{miJdqc0${.65T(_Z;d#&Zo8?tX~KFfj5%
-:BrdkXhrbjIO|eubLuZO69UDhWf}rEP1_oCzAdzx1(I4UGdeCN%atlb%1U7=c2mMB;LEVp5AhC8aDvD7
-m31CD6Jt_:ShM7qXVj%tR3?SG*xU/20.)RNe_x*uM2!{Q{=+TEq~kM=GugqSQU1eP:^dcFAf6xHqc0$q
-:~M*JI*H$de/q&,nRCe/Qmu(4vpbu*lb#0H(J&:lL)LAJD=_~@t%H(QA@jCh,4k@erRY{l$5?T3,xvZ.
-@P!/tI20;+EKi@UsWOejs2L|pe*K4mh.s^J4w+U!I*bhemt|Agk$}V.B!ejV%&?^C5eZq06{w+u?}4}5
-LpS7aT;wk~XlnTHvr!:2!=|+IkV)ya3c^Hjir;h@R;G1{bNAV2zWzn9aQ&IoRMuXy;nquSijXGqICw3}
-6k8~*#|goTb/Q.6uIa!:D5gSFLcZ#bceElINqTHzDA@o?uQ#qnu$x6:,Ywx{Sv)^+kMD)/=0AKruh$7,
-#p)!QX@o_O50$V5X3dD2Q(M./WT:U7J)5QXw9vid_#sMiJcBb_9Cv_W;rC823ga=z)lB6Z5hx_X:4G3r
-P^t_8RebXNt3}sOGB+Ol!0IFttGFqvw2OWX{tH1)CzAGDA^Z&M(D{~$CsVaU@bwt@nh^*7.ggb!cv7g3
-lW#q3sQ%)C.RB=ly}(,.Sg}U?1&xxtn9}figu{3^)SYUwP+Lg;wi*mzh*ldLtjx^{+tjOE(kPbAoi|nK
-|$np?Og&F%,?D}hM8Yp{3w#(R9%JeCcN|=5iG;{*+e)d{e.Ll0vk+S3XmS@wTPk^0pplvOpvnl%./&XO
-jn#rX:,id@:mgz/wH2%H_ynL(7JsWickPd*Z1VQmZa9#5$eQbzB)q#_l}od,U#ZpDS.d&Np^R*6P95yg
-n3rPh;:TpTBT+YXKf&sGras{HO5l)?UHNkwIkk/PuO.:A!%gE{mf+6HCjM9WMsyx6siDP*v!aoE(.@|+
-HP8O}S#5SU)W3jI,%xG!&mA!P&luJ&HQ$M4+&)A#3#|PmmFYeZG6z}+Xe}Fkk~}yRg69aWY0#Hn_6{%O
-9+$?}71jy4+c#.g.&@ugt&v1)euK!^;%5&1z5%|OK@V}SDTj!+_kgNdYioD.@xpx9M|EPyv1%{*FZGK;
-kl$VSm3kNzXN:nCn1Pe%I8;b9c/w?TkQ^Je2OIZ}u}t4B1XX$R02c5)IVxq^(d%LBhpYu2Vj9RtxVgjr
-qK5(|FTZ@274EgHa^78au28Tm={hSYctc_?rPVRE88kYRmpdVfEm)kDY4Dg.8Ya&W;h02Bl0f#a@t_!x
-9U:h$=tLrn?{FRqcVs.u|%jgiZBWi:LRJk{j|y4_sFRh*z$VH+zIo._w9/rp*Y!gYCrlHAQJdp2rO{G7
-xfde?BK066sXyISJCBWTRAWF3LFKVhmw:uK!=@z}T?}f{6!qHVV*xwru)Lum3m&nC3O/rn|!a0vHL+kj
-D^05noVJWd?Exxn@Hbf5sr#}CukA!KZJ=:KnPLG%L#^!Mwjk:^I9s@xSth|qJvIi8L)KHNdbN5.QN/r0
-Wrf72e9.r:Kb%Mr/iY|AP5%lucwtlMK0FcNfM7^nrzEKFh?VI2?x$FfRQ{olShSnBS7DefoM7#5tyP3d
-OXj5FkX(0xvpFL2Um7+Ce?/n4ErgOgXWQ7JblEAH0Fr|Z^{/HhMhpUU5U;{gU2cq}pVqeXY@ob;_:7dV
-#2ebG1C:4KV)hJVwk,G!8lGKkI;&^gjPNW./yO51)_C{J9C./LnpT*={Kn4j?Ag=:jZ(0FUacJyW)r)~
-?37(o^=TXw2TAW(Dv7r/u%y{UMV.o+^@B3REjsicw*zK*xux2_lp@d?4:Bo_)YN!*AQKaZ=^PRDy@qaf
-&43H&9iOHDCmv,{DFhh4cI:/|)@MywG1S=d4FWZT#q}$/{wbPF5x@:rm{Z=M^Ey{ZNth1yowWVG.qX8*
-;|)dhP$=h,$|)TYNH|rAYJ?c~^S1(LND3Ce{cg/7+$_ce8_PkvqX$p1P7MngLdD~#IAabRoty2eKk_$J
-aG^pt.@rc&:uqbvFsxM3/|QEc,l66I7DPsOhLiJun_qNfB8}%H!odF4o&dYbuJ_CHYY{6lzJm^gI$!@;
-K;zSJr_33q1/1:K%5Npl86eKtkJ|fg2KW^v13j^bg~UISNuDUbL!0p1=?mrK:YR8DOoM.I3JX5OMPISu
-P+On6RDXW/FImlEn%kIb+t!DIY3UB{nnosGa4?O31Rikm.a;.UedUV)1aD#,$pql#;vw%4u~~lyff4p7
-&E^=cXT5:@zwlPKes$},8Iki_dEL7v%@4(&mEKzVRfyc{nUog6vxIhu4=J|CTAZ?c?hfF=#&xah8;5Dc
-f{Wck.r$(X(COro&k7K=Jn.g(MKY;!Vil?+xfgYrm5,Q_M)u%9ZhX%;,o;c,N=KjP7uJ!Wdf9KU#sjA{
-?Rp:1zIZ1cTdOv#6w32+EKhRh+)nOZeZ1!7R1:{D+4iOjEhKERq{Ijh2F}4mbZ&UFLY;zzFVV_I?P5Dn
-.~HcYX=ZaOD2+J?%W}M##3uMmQ!?l4BXcB^x;9E~Jsx0n;b3L/(EsnZWedzRNZl*gQ+?F5*b)wdA3eIF
-7z^!:/RqG7e?NN17T5XW%4j4a4iNJA/BJiHF8OTu{DP1l+6kW%!pa0jeYdSgteXvc&fFiV*tWv2U%,@I
-1B,7C/3P(){ZG~dgJVXbc#F#Y+inEGbKV&uBjx4Y$&$G:@+BN01^*/&%(U6LEW7?h0~kNjA;#}JSfpRC
-X5M(&Pg:YRaxR,A8wir9PE(K1@(?vDC,5=ugsBzjAl_lcE21LWynTxK@Il87q#,vJe9J)I;Ro8b1&22q
-xn*v}fe3sWO)t|gtMa6/FaXGyvRX}|5fkGXTTW0pVKWfV_NQ|ORW8r&0~*qp#6f8VeCA?XyQn5h@ptl$
-a@Vb17aG,#%3xvNfqJ34l{w(!pkYt4QBY,0W&fWT/}~.=QfpOxRB6JgE1hYiswXcFlD/4.5i:vQqhBM@
-A}cen.Wc*Uh)b_WGU!2rFU&dJvHke573jPx@f8c6q6{|v+3z;/1xzH^9}7{_=|njrx7LX10?x~0XEt@s
-9}jJY1:g{bEXPCV4^L0y1nJL)Jz;c7)*5Y(J)u9j(v^|1%m)Z=2hJ&w3_:jQ%avSgn6JXcuOAWiGwk9r
-DxMn|AQa$5SJ@/nd6hlT$~I8UB+ee3ii&v0PUgRr30=o?3orZ$TiAIQXAIPfPp?Z4CkgdJUY85Jr=6r4
-tf#@)SIs=nM8mea0&68K!fHm/olz&W(=0,ZTx9w?khofL&5Rbk!m8$(U$W&;jX.M(4zbz&yP+moASJ1U
-0vM5kKS1h5BM6:CWVkebC=p{EVz#&fsL1&Of:5lp4bNN.U0xy@i5lWFYj#gJa^E&4qLs/BXpC^n!Q5UW
-*^t*cOv+R$bolm/GcMyz8Vk6X*JdQ/_g:*Rb:D5r65rG6lXrH*a6Wr{b~nPXWczM$Yv/Kl4pf*&N^xFR
-::*52dTfXZ!Xxs%D,:NQLFks8j}niAX@OSNc69Dp^y(KMe2eY4lLdP5#QwS_lR/_;(O5T|Ml&(Q,lVCH
-d8I^?8{VlsnR$OSh%YB7CO7Jg!Ej*aA~;B|9!ic;ruIAOj,e&o*GN82j4&@2;?63~rW%tEK%D{PqX{.i
-2yvbRCqoCHI5Ru*o,j{E?m8{~Hx^SqU1xPI2WFETMd{(D@4iGbxZC3J:8vdx;tx^SXvje9EV%nxosYvd
-a9MohLw%40_5N7bgl/r3K5QA7Y3e^mYz9BI9b8*g=!r~##Zz|PIEYEWS+X2P_k9br!Mo_?hSOR%we9As
-(a1p&T9OL/dih5Vm2,ofLyF!rF$3#$7kcEYaL6&;WQ7SC0LODusio+.Olh2^N;|u8pr*Q~%qau}7nPh0
-dFKglKte6t0InRB7W}g_F3s|UK9AIYcwbKB257RMSq_pY(oMV)rODHRiPpH1god?iyQbdFBr;b6)VJ6f
-&~B*zP,2Vg3|8gJFTCdfh_wY@5B&C)eE4iW*N9dxdJEC15mbqg&G58jTg_T_d6wlaDf(YL5rx9^qLr}H
-LE5,j+d5(*Jz561d$tHnZ13vbtn5R1:&va/MIyj@Md1OIL#P=8(#gyWP/$a&YaVcKSMiCJ)qc8@#el5W
-G#bn5B(#Sff{4YFo@L,G=@PDDzitYGzIw#0=WO$sUw*ii5yl&PQ+9baByo/B9T&g9E%Km=jBOyQTh4gP
-@Bk1ex~Cz}:$!W{6*U$a(,)!q6b2j|x^zMEnoj^Sob;+*.gVt)gxC{sny8KEiZvA*ZtVTtz0/xSpGx+I
-mqDytV2pj.b|ehb8s1Jm46Z*Wcn}t2f($JyO$}uXK9fzH68ge|QThWg@z@HOP3#csvRo{}OKkye6(*/v
-cpUU&jw=Q.u&/^?y#q2yvFxV2%%P/A@C%zBus3Sw+HBdiM@n9tZLb*x1t(Mq4t!c%#6Krw6W)1?JykmF
-Q{rm#zKJVn+npto4G:C0hEhvq8B}EC.{g,J6Qj_&ta9F^!e#3v,i4BYr9vh&UWXrIBz:lVs{fr.&ua~3
-b5efzZ5alROTO4ZM8FE?YL^EQecb5tSB~V%1:MR/q7P0&rmjSjV.~5};YvOy65o+SliQzeYc1IF(a.~{
-1o5D|m5vQ(b65Y+a/;nV0i&(wN^=j$6RJ3KyS.Tjrv{F|k(a:Nrl4)=q}D0|%O%/dR:7yIVlFw_d+|6O
-|9jZjW=q,7Dg3XLfI@#,cJiEK_P!WJAo~~_rAjI9{hFNpj7AFt=FG,1:$pGX:wIQOOx88b+F&Wbngs?@
-m/hr&kL)bn?nY/@;b=qBr4k8m*{^b|M=T,P{:s9|Xyg)D{Fb.jiFgNX1yK@,cO.Y|Ko)7hc#5b2/8z~e
-W_Gz5iG@=gPe2&|wTnb~k:9uQ^p6vDc}vlL1u,Re@U/(v:sG%/*P_t9g($Lp11p|hq2aW!P~Lwl@fMH6
-sIw7xGJZ{?VMma^3;o#(h9Xmc|)cD/IG&p;XefV3h~L&U6D(30O39mpILKIhE)0%fgredm&/Ay=)TvmZ
-xUv1|OJlffh^e{l@u*Z*!jV~qJ@XIaZPmGoV72{0{CY:&%RS2VbARQO8E=I@kjVF4ORmB(J8&C,+1!U@
-85u0XQQyP(fbQFhNeXgeBk/C#VBo2A?yWumv,Xwc7Iokl9Z!BXrD5c9QCQdIeBg{^=.ymE{M@7Vse,/8
-w/MQu)&iulg{I^XszML~0C)v=EzVj5uILfsFfv;$V9/yW*oc?:be$OM.IBpY=4FtL9Z|DWuAtXVAAFOB
-{I{Jiau=BL*M%29y+*ccXXx0cDXQ6:|0MI&W(Lt,zm/^x(Erxv6BFl.rPF!~wC/wq;z^&Lp9ZYKO{~yt
-1.tS;6XqJywDuAIp{7W9HsO(mf7cFnwmsAcgyo:95WT:w6I+kh%u&qYSLRnVBMni,=hJOdi;#1~Y:qH1
-&~HcI.wGZl.hXt5dPg|CFl9_g&#|,LB8V=6@R:+#tAe1v49A?}i$CGcUIA2$Ockq5tr@|{1=AagP;gOt
-=w@d95c;X3NL*fd.pl2:E?$+ZN0(0&TG:_XDE3GcYyES$;p~Ue&0:d06P)h~ILv/Nw9x&EOxY}V$+rVa
-y;Q0:,MBzTLqPx_:djSLSjrXg&WY|g=gfUBW3nD8greOiAl/kn4cN(AB6lp/BpF%MzUbU_Vs{,fJ2e:U
-y$yEh2QuS6^QAazr|u(OZ8is9PL:E}b7?}{sE9R5n8BY:Zmt2AUtxn,oX,b&;NZSUt+T&l=tH714$qIV
-6D|~fD8dl}zAqT^WPj,^7.1X).a@qivu,tkpRU5XaW&|LCnKCpzr,A#ISA@UT4%nPTEchLT9w*(1Uf2r
-Jp4XR8!)p$D?OE$ynAK?xtQsFDP%BYsmluh)nY+Wjaa,/10{a$7pe+bdk)GC9@Y@uZG=~Oj*;19Otf?0
-J~;iSmZN;}7E/Bb0vOQp&_hvGH/s2;VI,*)3;pXnx=ipj4tj5_(66pYq$b_Rrzhh%W2yxQRNmTZEHq?X
-;HnIvb$Qs|pOwd=ee&k;!%^V?y,69kc1(,5f%k7?GEgb/nB@oqSXa&?|+a#0ag.m^.Laleu5INhkKM,!
-@SDXSuX#w&P9&SV:p8rHRpUj*cf6?.lR=k&J)a|I%LohrEF,*12WHvVoqwbNqIU&J@@wN+=jY{EwS#ks
-*L+Btvmd?3%D%f;t.H/E^~X/b@2@_(q{0c5xc;z5xUtyPqtsgJ+NeY&%OWgUz!jK&=@&Y{dYYTY/y5kn
-?fxv?(bR{6B_w|_:N(F/.Qzh#x=:&G$HS@Quk~}Bg(dPGxVT?l4s%#RI4SDzrKdu/(?RKtQaL$$5{PqX
-F}&?OPzF}XOs,ciaiWik3BfM2qb,@Zk;pmb6d$}Cww6tc.xp+)HR4=}R*q=NK1B|&7H(e_n=x_}uOTv2
-^!0e/?r^z!1_i6~6I}W(fEO9H&Zl1h:^=0Z1._tcG=f*yv2=Ol97#1U6i_}ErMAUxGwDn7!4hO^G7FzU
-x+okntoRw?1@LGZ_*Jt$6OZyu$C==zd7/Sg#1enU6m;9,?@+QeAQ7Rtj18S):LBZJ?}dcb!c.5Arp|;+
-xYy^mW{90QAf/?I%YyQ*e%sXNd5Mq^+CIRz.Zy=HAG7YGg#E,*qTsmSahJ}8!|5j$52a)FE)hHImX9:x
-lz6,mtgcB972fpr/ry,$UGV$86ewtkcrW4J5O8khWZXh;l?2&*?RS&_LwzC!i)fU}0pbldWdMW2HY%=U
-%KvVtEH?)OE0niyoA:IuNOHsajR|}iaT82H%&}KQQSa91+JH42SsEIPqh$8sKAleN3#C$~x=g0Tg8={i
-LhIVO{0Kgo{$h(gYI7:=lm9HO.CkPiW.B8Q3;CZ0tchO3#wU%t;+y^dKrgsysE1}JJt$p3^!LhG{rtM.
-*@~PH$88eRxb|+O$KtNIrLwqsIYNdq6IqK67nxv{fb+NaB,.oA7VmcsZ:60q*|)WAXf|S,/n?o|c;UHY
-f)6cOybJDv/tb57r(Mn^0)t^^jk2Wsu%c)NJ&uSrZ;Td@ZR,jNU4DDEBLDO5IuIXutxT|YX1Z5G*?H8,
-L46rgmVCKK@Z?63nAFECo,m=IZU6@+rQwsOaq7o69_UYOiR()fL/o2fPj5LHw}B|i){}saTg0z^eir7l
-e~YybdpalHlUKvH#Sc1Pon3P&K}yyz:AT*iIv31qS;V9@IY/vs0%a:+/HE{P:F/h8yX2tHvq|;1PMR=:
-U_n%Rtaio!FUN?PpTsjvn6s%iI$IvGHcGu!smbImlGG,=Kyt7bZl53=n&uCm(xp+K9(Ki2mq2wz)1ra{
-=F(v_$O$y.//CqVTKpj_!l&/wsK()sy5HzyCUyKU()zkY?_Jp=sM0{31Ptjuu}L0@,l.tj7mNUw*2$wq
-5btCchsOXNqbSHW4T^7{+}1}mw.$Q0owyple1O,y9rhF:G5swu4P?f(qVqy8)_sz)ukSoHP*7OB&b*XO
-^vn^*G9iAB_hgf.ofYnZB@84lIHnVPQ_4nY_POK,1VF=Kf|Kfg{plBS:7pg4H$tv3ECau}%.ls#WIw!!
-=nT3i@5R@%dCs^eCd%Yn5.oYCbKQ..&7ZHRA~o((U8TrZrfM&|%(gAETE{d%vz94%+nTpIeW(#Vi:2n0
-etQZ5TYq:T%*PdV{M}Lwztjh{s(_Fu0pvEq7&Q_@w*2r0EAe@cBhOvusN/m9(Q/8xrdrBP7;dQJJtIEk
-dB8,5LRLur/T,8HlBga0plN0!VWr(fUa*=s)h/pLLz.F$8(LM;j&VbmiNJ1bqj!i7pUm}(9(l0}IQU:F
-*@{,yF)XTc|)Eu;Bz^)Uv(,5L;!A_A/AE=tK)r|pxCJG.R9}p1vlrNE;)F2oKIsmg*|U8+t*LX4nAjyI
-c$b&PwApvNZ(c$qyzL|;&CW84.0V6P#4WfTDq*knaT{?rIHVp=+p,PB.NReh5ZI7cW~#|A/&d6K6y}b2
-bsk.uEe5nuw5Ma0j)e~2:~{dUg2U|%)4A9y5?|z00YNIg*/=U%a@F5Epjow1J~(kdO$!p/?{#:;6@wAp
-YlPmc.gSEYsD9kp76bKT+{VHbchA0qhF(UTL4L&CafoHAzXxW9kNF%A!UB^HbIh8|?3zP*^Dwjge@RLS
-H9CYc+)io&?klyIUSC{)@|d$Ep~Nw3MS^g#OJ4HqR6IIIa{9uLsg0kj({=DG%yZPeBH;eTo/_axsn93s
-ha0$RJdE)79^DrD0kNkFR/OqUTP0S7@W}KSX5f#un$C64b0QF/FJ9a7aRjnUn6akmiNZX/wqn*yP;j$9
-.BKiMksZe8focyN^O@NO8(tdrinh$?IZZ20;0G^dZ(BgrN7{bE5XdVYi~H5jmjppi^Mz|yHr:N9VPj*o
-%FGF%zNqDG;fU3TN2+ey@lgw/i4+x*Uo:*|Y%|v1TTl=wB(R7aD%{z==,HY(ebLAvMeCo0W3FWxv=x8:
-G221!wPCmj+)GyxP3L1k{dJ?4mMJU)lAzEDucsv3ZUz9oOS!.zPEqh7,*oqgncajuG~XycXX2k^@0riu
-XT%zn1gk}9B:Z+Np2GP8E&M6|c7KyFHD(0k21~)xH:s,~P;K$u1;eLk!u/9&7P;7wx6j4a5!Qla,Q,s^
-iRawn{(a0cRsAwh#mS5?Xi;U%QlQ*M,NBsiQ!)myRl|MpJ3g4V,Oku8!99A^wnXE22nFp*JXp;D!oi3E
-=MRVq*Pl}5y?pudB35q@X2Ip2Hh@.*iy/wt4qth3;O9S;:vd+w?X,CbI0$=GT6IluLr:5*Jb|m4@=((N
-#E?#yiW@k1P)wyDUHdKqCxLYhR|0|.P9C{.7TUHs,&9hPRh4vb.Dq7D1Z(UZM:8=^aY00GxdEVAm3!ya
-WXi1etW{FRUP9iOPO+shrI,9hL?+yjG^gHGY6~K|;/4LVt1BDBpz$W,!t3?y,!opPvWLivi1FJ#/*/Uu
-%hd|D?N$.3RPs9K*X0Ez!4#J@VX$GWFF9D7n2U}5Di;fs%_rVBsHL#U{h9$*P9I*=a?ya*@|?N(#*yVb
-eiwITQovf?r:aTVECq16FN%uKl}j=IS~CxOqbQkvIu)/@k6;7K&O$28cn1cDx|;h3.vD^C&/w?}nh.9w
-vI2(wndanKPKp+nQpK~Ua?bc1dOYyIzwhXHBV{dO3F~nu++L4W7T|{v,tL#aRHeIUocO~eP#kKOn_(6G
-fIfcQd,K*AND793!LjHMNB.7cWL_w9=rF{!T.h&8yLClqDAZ9@fgpx@;!EQc{CIJtu#;h=y&S$(m(c@k
-4^uf+(|i5r8u)av%%oN62i|IDAjEdp1FOvl&u$y/e?xBSt_z2m=(zAbvgTUN,%K6CfD/Kw!(FcIk0D4o
-,MXk1t~dhWGe_X.Sb0?9PN|GJ5qQp_*UHblM$iUUAZ(9753I9r5d/EsxXTGL0py0te=;P%ev,l0Xv4hn
-qLIm@cqRZWLRJ{~)+oALoFRi|0Ih05xyKk0w,|ULy#dvuMFoT_t#Asg^6,()VE4#)vfn(1?5E+5RlQ4g
-;w+)HsX9)%z&e(37mChGPq!J*)zITfYU_u*:b}z5oAU12g,7B_z(FK8BLDC$idEa;1^!E2iYGc|@jZEx
-;gJ!Rj^rr|)Xz=+LEI%dBraIraR*tCGEDHotHah|9t_ZuT5jM^xk0K_??@H01Z.Z:u{vSPP:8.PSh.y_
-N_q:S*m:)25D7.|A=aW$t?qD}jJL~2.:&:Q?yolyyxzxTK=o6Cq~{%Xefzr.Z^%Ws$6F)bwj)=0Z2vvY
-XCM51eG0d%st.QyT!Q.7cY{3DMMpGW9h00kUxGXk/B_/eg2cxiU)9EB8)TpNiWysKXds:P3(7@xB)8{{
-hY6!sC8uQTA.#$ITCvdB6uaeu@Hmv}iMH:8^OkdExS%dox?6Fi*W=0qw9f$w4EWv|A_u+;+#|Rpvda{L
-k@i%f@X)b|N6CEd+XVaN6ltD(0~LOhcPle*memdKd4~SLTzj1Fub0mI9jD&gwr;maKsy_6%F{YD$5Z+l
-:y4+^4ADzx8NNZOy,}^=WjQ^;f/pjhk^Tp0q!wn~,=~lw3STZ.%KS;Y+10W@GuXdZxpzwS7C.hz)2mj.
-ngMu^pKXFmhpG{%gB=DU61/+MUbqXt&tB=JGin&bT9D$KdF+a;k8gbl2gBXsMej~4F:yVDKB#svE4?*Y
-$%#yd;kbPR9bYR7w/:XI)udFeWKZJe6w7!8n7~.VOYXr)2lL|^ZL@3o_ZlD/Gj=w?j(jeve##S=x^{2/
-V&K?BgB1dX)xAndOEQ.v!,G44lROVITn9s7:#jq?#}F&(Z=@b2Ko)#h6v6y5(xSkVQbZo_Yofj($f4hN
-g75Oq{=%G;H=J*X8dgPFy?WRPIeYLJ/z;hu7Tr(R#vw=0iMvvp*(XF2(.BKRDn3iiJH%Z,ADg.:k!yN0
-;cTjryhE:K+0BFWSmNSOsPJ^HORY*,EU~vwLKN3@*rlY#46HVe71DR@^7F:f4Gg9JpW,(K$Hb9ultU}_
-^u31.=ds~A/ugM%BZ1@ic&fVZ0LNvQ&eP+&xund+yj2No+JJ}lRb(PpLH{ObD4R;9O4QBwemod.vkkYF
-5t!LD;.sk6gsb.?JNXxTSjY06Pz(bm%2cumXaUaMUBI$5bWnEt=bq{k0lmifP/opMAYDE**j?dN)Kr8b
-4oY_hfG(O_u5Wyi?FIp.5,Jx?t9U2H$z#VPD&L=n#LU/}G4/%PPL*$X),rzYtGDz8;r*deA7e^^^5qax
-%IXa@qv~{|o)U7fMIXCFfST+jqqLYFA;ir1Sb6L,K*ElgvNuEDJTjzhO~QjLK+Oluq|#_ZUKj.SOBg?&
-d,xsd{s=!i_:l7y2sIyL^L@YZzSJSVIg.AmpuV#,Jy+0r@~}t:b!3bbb/{.KFl;iXv,Ok)I^(RrIGkXz
-28v!Jgg2wn%}1Df2mp%ki:H1b01ZtiP+)3T%FhF,_Ae4JKvbA;#1W6L5f~WqlvBuLWgW$8w#wwc(Rs*c
-5l;p^R2kkyGgQv@Yhixo3ad(*/&|bAFRf}mhJx}1/Ai/yM4pU2W~mfB(z48dR#U?OnHT|XJ6;+,2ULfu
-#xVR835JGSzW#ULgpQ.|mA=Vqai#%al@:4:@*bRqyiIvXyFx|gpAg8#13%qr?vV%Zj.b3(VPPxc^DMdB
-*QZ#k%f@1o(W8Z?TqcfwHh&(23SGzX)urir?WZE%nRO!Nh|/VH|16_/b|?=.j(PXlm?XQ(Yz{f8?q$x^
-cxZ!_s//).IVd|/wbml*nK17D;=x~Fn}wIf.k?hi=E7y6p*5!YzN~x{r~X3}j1;?u
-]]local c=0;local d={}local e;local f,g,h,i,j="",0,0,0;local function k(l)f=l;pcall(function()print("[cube] "..l)end)end;local function m(n)local o,p=pcall(n)if o then return p end end;local q="!#$%&()*+,./0123456789:;=?@ABCDEFGHIJKLMNOPQRSTUVWXYZ^_abcdefghijklmnopqrstuvwxyz{|}~"local r={}for s=1,85 do r[q:byte(s)]=s-1 end;local t,u=math.floor,string.char;local function v(w)local x,p,y={},0,0;for z,l in ipairs(w)do for s=1,#l do local A=r[l:byte(s)]if A then p,y=p*85+A,y+1;if y==5 then x[#x+1]=t(p/16777216)%256;x[#x+1]=t(p/65536)%256;x[#x+1]=t(p/256)%256;x[#x+1]=p%256;p,y=0,0 end end end end;return x end;local function B(C,D)local E,F,G=6,4294967295,0;for s=2,5 do G=G*256+C[s]end;local function H()if F<16777216 then F=F*256;G=G*256+(C[E]or 0)E=E+1 end end;local function I(J,s)local p=J[s]or 1024;local K=t(F/2048)*p;if G<K then F=K;J[s]=p+t((2048-p)/32)H()return 0 end;F,G=F-K,G-K;J[s]=p-t(p/32)H()return 1 end;local function L(J,i,M)local N=1;for z=1,M do N=N*2+I(J,i+N)end;return N-2^M end;local function O(J,i,M)local N,p=1,0;for s=0,M-1 do local P=I(J,i+N)N=N*2+P;p=p+P*2^s end;return p end;local function Q(J)if I(J,0)==0 then return 2+L(J,100,3)end;if I(J,1)==0 then return 10+L(J,200,3)end;return 18+L(J,300,8)end;local R,S,T,U,V,W,X={},{},{},{},{},{},{}local Y,Z,_,a0,a1=0,0,0,0,0;local x,M,a2,a3={},0,0,0;local function a4(p)M=M+1;x[M]=p;a3=(a3*31+p)%1000003 end;while M<213119 do if I(X,Y)==0 then local i,N=t((x[M]or 0)/32)*768,1;if Y>=7 then local a5=x[M-Z]while N<256 do a5=a5*2;local a6=t(a5/256)%2;local P=I(R,i+(1+a6)*256+N)N=N*2+P;if P~=a6 then break end end end;while N<256 do N=N*2+I(R,i+N)end;a4(N-256)Y=Y<4 and 0 or Y<10 and Y-3 or Y-6 else local a7;if I(X,20+Y)==0 then a1,a0,_=a0,_,Z;a7=Q(V)Y=Y<7 and 7 or 10;local a8=L(S,(a7<6 and a7-2 or 3)*64,6)if a8<4 then Z=a8 else local a9=t(a8/2)-1;Z=(2+a8%2)*2^a9;if a8<14 then Z=Z+O(T,a8*64,a9)else local p=0;for z=1,a9-4 do F=t(F/2)if G>=F then G=G-F;p=p*2+1 else p=p*2 end;H()end;Z=Z+p*16+O(U,0,4)end end else if I(X,40+Y)==0 then if I(X,60+Y)==0 then a7=1 end else local A;if I(X,80+Y)==0 then A=_ else if I(X,100+Y)==0 then A=a0 else A=a1;a1=a0 end;a0=_ end;_,Z=Z,A end;if a7 then Y=Y<7 and 9 or 11 else a7=Q(W)Y=Y<7 and 8 or 11 end end;if Z>=M then error("damaged")end;for z=1,a7 do a4(x[M-Z])end end;if M-a2>3000 then a2=M;D(M)end end;if a3~=956843 or M~=213119 then error("damaged")end;for s=1,M do x[s]=u(x[s])end;return table.concat(x)end;local function aa(n)return m(function()return setmetatable({},{__index=function(z,ab)return n()[ab]end})end)or n()end;local function ac(G)local ad=m(function()return loadstring end)or m(function()return load end)if not ad then error("this chip has no load function")end;local n,a9=ad(G)if not n then error(a9)end;local function ae(P)return m(P)end;e=n(aa(function()return inputs end),aa(function()return outputs end),ae(function()return spawn end),ae(function()return world end),ae(function()return camera end),ae(function()return env end),ae(function()return chip end),ae(function()return variables end),ae(function()return entity end),ae(function()return Entity end),ae(function()return print end),ae(function()return os end),a)end;local af;local function ag()local ah={}if b then ah={b}else for s=1,c do local l=m(d[s])local ab=type(l)=="string"and l:match("^#(%d+) ")if not ab then k("waiting for part "..s.." of "..c)return end;if tonumber(ab)~=s then k("p"..s.." is wired to part "..ab)return end;ah[s]=l:gsub("^#%d+ ","",1)end end;k("unpacking")local function ai(D)local G=B(v(ah),D)k("starting")D(#G)ac(G)if e.OnInit then e.OnInit()end;k("unpacked")end;local aj=m(function()return coroutine end)if aj then local y=aj.create(function()ai(function(M)f="unpacking "..t(M/213119*100).."%"aj.yield()end)end)af=function()local o,a9=aj.resume(y)if not o then error(a9)end;return aj.status(y)=="dead"end else af=function()ai(function()end)return true end end end;function OnTick()g=g+1;if e and h==2 then e.OnTick()if j and g>i+12 then j=nil;e.OnActivated()end;return end;local o,a9=pcall(function()if h==0 and g%20==5 then ag()if af then h=1 end elseif h==1 and af()then h,i=2,g end end)if not o then h=3;a9=tostring(a9)k(a9:find("damaged")and"ERROR: a piece is missing, cut off or in the wrong order. Paste them again, 1 to 4."or"ERROR "..a9)end;outputs.string.status=f end;function OnActivated()if h==2 and g>i+12 then e.OnActivated()elseif g>10 then j=true end end;function OnDeactivated()if h==2 then e.OnDeactivated()end end;function OnSpawned(ak,w)if e then e.OnSpawned(ak,w)end end;function OnDestroy()if h==2 then e.OnDestroy()end end;function CubeSockets()return inputs.array_entity.items,inputs.array_entity.npcs,inputs.entity.block,inputs.entity.cube,inputs.num.faster,inputs.num.slower,inputs.num.speed,inputs.num.start,inputs.string.load,inputs.string.say end;function CubeOutputs()outputs.num.iq=0;outputs.num.nations=0;outputs.num.population=0;outputs.num.speed_now=0;outputs.num.wars=0;outputs.string.chat=""outputs.string.debug=""outputs.string.event=""outputs.string.save=""outputs.string.status=""end
+local e,i,s,F,u,t,o,p,m,C,x,k,a,g,y,J,c=ipairs,pairs,type,tostring,{ci=6,cM=14,cL=700,ae=42,cO=2.4,cP=2.6,
+cT=20,cQ=true,cj=2.2,cR=20,BAR_UP=7,SALVAGE=true,cN=true,cS=true,AUTOSAVE=20,SPEEDS={0,.5,1,2,3,5,10,
+20,40}},math.floor,math.abs,math.min,math.max,math.sqrt,math.sin,math.random,math.huge,table.insert,
+table.remove,table.concat,{}function c.b(a,b,d)if a<b then return b elseif a>d then return d end;return
+a end;function c.c(a)return a[k(#a)]end;function c.f(a)return a<0 and-1 or 1 end;function c.i()return
+k()+k()+k()+k()-2 end;function c.o(a,b)if a>b then a,b=b,a end;return a.."+"..b end;function c.a(b)local
+a={}for b in b:gmatch("[^|]+")do a[#a+1]=b end;return a end;function c.m(a)for a in i(a)do return true
+end;return false end;function c.h(b)local a=0;for b in i(b)do a=a+1 end;return a end;function c.n(b)local
+a={}for b in i(b)do a[#a+1]=b end;table.sort(a)return a end;function c.d(a,b,d)return a+(b-a)*d end;
+function c.g(a,b,d)return{c.d(a[1],b[1],d),c.d(a[2],b[2],d),c.d(a[3],b[3],d)}end;function c.e(a,b)return{
+p(1,a[1]*b),p(1,a[2]*b),p(1,a[3]*b)}end;function c.j(a,b)return{c.d(a[1],1,b),c.d(a[2],1,b),c.d(a[3],
+1,b)}end;local a=math.atan2 or math.atan;function c.k(b,d)return a(d,b)*57.29578 end;function c.l(a)local
+a=(t(a)*7919+104729)%2147483647;return function(b,c)a=a*48271%2147483647;local a=a/2147483647;if b then
+return b+(c-b)*a end;return a end end;function c.p(a,b)return a:gsub("{(%w+)}",function(a)return F(b[a]or"?")end)end;
+local b,h,d={F={},N={},o={},s={},p={},g={},A={},x=0,b=0,r=1/u.cR},{valid={"isValid"},pos={"getPosition"},
+setpos={"setPosition"},vel={"getVelocity","getLinearVelocity"},setvel={"setVelocity"},force={"addForce"},
+color={"setColor"},freeze={"freeze"},collide={"setCollisionEnabled"},rot={"setRotation","setAngle"},
+scale={"setScale"},name={"getName"},id={"getId","getID","getEntityId"},root={"getRoot"},kids={"getChildren"},
+size={"getSize","getBaseSize"},bounds={"getBounds","getColliderBounds"},spin={"setAngularVelocity"},
+hp={"getHealth"},sethp={"setHealth"},kill={"kill","die"},alive={"isAlive"},order={"setSortingOrder",
+"setOrderInLayer","setOrder","setLayer"},destroy={"destroy","remove","delete","despawn"}},{create={"spawn",
+{"create"}},clone={"spawn",{"clone"}},gone={"spawn",{"destroy","remove","delete","despawn"}},items={
+"spawn",{"getItems"}},dt={"env",{"getDeltaTime","deltaTime"}},campos={"camera",{"getPosition"}},camset={
+"camera",{"setPosition"}},camsize={"camera",{"getZoom"}},all={"entity",{"all"}},find={"entity",{"find"}},
+chippos={"chip",{"getPosition"}},chipent={"chip",{"getEntity","getSelf","getEntityId","getId"}}}local
+function w(a,...)local a,b,c,d,e=pcall(a,...)if a then return b,c,d,e end end;local j={spawn=w(function(
+)return spawn end),env=w(function()return env end),camera=w(function()return camera end),entity=w(function(
+)return entity end),chip=w(function()return chip end)}local function f(a,b)return a[b]end;local function
+l(a,b,...)return a[b](a,...)end;local function n(a,b,...)return a[b](...)end;local function q(a)local
+a=s(a)return a=="function"or a=="userdata"or a=="table"or a=="cdata"end;local function a(c,d,b,e,g,...)local
+a=c[d]if not a then a={i=1,U=false}c[d]=a end;while b[a.i]do local c=b[a.i]local d,f=pcall(f,e,c)if d
+and q(f)then local c,d,e,f,g=pcall(g,e,c,...)if c then a.U=true;return true,d,e,f,g end;if a.U then return
+false end;a.b3=(a.b3 or 0)+1;if a.b3<8 or not b[a.i+1]then return false end;a.b3=0 elseif a.U then return
+false end;a.i=a.i+1 end;return false end;function b.a(c,d,...)if c==nil then return nil end;local a,
+b,c,d,e=a(b.F,d,h[d],c,l,...)if a then return b,c,d,e end end;function b.f(c,...)local d=d[c]local e=j[d[1]]if
+e==nil then return nil end;local a,b,c,d=a(b.N,c,d[2],e,n,...)if a then return b,c,d end end;function
+b.M(a)local a=b.F[a]return a and a.U end;local function D(a,b)if s(a)=="number"then return a,b or 0 end;
+if a~=nil then local b,c=w(f,a,"x"),w(f,a,"y")if s(b)=="number"then return b,c or 0 end;b,c=w(f,a,1),
+w(f,a,2)if s(b)=="number"then return b,c or 0 end end end;b.y={}b.u={}function b.l(a)if a==nil then return
+nil end;local c=s(a)if c=="number"or c=="string"then if a==0 or a==""then return nil end;local c=b.u[a]if
+c==nil then c=w(function()return Entity(a)end)if c==nil then return nil end;b.u[a],b.y[c]=c,a end;if
+b.c(c)then return c end;b.u[a],b.y[c]=nil,nil;return nil end;if b.c(a)then return a end end;function
+b.c(a)if a==nil then return false end;local c=b.a(a,"valid")if c~=nil then return c and true or false
+end;return b.e(a)~=nil end;function b.e(a)return D(b.a(a,"pos"))end;function b.d(a,c,d)b.a(a,"setpos",
+c,d)end;function b.k(a,c,d)b.a(a,"setvel",c,d)end;function b.P(a)return D(b.a(a,"vel"))end;function b.h(
+c,a,d)b.a(c,"color",a[1],a[2],a[3],d or a[4]or 1)end;function b.v(c)local a=b.y[c]if a~=nil then return
+a end;a=b.a(c,"id")if a==nil then for d,b in e({"id","ID","entityId","_id"})do local b=w(f,c,b)if s(
+b)=="number"or s(b)=="string"then a=b;break end end end;if a~=nil then b.y[c]=a;if b.u[a]==nil then b.u[a]=c
+end end;return a end;function b.i(a)local b=b.v(a)return b~=nil and F(b)or F(a)end;function b.n(a)local
+a=b.a(a,"name")return s(a)=="string"and a:lower()or""end;function b.m(a)if not b.c(a)then return end;
+b.a(a,"destroy")if b.c(a)then b.f("gone",a)end;if b.c(a)then b.a(a,"collide",false)b.a(a,"freeze",true)b.h(
+a,{0,0,0},0)b.d(a,0,-900)end end;function b.z(a)local c={}if s(a)=="table"then for d=1,#a do local a=b.l(
+a[d])if a then c[#c+1]=a end end;if#a==0 then for d,a in i(a)do local a=s(a)~="boolean"and b.l(a)or b.l(
+d)if a then c[#c+1]=a end end end end;return c end;function b.j(a)pcall(function()print(a)end)end;local
+A={human=c.a("human|Human|melon|Melon|living_human|living_melon|pumpkin|corn"),block=c.a("plastic_plate|snow_block|block_snow|brick|crate_wood|plastic_block|block_plastic|block_concrete|crate_metal|crate|Crate|box|wooden_box|Brick"),
+axe={"axe","Axe"},hammer={"hammer","Hammer"},sword={"sword","Sword","katana"},spear={"spear","Spear"},
+pickaxe={"pickaxe","Pickaxe"},bow={"bow","Bow","crossbow"},cannon={"cannon","Cannon"}}function b.C(a,
+c,d,e,f,h)local c={C=a,x=c,y=d,cX=e,cV=f,n=0,dh=h}if a=="human"then g(b.o,1,c)else b.o[#b.o+1]=c end
+end;local function n(a,b)a.cX(b,a.cV)end;local function h(a)for c,a in e(a)do b.A[b.i(a)]=true;if b.v(
+a)==nil then b.Q=true end end end;local function j(a)local c=b.g[a.C]c.bO=false;if a.bL~=0 or c.bQ then
+return n(a,nil)end;c.as=m(c.as or 1,(a.as or 1)+1)g(b.o,1,a)end;local function l(a,c)local b=b.g[a.C]b.bO=false;
+if a.bL==0 then b.bQ=true else b.U=true end;h(c)n(a,c)end;local function q(d,c)local f,a=A[c.C]or{},
+{t=b.b,aa={},left=0,bV=d.i}a.bG=p(#f,d.i+(c.C=="human"and d.i==1 and 0 or 4))d.aA=a;local g=c.C=="human"and
+0 or 13;for e=a.bV,a.bG do local c=b.f("create",f[e],c.x+(e-a.bV)*1.5*(g>0 and 1 or 0),c.y+g)if s(c)=="number"or
+s(c)=="string"then local f=b.p[c]b.p[c]=nil;if f then if#f>0 then h(f)a.aa[e]=f end else a.left=a.left+1;
+b.s[c]={aA=a,ag=d,i=e,t=b.b}end elseif c then local b=b.l(c)if b then h({b})a.aa[e]={b}end end end end;
+local function r(a,c)if a~="block"then return true end;local a,b=b.J(c)return not a or m(a,b)<6 and p(
+a,b)>.08 and m(a,b)/p(a,b)<2.6 end;local function v(e,d)local a=d.aA;local c=c.m(a.aa)if a.left>0 and
+b.b-a.t<(c and .5 or 1.5)then return end;d.aA,a.done=nil,true;local c;for f=1,2 do for d=a.bV,a.bG do
+local a=a.aa[d]if a and not c and b.c(a[1])and(f==2 or r(e,a[1]))then c=d end end end;for a,d in i(a.aa)do
+if a~=c then b.m(d[1])end end;if c then d.i,d.U,d.ca=c,true,a.aa[c]else d.i=a.bG+1;if d.i>#(A[e]or{})then
+d.H=true end end end;local function r(d,a)local e,c=d.aA,d.ag;e.left=e.left-1;if#a==0 then return end;
+h(a)if not e.done then e.aa[d.i]=a elseif not c.U then c.i,c.U,c.H,c.ca=d.i,true,nil,a else b.m(a[1])end
+end;local function h(a)local c=b.g[a.C]if not c then c={i=1}b.g[a.C]=c end;if c.bO then return false
+end;local d;local e=a.dh;if e and not b.T and b.c(e.e)then c.as=c.as or 1;if c.as>2 then b.T=true;return
+h(a)end;d=b.f("clone",c.as==1 and e.id or e.e,a.x,a.y)if d==nil or d==false then c.as=c.as+1;return h(
+a)end;a.bL,a.as=0,c.as;if not c.bQ then c.bO=true end else if c.H then n(a,nil)return true end;if not
+c.U then if not c.aA then q(c,a)end;return false end;a.bL=c.i;local e=c.ca;if e then c.ca=nil;if b.c(
+e[1])then if a.C~="human"then b.d(e[1],a.x,a.y)b.k(e[1],0,0)end;l(a,e)return true end end;d=b.f("create",
+A[a.C][c.i],a.x,a.y)end;if d==nil or d==false then j(a)return true end;if s(d)~="number"and s(d)~="string"then
+local b=b.l(d)if b then l(a,{b})return true end end;a.t=b.b;if b.p[d]~=nil then local c=b.p[d]b.p[d]=nil;
+if c and#c>0 then l(a,c)else j(a)end else b.s[d]=a end;return true end;function b.L(a)local a=b.g[a]return
+a and a.H end;function b.V()for b,a in i(b.g)do if a.aA then v(b,a)end end;local c,a,d=6,1,0;while c>0
+and b.o[a]and d<30 do d=d+1;local d=y(b.o,a)if h(d)then c=c-1 else g(b.o,a,d)a=a+1 end end;for d,a in
+i(b.s)do local c=a.ag or b.g[a.C]if b.b-a.t>(a.aA and 20 or(c.U or c.bQ)and 4 or 1.5)then b.s[d]=nil;
+if not a.aA then j(a)end;break end end end;function b.U(d,a)local c=b.z(a)local a=b.s[d]if a then b.s[d]=nil;
+if a.aA then r(a,c)elseif#c>0 then l(a,c)else j(a)end else b.p[d]=c end end;function b.R()b.x=b.x+1;
+local a=w(function()return os.time()end)if s(a)=="number"and a~=b.K then if b.K and a-b.K==1 then local
+a=b.x-b.Y;b.w=b.w and c.d(b.w,a,.15)or a;b.B=m(b.B or 0,b.w)b.r=c.b(1/b.w,.01,.2)end;b.K,b.Y=a,b.x end;
+local a=b.f("dt")if s(a)=="number"and a>.001 and a<.5 then b.r=a end;b.b=b.b+b.r;return b.r end;function
+b.W()local a={}for c,b in e({b.F,b.N})do for b,c in i(b)do if not c.U then a[#a+1]=b end end end;for
+b,c in i(b.g)do if c.H then a[#a+1]="spawn "..b end end;table.sort(a)return J(a," ")end;local a={a=0,
+l=1,q=false,e=0,h=nil,c={},m={},d={},f={},t={},s={},at={},z=0,au=0,av=0,P="",S="",k={}}function a.x(
+)a.z=a.z+1;return a.z end;function a.g(b)local b=t(b/3)for c=0,12 do local a=a.s[b-c]or a.s[b+c]if a
+then return a end end;return a.h or 0 end;local d={k={},i=0,a=0,j={},n=0,f={},d={},m={}}function d.h(
+)return p(u.cL,d.t or 1e9)end;function d.p()return d.a-d.i end;function d.e(c,e,f)local a=d.f[d.d[c]or"plain"]or{
+1,1}b.a(c,"scale",(e or a[1])/a[1],(f or a[2])/a[2])end;function d.o(a,e,f,g,h,i,j,k,c)d.e(a,i,j)b.a(
+a,"collide",false)b.d(a,e,f)b.k(a,0,0)b.a(a,"rot",k or 0)b.a(a,"freeze",true)if c then b.a(a,"order",
+c)end;b.h(a,g,h)end;function b.J(g)local c,d=D(b.a(g,"size"))if c and c>.02 then return c,d and d>.02
+and d or c end;local a,i,h,e=b.a(g,"bounds")if s(a)=="table"then local j,k=w(f,a,"min"),w(f,a,"max")if
+j and k then local a,c=D(j)local b,d=D(k)if a and b then return o(b-a),o(d-c)end end;c,d=w(f,a,"width")or
+w(f,a,"w"),w(f,a,"height")or w(f,a,"h")if s(c)=="number"then return c,s(d)=="number"and d or c end elseif
+s(e)=="number"then local b,c=b.e(g)if b and a<=b and h>=b and i<=c and e>=c then return h-a,e-i end;
+return h,e end end;local function n(a,c)b.a(a,"scale",1,1)b.a(a,"rot",0)local a,b=b.J(a)if a and a>.04
+and a<15 and b>.04 and b<15 then d.f[c]={a,b}elseif c~="plain"then return false end;if c=="plain"then
+d.w,d.f.plain=true,d.f.plain or{1,1}end;return true end;function d.s(a)if a=="stone"and(d.m.stone or
+not A.du)then a="brick"end;if not a or a=="plain"or d.m[a]or not A["mat_"..a]then return"plain"end;return
+a end;local function l(a)local a=d.k[a]while a and#a>0 do local a=y(a)d.i=d.i-1;if b.c(a)then return
+a end;d.a=d.a-1 end end;function d.l(g,h,j,e,f,a)local c=d.s(a)local a=l(c)if not a and d.a>=d.h()and
+d.i>0 then for b in i(d.k)do a=a or l(b)end;if a then b.m(a)if not b.c(a)then d.d[a]=nil;d.a=d.a-1;a=nil
+end end end;if a then d.o(a,g,h,j)e(a,f)return true end;if d.a>=d.h()or c=="plain"and b.L("block")then
+return false end;d.a=d.a+1;b.C(c=="plain"and"block"or"mat_"..c,g,h,function(a)local a=a and a[1]if a
+and not d.f[c]and not n(a,c)then b.m(a)a=nil end;if not a then d.a=d.a-1;if c~="plain"and not d.f[c]then
+d.m[c]=true;if not d.l(g,h,j,e,f,"plain")then e(nil,f)end;return end;d.n=d.n+1;if d.w and d.n>=4 then
+d.t=m(60,d.a)end;e(nil,f)return end;d.n=0;d.d[a]=c;d.o(a,g,h,j)e(a,f)end)return true end;function d.c(
+c)if not b.c(c)then d.a=d.a-1;d.d[c]=nil;return end;d.o(c,0,(a.h or 0)-60,{0,0,0},0)local a=d.d[c]or"plain"d.k[a]=d.k[a]or{
+}g(d.k[a],c)d.i=d.i+1 end;function d.u(b,a)if(d.d[b]or"plain")=="plain"then return a end;local b=m(a[1],
+a[2],a[3],.01)return{c.d(a[1]/b,1,.45)*c.d(b,1,.5),c.d(a[2]/b,1,.45)*c.d(b,1,.5),c.d(a[3]/b,1,.45)*c.d(
+b,1,.5)}end;function d.q(a,c,e)b.h(a,d.u(a,c),e)end;function d.r(a)if a.a1 then local b=d.f[d.d[a.e]or"plain"]or{
+1,1}local c=p(1,a.a1/m(b[1],b[2]))a.w,a.h=b[1]*c,b[2]*c;a.y=a.base+a.h/2;if a.br then a.br=a.h/2 end
+end;d.o(a.e,a.x,a.y,d.u(a.e,a.c),a.a,a.w,a.h,a.rot,a.z)end;function d.g(a)return d.l(a.x,a.y,a.c,function(
+b,a)if a.gone then if b then d.c(b)end;return end;if b and a.a1 and(d.d[b]or"plain")=="plain"then d.c(
+b)if a.cu then a.cu(a)end;return end;a.e=b;if b then if a.bh then a.c=a.bh(a)end;d.r(a)end end,a,a.T)end;
+function d.b(a)a.gone=true;if a.e then d.c(a.e)a.e=nil end end;function d.v(a,c)if not b.c(a)then d.a=d.a-1;
+return end;b.a(a,"freeze",false)b.a(a,"collide",true)b.k(a,c*(1+k()*3),2+k()*3)d.j[#d.j+1]={e=a,t=b.b+5+k(
+)*3}end;function d.y()for a=#d.j,1,-1 do if b.b>d.j[a].t then d.c(d.j[a].e)y(d.j,a)end end;if b.B and
+b.B>10 and b.w<b.B*.55 and d.a>260 and not d.x then d.x,d.t=true,d.a;b.j("[bridge] the game is getting slow, no more parts will be added ("..d.a..")")end
+end;local l,h,j,n={af={},aF={}},{plain="plastic plate|plastic block|snow block|snow|plastic|concrete|paper|foam|block|cube/ball|gun|bottle|crate|melon|bag|chip",
+wood="wood plank|plank wood|plank|board|wood block|wood wall|log|wood/crate|chair|table|stick|door|sword|gun|box|barrel|bow|chip|circuit",
+brick="brick wall|bricks|brick/gun",stone="stone block|stone|rock/grind|sword|axe",metal="metal plate|plate metal|metal sheet|metal block|metal wall|steel|iron|metal/rod|pipe|crate|ball|bat|door|barrel|chair",
+glass="glass panel|panel glass|glass pane|glass block|window|glass/bottle|cup|sun|hour",leaf="leaves|leaf|bush|grass/",
+wheel="wheel|tire/chair|steer|saw",tree="tree|palm/",barrel="barrel/gun|explos|red|oil",chair="chair|stool|bench/electric|wheel",
+table="table|desk/",lamp="lamp|lantern/",flower="flower/",axe="axe|hatchet/pick",pickaxe="pickaxe/",
+hammer="hammer/jack",sword="sword|katana|machete|knife/laser",spear="spear|lance/",bow="crossbow|bow|pistol|rifle/elbow",
+cannon="cannon|bazooka|launcher/ball"},{axe=1,pickaxe=1,hammer=1,sword=1,spear=1,bow=1,cannon=1},{wood={
+"plank_wood","wood_plank","plank"},brick={"brick","brick_wall"},stone={"stone","stone_block"},metal={
+"plate_metal","metal_plate"},glass={"glass_panel","glass"},wheel={"wheel"},barrel={"barrel"},chair={
+"chair"},table={"table"}}local function q(a)return" "..a:lower():gsub("[^%a%d]+"," ").." "end;local r=c.a(
+"plain|wood|brick|stone|metal|glass|leaf|wheel|tree|barrel|chair|table|lamp|flower|axe|pickaxe|hammer|sword|spear|bow|cannon")function
+l.bf()if l.aH then return end;l.af,l.aF,l.aH={},{},0;local d={}local function c(a)if s(a)=="table"then
+for c,b in e({"id","name","key","internalName",1})do local b=w(f,a,b)if s(b)=="string"then a=b;break
+end end end;if s(a)=="string"and#a>1 and#a<60 and not d[a]and#l.af<4000 then d[a]=true;l.af[#l.af+1]=a
+end end;local a=b.f("items")if s(a)=="table"then for a,b in i(a)do if s(a)=="string"and s(b)~="string"then
+c(a)else c(b)end end elseif s(a)=="string"then for a in a:gmatch("[^,;|\n]+")do c(a:gsub("^%s+",""):gsub(
+"%s+$",""))end end;table.sort(l.af,function(a,b)if#a~=#b then return#a<#b end;return a<b end)l.U=#l.af>0
+end;function l.bK()if not l.aH or l.done then return end;if#l.aF<#l.af then for a=#l.aF+1,p(#l.af,#l.aF+400)do
+l.aF[a]=q(l.af[a])end;return end;l.aH=l.aH+1;local a=r[l.aH]if not a then if l.U and not b.g.human then
+local a=l.match(c.a("human|melon|pumpkin|corn|apple|cactus|robot"),c.a("gun|slice|seed|chip|helmet|armor|arm|head|leg|juice|pie|hat"))for
+b=#a,1,-1 do g(A.human,1,a[b])end end;l.done=true;return end;local d,e=h[a]:match("(.*)/(.*)")local c=l.match(
+c.a(d),c.a(e))if#c==0 and not l.U then c=n[a]or{}end;if j[a]then if#c>0 then l[a]=true;A[a]=c elseif
+l.U then A[a]=nil end elseif a=="plain"then if not b.g.block then for a=p(#c,3),1,-1 do g(A.block,1,
+c[a])end end;l.plain=true elseif#c>0 and not b.g["mat_"..a]then A["mat_"..a]=c end end;function l.match(
+b,c)local a,f={},{}local function h(b)for c,a in e(c)do if b:find(a,1,true)then return false end end;
+return true end;for g=1,2 do for c,b in e(b)do for c,d in e(l.aF)do if#a<5 and not f[c]and(g==1 and d:find(
+" "..b.." ",1,true)or g==2 and#b>3 and d:find(b,1,true))and h(d)then f[c]=true;a[#a+1]=l.af[c]end end
+end end;return a end;function l.bZ(a)return A["mat_"..a]~=nil and not d.m[a]end;function l.de()local
+a={}for c in i(d.f)do local d=c=="plain"and"block"or"mat_"..c;a[#a+1]=c.."="..F(A[d][b.g[d].i])end;table.sort(
+a)return#l.af.." items, "..J(a," ")end;local r,j,v=c.a("head|neck|torso|body|chest|stomach|hip|pelvis|arm|hand|leg|foot|thigh|shin|knee|spine"),
+c.a("torso|chest|body|stomach|spine|pelvis|hip"),c.a("human|melon|pumpkin|corn|apple|avocado|cactus|banana|robot|android|zombie|skeleton|soldier|npc|person|golem|mutant|living|dummy|plant")local
+function h(a,b)for c,b in e(b)do if a:find(b,1,true)then return true end end;return false end;local f=c.a(
+"chip|armor|armour|ship|whip|alarm|farm|charm|hand gun|handgun|handle|handcuff|football|warhead|headlight|chestnut|treasure chest|body armor")local
+function n(a)local a=b.n(a)for c,b in e(f)do if a:find(b,1,true)then a=a:gsub(b," ")end end;return a
+end;b.t,b.I={},{}local function q(d,a,c,f)for e,d in e(b.z(b.a(d,"kids")))do local b=b.i(d)if not c[b]and#a<45
+then c[b]=true;a[#a+1]=d;if f<3 then q(d,a,c,f+1)end end end end;function b.E(g)local a=b.l(b.a(g,"root"))or
+g;local c=b.i(a)local f=b.t[c]if f~=nil then return f or nil,c end;local d,i={a},{[c]=true}if not i[b.i(
+g)]then i[b.i(g)]=true;d[2]=g end;q(a,d,i,1)local k,g,l=0,nil,nil;for c,b in e(d)do local c=n(b)if b~=a
+and h(c,r)then k=k+1 end;if b~=a and not g and h(c,j)then g=b end end;local j=b.a(a,"hp")if s(j)~="number"and
+g then j=b.a(g,"hp")end;local h=k>=2 or#d>=6 and s(j)=="number"and j>0 or#d>=4 and h(b.n(a),v)if not
+h then b.I[c]=(b.I[c]or 0)+1;if b.I[c]>=3 then b.t[c]=false end;return nil,c end;if not g then local
+f,h,c=0,0,0;for g,e in e(d)do if e~=a or#d==1 then local a,b=b.e(e)if a then f,h,c=f+a,h+b,c+1 end end
+end;local i;for j,e in e(d)do local b,j=b.e(e)if b and c>0 and(e~=a or#d==1)then local a=o(b-f/c)+o(
+j-h/c)if not i or a<i then g,i=e,a end end end end;f={L=a,key=c,aw=g or a,E=d,aQ=i,name=b.n(a)}b.t[c]=f;
+b.H=b.H or{}b.H[f.name~=""and f.name or"npc"]=true;return f,c end;function b.D(c)local a,d=b.E(c[1])if
+a then return a end;a={L=c[1],key=d,aw=c[1],E=c,aQ={},name=b.n(c[1])}for e,d in e(c)do a.aQ[b.i(d)]=true;
+if a.aw==c[1]and h(n(d),j)then a.aw=d end end;for c in i(a.aQ)do b.t[c]=a end;return a end;b.q={aT={
+},i=1,found={},n=0}local f=c.a("Human|Melon|Pumpkin|Corn|Apple|Cactus|Robot|Zombie|human|melon")function
+b.O(a)if s(a)~="number"or a~=t(a)then return end;for c,b in e(b.q.aT)do if o(a-b.id)<=b.bl then return
+end end;if#b.q.aT<12 then g(b.q.aT,{id=a,k=0,bl=150})end end;function b.S(c)local a=b.q;if not a.b5 or#a.aT==0
+then return end;for c=1,c do local c=a.aT[a.i]or a.aT[1]local e=c.k%2==0 and c.k/2 or-(c.k+1)/2;local
+d=c.id+e;c.k=c.k+1;if o(e)>c.bl then c.k=0;a.i=a.i%#a.aT+1 elseif d~=0 and(d>0 or c.id<0)and not a.found[d]then
+local b=b.l(d)if b then a.found[d],a.n=b,a.n+1;if o(e)+100>c.bl and c.bl<3000 then c.bl=o(e)+100 end
+end end end end;function b.X()local a=b.f("all")if s(a)=="table"and c.m(a)then b.q.b5=false;b.G="list"return
+b.z(a)end;local a=b.q;if not a.b5 then a.b5=true;b.O(1)end;for d,c in e(f)do local c=b.f("find",c)if
+s(c)=="table"and c[1]then c=c[1]end;local d=b.l(c)if d then local e=s(c)=="number"and c or b.i(d)if not
+a.found[e]then a.found[e],a.n=d,a.n+1 end;b.O(c)end end;b.G="search"local c={}for e,d in i(a.found)do
+if b.c(d)then c[#c+1]=d else a.found[e]=nil;a.n=a.n-1 end end;return c end;local B={}function B.b(a)return(
+a:find("^[aeiouAEIOU]")and"an "or"a ")..a end;local f,g,h,j,n,q,r=c.a("Adam|Alice|Amber|Blake|Caleb|Chloe|Clara|Daisy|Dylan|Emma|Ethan|Finn|Flora|Grace|Hazel|Henry|Iris|Ivy|Jack|Leo|Lily|Lucy|Max|Milo|Nora|Oliver|Oscar|Owen|Quinn|River|Robin|Ruby|Sam|Theo|Willow|Zoe"),
+c.a("Oak|River|Stone|Raven|Silver|Iron|Wolf|Amber|High|Green|Storm|Fox"),c.a("ford|ton|bury|haven|wick|dale|bridge|field"),
+c.a("Alb|Nor|Val|Mer|Cal|Bram|Est|Dun|Ard|Lor|Cor"),c.a("oria|land|mark|ovia|avia|enia|gard|mere"),c.a(
+"Storm|Night|Sun|Bone|Star|Frost|Thunder|Moon|Ember|Iron|Dawn"),c.a("biter|fang|breaker|song|maker|strike|edge|heart|hand|wing|claw|spark")function
+B.d(b)for a=1,60 do local a=c.c(f)if not b[a]then b[a]=true;return a end end;return c.c(f).." "..k(2,
+999)end;local function f(d,b,g)local a;for f=1,30 do a=c.c(b)..c.c(g)local b=false;for d,c in e(d)do
+if c.name==a then b=true end end;if not b then break end end;return a end;function B.f()return f(a.d,
+g,h)end;function B.c()return f(a.f,j,n)end;function B.e()return c.c(g)..c.c({" Tower"," Spire"," Heights",
+" Center"})end;function B.a()return c.c(q)..c.c(r)end;local G,K={wood="wood",stone="stone",ore="ore",
+fiber="fiber",food="food",brick="bricks",metal="metal"},{blade="sharp stone",axe="the axe",hammer="the hammer",
+spear="the spear",bow="the bow",brick="bricks",metal="metal casting",pickaxe="the pickaxe",sword="the sword",
+seed="farming",gear="gears",forge="the workshop",arch="arches",cannon="the cannon",engine="the engine",
+flag="banners",wheel="the wheel",car="the car",skyscraper="the skyscraper"}local function q(b,a)return
+b[a]or a end;local H,O,T,j,f,g,I={townhall="town hall",monument="Crystal Monument",arch="triumphal arch",
+landmark="great temple"},{"First Age","Stone Age","Fire Age","Metal Age","Age of Kingdoms","Machine Age"},
+{hello={"Hi {o}, I'm {n}.","Hello {o}! My mind is so clear today."},hello2={"Hi {o}!","Nice to meet you, {o}."},
+site={"I found {k} on the {d}, about {m} meters away.","If you need {k}, look to the {d}, {m} meters."},
+site2={"I'll remember that.","I didn't know that place!"},tech={"Let me teach you something: {t}.","I tried it and it worked: {a} plus {b} gives you {t}."},
+tech2={"So that's how it's done.","We should tell everyone."},grudge={"{e} hit me, and I haven't forgotten.",
+"Don't trust {e}."},grudge2={"I'll keep that in mind.","Maybe there was a reason?"},friend={"{e} is a good person, they helped me.",
+"I like working with {e}."},friend2={"I like them too.","If you trust them, so do I."},hungry={"I'm so hungry, we need to find food."},
+hungry2={"I'm hungry too.","We should build a farm."},war={"We are at war with {c}, be careful.","This war is hard, but {s} will not fall."},
+war2={"I'm with you.","This war should end.","My weapon is ready."},peace={"The peace with {c} is holding, that's good."},
+peace2={"Peace pays better.","Let's keep the walls strong anyway."},plan={"We're building a {b} for {s}, give us a hand.",
+"Once the {b} is done, {s} will grow."},plan2={"I'll bring materials.","I'll carry, you place."},invent={
+"I call my new tool the {i}. I designed it myself!","The {i} works much better than the old one."},invent2={
+"Make one for me too.","Are you a genius?"},tower={"The {i} touches the clouds.","I helped build the {i}, floor by floor."},
+tower2={"I'm a little afraid of heights.","Ours should be even taller."},ride={"I go everywhere with my {i} now.",
+"Want to see my {i}?"},ride2={"Take me with you!","I'm still walking everywhere."},cube={"When the crystal burst, I suddenly started to think. You too?",
+"The crystal is gone, but it left something in our minds."},cube2={"First it was dark, then there was light.",
+"I think it is testing us."},hand={"An invisible hand lifted me, I swear.","Someone is up there, watching us."},
+hand2={"It happened to me too!","Could it be the Creator?"},past={"I'll never forget day {x}: {y}."},
+past2={"How could I forget.","A lot changed that day."},era={"We live in the {z} now, that was quick.",
+"Our children will be smarter than us."},era2={"We're only getting started."},sad={"{e} is gone. I miss them."},
+sad2={"We won't forget them.","I'm sorry for your loss."},bump={"It almost worked, I'll try again.",
+"My hands aren't skilled enough yet."},wake={"I think, therefore I am.","Everything just became clear.",
+"First food, then shelter. That's the plan.","If we work together, we can build a city here.","Where are the stone, wood and food?",
+"So this is the world."},fight={"This is for {s}!","Stand back!"},hurt={"Who did that?","Ouch! I won't forget this."}},
+{eat="75gd8c87a1878k987z8d7t7t8k6w7j8t",rest="818ee4669e889g8f95788k7g848e9t7t",wood="8g7y867z7q8ncz7p8a7v858r908l7k7g",
+stone="907j8s818l7y7tbu818o878v7a9i8n87",ore="8t857m8s8c8e7s7u8iad9f7x7z8m7j87",fiber="8p8i6ea0987j819v7m90bo7v7h907y7f",
+food="83bu8s8p888y6r7md08c829k7v8m8t8r",explore="6o8g8o84897n7y728a6p75aj869o7t8l",experiment="8b8n888e909c8r7z7e807p829g9jby8c",
+craft="828k7x8w8t8a8s8s9k688l8r7f8r877i",invent="967pak8n8o868ga09g98ai85at8r8r8k",build="a88n8r838e719c90a59d9ga18e7f8xc4",
+chat="8l8t9b938ea7887z717x827f9b7n868p",fight="5q8484ag3c7t8t83957e6w8t7kak938o",flee="6s8r7ncbbl9h8a9c828v977t978u938o",
+guard="7w9a998u848z8c8i7p7f758v79al929a",move="7k8p7s7w998c7u9u8p938n8v8f8i8m8p",idle="5h8l8j7l8t7y7v6p7h7b8g7p8c7t8f7b"},
+{},16,c.a("eat|rest|wood|stone|ore|fiber|food|explore|experiment|craft|invent|build|chat|fight|flee|guard|move|idle")f.q,
+f.j=.08,.85;f.A=.06;f.s=8;f.r={gather=.3,build=.3,fight=.25,craft=.2,speech=.5}function f.z(d,i)local
+h,b={},{}for e,a in e(I)do h[a],b[a]={},f.s;for b=1,g do local e=tonumber(j[a]:sub(b*2-1,b*2),36)/100-3;
+if d then e=c.d(d.w[a][b],(i or d).w[a][b],k())end;h[a][b]=e+c.i()*f.A end end;return h,b end;local function
+h(a,b)return c.b((a and(a+(b or a))/2 or .5)+c.i()*.22,.05,.95)end;function f.B(a,b)a,b=a and a.N or{
+},b and b.N or a and a.N or{}return{aK=h(a.aK,b.aK),aM=h(a.aM,b.aM),C=h(a.C,b.C),bK=h(a.bK,b.bK),be=h(
+a.be,b.be)}end;function f.i(a,b,c)local a,d=0,a.w[b]for b=1,g do a=a+d[b]*c[b]end;return a end;function
+f.p(d,a,e,b,h)local c,b=c.b(b-f.i(d,e,a),-2.5,2.5),0;for c=1,g do b=b+a[c]*a[c]end;local e,d=f.q*(h or
+1)*c/b,d.w[e]for b=1,g do d[b]=d[b]+e*a[b]end;return o(c)end;function f.m(a,b)local d=m(1,a.ar and a.ar.t
+or 1)a.dl=(a.dl or 0)+b;a.b7,a.b8=a.b7*.97+b*.03,a.b8*.97+d*.03;a.cB={a.b6,a.ak,c.b(b-a.b7/a.b8*d,-2.5,
+3)}a.Y[a.ak]=a.Y[a.ak]+1 end;function f.t(a)local b=a.cB;if not b then return end;a.cB=nil;b[4],b[5]=a.b6,
+a.ak;f.p(a,b[1],b[2],b[3]+f.j*f.i(a,b[5],b[4]))a.a8[#a.a8+1]=b;if#a.a8>30 then y(a.a8,1)end end;function
+f.w(b)if#b.a8==0 then return end;local a=c.c(b.a8)f.p(b,a[1],a[2],a[3]+f.j*f.i(b,a[5],a[4]),.5)end;function
+f.k(b,d,h)local a,f;for e,c in e(I)do local b=d.Y[c]-b.Y[c]*1.3;if b>2 and(not f or b>f)then a,f=c,b
+end end;if not a then return end;local f=(.1+.3*h)*(.7+.6*d.K.speech)for e=1,g do b.w[a][e]=c.d(b.w[a][e],
+d.w[a][e],f)end;return a end;function f.a(b,c,d,g,h)local b=b.b2;b[#b+1]={k=c,s=d,w=g,t=a.a,cK=h}if#b>22
+then local d,c;for e,b in e(b)do local a=b.w/(1+(a.a-b.t)/400)if not c or a<c then d,c=e,a end end;y(
+b,d)end end;function f.f(a,b,d)a.al[b]=c.b((a.al[b]or 0)+d,-1,1)end;function f.b(a,b,c)a.K[b]=p(1,a.K[b]+c*(
+1-a.K[b]))end;function f.y(a)local b=0;for d,c in e(I)do b=b+p(1,a.Y[c]/12)end;local d=0;for b,a in i(
+a.K)do d=d+a end;a.iq=m(a.iq or 0,t(80+35*b/#I+6*d+2.5*c.h(a.B)))return a.iq end;function f.v(b,h)local
+d,f,g=0,{},{}for e,a in e(a.c)do if a~=b and not a.H then d=d+1;for a,b in i(a.K)do f[a]=(f[a]or 0)+b
+end;for a,b in i(a.Y)do g[a]=(g[a]or 0)+b end;if c.h(a.B)>c.h(b.B)and d%2==1 then for a in i(a.B)do b.B[a]=true
+end end end end;for a,c in i(f)do b.K[a]=m(b.K[a],c/d)end;for a,c in i(g)do b.Y[a]=m(b.Y[a],math.ceil(
+c/d))end;for a in i(h and h.B or{})do b.B[a]=true end end;function f.x(b)for d,a in e(a.c)do if a~=b
+and not a.H and(b.j and a.j==b.j or(a.al[b.id]or 0)>.3)then for b,d in i(b.K)do a.K[b]=m(a.K[b],c.d(
+a.K[b],d,.6))end;for b,d in i(b.Y)do a.Y[b]=m(a.Y[b],t(c.d(a.Y[b],d,.6)))end;for b in i(b.B)do a.B[b]=true
+end end end end;local function g(a,b)return c.b(1-a/b,0,1)end;function f.c(a,b)return(a.ac[b]or 0)+(
+a.j and a.j.D[b]or 0)end;function f.n(d)local b=d.j;local e,h,i=b and b.S or 1,f.e(d,14)local j,k,l=f.o(
+d)and 1 or 0,b and b.A and a.n(b.A)and 1 or 0,b and b.X and b.X.cy;local function a(b,c)return m(g(f.c(
+d,b),c),l==b and .9 or 0)end;return{1,d.ab,1-d.am,h and c.b(1.2-i/14,0,1)or 0,1-d.hp/100,d.an,a("wood",
+7),a("stone",7),a("food",3+1.5*e),a("ore",d.B.fire and 5 or 1.5),a("fiber",4),d.ai.fight and 1 or 0,
+b and 1 or 0,k,j*d.N.aM*1.5,b and b.X and b.ready and 1 or 0}end;function f.e(d,g)local f,c;for e,b in
+e(a.c)do if b~=d and not b.H then local e=o(b.x-d.x)if e<g and(not c or e<c)and a.I(d,b)then f,c=b,e
+end end end;return f,c end;local Q,g,L,R,P=c.a("wood|stone|ore|fiber|food"),c.a("fire|blade|rope|gear|brick|metal|steel|wheel|engine"),
+{},{},{}for b,a in e(c.a("wood+wood=fire|stone+stone=blade|blade+wood=axe|stone+wood=hammer|fiber+fiber=rope|blade+rope=spear|rope+wood=bow|fire+stone=brick12|fire+ore=metal18|metal+wood=pickaxe28|blade+metal=sword32|fiber+food=seed8|metal+metal=gear42|brick+fire=forge25|brick+brick=arch35|fire+gear=cannon60|gear+metal=engine66|fiber+rope=flag20|fire+metal=steel50|fiber+fire=medicine30|blade+fiber=writing30|gear+wood=wheel45|engine+wheel=car70|brick+steel=skyscraper60"))do
+local b,c,a,d=a:match("(%a+)%+(%a+)=(%a+)(%d*)")L[b.."+"..c],P[a],R[a]=a,{b,c},d~=""and d/100 or nil
+end;local M={axe={J="gather",p=1.7,c={wood=1,stone=1}},pickaxe={J="gather",p=2.4,c={metal=1,wood=1}},
+hammer={J="build",p=1.8,c={wood=1,stone=1}},engine={J="build",p=3,c={metal=3}},spear={J="fight",p=1.5,
+c={stone=1,wood=1,fiber=1}},bow={J="fight",p=1.8,c={wood=1,fiber=2},aW=7},sword={J="fight",p=2.5,c={
+metal=1,stone=1}},cannon={J="fight",p=3.6,c={metal=3},aW=9}}function f.u(b,a)if G[a]and a~="brick"and
+a~="metal"then return f.c(b,a)>=1 end;return b.B[a]end;function f.o(b)local a={}local function d(c)for
+d,c in e(c)do if f.u(b,c)then a[#a+1]=c end end end;d(Q)d(g)if#a==0 then return nil end;local d=k(#a)for
+e=1,#a do for f=1,#a do local d,e=a[(e+d)%#a+1],a[f]local a=c.o(d,e)if not b.aj[a]and not(b.j and b.j.aj[a])and
+not(L[a]and b.B[L[a]])then return d,e,a end end end end;function f.d(a,b)for b,c in i(b)do if f.c(a,
+b)<c then return false end end;return true end;function f.h(b,a,c)if b.B[a]then return false end;b.B[a]=true;
+f.a(b,"tech",c and"I learned "..q(K,a).." from "..c or"I discovered "..q(K,a),2)return true end;local
+g={gather={.62,.35,.8,.5},build={.4,.75,.2,.7},fight={.8,.45,.95,.3}}function f.l(b,c,d)local a=0;for
+b=1,4 do a=a+(d[b]-g[c][b])^2 end;return b*(.9+.9*m(0,1-a*1.6))end;local function h(a)local a=tonumber(
+a,16)return{t(a/65536)/255,t(a/256)%256/255,a%256/255}end;local j,g={},{}j.wood={oak={c=h"996938",av=h"5c4026",
+leaf=h"478533",tree="round",roof="gable"},pine={c=h"bd8c54",av=h"66422b",leaf=h"216142",tree="cone",
+roof="steep"},birch={c=h"dbc9a3",av=h"e6e0d4",leaf=h"99b847",tree="tall",roof="hip"},cherry={c=h"994533",
+av=h"54302b",leaf=h"f5a8c2",tree="round",roof="pagoda"},ebony={c=h"4c3630",av=h"2e2424",leaf=h"4c6b54",
+tree="tall",roof="gothic"},maple={c=h"b27342",av=h"6b5445",leaf=h"db6b24",tree="round",roof="flat"}}j.stone={
+granite={c=h"999191",b=h"a84f3d"},sandstone={c=h"d6b57a",b=h"cc8c52"},slate={c=h"66758a",b=h"6b545c"},
+marble={c=h"e6e3de",b=h"dbbdad",roof="dome"},basalt={c=h"4a4a54",b=h"613838"},limestone={c=h"ccc7ad",
+b=h"bf7a5c"}}j.ore={copper={c=h"cc733d",m=h"db854c"},iron={c=h"8f6152",m=h"9ea8b5"},gold={c=h"edbd38",
+m=h"f7cc4c"},silver={c=h"c7cfde",m=h"dee6f2"},cobalt={c=h"4066c2",m=h"668ad6"},tin={c=h"a8b09e",m=h"bfc4b5"}}j.fiber={
+straw={c=h"dbb857"},reed={c=h"9e9e57"},flax={c=h"d6ccad"},moss={c=h"6b8f47"},lavender={c=h"9473b8"}}j.food={
+berries={c=h"cc2942",leaf=h"3d7538"},apples={c=h"e0382e",leaf=h"57943d",tree=true},pumpkins={c=h"f08524",
+leaf=h"477a33",ba=true},melons={c=h"5ca842",leaf=h"428038",ba=true},mushrooms={c=h"cc5742",leaf=h"ebe0c7",
+ba=true},wheat={c=h"e6c25c",leaf=h"b2a84c"}}j.brick,j.metal=j.stone,j.ore;local h={{name="the Oakwood",
+wood="oak",stone="granite",ore="iron",fiber="moss",food="berries"},{name="the Golden Coast",wood="maple",
+stone="sandstone",ore="gold",fiber="reed",food="melons"},{name="the Pine North",wood="pine",stone="slate",
+ore="silver",fiber="straw",food="mushrooms"},{name="the Blossom Valley",wood="cherry",stone="marble",
+ore="copper",fiber="flax",food="apples"},{name="the Dark Hollow",wood="ebony",stone="basalt",ore="cobalt",
+fiber="lavender",food="pumpkins"},{name="the White Plains",wood="birch",stone="limestone",ore="tin",
+fiber="straw",food="wheat"}}function j.land(b)if not a.J then local b={1,2,3,4,5,6}a.J={}for c=1,4 do
+a.J[c]=y(b,k(#b))end end;return h[a.J[c.b(t((b-a.e+u.ae)/(u.ae*2)*4)+1,1,4)]]end;function j.color(a,
+b)local b=j[a]and j[a][b]if not b then return{.6,.6,.6}end;return a=="brick"and b.b or a=="metal"and
+b.m or b.c end;function j.name(a,b)return b and b..(({wood=" wood",ore=" ore",brick=" bricks"})[a]or"")or
+G[a]end;function j.bo(a,d,b,e)if not b then return end;a.aG=a.aG or{}local c=a.aG[d]or{}a.aG[d]=c;c[b]=p(
+60,(c[b]or 0)+e)end;function j.cx(b,d)local c,a;for d,b in i(b and b.aG and b.aG[d]or{})do if b>0 and(
+not a or b>a or b==a and d<c)then c,a=d,b end end;return c end;function j.aR(b,c)local d=c=="brick"and"stone"or
+c=="metal"and"ore"or c;return j.cx(b,c)or j.cx(b,d)or j.land(b and b.x or a.e)[d]end;function j.J(b,
+d,e,c)local a=b.aG and b.aG[d]local b=c and a and(a[c]or 0)>=1 and c or j.aR(b,d)if a and a[b]then a[b]=a[b]-e;
+if a[b]<=0 then a[b]=nil end end;return b end;function j.move(c,d,b,a)if a>0 then j.bo(d,b,j.J(c,b,a),
+a)end end;function f.g(a,b,d)local f=a.ac[b]or 0;local c=p(f,d)local e;a.ac[b]=f-c;if c>0 then e=j.J(
+a,b,c)end;if d>c and a.j then a.j.D[b]=a.j.D[b]-(d-c)e=j.J(a.j,b,d-c)or e end;return e end;local r,v,
+h={},{base={O={"stone","wood"},Q=.78},stone={O={"stone"}},wallS={O={"brick","stone"}},plank={O={"wood"}},
+beam={O={"wood"},Q=.62},door={O={"wood"},Q=.45,ah=.12},roof1={O={"fiber","wood"},ah=.1},roof2={O={"wood"},
+Q=.72,ah=.38},roof3={O={"brick","wood"},Q=.95,ah=.42},roof4={O={"metal","wood"},Q=.88,ah=.3},metal={
+O={"metal"},Q=.92},glass={O={"stone"},aO={.62,.84,.94}},crop={O={"fiber"}},flag={O={"fiber","wood"},
+ah=1},cloth={O={"fiber","wood"},ah=.85},gem={O={"ore","stone"},aO={.62,.25,.95}},soil={O={"fiber","wood"},
+aO={.36,.25,.16}},goods={O={"food","wood"}},coin={O={"ore","stone"}},fire={O={"wood"},aO={1,.62,.18}}},
+{cloth=true,flag=true,gem=true,fire=true,crop=true,soil=true,goods=true,coin=true}function r.b(b,a)if
+b.ap=="glass"then return"glass"end;if not h[b.ap]and not b.aO and(a=="wood"or a=="brick"or a=="stone"or
+a=="metal")then return a end end;local n={V=true}local function z(d)local a={E={},aC={},r=c.l(d.seed)}function
+a.q(d,e,b,c,f,g)local b={x=d+b/2,y=e+c/2,w=b,h=c,ap=f}for a,c in i(g or{})do b[a]=c end;a.E[#a.E+1]=b;
+return b end;function a.beam(b,d,e,f,g,i,j)local h=C((e-b)^2+(f-d)^2)a.q((b+e-h)/2,(d+f-g)/2,h,g,i,j).rot=c.k(
+e-b,f-d)end;function a.window(c,e,b,f)a.q(c,e,b,f,"glass",{glow=true,z=1})if d.aV==1 then a.q(c+b/2-.03,
+e,.06,f,"beam",{z=2})a.q(c,e+f/2-.03,b,.06,"beam",{z=2})elseif d.aV==2 then a.q(c+b*.2,e+f,b*.6,b*.25,
+"glass",{glow=true,z=1})elseif d.aV==3 then a.q(c-.13,e,.13,f,"cloth",{z=2})a.q(c+b,e,.13,f,"cloth",
+{z=2})elseif d.aV==4 then a.q(c-.06,e-.08,b+.12,.14,"goods",{z=2})else a.q(c-.06,e-.08,b+.12,.08,"beam",
+{z=2})end end;function a.c0(c,e,f,b,g,j)for d=0,1 do a.q(c,e+b*d/2,f,b/2,g,{Q=.93+.1*d+a.r(-.03,.03),
+wall=true,V=true})end;local h=m(1,t(f/1.15))local i=f/h;for d=0,h-1 do if d==j then a.q(c+i*(d+.5)-.34,
+e,.68,b*.8,"door",{z=2})else a.window(c+i*(d+.5)-.23,e+b*.36,.46,b*.38)end end;if g=="plank"and d.wood~="pine"then
+for d=0,1 do a.q(c+d*(f-.12),e,.12,b,"beam",{z=1})end end end;function a.flag(b,c,d)a.q(b,c,.07,d,"beam",
+{z=-1})a.q(b+.07,c+d-.45,.75,.42,"flag",{aE="wave"})end;function a.roof(e,c,b,g)local h,f,c="roof"..d.bm,
+(e+c)/2,(c-e)/2;if g=="flat"then a.q(e-.12,b,2*c+.24,.22,h,n)local d=m(2,t(c*1.6))for f=0,d do a.q(e-.12+f*(
+2*c-.06)/d,b+.22,.3,.24,"wallS")end;return b+.4 end;local e=c*(({steep=1.3,gothic=1.7,hip=.5,pagoda=.5,
+dome=.95})[g]or .75)for i=0,3 do local c=g=="dome"and c*C(1-(i/4)^2)+.12 or c*(1-(i+.4)/4)a.q(f-c,b+e*i/4,
+c*2,e/4+.02,g=="dome"and h or d.gable,{Q=.88+.06*i,V=i==0 and true or nil})end;if g~="dome"then for d=-1,
+1,2 do a.beam(f+d*(c+.3),b-.2,f,b+e+.08,.22,h,{z=2,Q=1-.05*d,V=d<0 and true or nil})end;if g=="pagoda"then
+for d=-1,1,2 do a.beam(f+d*(c+.65),b+.05,f+d*(c+.2),b-.16,.13,h,{z=2})end;a.q(f-c*.4,b+e*.7,c*.8,.5,
+"plank")for d=-1,1,2 do a.beam(f+d*c*.75,b+e*.7+.42,f,b+e+.6,.18,h,{z=2})end;e=e+.5 end end;if g=="gothic"or
+g=="dome"then a.q(f-.04,b+e,.08,.55,"coin")end;return b+e end;function a.house(b,c,f,g,h)a.q(b-.12,0,
+c+.24,.2,"base",n)local e=1.25;for f=0,f-1 do a.c0(b,.2+f*e,c,e,f==0 and g or d.bI,f==0 and t(c/2.3)or
+nil)end;return a.roof(b,b+c,.2+f*e,h or d.roof),.2+f*e end;return a end;local S,h={hut={2.4,1},house={
+3.5},workshop={3.5,1},school={4.6,2},library={4,2},hospital={4.6,3,"flat"},townhall={5.2,2},factory={
+5.2,1,"flat"},tower={1.8,3,"flat"}},{}function h.farm(a)a.q(0,0,4.4,.14,"soil",n)for b=0,8 do a.q(.25+b*.46,
+.14,.2,.55,"crop",{aE="crop",a2=b*.1,V=b%4==0 or nil})end;for b=0,3 do a.q(b*1.44,0,.09,.5,"beam",{z=2})end;
+a.q(0,.32,4.4,.07,"beam",{z=2})return 4.4 end;function h.wall(a,c)for b=0,2 do if c.bm<2 then a.q(b*.42,
+0,.38,1.9+a.r(0,.25),"plank",n)else a.q(0,b*.7,1.3,.7,"wallS",{Q=.94+.05*b,V=true})end end;if c.bm>1
+then for b=0,1 do a.q(b*.9,2.1,.4,.35,"wallS")end end;return 1.3 end;function h.castle(a,b)for b=0,4
+do a.q(1.6,b*.55,4,.55,"wallS",{Q=.92+.04*(b%2),V=true})end;for b=0,4 do a.q(1.7+b*.86,2.75,.4,.35,"wallS")end;
+a.q(3,0,1.2,1.7,"door",{z=2})for b=0,2 do a.q(3.15+b*.4,0,.08,1.7,"metal",{z=3})end;local d=b.bI;b.bI="wallS"local
+c=a.house(0,1.8,3,"wallS")a.house(5.4,1.8,3,"wallS")b.bI=d;a.flag(.86,c-.2,1.1)a.flag(6.26,c-.2,1.1)return
+7.2 end;function h.skyscraper(b,e)local c,g,a,d,f=3.6,e.ax,.3,0,({"wallS","metal","stone"})[e.seed%3+1]b.q(
+-.15,0,c+.3,.3,"stone",n)for e=0,g-1 do if e>3 and(e==t(g*.55)or e==t(g*.8))then d,c=d+.4,c-.8;b.q(d-.2,
+a,c+.4,.12,f,{z=2})end;b.q(d,a,c,.42,"glass",{glow=true,Q=1,V=true,z=1})b.q(d-.05,a+.4,c+.1,.2,f,{Q=.95+.08*(
+e%2)})if e%2==0 then for e=0,2 do b.q(d+e*(c-.14)/2,a,.14,.42,f,{z=2})end end;a=a+.6 end;b.q(1.3,.3,
+1,.5,"door",{z=3})if e.seed%2==0 then a=b.roof(d,d+c,a,e.roof)else b.q(d+c*.2,a,c*.6,.5,f)a=a+.5 end;
+b.q(1.76,a-.1,.09,1.5,"metal")b.q(1.7,a+1.4,.2,.2,"fire",{aE="blink"})return 3.6 end;function h.windmill(
+a,b)for b=0,4 do a.q(.5+b*.12,b*.8,2-b*.24,.8,b<2 and"wallS"or"plank",{Q=.92+.05*(b%2),V=true})end;a.q(
+1.2,0,.6,1.1,"door",{z=2})a.window(1.3,2,.4,.5)a.roof(.9,2.1,4,"steep")for b=0,3 do a.q(1.4,3.6,.32,
+1.9,"cloth",{aE="blade",a2=b*90,cC=1.05,bD=1.5,a3=4.1,z=5})end;return 3 end;function h.market(a)for b=0,
+1 do a.q(b*3.3,0,.12,2,"beam",n)end;a.q(.1,0,3.2,.75,"plank",n)for b=0,5 do a.q(-.15+b*.6,1.9,.6,.45,
+"cloth",{ah=b%2==0 and .95 or .1,z=2})end;for b=0,4 do a.q(.3+b*.6,.75,.34,.26+.1*(b%2),b%2==0 and"goods"or"coin")end;
+return 3.45 end;function h.well(a)a.q(0,0,1.5,.7,"stone",n)a.q(.15,.6,1.2,.12,"glass",{z=1})for b=0,
+1 do a.q(.05+b*1.3,.7,.1,1.1,"beam")end;a.roof(0,1.5,1.8,"gable")a.q(.62,.9,.26,.28,"plank",{z=1})return
+1.5 end;function h.campfire(a)for b=-1,1,2 do a.beam(.75-b*.5,.05,.75+b*.4,.3,.16,"beam",n)end;for b=0,
+2 do a.q(.42+b*.2,.15,.26,.6+.25*(b%2),"fire",{aE="flame",a2=b,z=2+b})end;for b=0,1 do a.q(-.4+b*1.7,
+0,.6,.25,"plank")end;a.aC[1]={.75,1}return 1.6 end;function h.monument(b)for a=0,2 do b.q(a*.25,a*.4,
+1.9-a*.5,.4,"stone",{Q=.88+.08*a,V=true})end;b.q(.55,1.6,.8,.8,"gem",{aE="bob",a5=40,z=2})return 1.9
+end;function h.arch(a)for c=0,1 do for b=0,2 do a.q(c*2.9,b*.8,.9,.8,"stone",{Q=.93+.05*b,V=true})end
+end;for b=0,6 do local b,c=math.pi*b/7,math.pi*(b+1)/7;a.beam(1.9+1.25*math.cos(b),2.3+1.1*x(b),1.9+1.25*math.cos(
+c),2.3+1.1*x(c),.4,"stone")end;a.q(-.1,3.5,4,.5,"stone",n)a.q(1.6,3.55,.6,.4,"gem",{z=2})a.flag(.3,4,
+1)a.flag(3.3,4,1)return 3.8 end;function h.landmark(a,b)for b=0,2 do a.q(b*.3,b*.25,7-b*.6,.25,"stone",
+{Q=.85+.07*b,V=true})end;for b=0,5 do a.q(.8+b*1.02,.75,.34,2.2,"stone",{Q=1.06,V=b%2==0 or nil})end;
+a.q(1.1,.75,4.8,2.2,"wallS",{Q=.6,z=-1})a.q(3,.75,1,1.6,"door",{z=1})a.q(.6,2.95,5.8,.35,"stone",n)local
+b=a.roof(.6,6.4,3.3,b.roof=="flat"and"dome"or b.roof)a.q(3.3,b+.5,.4,.4,"gem",{aE="bob",a5=60})return
+7 end;function r.d(a,d)local b=z(d)local c;if h[a]then c=h[a](b,d)else local e=S[a]c=e[1]local e,d=b.house(
+0,c,e[2]or d.ax,d.aF,e[3])if a=="house"or a=="workshop"or a=="factory"then for e=0,a=="factory"and 1
+or 0 do b.q(c*.72-e*1.6,d+.1,.4,a=="factory"and 2.2 or 1,"wallS",{z=-1})b.aC[e+1]={c*.72+.2-e*1.6,d+(
+a=="factory"and 2.4 or 1.2)}end elseif a=="townhall"or a=="tower"then b.flag(c/2,e-.1,1.4)elseif a=="hospital"then
+for a=0,1 do b.q(c/2-.4+a*.27,d-.95-a*.27+.27,.8-a*.54,.26+a*.54,"cloth",{aO={.9,.15,.15},z=4})end elseif
+a=="school"then b.q(c/2-.2,e,.4,.4,"coin")elseif a=="library"then for a=0,3 do b.q(c/2-.4+a*.2,d-.1,
+.16,.5+.1*(a%2),"cloth",{ah=.3*a,z=3})end end;if a=="townhall"then b.q(c/2-.3,d-.35,.6,.6,"coin",{z=4})end
+end;local a={}for c,b in e(b.E)do if b.V or c==1 then b.V=true;a[#a+1]={b}else local a=a[#a]a[#a+1]=b
+end end;return a,c,#b.E,b.aC end;function r.a(a)return a.B.steel and 4 or a.B.metal and a.B.brick and
+3 or a.B.brick and 2 or 1 end;function r.c(a,f)local d,e,b=j.aR(a,"wood"),j.aR(a,"stone"),r.a(a)a.aV=a.aV
+or k(5)return{bm=b,seed=k(100000),wood=d,aV=k()<.75 and a.aV or k(5),ax=f=="skyscraper"and 3+t(g.f(a)/2)or
+p(4,b),roof=k()<.2 and c.c({"gable","steep","hip","flat"})or j.stone[e]and j.stone[e].roof or j.wood[d]and
+j.wood[d].roof or"gable",aF=b>1 and"wallS"or"plank",bI=b>2 and d~="cherry"and d~="pine"and"wallS"or"plank",
+gable=b>2 and"wallS"or"plank",bh=b>1 and k()<.35 and c.c({{.95,.9,.8},{.85,.55,.45},{.6,.72,.8}})or nil}end;
+local E,n,h={},{axe={{.5,0,1,.09,"w"},{.86,.2,.3,.34,"h"},{.86,.38,.42,.07,"s"}},pickaxe={{.5,0,1,.09,
+"w"},{.9,.22,.12,.46,"h",25},{.9,-.22,.12,.46,"h",-25}},hammer={{.5,0,.95,.1,"w"},{.9,0,.3,.5,"h"},{
+.9,.25,.36,.08,"s"}},sword={{.08,0,.22,.09,"f"},{.2,0,.07,.34,"d"},{.65,0,.9,.14,"h"},{.65,.06,.9,.04,
+"s"},{1.1,0,.11,.11,"s",45}},spear={{.5,0,1.7,.07,"w"},{1.2,0,.1,.13,"f"},{1.35,0,.3,.15,"h"},{1.5,0,
+.12,.12,"s",45}},bow={{.2,.26,.08,.5,"w",-22},{.2,-.26,.08,.5,"w",22},{.1,0,.025,.95,"f"},{.35,0,.75,
+.035,"w"},{.74,0,.09,.09,"h",45}},cannon={{.45,0,.95,.3,"h"},{.92,0,.14,.4,"d"},{0,0,.16,.2,"d"},{.1,
+-.24,.12,.2,"w"}},engine={{.45,0,.9,.13,"d"},{.4,.04,.36,.36,"h"},{.95,0,.2,.46,"h"},{1.06,0,.06,.5,
+"s"}}},{axe={62,-115},pickaxe={65,-120},hammer={60,-115},sword={55,-110},spear={78,-70,.45},bow={0,0,
+-.12},cannon={8,10,-.28},engine={40,-60}}function E.c(i,f)local b,a,h=f.g or{.5,.5,.5,.5},f.m or{},{
+}local g=j.color(a.bu or"stone",a.aY)local g={w=j.color("wood",a.wood),f=j.color("fiber",a.fiber),h=g,
+d=c.e(g,.7),s=c.g(g,{1,1,1},.3+.45*b[3])}for c,a in e(n[f.C]or{})do local e=a[5]=="h"or a[5]=="s"local
+a={u=a[1]*(.8+.4*b[1]),v=a[2]*(.75+.5*b[2]),w=a[3]*(e and .8+.4*b[2]or .8+.4*b[1]),h=a[4]*(e and .7+.6*b[2]or
+1),r=(a[6]or 0)*(a[6]==45 and 1 or .6+.8*b[4]),c=g[a[5]],z=10+c,x=i.x,y=i.y}d.g(a)h[c]=a end;return h
+end;function E.d(a,d)local c=h[a.bw.C]or h.axe;a.R=m(0,(a.R or 0)-d*4)local d,f=c[1]+c[2]*a.R,a.W;local
+g,h,j,k,l,i=math.cos(d/57.29578),x(d/57.29578),a.x+f*.3,a.y+.08,(c[3]or 0)*a.R,t(a.x*100)*1000+t(a.y*100)+d*7+f*.5;
+for e,c in e(a.bH)do if c.e and(i~=a.cE or not c.dg)then local a,e=c.u+l,-c.v;b.d(c.e,j+f*(a*g-e*h),
+k+a*h+e*g)b.a(c.e,"rot",f*(d-c.r))c.dg=true end end;a.cE=i end;function E.b(a)for b,a in e(a.bH or{})do
+d.b(a)end;a.bH=nil end;function E.a(a,b)local a=a.j or a;local a={wood=b.wood or j.aR(a,"wood"),fiber=b.fiber
+or j.aR(a,"fiber")}if b.metal then a.bu,a.aY="metal",b.metal elseif b.stone then a.bu,a.aY="stone",b.stone
+else a.bu,a.aY="wood",a.wood end;return a end;local N={}function N.a(b,a,d)local a,h,f=j[b][a],c.l(d),
+{}local function d(e,g,j,b,k,l)local a={co=e,br=g+b/2,w=j,h=b,c=c.e(k,h(.93,1.07)),z=-2}for b,c in i(
+l or{})do a[b]=c end;f[#f+1]=a;return a end;local function e(f,g,a,h,i,j)for b=0,1 do d(f,g-a*.82,a*1.64,
+a*1.64,c.e(h,.96+.08*b),{rot=b*45+8,ay=i,T=j,z=-1})end end;local function g(a,b,e,f,h,i,j)local g=C(
+(e-a)^2+(f-b)^2)d((a+e)/2,(b+f-h)/2,g,h,i,j).rot=c.k(e-a,f-b)end;if b=="wood"and l.bZ("tree")then return{
+{co=0,br=1.5,w=2,h=3,a1=4.2,T="tree",c=c.g(a.leaf,{1,1,1},.35),ay=true,z=-2}}end;if b=="wood"then local
+f,h=h(.85,1.15),{T="wood"}if a.tree=="cone"then d(0,0,.24,3.1,a.av,h)for b=0,4 do for d=-1,1,2 do g(
+0,(1.37+b*.5)*f,d*(1.15-b*.2),(.85+b*.5)*f,.34,c.e(a.leaf,.86+b*.08-d*.03),{ay=true,T="leaf",z=-1})end
+end elseif a.tree=="tall"then g(0,0,.1,2.6,.2,a.av,h)e(-.25,2.3*f,.55,a.leaf,true,"leaf")e(.3,2.7*f,
+.5,c.e(a.leaf,1.08),true,"leaf")e(0,3.2*f,.4,c.e(a.leaf,1.15),true,"leaf")else g(0,0,.03,1.6,.32,a.av,
+h)g(.05,.9,.6,1.5,.13,a.av,h)e(-.7,1.85*f,.58,c.e(a.leaf,.9),true,"leaf")e(.72,1.8*f,.55,a.leaf,true,
+"leaf")e(0,2.3*f,.8,c.e(a.leaf,1.08),true,"leaf")end elseif b=="stone"or b=="ore"then local f,g=b=="ore"and{
+.36,.33,.35}or a.c,l.bZ("stone")and"stone"or nil;e(-.35,.22,.5,c.e(f,.86),nil,g)e(.45,.14,.4,f,b=="stone",
+g)d(.02,.42,.6,.42,c.e(f,1.08),{rot=14,ay=b=="stone",T=g,z=-1})if b=="ore"then for b=0,4 do d(-.55+b*.27,
+.15+b%3*.22,.2,.2,a.c,{rot=45,ay=true,z=0})end end elseif b=="fiber"then for b=-2,2 do g(b*.1,0,b*.28,
+1.15-o(b)*.12,.1,a.c,{ay=true})d(b*.29,1.08-o(b)*.12,.14,.2,c.e(a.c,1.25),{ay=true,z=0})end else local
+b=a.tree and 1.1 or 0;if b>0 then d(0,0,.24,1.2,{.4,.28,.18},{T="wood"})end;if not a.ba then e(-.3,b+.35,
+.48,a.leaf,nil,"leaf")e(.35,b+.4,.45,c.e(a.leaf,1.1),nil,"leaf")else d(0,0,1.9,.12,a.leaf)end;for c=0,
+a.ba and 2 or 4 do if a.ba then d(c*.6-.6,.1,.46,.4,a.c,{ay=true,z=0})else d(-.5+c*.26,b+.12+c*7%4*.15,
+.17,.17,a.c,{rot=45,ay=true,z=0})end end end;return f end;local z={a={}}function z.b(b,c,e,f,g,h,j,k,
+l)if a.l>5 or#z.a>=12 or d.p()>d.h()-20 then return end;local a={x=b,y=c,w=e,h=f,c=g,a=1,rot=0,cG=h,
+a6=j,cw=k,t=0,g=0,a5=0,z=20}for b,c in i(l or{})do a[b]=c end;d.g(a)z.a[#z.a+1]=a end;function z.c(a,
+b,c,d)for e=1,2 do z.b(a,b,.09,.09,c,(k()-.5)*3-d,2+k()*2,.6,{g=9,a5=400})end end;function z.d(b,c,d,
+f,a,g)local a,e=m(.12,o(d-b)/16),a=="cannon"z.b(b,c,e and .2 or .55,e and .2 or .05,g,(d-b)/a,(f-c)/a+2*a,
+a,{g=4,cU=true})end;function z.e(e)for f=#z.a,1,-1 do local a=z.a[f]a.t=a.t+e;if a.t>=a.cw then d.b(
+a)y(z.a,f)elseif a.e then a.a6=a.a6-a.g*e;a.x,a.y=a.x+a.cG*e,a.y+a.a6*e;a.rot=a.cU and c.k(a.cG,a.a6)or
+a.rot+a.a5*e;b.d(a.e,a.x,a.y)b.a(a.e,"rot",a.rot)b.h(a.e,a.c,a.a*(1-(a.t/a.cw)^2))end end end;function
+a.b(c)a.S=c;b.j("* "..c)end;function a.ae()return t(a.a/120)+1 end;function a.F()local b=a.y;return b.engine
+and 6 or#a.f>0 and 5 or b.metal and 4 or b.fire and 3 or b.blade and 2 or 1 end;function a.p(d,g,e,h)e=e
+or{}e.n=d.name;e.s=e.s or d.j and d.j.name or"our home"local c=c.p(c.c(T[g]),e)f.b(d,"speech",.02)if
+h or b.b-(a.V or-9)>.7 then a.V=b.b;a.P=d.name..": "..c;b.j("["..d.name.."] "..c)end end;local h={}local
+n;local T=c.a("leg|foot|feet|thigh|shin|calf|knee")function h.h(c,f)local d=b.E(f)if not d then d={L=f,
+key=b.i(f),aw=f,E={f},aQ={[b.i(f)]=true},name=b.n(f)}end;c.body,c.root,c.E=d,d.aw,d.E;for b in i(d.aQ)do
+a.k[b]=true end;local a,f=b.e(c.root)c.x,c.y,c.aL=a or 0,f or 0,a or 0;local f=c.y;c.aZ={}for g,a in
+e(c.E)do local h,g=b.e(a)if g and g<f and a~=d.L and o(h-c.x)<3 then f=g end;local b=b.n(a)for f,e in
+e(T)do if a~=d.L and#c.aZ<4 and b:find(e,1,true)then c.aZ[#c.aZ+1]=a;break end end end;c.foot=m(.4,c.y-f+.25)c.aP=c.root;
+c._=b.a(c.root,"hp")if s(c._)~="number"then c.aP=d.L;c._=b.a(d.L,"hp")end;if s(c._)~="number"or c._<=0
+then c._=nil end;c.bB=c._;c.bM=nil;for d,a in e({d.L,c.root})do if b.a(a,"alive")==true then c.bM=a end
+end;h.f=h.f or{}for d,a in e(c.E)do if b.n(a):find("head",1,true)and not c.head then c.head=a end end;
+local f,a=b.e(c.head)if a and a>c.y+.3 then c.bi={}for d,a in e(c.E)do local a,b=b.e(a)if a then c.bi[d]={
+a-c.x,b-c.y}end end;h.f[d.name..#c.E]=c.bi else c.bi=h.f[d.name..#c.E]end end;function h.p(c,f)if not(
+c.head and c.bi)then return end;local g,d=b.e(c.head)if d and d<c.y+.12 then c.bA=(c.bA or 0)+f else
+c.bA=nil end;if(c.bA or 0)<1.5 then return end;c.bA=-2;local f=a.g(c.x)+c.foot;for d,a in e(c.E)do local
+d=c.bi[d]if d then b.a(a,"rot",0)b.d(a,c.x+d[1],f+.1+d[2])b.k(a,0,0)end end;c.a0=true end;function h.l(
+a)b.m(a.body.L)for c,a in e(a.E)do if b.c(a)then b.m(a)end end end;function h.k(a)local a=a and a.body;
+return a and{id=b.v(a.L)or a.L,e=a.L}or nil end;function h.e(a,c,d)for e,a in e(a.E)do b.h(a,c,d)end
+end;function h.d(c,d,f)local a={}for c,e in e(c.E)do local b,e=b.e(e)if b then a[c]={b+d,e+f}end end;
+for c,d in e(c.E)do if a[c]then b.d(d,a[c][1],a[c][2])b.k(d,0,0)end end end;h.c={"velocity","force",
+"steps","pulling the body"}function h.g(d,g,f)local i=d.a7 or a.v or 1;if i==1 then for c,a in e(d.E)do
+if f==nil then local e,c=b.P(a)b.k(a,g,c or d.a6 or 0)else b.k(a,g,f)end end elseif i==2 then local a=d.force
+or a.w or 40;for e,d in e(d.E)do local e,h=b.P(d)b.a(d,"force",e and c.b((g-e)*a,-a*6,a*6)or g*a,f and(
+f-(h or 0))*a or 0)end else local a,c=g*b.r,f and f>0 and .06 or 0;if i==3 then h.d(d,a,c)else local
+e,f=b.e(d.body.L)if e then b.d(d.body.L,e+a,f+c)end end;d.a0=true end end;function h.n(d,e,f)if d.cI~=c.f(
+e)then d.cI,d.cJ,d.bn=c.f(e),d.x,0 end;d.bn=d.bn+o(e)*f;if d.bn<(d.ch and 6 or 1.6)then return end;local
+e,c=(d.x-d.cJ)*d.cI,d.a7 or a.v or 1;if e>d.bn*.25 then if not a._ then b.j("[bridge] people walk by "..h.c[c]..(
+c==2 and" "..(d.force or a.w or 40)or""))end;d.ch,d.bJ,a._,a.v,a.w=true,0,true,c,d.force or a.w else
+d.bJ=(d.bJ or 0)+1;if not d.ch or d.bJ>=3 then d.ch=nil;local e=d.force or a.w or 40;if c==2 and e<3000
+then d.a7,d.force=2,e*4 else d.a7,d.force=c%4+1,nil end;a.aa=(a.aa or 0)+1;if a.aa<=12 then b.j("[bridge] "..d.name.." did not get anywhere by "..h.c[c]..", now trying "..h.c[d.a7])end;
+d.bJ=0 end end;d.cJ,d.bn=d.x,0 end;function h.j(c,d)if c.aZ and#c.aZ>1 and(c.a7 or a.v or 1)==1 then
+for a,e in e(c.aZ)do b.a(e,"spin",d and(a%2==0 and 1 or-1)*95*math.cos(c.bW or 0)or 0)end end end;function
+h.o(d)if not b.c(d.root)then return false end;local e,g=b.e(d.root)if not e then return false end;if
+d.a0 then d.a0=nil;d.y=g;d.cb=-1 elseif o(e-d.aL)>1.3 or g-d.y>1.6 then d.c6=(d.c6 or 0)+1;if b.b-(d.ct
+or-99)>12 then d.ct=b.b;f.a(d,"hand","an invisible hand threw me",2.5)d.bc=c.b(d.bc-.08+d.N.C*.06,-1,
+1)a.p(d,"hand")end end;d.a6=c.b((g-d.y)/b.r,-12,6)d.x,d.y,d.aL=e,g,e;if d._ then local b=b.a(d.aP,"hp")if
+s(b)=="number"then local e=(d.bB-b)/d._*100;d.bB=b;if e>3 then d.hp=d.hp-e;local b=d.aX and a.a-d.aX<1.5;
+if not b then d.bc=c.b(d.bc-e/80,-1,1)f.a(d,"hurt","I felt a pain that came from the sky",2)a.p(d,"hurt")end
+end;if b<=0 then d.hp=0 end end end;if d.bM and b.a(d.bM,"alive")==false then d.hp=0 end;local i,b=t(
+e/3),g-d.foot;local f=a.s[i]d.cb=o(b-(d.c4 or 1e9))<.03 and(d.cb or 0)+1 or 0;if d.cb>=5 then a.s[i]=f
+and c.d(f,b,b<f and .5 or .05)or b end;d.c4=b;if not a.h then a.h=b end;if g<a.g(e)-25 then h.d(d,a.e-e,
+a.g(a.e)+d.foot+1-g)d.a0=true end;return true end;function h.m(d,e)local g=a.l;if d.cD and not d.aq then
+d.cD=nil;h.j(d,false)end;if not d.aN then h.p(d,e)end;if d.aq and d.hp>0 then local i=d.aq-d.x;d.W=c.f(
+i)if g<=3 and o(d.x-d.aL)<1e-6 then local f=u.cj*(1-.35*(1-d.am))*g*c.f(i)*p(1,o(i)*2)*n.c(d)f=c.b(f,
+-14,14)d.bW=(d.bW or 0)+e*9*g;h.g(d,f,not d.aN and(d.a7 or a.v or 1)==1 and x(d.bW)>.93 and 1.3 or nil)if
+not d.aN then h.j(d,true)d.cD=true end;h.n(d,f,e)local a=t(d.x/2)if o(d.x-(d.dj or 1e9))<.03*g then d.aU=(
+d.aU or 0)+e else d.aU=0 end;d.dj=d.x;if d.aU>.6 or(d.b0[a]or 0)>0 and b.b-(d.c2 or 0)>1.2 then if d.aU>.6
+then d.b0[a]=p(5,(d.b0[a]or 0)+1)end;h.g(d,f*1.2,5.5)d.c2=b.b;d.aU=d.aU>.6 and d.aU-1.1 or 0;d.ce=(d.ce
+or 0)+1;if d.ce>6 then h.d(d,c.f(i)*1.2,.8)d.a0=true;d.ce=0 end end end end;if o(d.x-d.aL)>1e-6 then
+local a=a.g(d.x)-a.g(d.aL)h.d(d,d.x-d.aL,a)d.y,d.aL,d.a0=d.y+a,d.x,true end;if d.ride then n.f(d,e)end;
+if d.bH then E.d(d,e)end;local a=d.a4;if a then if b.c(a)then d.R=m(0,(d.R or 0)-e*4)b.d(a,d.x+d.W*(
+.5+.3*d.R),d.y+.15+.35*d.R)b.a(a,"rot",d.W*(25-80*d.R))else d.a4=nil end end end;function h.a(b,e,f)f=f
+or .7;e=c.b(e,a.e-u.ae,a.e+u.ae)local d=e-b.x;if o(d)<=f then b.aq=nil;b.aN=nil;return true end;b.aq=e;
+local e=b.ride;if e and not b.aN and o(d)>6 and o(e.x-b.x)<7 then b.aN=true end;if a.l>3 then b.W=c.f(
+d)b.x=b.x+c.f(d)*p(o(d),u.cj*(1-.35*(1-b.am))*a.aq*n.c(b))end;return false end;function h.i(a)if a.a4
+then if a.dk then b.m(a.a4)else d.c(a.a4)end;a.a4=nil end;E.b(a)a.bw=nil end;function h.b(a,f)if a.bw==f
+then return end;h.i(a)a.bw=f;local e=f.C;if not(l[e]and not f.bC)then a.bH,a.cE=E.c(a,f),nil;return end;
+local g=f.m;local h=g and c.j(j.color(g.bu,g.aY),.2)or{.7,.7,.75}local function i(e,g)if not e then return
+end;if a.H or a.bw~=f then if g then b.m(e)else d.c(e)end;return end;b.a(e,"collide",false)b.a(e,"freeze",
+true)b.h(e,g and c.j(h,.5)or h)if g then b.a(e,"scale",1,1)local a,d=b.J(e)if a and m(a,d)>.05 then local
+a=c.b(1.15/m(a,d),.2,2)b.a(e,"scale",a,a)end end;a.a4,a.dk=e,g end;local function c()d.l(a.x,a.y,h,function(
+a)if a then d.e(a,.25,.9)end;i(a,false)end)end;if b.L(e)or not A[e]then return c()end;b.C(e,a.x,a.y+.4,
+function(a)if a and a[1]then i(a[1],true)else c()end end)end;local T={wood={max=14,bd=.1},stone={max=16,
+bd=.07},ore={max=12,bd=.05},fiber={max=10,bd=.1},food={max=14,bd=.13}}function a.ac(b,f)local h,g=T[b],
+j.land(f)local g=g[b]if k()<.12 then g=c.c(c.n(j[b]))end;local c={id=a.x(),C=b,cg=g,x=f,aJ=h.max,max=h.max,
+bs={}}a.m[#a.m+1]=c;local h=a.g(f)local function i()for b,a in e(N.a(b,g,k(100000)))do a.x,a.y,a.a=f+a.co,
+h+a.br,1;if a.a1 then a.base,a.cu=h,i end;c.bs[#c.bs+1]=a;d.g(a)end end;i()return c end;function a.an(
+)local b={"wood","food","stone","fiber","ore","wood","stone","food","ore","fiber","wood","food"}local
+d=#b;for b,e in e(b)do local b,d=b%2==0 and 1 or-1,5+t((b-1)/2)*(u.ae-9)/(d/2-1)a.ac(e,a.e+b*d+c.i())end
+end;function a.ai(b)for c=#a.m,1,-1 do local a=a.m[c]do a.aJ=p(a.max,a.aJ+T[a.C].bd*b)local b=t(a.aJ/a.max*4)if
+b~=a.c9 then a.c9=b;local b=a.aJ/a.max;for c,a in e(a.bs)do if a.ay then a.a=.3+.7*b;if a.e then d.q(
+a.e,a.c,a.a)d.e(a.e,a.w*(.65+.35*b),a.h*(.65+.35*b))end end end end end end end;function a.L(b)for c,
+a in e(a.m)do if a.id==b then return a end end end;n={a={cart={M="wheel",c={wood=3},v=1.7,bf=4},car={
+M="car",c={metal=3,wood=1},v=3.2,bf=6}}}function n.g(a)return a.ride and o(a.ride.x-a.x)<6 and n.a[a.ride.C]or
+nil end;function n.c(a)return a.aN and n.a[a.ride.C].v or 1 end;function n.d(a)for b,c in e({"car","cart"})do
+local b=n.a[c]if a.B[b.M]and(not a.ride or b.v>n.a[a.ride.C].v)and f.d(a,b.c)then return c end end end;
+function n.b(a)for b,a in e(a.ride and a.ride.E or{})do d.b(a)end;if a.ride then a.ride.E=nil end end;
+function n.e(a,b)n.b(a)local c;for b,d in i(n.a[b].c)do c=f.g(a,b,d)end;a.ride={C=b,x=a.x,name=B.a().." "..b,
+c=j.color(b=="car"and"metal"or"wood",c),c5=1.7+k()*.9,L=.5+k()*.4}end;function n.f(g,f)local f,h=g.ride,
+g.j and a.r(g.j)or{.8,.3,.2}if not f.E then local g,b=f.c5,f.C=="car"f.E={{u=0,v=.62,w=g,h=b and .45
+or .3,c=b and c.g(f.c,h,.6)or f.c,z=12,T=not b and"wood"or nil},{u=-.1*g,v=.8+f.L/2,w=g*.5,h=b and f.L
+or .1,c=b and{.62,.84,.94}or h,z=b and 7 or 12}}for a=-1,1,2 do f.E[#f.E+1]={u=a*g*.32,v=.33,w=.66,h=.66,
+c={.9,.9,.9},z=13,T="wheel",df=true}end;for c,b in e(f.E)do b.x,b.y=f.x,a.g(f.x)+b.v;d.g(b)end;f.bx=nil
+end;if g.aN then f.x,f.d=g.x,g.W end;if f.x==f.bx then return end;f.spin=(f.spin or 0)-(f.x-(f.bx or
+f.x))*170;f.bx=f.x;local d,c=a.g(f.x),true;for e,a in e(f.E)do if a.e then b.d(a.e,f.x+(f.d or 1)*a.u,
+d+a.v)if a.df then b.a(a.e,"rot",f.spin)end else c=false end end;if not c then f.bx=nil end end;local
+T,N={hut={house=4},house={house=6,M="brick"},farm={M="seed",food=.16},windmill={M="gear",food=.24},workshop={
+M="forge",v=.9},wall={M="hammer",def=.12},tower={M="brick",def=.25},townhall={M="hammer",v=1.3,bp=3},
+castle={M="arch",def=.45,house=5,v=.8,A=true},factory={M="engine",v=.8},monument={v=.55,bp=2},campfire={
+M="fire",v=.45,bp=2},well={v=.4,bp=3},market={v=.6,A=true},school={M="arch",v=.75},arch={M="arch",v=.4,
+A=true},landmark={M="arch",v=.8,A=true},library={M="writing",v=.7},hospital={M="medicine",v=.7},skyscraper={
+M="skyscraper",house=4}},{{.85,.22,.2},{.2,.45,.9},{.95,.7,.15},{.25,.7,.35},{.65,.3,.8},{.95,.5,.2},
+{.2,.75,.75}}function a.r(b)return b.A and b.A.bq or b.bq end;function g.g(e,b)local f=v[b.ap]if a.X
+and e.S>0 and b.glow and b.c7 then return{1,.85,.42}end;local d=b.aO or f.aO;if not d then d=c.e(b.ap=="crop"and
+j.color("food",j.aR(e,"food"))or j.color(b.k,b.v),(f.Q or 1)*(b.Q or 1))end;if b.cp then d=c.g(d,b.cp,
+.55)end;local b=b.ah or f.ah;return b and c.g(d,a.r(e),b)or d end;function g.t(d,c,b,e,f)local a={}for
+b,c in i(b)do a[b]=c end;a.x,a.y,a.k,a.v,a.c7=c.x+b.x,c.g+b.y,e,f,(b.x*7.31+b.y*4.37)%1<.62;if b.wall
+then a.cp=c.Z.bh end;if b.bD then a.bD,a.a3=c.x+b.bD,c.g+b.a3 end;a.T=r.b(b,e)a.bh=function(a)return
+g.g(d,a)end;a.c=g.g(d,a)return a end;function g.j(d,c,b)local b={id=a.x(),name=B.f(),x=c,l=c-1.5,r=c+1.5,
+S=0,B={},aj={},F={},aB={},D={wood=0,stone=0,ore=0,fiber=0,food=3,brick=0,metal=0},aG={},bR={},born=a.a,
+bq=N[a.z%#N+1],A=b,cv=1}a.d[#a.d+1]=b;g.a(d,b)a.b(d.name.." founded "..b.name.." in "..j.land(c).name..".")f.a(
+d,"found","I founded "..b.name,5)return b end;function g.a(b,d)if b.j and b.j~=d then b.j.S=b.j.S-1 end;
+if b.j~=d then d.S=d.S+1 end;b.j=d;h.e(b,c.j(a.r(d),.55))end;function g.e(f,h)local c,b;for a,d in e(
+a.d)do local a=o(d.x-f)if a<(h or 1e9)and(not b or a<b)then c,b=d,a end end;return c,b end;function g.b(
+b,c)local a=0;for d,b in e(b.F)do if b.G==c then a=a+1 end end;return a end;function g.d(b,c)local a=0;
+for d,b in e(b.F)do a=a+(T[b.G][c]or 0)if c=="house"and(b.G=="house"or b.G=="skyscraper")then a=a+b.Z.ax-2
+end end;return a end;function g.l(d,a)local a,b=a.x,a.w;for e=#d.aB,1,-1 do local c=d.aB[e]if a<=c.x+c.w+1
+and c.x<=a+b+1 then b=m(a+b,c.x+c.w)a=p(a,c.x)b=b-a;y(d.aB,e)end end;d.aB[#d.aB+1]={x=a,w=b}end;function
+g.q(b,c)local d,f;for b,a in e(b.aB)do if a.w>=c-.01 and(not d or a.w<d.w)then d,f=a,b end end;if d then
+y(b.aB,f)if d.w>c+1.2 then b.aB[#b.aB+1]={x=d.x+c+.5,w=d.w-c-.5}end;return d.x end;local function f(
+c,d)if c<a.e-u.ae or d>a.e+u.ae then return false end;for e,a in e(a.d)do if a~=b and c<a.r+1 and d>a.l-1
+then return false end end;return true end;local a,d,e=b.l-.6-c,b.r+.6,b.x-b.l<=b.r-b.x;for g=1,2 do if
+e and f(a,a+c)then b.l=a;return a end;if not e and f(d,d+c)then b.r=d+c;return d end;e=not e end end;
+function g.f(a)return 6+(a.B.engine and 4 or 0)+(a.B.car and 4 or 0)+p(6,#a.F)end;function g.n(c)local
+f,h,d=r.a(c),nil,0;for e,b in e(c.F)do if(S[b.G]or b.G=="castle"or b.G=="skyscraper")and a.a-(b.born
+or 0)>90 then local a=f-b.Z.bm;if b.G=="house"and b.Z.ax<f then a=a+.8 elseif b.G=="skyscraper"then a=g.f(
+c)-b.Z.ax>=3 and 3 or 0 end;if a>d then h,d=b,a end end end;return h,d end;function g.p(b)if b.X then
+return end;local h,c,f=b.A and a.n(b.A),{},{}for b,a in e(b.F)do f[a.G]=(f[a.G]or 0)+1 end;local j,l=g.d(
+b,"house"),b.D.food/(2+b.S*2)local h={hut=(b.S+1-j)*.5-(f.house or 0)*.2,house=(b.S+2-j)*.45+.35,farm=1.1-l-(
+f.farm or 0)*.3,windmill=1-l*.6-(f.windmill or 0)*.6,tower=(h and .9 or .3)-(f.tower or 0)*.35,wall=(
+h and .7 or .1)-(f.wall or 0)*.25,skyscraper=(f.skyscraper or 0)<1+t(#b.F/6)and 1.7-(f.skyscraper or
+0)*.5 or 0}for d,a in i(T)do local e=h[d]or not f[d]and a.v or 0;if e>0 and(not a.M or b.B[a.M])and#b.F>=(
+a.bp or 0)and(b.A or not a.A)then c[#c+1]={d,e+k()*.3}end end;local h,i=g.n(b)if h then c[#c+1]={h.G,
+.4+.2*i,h}end;table.sort(c,function(a,b)return a[2]>b[2]end)local i=0;for b,a in e(b.F)do i=i+#a.I end;
+local k=m(d.h()*.75/m(3,#a.d),i+(d.h()-d.p()-20)*.7)for e=1,#c do if c[e][2]<=.15 then break end;local
+e,c=c[e][1],c[e][3]local h=r.c(b,e)if c then h.seed,h.ax=c.Z.seed,e=="skyscraper"and p(g.f(b),c.Z.ax+4)or
+p(h.bm,c.Z.ax+1)end;local l,j,m,n=r.d(e,h)local f=m-(c and#c.I or 0)+(e~="townhall"and not f.townhall
+and 30 or 0)if d.p()+f<=d.h()and i+f<=k then local d=c and c.x or g.q(b,j)if d then b.X={name=c and c.name,
+G=e,x=d,w=j,cd=l,i=1,I={},Z=h,aC=n,az=c,cf={},aS={}}if c then a.b(b.name.." is renovating its "..q(H,
+e)..".")end;return g.c(b)end end end;if not c[1]or c[1][2]<.6 or a.a-(b.dd or b.born)<150 or#b.F<5 or
+not b.B.brick then return end;for f,c in e(b.F)do if c.G=="hut"or c.G=="wall"or c.G=="campfire"or c.G=="farm"and
+b.D.food>40 then b.dd=a.a;for b,a in e(c.I)do d.b(a)end;y(b.F,f)g.l(b,c)return a.b("An old "..c.G.." in "..b.name.." was taken down to make room for a new building.")end
+end end;function g.c(a)local b=a.X;a.ready=false;if not b then return end;b.cy=nil;local c=b.cd[b.i]if
+not c then return end;local c,d=v[c[1].ap].O,b.cf[c[1].ap]if d and a.D[d]>=1 then a.ready=d;return d
+end;for c,b in e(c)do if a.D[b]>=1 then a.ready=b;return b end end;b.cy=c[#c]=="metal"and"ore"or c[#c]end;
+function g.o(c,h)local b=c.X;local f=b and g.c(c)if not f then return false end;local i=b.cd[b.i]b.i=b.i+1;
+b.g=b.g or b.az and b.az.g or a.g(b.x+b.w/2)c.D[f]=c.D[f]-1;local k=j.J(c,f,1,b.aS[f])b.aS[f]=b.aS[f]or
+k;b.cf[i[1].ap]=f;for i,h in e(i)do local a,f=f,k;if i>1 then a=b.cf[h.ap]local d=v[h.ap].O;for e,d in
+e(d)do if not a and(c.D[d]>=1 or b.aS[d])then a=d end end;a=a or d[#d]f=b.aS[a]or j.aR(c,a)end;local
+c=g.t(c,b,h,a,f)b.I[#b.I+1]=c;local a=b.az and y(b.az.I,1)if a and a.e and not a.a1 and d.s(c.T)==(d.d[a.e]or"plain")then
+c.e,a.e,a.gone=a.e,nil,true;d.r(c)else if a then d.b(a)end;d.g(c)end;if i==1 then z.c(c.x,c.y,c.c,0)end
+end;if b.i>#b.cd then local f=b.az or{G=b.G,x=b.x,w=b.w,name=b.name}if b.az then for b,a in e(f.I)do
+d.b(a)end else c.F[#c.F+1]=f end;f.I,f.g,f.Z,f.aC,f.born=b.I,b.g,b.Z,b.aC,a.a;g.r(c,f)c.X,c.ready=nil,
+false;if b.G=="skyscraper"then f.name=f.name or B.e()a.b((b.az and"The tower grew! "or"SKYSCRAPER! ")..c.name..": the "..f.name.." has "..b.Z.ax.." floors (architect: "..h.name..").")a.Z=f.name
+elseif b.az then a.b("The "..q(H,b.G).." in "..c.name.." shines again.")else local d={}for c,a in e(
+{"brick","stone","metal","wood","fiber"})do if b.aS[a]and#d<2 then d[#d+1]=j.name(a,b.aS[a])end end;
+a.b("New building in "..c.name..": "..q(H,b.G).." of "..J(d," and ").." (builder: "..h.name..").")end;
+if b.G=="townhall"then a.K(c)end;g.k(c)return true,b.G end;g.c(c)return true end;local r={hut={"barrel",
+"chair"},house={"flower","chair","barrel"},workshop={"anvil","barrel"},market={"box","barrel","table"},
+townhall={"flower","lamp"},school={"table","chair"},library={"chair","lamp"},hospital={"bed"},factory={
+"barrel","box"},castle={"barrel"},campfire={"chair","box"},skyscraper={"lamp"}}function g.r(b,a)local
+c,b=c.l(a.Z.seed+7),0;for f,e in e(r[a.G]or{})do if l.bZ(e)and b<2 and c()<.75 and d.p()<d.h()-30 then
+b=b+1;local b={x=a.x+a.w*(b==1 and c(.02,.2)or c(.8,.98)),y=a.g,base=a.g,a1=e=="lamp"and 2.6 or 1.2,
+T=e,ap="prop",c={1,1,1},z=6,a=1}a.I[#a.I+1]=b;d.g(b)end end end;function g.k(b)local c=#b.F;local c=c>=10
+and 4 or c>=6 and 3 or c>=3 and 2 or 1;if c>b.cv then a.b(b.name.." is now a "..({"camp","village","town",
+"city"})[c].."!")end;b.cv=c end;function g.s(c,h)local b=c.F[#c.F]if not b then return false end;local
+f=c.X;if f and f.az==b then for b,a in e(b.I)do f.I[#f.I+1]=a end;b.I,c.X,c.ready=f.I,nil,false end;
+local e=0;for a=#b.I,1,-1 do local a=y(b.I)a.gone=true;if a.e then if e<3 then d.v(a.e,h)else d.c(a.e)end;
+e=e+1 end;if a.V then break end end;b.aC=nil;if#b.I==0 then y(c.F)g.l(c,b)a.b("A building was destroyed in "..c.name..": "..q(
+H,b.G)..".")g.k(c)end;return true end;function g.i(b,c)local function a(f)for e,a in e(f)do if a.bh and(
+a.glow or not c and(a.ah or v[a.ap].ah))then a.c=g.g(b,a)if a.e then d.q(a.e,a.c,a.a)end end end end;
+for c,b in e(b.F)do a(b.I)end;if b.X then a(b.X.I)end end;function g.h(d)g.i(d)for e,b in e(a.c)do if
+b.j==d and not b.H then n.b(b)h.e(b,c.j(a.r(d),.55))end end end;local r={}function r.flame(c,a,e,f)local
+f,g=a.a2,f.S>0 and .75+.35*x(e*9+a.a2*2.1)or .15;d.e(c,a.w*(.85+.2*x(e*7+f)),a.h*g)b.d(c,a.x,a.y-a.h*(
+1-g)/2)b.h(c,{1,.45+.35*o(x(e*6+f)),.12},.92)end;function r.bob(c,a,d)b.d(c,a.x,a.y+.12*x(d*1.6))b.a(
+c,"rot",d*a.a5%360)end;function r.wave(a,c,d)b.a(a,"rot",5*x(d*2.4+c.x))end;function r.blink(a,d,c)b.h(
+a,c%1.5<.75 and{1,.3,.2}or{.4,.15,.1})end;function r.blade(d,a,c)local c=(a.a2+c*38)%360;b.d(d,a.bD+math.cos(
+c/57.29578)*a.cC,a.a3+x(c/57.29578)*a.cC)b.a(d,"rot",c-90)end;function r.crop(f,e)if a.H%21>0 then return
+end;local a=.25+.75*((a.a/90+e.a2)%1)d.e(f,e.w,e.h*a)b.d(f,e.x,e.y-e.h*(1-a)/2)b.h(f,c.g({.36,.58,.24},
+e.c,m(0,a*1.6-.6)))end;function g.m(f)local d=u.cN and a.l<=10 and a.a%120>72;if d~=(a.X or false)then
+a.X=d;for b,a in e(a.d)do g.i(a,true)end end;a.H=(a.H or 0)+1;if a.H%2==0 then return end;for a,c in
+e(a.d)do for d,a in e(c.F)do for d,a in e(a.I)do if a.aE and a.e then r[a.aE](a.e,a,b.b,c)end end end
+end;a.N=(a.N or 0)+f;local b=a.N>.25 and#a.d>0 and c.c(a.d)if b then a.N=0;local a=#b.F>0 and c.c(b.F)local
+b=a and a.aC and a.aC[1]if b then z.b(a.x+b[1],a.g+b[2],.3,.3,{.8,.8,.82},.2,.7,3,{a=.5,a5=25,z=-3})end
+end end;function g.u(d,l)d.D.food=p(60,d.D.food+g.d(d,"food")*(g.b(d,"well")>0 and 1.25 or 1)*l)if g.b(
+d,"factory")>0 and d.D.ore>=1 then d.bT=(d.bT or 0)+l;if d.bT>12 then d.bT=0;d.D.ore=d.D.ore-1;d.D.metal=d.D.metal+2;
+j.bo(d,"metal",j.J(d,"ore",1),2)end end;d.bP=(d.bP or 0)+l;if d.bP<4 then return end;d.bP=0;g.p(d)g.c(
+d)local j,l={},0;for b,a in e(a.c)do if not a.H then l=l+1;if a.j==d then j[#j+1]=a end end end;d.S=#j;
+if g.b(d,"school")>0 then for b,a in e(j)do for b in i(d.B)do if not a.B[b]then f.h(a,b,"school")break
+end end end end;if not d.A and#j>=2 and#d.F>=4 and a.a-d.born>200 then a.K(d)end;if#j==1 and a.a-d.born>150
+and not j[1].aD then local c,f;for e,b in e(a.d)do local e=o(b.x-d.x)if b~=d and b.S>=1 and b.S<8 and
+not(d.A and b.A and d.A~=b.A and a.u(d.A,b.A).ag=="war")and(not f or e<f)then c,f=b,e end end;if c then
+g.a(j[1],c)return a.b(j[1].name.." was left alone and moved to "..c.name..".")end end;if#j>=2 and l+(
+a.j or 0)<u.cM and d.D.food>=6 and g.d(d,"house")>#j and a.a-(d.cW or d.born)>110 then d.cW,d.D.food,
+a.j=a.a,d.D.food-5,(a.j or 0)+1;local c,f=c.c(j),c.c(j)b.C("human",d.x,a.g(d.x)+1.6,function(e)a.j=a.j-1;
+local b=e and a.A(b.D(e).L,c,f)if b then g.a(b,d)a.b("A child was born in "..d.name..": "..b.name.." (family of "..c.name..").")end
+end,nil,h.k(c))end;if#j<5 then return end;table.sort(j,function(a,b)return a.N.be+a.N.aM>b.N.be+b.N.aM
+end)local b,e=j[1],j[#j]if a.a-(d.cZ or d.born)>150 and#a.d<5 then d.cZ=a.a;local c=a.U(d.x)if not c
+then return end;b.aD,e.aD={x=c,A=k()<.3 and d.A or nil},{x=c,bb=b}a.b(b.name.." and "..e.name.." left "..d.name.." to look for a new home.")end
+end;function a.U(e)local d,b;for c=-4,4 do local a=a.e+c/4*(u.ae-7)local f,c=g.e(a)c=c or 99;if c>17
+then local c=-o(a-e)+k()*6;if not b or c>b then d,b=a,c end end end;return d end;function a.o(f)local
+b,c,d={},0,0;for b,a in e(a.d)do if a.A==f then c=c+#a.F end end;for c,a in e(a.c)do if not a.H and a.j
+and a.j.A==f then b[#b+1]=a;d=d+(a.ai.fight and a.ai.fight.p or 1)end end;return b,d+c*.1 end;function
+a.R(c)local b,d;for c,a in e(a.o(c))do local c=a.N.be-(a.a9<150 and 9 or 0)for b,a in i(a.K)do c=c+a*.4
+end;if not d or c>d then b,d=a,c end end;c.bz=b;return b and b.name or"nobody"end;function a.K(b)if b.A
+then return end;local f,d={},nil;for b,a in e(a.f)do f[a.bq]=true end;for b,a in e(N)do if not f[a]then
+d=d or a end end;b.A={id=a.x(),name=B.c(),bq=d or c.c(N),war=0,bF=0}a.f[#a.f+1]=b.A;a.b("The country of "..b.A.name.." was founded! Capital: "..b.name..", leader: "..a.R(
+b.A)..".")g.h(b)end;function a.u(b,d)local c=c.o(F(b.id),F(d.id))local b=a.t[c]or{at=.1,ag="peace",b9=a.a,
+cm=a.a+60,a=b,b=d,k={},bj={}}a.t[c]=b;return b end;function a.I(b,c)local d,e=b.j and b.j.A,c.j and c.j.A;
+if d and e and d~=e then return a.u(d,e).ag=="war"end;return not(b.j and b.j==c.j)and(b.al[c.id]or 0)<-.7
+and b.N.C<.4 end;function a.n(b)for c,a in i(a.t)do if a.ag=="war"and(a.a==b or a.b==b)then return a,
+a.a==b and a.b or a.a end end end;function a.Q(b)for c,d in e(a.f)do if d==b then y(a.f,c)break end end;
+for d,c in i(a.t)do if c.a==b or c.b==b then a.t[d]=nil end end end;function a.af(b,c,d,g)b.cz,b.cA=#a.o(
+b.a),#a.o(b.b)b.ag,b.b9,b.k,b.bj="war",a.a,{},{}a.b("WAR! "..c.name.." declared war on "..d.name.." ("..g
+..").")for g,b in e({c,d})do for b,a in e(a.o(b))do f.a(a,"war",c.name.." went to war with "..d.name,
+4)end end end;function a.E(b,d,h)local f=d and(d==b.a and b.b or b.a)b.ag,b.b9,b.cm,b.at="peace",a.a,
+a.a+420,p(1,b.at+.25)for e,a in e({b.a,b.b})do a.war,a.bF=c.d(a.war,(a==d and .5 or a==f and-.7 or-.2)-.12*(
+b.k[a==b.a and b.b.id or b.a.id]or 0),.5),1 end;if not d then return a.b(b.a.name.." and "..b.b.name.." signed a peace treaty.")end;
+local b;for c,a in e(a.d)do if a.A==d then b=b or a end end;for c,a in e(a.d)do if a.A==f then for c,
+e in i(a.D)do local d=t(e*.4)a.D[c]=e-d;if b then b.D[c]=b.D[c]+d;j.move(a,b,c,d)end end;if h then a.A=d;
+g.h(a)end end end;if h then a.Q(f)end;a.b(h and d.name.." conquered "..f.name.."."or"The war is over: "..d.name.." won, "..f.name.." paid reparations.")end;
+function a.ag()for c,b in e(a.f)do local c=b.bz;if not c or c.H or c.j.A~=b then a.b("The new leader of "..b.name.." is "..a.R(
+b)..".")end;b.bF=m(0,b.bF-.03)end;for c,b in e(a.d)do local c=b.A;if c and b.S>=3 and c.bz and c.bz.j~=b
+and a.a-(b.dc or b.born)>240 and k()<.05 then b.dc,b.A=a.a,nil;a.K(b)a.u(c,b.A).at=-.5;return a.b("REVOLT! "..b.name.." broke away from "..c.name..".")end
+end;for b=1,#a.f do for d=b+1,#a.f do local d,f=a.f[b],a.f[d]local b,j,p=a.u(d,f),a.o(d)local l,q=a.o(
+f)local h,i=#j,#l;if b.ag~="war"and h*i==0 then local n=h==0 and d or f;for b,a in e(a.d)do if a.A==n
+then a.A=nil;g.h(a)end end;a.Q(n)return a.b("The country of "..n.name.." fell apart.")elseif b.ag=="war"then
+local c,g,k=a.a-b.b9,(b.k[d.id]or 0)*2+(b.bj[d.id]or 0)*.25,(b.k[f.id]or 0)*2+(b.bj[f.id]or 0)*.25;if
+c<130 then for c,b in e({j,l})do table.sort(b,function(a,b)return a.N.aK>b.N.aK end)for c=1,math.ceil(
+#b*.4)do local b=b[c]if b.hp>60 and b.ab<.8 and b.a9>40 then b.order={a="fight",t=a.a+14,k=1.6}end end
+end end;if h*i==0 or h<=(b.a==d and b.cz or b.cA)*.55 or i<=(b.a==d and b.cA or b.cz)*.55 then return
+a.E(b,h>=i and d or f,true)elseif c>90 and o(g-k)>=4 then a.E(b,g>k and d or f)elseif c>240 then a.E(
+b)end else local g=0;for b,a in e({j,l})do for b,a in e(a)do g=g+(a.N.C-a.N.aK)/(h+i)end end;b.at=c.b(
+b.at*.985+g*.05+(k()-.56)*.14,-1,.8)if k()<.055 then b.at=m(-1,b.at-.35)a.b("Tension between "..d.name.." and "..f.name..": "..c.c(
+{"border stones were moved","a storehouse was robbed","both want the same ore field","the leaders insulted each other"})..".")end;
+local c,j,e=d,f,(p-q)/(p+q+1)if k()<.5 then c,j,e=f,d,-e end;local g=c.bz;local g=c.war+(g and g.N.aK-g.N.C*.7
+or 0)*.5-b.at*.9+e*.6-c.bF*.8;if u.cS and a.a>b.cm and g>.4+b.at*.6 and h>1 and i>1 and not a.n(d)and
+not a.n(f)then a.af(b,c,j,b.at<-.3 and"an old grudge"or e>0 and"hunger for conquest"or"a border dispute")end
+end end end end;local r={}function r.a(c,d)if c.H then return end;c.H,c.aq,c.hp=true,nil,0;c.cn=b.b;
+f.x(c)h.e(c,{.35,.35,.38})if b.M("hp")then b.a(c.aP,"sethp",0)end;b.a(c.aP,"kill")h.i(c)n.b(c)local b=d
+and" (killed by "..d.name..")"or""a.b(c.name.." died"..b ..".")if c.j then c.j.S=c.j.S-1 end;for b,a
+in e(a.c)do if not a.H and a~=c then local b=a.al[c.id]or 0;if b>.3 or a.j and a.j==c.j then f.a(a,"loss",
+"we lost "..c.name,3+b*2,c.name)if d then f.f(a,d.id,-.5)end end end end end;function r.b(d,c)a.b(c.name.." was captured and taken to "..d.j.name..".")f.a(
+c,"captive","I was taken captive to "..d.j.name,4,d.name)c.hp,c.order,c.aD,c.ar,c.aq=45,nil,nil,nil,
+nil;if c._ then b.a(c.aP,"sethp",c._*.45)c.bB=c._*.45 end;g.a(c,d.j)c.aD={x=d.j.x}end;function r.c(e,
+d,g)d.hp=d.hp-g;d.aX,d.dq=a.a,e.id;f.f(d,e.id,-.25)if b.M("hp")and d._ then local a=b.a(d.aP,"hp")if
+s(a)=="number"then local a=m(d._*.05,a-d._*g/100)b.a(d.aP,"sethp",a)d.bB=a end end;if a.l<=3 then h.g(
+d,c.f(d.x-e.x)*2.2,1.8)end;if not d.cr or a.a-d.cr>30 then d.cr=a.a;f.a(d,"grudge",e.name.." attacked me",
+3.5,e.name)end;if d.hp<=0 then local b,c=e.j and e.j.A,d.j and d.j.A;local a=b and c and b~=c and a.u(
+b,c)local c=a and a.ag=="war"if c then a.k[b.id]=(a.k[b.id]or 0)+1 end;if c and k()<.65 then r.b(e,d)else
+r.a(d,e)end;return true end end;local N={}local function v(a,b)return b<a.x and"left"or"right"end;function
+N.a(d,e)local r,p,l,n=d.al[e.id]or 0,c.b(.4+(e.al[d.id]or 0)*.6,.05,1),0,{}local function g(a,b)n[#n+1]={
+a*(.5+k()),b}end;local function h(f,c)a.p(d,f,c,true)a.V=b.b;e.bk={k=f.."2",v={o=d.name,e=c and c.e},
+t=b.b+.8,bG=d.name}end;if not d.bg[e.id]then g(2.2,function()d.bg[e.id],e.bg[d.id]=true,true;h("hello",
+{o=e.name})end)end;for b,c in i(d.P)do local a=a.L(b)if a and not e.P[b]then g(1.4,function()e.P[b]=c*p;
+l=l+.4;h("site",{d=v(d,a.x),k=j.name(a.C,a.cg),m=t(o(a.x-d.x)+.5)})end)break end end;for a in i(d.B)do
+if not e.B[a]and k()<.7 then g(1.9,function()f.h(e,a,d.name)l=l+.8;local b=P[a]h("tech",{t=q(K,a),a=q(
+G,b[1]),b=q(G,b[2])})end)break end end;for a in i(d.aj)do e.aj[a]=true end;local b,j;if d.j and d.j.A
+then b,j=a.n(d.j.A)end;if b then g(1.5,function()h("war",{c=j.name})end)elseif d.j and d.j.A and#a.f>1
+then g(.7,function()h("peace",{c=a.f[a.f[1]==d.j.A and 2 or 1].name})end)end;for c,b in i(d.al)do local
+a=a.ad(c)if a and a~=e and o(b)>.45 then g(.9,function()f.f(e,c,b*.2*p)h(b<0 and"grudge"or"friend",{
+e=a.name})end)break end end;if d.ab>.6 then g(1.3,function()h("hungry")end)end;if d.j and d.j.X then
+g(1,function()h("plan",{b=q(H,d.j.X.G)})end)end;if d.bN then g(1.8,function()local a=d.bN;d.bN=nil;h(
+"invent",{i=a})end)end;if d.ride and k()<.4 then g(.8,function()h("ride",{i=d.ride.name})end)end;if a.Z
+and k()<.3 then g(.8,function()h("tower",{i=a.Z})end)end;if not d.cY then g(.6,function()h("cube")end)end;
+g(.3,function()h("era",{z=O[a.F()]})end)if d.ct and d.bc<.2 then g(.7,function()h("hand")end)end;if#d.b2>0
+then local b=c.c(d.b2)if b.k=="born"then g(0,function()h("era",{z=O[a.F()]})end)elseif b.k=="loss"and
+b.cK then g(1.1,function()h("sad",{e=b.cK})end)else g(.8,function()h("past",{x=t(b.t/120)+1,y=b.s})end)end
+end;table.sort(n,function(a,b)return a[1]>b[1]end)n[1][2]()f.k(e,d,p)f.k(d,e,c.b(.4+r*.6,.05,1))local
+a=.05+.08*(d.N.C+e.N.C)/2;f.f(d,e.id,a)f.f(e,d.id,a+l*.08)d.an,e.an=m(0,d.an-.5),m(0,e.an-.4)f.b(e,"speech",
+.02)return l end;function a.ad(b)for c,a in e(a.c)do if a.id==b and not a.H then return a end end end;
+local v={}local function P(a)local b=n.g(a)return 5+(b and b.bf or 0)-((a.ac.wood or 0)+(a.ac.stone or
+0)+(a.ac.ore or 0)+(a.ac.fiber or 0)+(a.ac.food or 0))end;function v.di(b)local a=b.j;if not a then return
+end;for c,e in i(b.ac)do local d=c=="food"and 1 or 0;if e>d then a.D[c]=p(60,a.D[c]+e-d)b.ac[c]=d;j.move(
+b,a,c,e-d)end end;for b in i(b.B)do a.B[b]=true end;for c in i(a.B)do if not b.B[c]and k()<.35 then f.h(
+b,c,a.name)break end end;for b in i(b.aj)do a.aj[b]=true end;for a,c in i(a.P or{})do if not b.P[a]then
+b.P[a]=c*.8 end end;a.P=a.P or{}for b,c in i(b.P)do a.P[b]=m(a.P[b]or 0,c)end;g.c(a)end;local function
+S(e)return{start=function(b,c)if P(b)<=0 and not b.j then return false end;local d,g;for c,f in i(b.P)do
+local a=a.L(c)if not a then b.P[c]=nil elseif a.C==e then local b=f-o(a.x-b.x)*.09;if not g or b>g then
+d,g=a,b end end end;if not d then if e=="food"and b.ab>.4 then c.Z=true;c.W=k()<.5 and-1 or 1;return
+end;return false end;c.b4,c.M=d,f.n(b)c.dm=.12+.3*c.M[e=="wood"and 7 or e=="stone"and 8 or e=="food"and
+9 or e=="ore"and 10 or 11]c.aa=0;if P(b)<=0 then c.ck=true end end,ad=function(b,d,k)if d.Z then for
+b in i(b.P)do local a=a.L(b)if a and a.C==e then return .6 end end;if h.a(b,a.e+d.W*u.ae,2)then d.W=-d.W
+end;return end;if d.ck then if not b.j or h.a(b,b.j.x+(b.id%5-2)*.6,1)then v.di(b)return d.aa*d.dm-.05
+end;return end;local a=d.b4;if not h.a(b,a.x+(b.id%3-1)*.5,.6)then return end;local g=b.ai.gather;if
+g then h.b(b,g)end;d.w=(d.w or 0)+k*(.5+b.K.gather)*(g and g.p or 1)/1.6;b.R=m(b.R or 0,d.w%1>.7 and
+1 or 0)while d.w>=1 do d.w=d.w-1;local g=p(1,t(a.aJ))if g<=0 or P(b)<=0 then b.P[a.id]=c.d(b.P[a.id]or
+2,d.aa,.5)if d.aa==0 then return-.35 end;f.b(b,"gather",.05)d.ck=true;return end;a.aJ=a.aJ-g;b.ac[e]=(
+b.ac[e]or 0)+g;j.bo(b,e,a.cg or j.land(a.x)[e],g)z.c(b.x+b.W*.8,b.y+.2,j.color(e,a.cg),b.W)d.aa=d.aa+g
+end end}end;for b,a in e(Q)do v[a]=S(a)end;v.eat={start=function(a,b)if a.ab<.25 or f.c(a,"food")<1 then
+return false end;b.j=(a.ac.food or 0)<1 end,ad=function(a,b,c)if b.j and not h.a(a,a.j.x,1.2)then return
+end;b.w=(b.w or 0)+c;if b.w<1.2 then return end;if f.c(a,"food")<1 then return-.3 end;local b=a.ab;while
+a.ab>.15 and f.c(a,"food")>=1 do f.g(a,"food",1)a.ab=m(0,a.ab-(a.B.dp and .6 or .4))end;return(b-a.ab)*2
+end}v.rest={start=function(a)if a.am>.75 and a.hp>80 then return false end end,ad=function(b,c,d)if b.j
+and not h.a(b,b.j.x+(b.id%7-3)*.9,1)then return end;c.cq=c.cq or b.am;c.w=(c.w or 0)+d;local e=b.j and
+g.d(b.j,"house")>0;b.am=p(1,b.am+d*(e and .09 or .055))c.d=(c.d or 0)+d;if c.d>.8 then c.d=0;f.w(b)end;
+if b.am>=1 or c.w>18 or b.aX and a.a-b.aX<1 then return(b.am-c.cq)*1.6 end end}v.explore={start=function(
+b,d)local f,e;for d=1,5 do local a=c.b(b.x+(k()-.5)*50,a.e-u.ae,a.e+u.ae)local b=-(b.bE[t(a/5)]or 0)+k(
+)if not e or b>e then f,e=a,b end end;d.x,d.c3,d.db=f,c.h(b.P),b.bU or 0 end,ad=function(a,b)if not h.a(
+a,b.x,1.5)then return end;return(c.h(a.P)-b.c3)*.9+((a.bU or 0)-b.db)*.12*(.5+a.N.aM)-.12 end}v.experiment={
+start=function(b,a)a.a,a.b,a.k=f.o(b)if not a.a then return false end end,ad=function(b,c,d)if b.j and
+not h.a(b,b.j.x+1.5,2)then return end;c.w=(c.w or 0)+d*(1+b.K.craft)*(b.j and g.b(b.j,"library")>0 and
+1.4 or 1)b.R=m(b.R or 0,c.w%.8>.6 and 1 or 0)if c.w<7 then return end;for c,a in e({c.a,c.b})do if G[a]and
+a~="brick"and a~="metal"and f.c(b,a)>=1 then f.g(b,a,1)end end;f.b(b,"craft",.025)local d=L[c.k]local
+e=d and R[d]if e and(b.K.craft<e or k()<.4)then if k()<.4 then a.p(b,"bump")end;return b.K.craft<e and-.05
+or .1 end;b.aj[c.k]=true;if b.j then b.j.aj[c.k]=true end;if d and f.h(b,d)then local e=not a.y[d]a.y[d]=a.y[d]or
+b.name;if b.j then b.j.B[d]=true end;local c,f=q(G,c.a),q(G,c.b)if e then a.b("DISCOVERY: "..b.name.." combined "..c.." and "..f.." and discovered "..q(
+K,d).."!")end;return 2.2 end;return-.08 end}local function G(a)local g,d;for e,b in i(M)do if a.B[e]and
+f.d(a,b.c)then local c=a.j and a.j.bR[b.J]local f=c and c.base==e and c.p or b.p;local a=f-(a.ai[b.J]and
+a.ai[b.J].p or 1)if a>.15 and(not d or a>d)then g,d={t=e,g=b,p=f,d=c and c.base==e and c},a end end end;
+return g,d end;v.craft={start=function(b,a)local c=b.j;if c and b.B.metal and c.D.ore>=4 and c.D.metal<3
+and k()<.6 then a.ao={"ore","metal"}return end;a.r,a.c1=G(b)if a.r then return end;a.v=n.d(b)if a.v then
+return end;local c=b.j;if c and b.B.metal and c.D.ore>=2 and c.D.metal<6 then a.ao={"ore","metal"}elseif
+c and b.B.brick and c.D.stone>=4 and c.D.brick<8 then a.ao={"stone","brick"}else return false end end,
+ad=function(b,c,d)if b.j and not h.a(b,b.j.x-1.5,2)then return end;local e=b.j and g.b(b.j,"workshop")>0
+and 1.8 or 1;c.w=(c.w or 0)+d*(.7+b.K.craft)*e;b.R=m(b.R or 0,c.w%.7>.5 and 1 or 0)if c.w<3.5 then return
+end;f.b(b,"craft",.05)if c.v then if not f.d(b,n.a[c.v].c)then return-.1 end;n.e(b,c.v)a.b(b.name.." built the "..b.ride.name..".")return
+1.1 end;if c.ao then local a=b.j;if a.D[c.ao[1]]<2 then return-.1 end;local d=p(6,t(a.D[c.ao[1]]/2)*2)if
+not b.B.steel then d=p(d,4)end;a.D[c.ao[1]]=a.D[c.ao[1]]-d;a.D[c.ao[2]]=p(60,a.D[c.ao[2]]+d)j.bo(a,c.ao[2],
+j.J(a,c.ao[1],d),d)return .5 end;local a=c.r;if not f.d(b,a.g.c)then return-.1 end;local d={}for a,c
+in i(a.g.c)do d[a]=f.g(b,a,c)end;local e,d=E.a(b,d),a.d and a.d.bX;if not d then d={}for a=1,4 do d[a]=.3+k(
+)*.4 end end;b.ai[a.g.J]={C=a.t,p=a.p*(.9+.2*b.K.craft),name=a.d and a.d.name or e.aY.." "..a.t,aW=a.g.aW,
+g=d,m=e,bC=a.d and true or nil}h.b(b,b.ai[a.g.J])b.da=(b.da or 0)+1;return .5+c.c1*.8 end}v.invent={
+start=function(a,d)local b={}for c,d in i(M)do if a.B[c]and f.d(a,d.c)then b[#b+1]=c end end;if not a.j
+or a.K.craft<.08 or#b==0 then return false end;d.T=c.c(b)end,ad=function(b,e,g)local k,d=b.j,M[e.T]if
+not h.a(b,k.x-1.5,2)then return end;e.w=(e.w or 0)+g*(.6+b.K.craft)b.R=m(b.R or 0,e.w%.6>.4 and 1 or
+0)if e.w<4 then return end;if not f.d(b,d.c)then return-.1 end;local l,j,g={},{},k.bR[d.J]for a,c in
+i(d.c)do l[a]=f.g(b,a,c)end;for a=1,4 do j[a]=c.b((g and g.bX[a]or .5)+c.i()*.3,0,1)end;local i=f.l(
+d.p,d.J,j)f.b(b,"craft",.05)if i<=(g and f.l(M[g.base].p,d.J,g.bX)or d.p*.95)+.03 then return-.12 end;
+local c,g=B.a().." "..e.T,E.a(b,l)k.bR[d.J]={bX=j,base=e.T,p=i,name=c,by=b.name}b.ai[d.J]={C=e.T,p=i,
+name=c,aW=d.aW,g=j,m=g,bC=true}h.b(b,b.ai[d.J])b.bN=c;a.b("INVENTION: "..b.name.." designed a new tool: the "..c..", made of "..g.aY.." and "..g.wood.." (power "..(
+"%.1f"):format(i)..").")f.a(b,"invent","I invented the "..c,4)return 1.4 end}v.build={start=function(
+c,d)local b=c.j;if not b then local b,f=g.e(c.x,20)if b and b.S<9 and not(b.A and c.dr==b.A.id)then d.bt=b;
+return end;local e=c.x;if f and f<20 then e=a.U(c.x)end;if b and not e then d.bt=b;return end;d.found=e
+or c.x;return end;if not b.X or not g.c(b)then return false end end,ad=function(a,b,e)if b.bt then if
+not h.a(a,b.bt.x,2)then return end;g.a(a,b.bt)return 1 end;if b.found then if not h.a(a,b.found,1)then
+return end;local b=g.e(a.x,14)if b then g.a(a,b)else g.j(a,a.x)end;return 1.5 end;local d=a.j;local c=d.X;
+if not c then return b.r or .1 end;if not h.a(a,c.x+c.w/2,c.w/2+.6)then return end;local c=a.ai.build;
+if c then h.b(a,c)end;b.w=(b.w or 0)+e*(.5+a.K.build)*(c and c.p or 1)/1.5;a.R=m(a.R or 0,b.w%1>.6 and
+1 or 0)if b.w<1 then return end;b.w=0;local e,c=g.o(d,a)if not e then return b.r or-.15 end;b.r=(b.r
+or 0)+.3;f.b(a,"build",.03)a.I=(a.I or 0)+1;if c then f.a(a,"build","we built "..B.b(q(H,c)).." in "..d.name,
+2.5)return b.r+1 end;if b.r>1.4 then return b.r end end}v.chat={start=function(c,b)local d,f;for e,b
+in e(a.c)do if b~=c and not b.H and not a.I(c,b)then local a=o(b.x-c.x)if a<16 then local a=(c.al[b.id]or
+0)*2-a*.15+k()*2;if not f or a>f then d,f=b,a end end end end;if not d or c.an<.12 then return false
+end;b.o=d end,ad=function(b,a,c)if a.o.H then return-.05 end;if not h.a(b,a.o.x,1.6)then a.cH=(a.cH or
+0)+c;if a.cH>14 then return-.1 end;return end;a.w=(a.w or 0)+c;if a.w<1.5 then return end;local a,c=b.an,
+N.a(b,a.o)return(a-b.an)*1.1+c*.7 end}local function n(b)local c=b.j and b.j.A;local g,d;if c then g,
+d=a.n(c)end;if not d then return end;local h,f;for c,a in e(a.d)do if a.A==d and#a.F>0 then local b=o(
+a.x-b.x)if not f or b<f then h,f=a,b end end end;return h,g,c end;v.fight={start=function(c,b)if c.hp<45
+or c.a9<40 then return false end;b.m=f.e(c,14)if not b.m then b.s,b.r,b.a=n(c)if not b.s then return
+false end end;if k()<.3 then a.p(c,"fight")end end,ad=function(b,a,n)a.aI=a.aI or 0;a.cs=a.cs or b.hp;
+local function i()return a.aI-(a.cs-b.hp)*.012*(1.4-b.N.aK)end;if b.hp<30 or b.ar.t>45 then return i(
+)end;local e=b.ai.fight;if e then h.b(b,e)end;local l,d=e and e.aW or 1.4,a.m;if not d or d.H then d=f.e(
+b,14)a.m=d end;a.w=(a.w or 0)+n;if d then if not h.a(b,d.x,l)then return end;b.W=c.f(d.x-b.x)if a.w<1
+then return end;a.w=0;b.R=1;local c=0;if d.j and o(d.x-d.j.x)<12 then c=p(.65,g.d(d.j,"def"))end;local
+c=2.6*(e and e.p or 1)*(.5+b.K.fight)*(.6+.8*k())*(1-c)f.b(b,"fight",.03)if l>2 then z.d(b.x+b.W*.7,
+b.y+.15,d.x,d.y+.2,e.C,e.m and j.color("wood",e.m.wood)or{.6,.45,.3})end;a.aI=a.aI+c*.04;if r.c(b,d,
+c)then a.aI=a.aI+.8;f.a(b,"kill","I fought "..d.name.." and won",3)return i()end;return end;local c=a.s;
+if not c or c.A==a.a or#c.F==0 or a.r.ag~="war"then return i()end;local d=c.F[#c.F]if not h.a(b,d.x+d.w/2,
+m(1.2,l*.6))then return end;if a.w<1.6/(e and e.p or 1)+.6 then return end;a.w=0;b.R=1;if g.s(c,b.W)then
+a.aI=a.aI+.12;a.r.bj[a.a.id]=(a.r.bj[a.a.id]or 0)+1 end end}v.flee={start=function(a,b)local d=f.e(a,
+12)if not d then return false end;b.h,b.x=a.hp,a.j and o(a.j.x-a.x)>3 and a.j.x or a.x+c.f(a.x-d.x)*14
+end,ad=function(a,b)if not h.a(a,b.x,1.5)and a.ar.t<12 then return end;return(f.e(a,10)and-.1 or .5)-(
+b.h-a.hp)*.02 end}v.guard={start=function()return false end}v.move={start=function(a)if not a.aD then
+return false end end,ad=function(b)local c=b.aD;if not c then return 0 end;local d=c.x;if not h.a(b,
+d,1.5)then return end;if c.bb and not c.bb.H then if c.bb.aD then return end;if c.bb.j then g.a(b,c.bb.j)end
+else local d=g.e(b.x,14)if d then g.a(b,d)else local d,e,b=b.j and b.j.B,b.j and b.j.aj,g.j(b,b.x,c.A)for
+a in i(d or{})do b.B[a]=true end;for a in i(tried or{})do b.aj[a]=true end;if c.A then a.b(b.name.." is the newest town of "..c.A.name..".")end
+end end;b.aD=nil;return 2 end}v.idle={start=function()end,ad=function(b,a,c)b.aq=nil;a.w=(a.w or 0)+c;
+if a.w>1.5 then return-.1 end end}function v.cl(b)b.b6=f.n(b)local g,h={},0;for c,a in e(I)do h=h+b.Y[a]end;
+for d,e in e(I)do local d=f.i(b,e,b.b6)d=d+(.25+.35*b.N.aM)*C(math.log(h+2)/(b.Y[e]+4))+c.i()*.12;if
+e=="move"and b.aD then d=d+3 end;if b.order and b.order.a==e and a.a<b.order.t then d=d+(b.order.k or
+.9)end;g[#g+1]={e,d}end;table.sort(g,function(a,b)return a[2]>b[2]end)b.aq=nil;for c,a in e(g)do local
+c={t=0}b.ak=a[1]if v[a[1]].start(b,c)~=false then b.ar=c;f.t(b)return end end end;function v.aH(b,c)b.a9=b.a9+c;
+b.ab=p(1,b.ab+c*.0055)b.am=m(0,b.am-c*.004)b.an=p(1,b.an+c*.006*(b.B.dv and .8 or 1))if b.ab>=1 then
+b.hp=b.hp-c*.2 elseif b.hp<100 and not(b.aX and a.a-b.aX<4)then b.hp=p(100,b.hp+c*.5*(b.B.medicine and
+1.7 or 1)*(b.j and g.b(b.j,"hospital")>0 and 1.6 or 1))end;if b.hp<=0 then return r.a(b)end;b.bS=(b.bS
+or 0)+c;if b.bS>.8 then b.bS=0;local c=t(b.x/5)if not b.bE[c]then b.bU=(b.bU or 0)+1 end;b.bE[c]=(b.bE[c]or
+0)+.1;for c,a in e(a.m)do if o(a.x-b.x)<9 and not b.P[a.id]then b.P[a.id]=4 end end;if b.an>.22 and b.ak~="chat"and
+b.ak~="fight"and b.ak~="flee"and a.a-(b.cc or-99)>14 then for d,c in e(a.c)do if c~=b and not c.H and
+o(c.x-b.x)<3 and a.a-(c.cc or-99)>7 and not a.I(b,c)then b.cc,c.cc=a.a,a.a;N.a(b,c)break end end end;
+local a=f.e(b,6)if a and b.ar and b.ak~="fight"and b.ak~="flee"and b.ak~="move"then f.m(b,0)v.cl(b)end
+end;if not b.ar then v.cl(b)return end;local a=b.ar;a.t=a.t+c;local c=v[b.ak].ad(b,a,c)if not c and a.t>75
+then c=-.4;if a.b4 then b.P[a.b4.id]=0 end end;if c and not b.H then f.m(b,c)b.ar,b.aq=nil,nil end end;
+local r,q,n={a={},d=0,e=0,c=0,b=1,g=1},{{{"..#..",".##..",".###.","#####",".###."},{1,.45,.15}},{{".#.#.",
+"#####",".#.#.","#####",".#.#."},{.75,.78,.85}},{{".....",".###.","#.#.#",".###.","....."},{.35,.95,
+.9}},{{"##.##","#####","##.##","#####","##.##"},{.45,.62,1}},{{".#.#.","#####","#####",".###.","..#.."},
+{1,.35,.5}},{{"..#..","#####",".###.",".#.#.","#...#"},{1,.85,.25}},{{"..##.",".##..","####.","..##.",
+".##.."},{.75,.45,1}}},{".###.","#...#","....#","..##.","..#..",".....","..#.."}local function j(f,c,
+g)for e,d in e(f)do local a=1;while a<=#d do if d:sub(a,a)=="#"then local b=a;while d:sub(b+1,b+1)=="#"do
+b=b+1 end;g((a+b)/2*c-(#d+1)/2*c,((#f+1)/2-e)*c,(b-a+1)*c,c)a=b+1 else a=a+1 end end end end;function
+r.i(f,g)r.d,r.e,r.c,r.b,r.g,r.a=f,g,0,1,1,{}local function b(a)a.x,a.y,a.a,a.rot=f,g,a.a or 1,a.r;r.a[#r.a+1]=a;
+d.g(a)end;local d,a,f=.8,1.3,8;for c=0,f-1 do local c=-a+(c+.5)*2*a/f;local d,e=d*(1-o(c)/a)+.02,(c+a)/(
+2*a)b({u=-d/2,v=c,w=d,h=2*a/f+.01,z=60,c={.55+.25*e,.3+.35*e,.98}})b({u=d/2,v=c,w=d,h=2*a/f+.01,z=60,
+c={.36+.2*e,.12+.25*e,.78}})end;local g,c=C(d*d+a*a),c.k(d,a)for e=-1,1,2 do for f=-1,1,2 do b({u=e*d/2,
+v=f*a/2,w=g+.06,h=.07,r=-e*f*c,z=61,c={.93,.85,1}})end end;b({u=-.27,v=.42,w=.34,h=.06,r=c,z=61,c={1,
+1,1},a=.8})j(n,.15,function(a,c,d,e)b({u=a,v=c,w=d+.01,h=e+.01,z=63,c={1,1,1}})end)for c,a in e(q)do
+j(a[1],.1,function(d,e,f,g)b({u=d,v=e,w=f+.01,h=g+.01,z=62,c=a[2],bY=c})end)end end;function r.f(a,c)r.c=r.c+a*c;
+r.h=(r.h or 0)+a;local c=c>1 and 1+.03*x(r.h*5)or 1;for e,a in e(r.a)do if a.e then local c,f,g,e=r.g*c,
+r.d,r.e,a.z;if a.bY then local h=r.c+a.bY*.897598;local d,i=x(h),2.1*r.b;f,g=f+i*math.cos(h),g+.55*r.b*d+.1*x(
+r.h*3+a.bY)c=(.95-.25*d)*(.25+.75*r.b)e=d>0 and 55 or 65;if e~=a.dn then a.dn=e;b.a(a.e,"order",e)end;
+if r.b<.05 then c=.05 end end;c=t(c*40+.5)/40;b.d(a.e,f+a.u*c,g+a.v*c)if c~=a.k then a.k=c;d.e(a.e,a.w*c,
+a.h*c)end end end end;function r.j()for b,a in e(r.a)do d.b(a)end;r.a={}end;local n={b={},d=0}local function
+j(a)a.x,a.y,a.w,a.h,a.a,a.rot=n.f,n.g,.3,.3,1,a.rot or 0;n.b[#n.b+1]=a;d.g(a)end;function n.i(a,b)n.f,
+n.g,n.a,n.d,n.e=a,b,0,0,true;n.c=u.ae*2+12;local b={{1,1,1},{1,.96,.8},{.93,.88,1}}for a=0,3 do j({C="flash",
+rot=a*22.5,z=80,c={1,1,1}})end;for a=0,2 do for c=0,3 do j({C="glow",i=a,rot=c*22.5+a*7,z=72-a,c=b[a+1]})end
+end;for a=0,11 do j({C="ray",au=a*math.pi/6+.1,c8=a%2==0 and 1 or .62,z=69,c=b[a%3+1]})end;for a=0,20
+do j({C="spark",au=a*2.39996,v=6+9*(a*.618%1),rot=45,z=78,c=c.g(q[a%7+1][2],{1,1,1},.25)})end;for a=0,
+27 do j({C="ring",au=a*math.pi/14,n=28,b1=0,z=75,c={.95,.98,1}})end;for a=0,23 do j({C="ring",au=a*2*math.pi/24,
+n=24,b1=.16,z=74,c={.8,.7,1}})end end;function n.h(a)if not u.cQ then return end;local a=n.a<1.1 and
+.35*(1-n.a/1.1)or 0;local a,c,d,e=a*x(n.a*71),a*x(n.a*57+1),n.j or 0,n.k or 0;if a~=d or c~=e then local
+f,g=D(b.f("campos"))if f then b.f("camset",f+a-d,g+c-e)end;n.j,n.k=a,c end end;local function q(a)return
+p(n.c,u.cT*a*(.7+.3*p(1,a)))end;function n.l(c)if not n.e then return end;n.a=n.a+c;local e=n.a;n.d=q(
+e)n.h(c)for r=#n.b,1,-1 do local c=n.b[r]local o,f,h,g,j,l,i,k=c.C,n.f,n.g,1,1,c.rot,0,nil;if o=="flash"then
+local b=e/.8;g=2+24*C(p(1,b))j,i,k=g,m(0,1-b*b),b>=1 elseif o=="glow"then local a=e/2.4;g=(3.5+c.i*4)*(
+.6+.6*C(p(1,a)))j,l,i,k=g,c.rot+e*(c.i%2==0 and 18 or-18),(.34-.09*c.i)*m(0,1-a),a>=1 elseif o=="ray"then
+local a,b=e/1.7,c.au+e*.25;local c,d=9*a,3+20*c.c8*C(p(1,a*1.4))g=m(.2,d-c)f,h=f+math.cos(b)*(c+d)/2,
+h+x(b)*(c+d)/2;j,l,i,k=.42*(1.1-p(1,a)),b*57.29578,.8*m(0,1-a),a>=1 elseif o=="spark"then local b=e/2.6;
+local d=c.v*(1-(1-p(1,b))^2)f,h=f+math.cos(c.au)*d,m(a.g(f)+.15,h+x(c.au)*d-1.6*e*e*.5)g=.34*(1-.6*p(
+1,b))j,l,i,k=g,45+e*200,m(0,1-b*b),b>=1 else local b=q(m(0,e-c.b1))f,h=f+b*math.cos(c.au),h+b*x(c.au)l=c.au*57.29578+90;
+g,j=2*math.pi*b/c.n*1.12+.1,.45+p(1.5,b*.06)i,k=m(0,.9-.7*b/n.c)*(c.b1>0 and .6 or 1),b>=n.c;if h<a.g(
+f)-1.5 then i=0 end end;if k then d.b(c)y(n.b,r)elseif c.e then b.d(c.e,f,h)b.a(c.e,"rot",l)d.e(c.e,
+g,j)b.h(c.e,c.c,i)end end;if#n.b==0 and n.d>=n.c then n.e=false end end;local function E(a)local a=w(
+a)return s(a)=="number"and a or 0 end;a.y,a.i,a.aj={},{},{}local q;function a.A(j,d,g)if not b.c(j)then
+return end;local c={id=a.x(),N=f.B(d,g),K={},B={},aj={},b2={},al={},bg={},P={},bE={},ac={},ai={},b0={
+},a8={},ab=.2+k()*.2,am=.8+k()*.2,an=.3+k()*.3,hp=100,bc=.2,a9=d and 0 or 200,W=1,b7=.5,b8=12,flash=1.6,
+name=B.d(a.aj)}h.h(c,j)c.bC=b.A[c.body.key]c.w,c.Y=f.z(d,g)for a,b in i(f.r)do c.K[a]=b end;if d then
+c.cY=true;f.a(c,"born","I was born",3)for b,a in e({d,g})do c.al[a.id],a.al[c.id],c.bg[a.id],a.bg[c.id]=.8,
+.8,true,true;for a in i(a.B)do c.B[a]=true end end else f.a(c,"cube","a wave of light went through me and I began to think",
+6)end;f.v(c,d and d.j or a.d[1])a.c[#a.c+1]=c;return c end;function a.M(b)if a.k[b.key]then return end;
+for b in i(b.aQ)do a.k[b]=true end;a.k[b.key]=true;if#a.c+#a.i<60 then a.i[#a.i+1]=b end end;function
+a.D()for d,c in e(b.z(w(function()return inputs.array_entity.npcs end)))do if not a.k[b.i(c)]then a.M(
+b.D({c}))end end;for c,f in e(b.X())do local c=b.i(f)if b.A[c]then a.k[c]=true end;if not a.k[c]then
+local d,h=b.E(f)if d then local g,k=b.e(d.aw)local j=b.A[h]or not g;if b.Q or b.v(f)==nil then for b,
+a in e(a.c)do if g and o(a.x-g)<1.6 and o(a.y-k)<2.6 then j=true end end end;if j then for b in i(d.aQ)do
+a.k[b]=true end else a.M(d)end elseif b.t[h]==false then a.k[c]=true end end end end;function a.W(c,
+d,e)local a=a.i[1]or a.c[1]and a.c[1].body;b.C("human",c,d,function(a)e(a and a[1]and b.D(a)or nil)end,
+nil,a and{id=b.v(a.L)or a.L,e=a.L})end;function a.al()for c=#a.i,1,-1 do local d=a.i[c]local e,f=b.e(
+d.aw)if not e then y(a.i,c)elseif not n.e or n.d>=n.c or C((e-n.f)^2+(f-n.g)^2)<=n.d then y(a.i,c)local
+c=b.a(d.aw,"hp")~=0 and a.A(d.L)if c then a.ab=(a.ab or 0)+1;c.bk={k="wake",t=b.b+.5+a.ab%8*.8}end end
+end end;local j={a="sleep",b=0,f=0}function j.e()if j.a~="ready"or j.g then return end;j.g=b.b;b.j("[cube] 3/4 started")end;
+function j.k()if j.i or not l.plain then return end;j.i=true;d.l(j.c,j.d,{.7,.4,1},function(a)b.j("[cube] 2/4 "..(
+a and"crystal made of "..A.block[b.g.block.i]or"no object can be spawned, the crystal stays invisible"))if
+not a then j.l=true;return end;if j.a~="ready"then return d.c(a)end;d.e(a,1.3,1.9)b.a(a,"freeze",false)b.a(
+a,"collide",true)b.h(a,{.7,.4,1},.02)j.j=a;r.i(j.c,j.d)end)end;function j.m(g)j.b=j.b+g;local c=j.j;
+if j.a=="ready"then j.k()if j.b>2 then a.T()end;if c and b.c(c)then local a=b.e(c)if j.h and a and o(
+a-j.h)>.1 then j.e()end;b.d(c,j.c,j.d)b.k(c,0,0)j.h=j.c end;if E(function()return inputs.num.start end)>0
+then j.e()end;r.d,r.e=j.c,j.d+.12*x(j.b*1.8)r.f(g,.9)local f=0;for b,a in e(r.a)do if a.e then f=f+1
+end end;if j.g and(f>0 and f>=#r.a*.95 or j.l or b.b-j.g>5)then j.a,j.b="rise",0;if c then b.a(c,"collide",
+false)b.a(c,"freeze",true)b.h(c,{0,0,0},0)end;a.T()a.b("The Crystal of Knowledge awakens...")end elseif
+j.a=="rise"then local a=p(1,j.b/u.cP)j.f=u.cO*a*a*(3-2*a)r.d,r.e,r.b=j.c,j.d+j.f,1+.15*a;r.f(g,1.2+9*a*a)if
+a>=1 then j.a,j.b="snap",0 end elseif j.a=="snap"then local f=p(1,j.b/.35)r.b,r.g=1.15*(1-f*f),1-.15*f+.45*f*f*f;
+r.f(g,12)if f<1 then return end;j.a="done"for b,a in e(r.a)do d.b(a)end;r.a={}if c then d.c(c)end;local
+c={}for a,d in e(a.i)do if b.c(d.aw)then local a={}h.h(a,d.L)c[#c+1]=a.y-a.foot end end;table.sort(c)a.h=c[t(
+#c/2)+1]or a.h;n.i(j.c,j.d+j.f)a.q,a.as=true,b.b;b.j("[cube] 4/4 the wave is running, NPCs found: "..#a.i.." ("..(
+b.G or"?")..")")a.D()a.an()q.h()q.c(3)a.b("The crystal burst into light! A wave of knowledge races across the world, and everyone it touches begins to think.")end
+end;q={a=3,g={}}local p={0,.5,1,2,3,5,10,20,40}function q.h()for e=1,#p+1 do d.l(a.e,a.h+7,{1,1,1},function(
+a)if not a then return end;local c=e>#p;d.e(a,c and .45 or .6,c and .8 or .35)b.a(a,"order",c and 41
+or 40)if c then b.a(a,"freeze",false)q.k=a else q.g[e]=a end;q.b=true end)end end;function q.c(b)q.a=c.b(
+b,1,#p)a.l=p[q.a]q.b=true end;function q.l()local d=E(function()return inputs.num.speed end)if d~=(q.m
+or 0)then q.m=d;for a,b in e(p)do if d>0 and b<=d then q.c(a)end end end;local e,d=D(b.f("campos"))local
+f=b.f("camsize")if e then d=d+(s(f)=="number"and f>2 and f<60 and f or 8)-1.2 else e,d=a.e,a.h+7 end;
+local g,f=#p,e-(#p-1)*.34;if q.b or e~=q.i or d~=q.j then for a,c in i(q.g)do local e=a/g;b.d(c,f+(a-1)*.68,
+d)if q.b then b.h(c,a<=q.a and{.2+.8*e,.9-.6*e,.25}or{.2,.2,.22},a<=q.a and 1 or .6)end end;q.b,q.i,
+q.j=false,e,d end;local a=q.k;if not a or not b.c(a)then return end;local e=b.e(a)if q.e and e and o(
+e-q.e)>.1 then q.d=b.b;q.f=c.b(e-f,0,(g-1)*.68)local a=t(q.f/.68+.5)+1;if a~=q.a then q.c(a)end end;
+if not q.d or b.b-q.d>.4 then q.f,q.d=(q.a-1)*.68,nil end;q.e=f+q.f;b.d(a,q.e,d)b.k(a,0,0)end;local r=0;
+local function i(c,...)local c,d=pcall(c,...)if not c then r=r+1;a.G=F(d)if r<=5 then b.j("[cube error] "..a.G)end
+end;return c end;function a.T()if a.ah then return end;a.ah=true;if not l.U then l.aH,l.done=nil,nil;
+l.bf()end;a.D()for b=1,u.ci-#a.i do a.W(a.e+(b%2*2-1)*(5+b*2),a.h+1.8,function(b)if b then a.M(b)end
+end)end end;function a.Y()if a.ak then return end;a.ak=true;l.bf()local c,d=D(b.f("chippos"))if not c
+then local a=b.l(b.f("chipent"))if a then c,d=b.e(a)end end;if not c then c,d=D(b.f("campos"))end;a.e,
+a.h=c or 0,(d or 1)-.5;j.c,j.d,j.a=a.e,a.h+2.4,"ready"b.j("[cube] 1/4 the code is running, "..#l.af.." objects known. Activate the chip or move the crystal")end;
+function a.ap(d)a.a,a.aq=a.a+d,d;local f=0;for e=#a.c,1,-1 do local c=a.c[e]if not c.H then f=f+1;if
+not i(v.aH,c,d)then c.ar,c.aq=nil,nil end elseif b.b-c.cn>25 and(c.bC or not b.c(c.root))then if b.c(
+c.root)then h.l(c)end;y(a.c,e)end end;a.ai(d)for b,a in e(a.d)do g.u(a,d)end;a.C=(a.C or 0)+d;if a.C>12
+then a.C=0;a.ag()end;a.O=(a.O or 0)+d;if f+(a.j or 0)<u.ci and a.O>(f<4 and 40 or 100)then a.O,a.j=0,
+(a.j or 0)+1;a.W(a.e+(k()-.5)*30,a.g(a.e)+1.8,function(b)a.j=a.j-1;local b=b and a.A(b.L)if b then a.b(
+"A wanderer arrived from far away: "..b.name..".")end end)end end;function a.ar(f)a.al()for e,d in e(
+a.c)do if not d.H then if not h.o(d)then d.cF=(d.cF or 0)+1;if d.cF>2 then d.H,d.cn=true,b.b-99;a.b(
+d.name.." suddenly vanished.")end end;if d.flash then d.flash=d.flash-f;h.e(d,d.flash>0 and{1,.95,.6+.4*x(
+b.b*20)}or d.j and c.j(a.r(d.j),.55)or{1,1,1})if d.flash<=0 then d.flash=nil end end;if d.bk and b.b>d.bk.t
+then local b=d.bk;d.bk=nil;a.p(d,b.k,b.v,true)end end end;local i=f*a.l;for b=1,math.ceil(i/.5)do a.ap(
+i/math.ceil(i/.5))end;for b,a in e(a.c)do if not a.H then h.m(a,f)end end;z.e(f)g.m(f)d.y()if b.b-(a.am
+or-9)>3 then a.am=b.b;a.D()a.ao()end;if not a.B and b.b-a.as>15 then a.B="NPCs: "..#a.c.." ("..J(c.n(
+b.H or{}),", ").."), found by "..(b.G or"?")..", walking by "..(h.c[a._ and a.v]or"?").." | OBJECTS: "..l.de(
+).." | MISSING: "..b.W()..(a.G and" | ERROR: "..a.G or"")b.j("[bridge] "..a.B)end end;function a.ao(
+)local function d(c,f,g)local d=a.s[t(f/3)]if not d or c.ds or o(d-(c.g or a.h))<.2 then return end;
+local f=d-(c.g or a.h)c.g=d;for c,a in e(g)do a.y=a.y+f;if a.a3 then a.a3=a.a3+f end;if a.e then b.d(
+a.e,a.x,a.y)end end end;for b,a in e(a.m)do d(a,a.x,a.bs)end;for b,a in e(a.d)do for b,a in e(a.F)do
+d(a,a.x+a.w/2,a.I)end end end;local function d()outputs.string.chat=a.P;outputs.string.event=a.S;outputs.string.debug=a.B
+or""local c,b=0,0;for d,a in e(a.c)do if not a.H then c,b=c+1,b+f.y(a)end end;b=t(b/m(1,c))outputs.string.status=a.q
+and"x"..a.l.." | Day "..a.ae().." | "..O[a.F()].." | Population "..c.." | IQ "..b.." | Towns "..#a.d.." | Countries "..#a.f
+or"The Crystal of Knowledge is waiting: interact with it"outputs.num.speed_now=a.l;outputs.num.population=c;
+outputs.num.iq=b end;function OnInit()pcall(function()math.randomseed(os.time())end)i(a.Y)end;function
+OnTick()local c=b.R()i(a.Y)i(l.bK)i(b.V)i(b.S,a.q and 25 or 80)i(j.m,c)i(n.l,c)if a.q then i(q.l)i(a.ar,
+c)end;i(d)end;function OnActivated()if b.x<10 then return end;if a.q then q.c(q.a%#p+1)else j.e()end
+end;function OnSpawned(a,c)i(b.U,a,c)end

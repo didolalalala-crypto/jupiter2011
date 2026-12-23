@@ -27,12 +27,7 @@ end
 function CR.build(x, y)
   CR.x, CR.y, CR.spin, CR.open, CR.size, CR.parts = x, y, 0, 1, 1, {}
   local function put(p) p.x, p.y, p.a, p.rot = x, y, p.a or 1, p.r CR.parts[#CR.parts + 1] = p P.put(p) end
-  if W.fancy == false then                       -- blocks can't be resized here: a turned block and seven small stars
-    put({u = 0, v = 0, w = 1, h = 1, r = 45, z = 60, c = {0.6, 0.35, 0.98}})
-    for g, d in ipairs(GLYPH) do put({u = 0, v = 0, w = 1, h = 1, r = 45, z = 62, c = d[2], glyph = g}) end
-    return
-  end
-  local W0, H0, n = 0.8, 1.3, CFG.DETAIL >= 2 and 10 or 7
+  local W0, H0, n = 0.8, 1.3, 8
   for i = 0, n - 1 do                            -- two facets: light on the left, deep on the right
     local v = -H0 + (i + 0.5) * 2 * H0 / n
     local hw = W0 * (1 - abs(v) / H0) + 0.02
@@ -87,21 +82,15 @@ end
 function BL.start(x, y)
   BL.x, BL.y, BL.t, BL.r, BL.on = x, y, 0, 0, true
   BL.max = CFG.WORLD_R * 2 + 12
-  local rich = CFG.DETAIL >= 2 and W.fancy ~= false
   local light = {{1, 1, 1}, {1, 0.96, 0.80}, {0.93, 0.88, 1}}
   for i = 0, 3 do piece({kind = "flash", rot = i * 22.5, z = 80, c = {1, 1, 1}}) end          -- four turned squares make a disc
-  if W.fancy ~= false then
-    for i = 0, 2 do for q = 0, 3 do piece({kind = "glow", i = i, rot = q * 22.5 + i * 7, z = 72 - i, c = light[i + 1]}) end end
-    local n = rich and 16 or 10
-    for i = 0, n - 1 do piece({kind = "ray", an = i * 2 * math.pi / n + 0.1, long = i % 2 == 0 and 1 or 0.62, z = 69, c = light[i % 3 + 1]}) end
-  end
-  for i = 0, rich and 27 or 13 do                 -- the seven symbols fly out again as sparks
+  for i = 0, 2 do for q = 0, 3 do piece({kind = "glow", i = i, rot = q * 22.5 + i * 7, z = 72 - i, c = light[i + 1]}) end end
+  for i = 0, 11 do piece({kind = "ray", an = i * math.pi / 6 + 0.1, long = i % 2 == 0 and 1 or 0.62, z = 69, c = light[i % 3 + 1]}) end
+  for i = 0, 20 do                 -- the seven symbols fly out again as sparks
     piece({kind = "spark", an = i * 2.39996, v = 6 + 9 * ((i * 0.618) % 1), rot = 45, z = 78, c = U.mix(GLYPH[i % 7 + 1][2], {1, 1, 1}, 0.25)})
   end
-  local n = W.fancy == false and 16 or rich and 36 or 24
-  for i = 0, n - 1 do piece({kind = "ring", an = i * 2 * math.pi / n, n = n, late = 0, z = 75, c = {0.95, 0.98, 1}}) end
-  if rich then for i = 0, 23 do piece({kind = "ring", an = i * 2 * math.pi / 24, n = 24, late = 0.16, z = 74, c = {0.80, 0.70, 1}}) end end
-  for s = -1, 1, 2 do for i = 0, 2 do piece({kind = "ground", s = s, i = i, z = 73, c = {1, 0.98, 0.88}}) end end
+  for i = 0, 27 do piece({kind = "ring", an = i * math.pi / 14, n = 28, late = 0, z = 75, c = {0.95, 0.98, 1}}) end
+  for i = 0, 23 do piece({kind = "ring", an = i * 2 * math.pi / 24, n = 24, late = 0.16, z = 74, c = {0.8, 0.7, 1}}) end
 end
 function BL.shake(dt)                            -- small steps that add up to nothing
   if not CFG.SHAKE then return end
@@ -145,18 +134,13 @@ function BL.tick(dt)
       x, y = x + math.cos(p.an) * d, max(W.groundAt(x) + 0.15, y + sin(p.an) * d - 1.6 * t * t * 0.5)
       w = 0.34 * (1 - 0.6 * min(1, q))
       h, rot, a, done = w, 45 + t * 200, max(0, 1 - q * q), q >= 1
-    elseif k == "ring" then
+    else
       local r = radius(max(0, t - p.late))
       x, y = x + r * math.cos(p.an), y + r * sin(p.an)
       rot = p.an * 57.29578 + 90
       w, h = 2 * math.pi * r / p.n * 1.12 + 0.1, 0.45 + min(1.5, r * 0.06)
       a, done = max(0, 0.9 - 0.7 * r / BL.max) * (p.late > 0 and 0.6 or 1), r >= BL.max
       if y < W.groundAt(x) - 1.5 then a = 0 end          -- the part below the ground
-    else                                         -- light that runs along the ground with the wave
-      local r = max(0, BL.r - 0.6 - p.i * 1.6)
-      x = x + p.s * r
-      w, h = 2.4 + p.i * 0.8, 0.5 - p.i * 0.1
-      y, a, done = W.groundAt(x) + h / 2, 0.6 * max(0, 1 - r / BL.max) * (1 - p.i * 0.25), BL.r >= BL.max
     end
     if done then P.drop(p) remove(BL.list, i)
     elseif p.e then

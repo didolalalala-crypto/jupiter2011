@@ -19,17 +19,13 @@
 
 local CFG = {
   MIN_NPCS   = 6,     -- with fewer NPCs in the scene, copies of them are added (0 = off)
-  MAX_NPCS   = 22,    -- highest population births can reach
-  MAX_BLOCKS = 1500,  -- total parts for buildings, tools, resources and the bar
-  DETAIL     = 2,     -- looks: 0 plain blocks, 1 simple, 2 detailed, 3 very detailed
-  GAME_TOOLS = true,  -- use the game's own axes, hammers, swords ... (inventions are always drawn)
-  PROPS      = true,  -- barrels, chairs, lamps and other real objects around the houses
+  MAX_NPCS   = 14,    -- highest population births can reach
+  MAX_BLOCKS = 700,  -- total parts for buildings, tools, resources and the bar
   WORLD_R    = 42,    -- livable area on each side of the center (meters)
   RISE       = 2.4,   -- how many meters the crystal rises
   RISE_TIME  = 2.6,   -- seconds until the symbols shoot into it
   WAVE       = 20,    -- speed of the shock wave (meters per second)
   SHAKE      = true,  -- the camera trembles during the burst of light
-  BLOCK      = 0,     -- block size (meters); 0 = measure it, or 1 if it can't
   WALK       = 2.2,   -- walking speed (m/s)
   TPS        = 20,    -- ticks per second if no clock can be read
   BAR_UP     = 7,     -- height of the bar above ground if the camera can't be read
@@ -51,6 +47,7 @@ function U.pick(t) return t[rnd(#t)] end
 function U.sign(v) return v < 0 and -1 or 1 end
 function U.gauss() return (rnd() + rnd() + rnd() + rnd() - 2) end
 function U.pair(a, b) if a > b then a, b = b, a end return a .. "+" .. b end
+function U.split(s) local l = {} for w in s:gmatch("[^|]+") do l[#l + 1] = w end return l end
 function U.any(t) for _ in pairs(t) do return true end return false end
 function U.count(t) local c = 0 for _ in pairs(t) do c = c + 1 end return c end
 function U.keys(t) local k = {} for a in pairs(t) do k[#k + 1] = a end table.sort(k) return k end
@@ -76,56 +73,19 @@ function U.fill(s, v) return (s:gsub("{(%w+)}", function(k) return tostring(v[k]
 -- tries the possible names in order, remembers the one that works, or returns nil.
 local A = {
   ent = {}, mod = {}, q = {}, wait = {}, early = {}, alias = {}, mine = {},
-  ticks = 0, now = 0, step = 1 / CFG.TPS, tpl = {},
+  ticks = 0, now = 0, step = 1 / CFG.TPS
 }
 
 local ENT_NAMES = {
-  valid   = {"isValid"},
-  pos     = {"getPosition", "getPos"},
-  setpos  = {"setPosition", "setPos"},
-  vel     = {"getVelocity", "getLinearVelocity"},
-  setvel  = {"setVelocity", "setLinearVelocity"},
-  force   = {"addForce", "applyForce"},
-  color   = {"setColor"},
-  freeze  = {"freeze", "setFrozen", "setFreeze"},
-  frot    = {"freezeRotation", "setFreezeRotation"},
-  collide = {"setCollisionEnabled", "setCollision"},
-  rot     = {"setRotation", "setAngle"},
-  scale   = {"setScale", "setLocalScale"},
-  name    = {"getName"},
-  id      = {"getId", "getID", "getEntityId", "getInstanceId"},
-  root    = {"getRoot"},
-  kids    = {"getChildren"},
-  size    = {"getSize", "getBaseSize"},
-  bounds  = {"getBounds", "getFullBounds", "getColliderBounds"},
-  spin    = {"setAngularVelocity"},
-  weight  = {"setGravityScale"},
-  hp      = {"getHealth", "getHp"},
-  sethp   = {"setHealth", "setHp"},
-  kill    = {"kill", "die"},
-  alive   = {"isAlive", "isLiving"},
-  order   = {"setSortingOrder", "setOrderInLayer", "setRenderOrder", "setOrder", "setZIndex"},
-  destroy = {"destroy", "remove", "delete", "despawn"},
-  active  = {"isActivated", "isActive", "getActivated"},
+  valid = {"isValid"}, pos = {"getPosition"}, setpos = {"setPosition"}, vel = {"getVelocity", "getLinearVelocity"}, setvel = {"setVelocity"}, force = {"addForce"}, color = {"setColor"},
+  freeze = {"freeze"}, collide = {"setCollisionEnabled"}, rot = {"setRotation", "setAngle"}, scale = {"setScale"}, name = {"getName"}, id = {"getId", "getID", "getEntityId"},
+  root = {"getRoot"}, kids = {"getChildren"}, size = {"getSize", "getBaseSize"}, bounds = {"getBounds", "getColliderBounds"}, spin = {"setAngularVelocity"}, hp = {"getHealth"}, sethp = {"setHealth"},
+  kill = {"kill", "die"}, alive = {"isAlive"}, order = {"setSortingOrder", "setOrderInLayer", "setOrder", "setLayer"}, destroy = {"destroy", "remove", "delete", "despawn"},
 }
 local MOD_NAMES = {
-  create = {"spawn", {"create"}},
-  clone  = {"spawn", {"clone"}},
-  gone   = {"spawn", {"destroy", "remove", "delete", "despawn"}},
-  dt     = {"env", {"getDeltaTime", "deltaTime", "getTickDelta", "getFixedDeltaTime"}},
-  campos = {"camera", {"getPosition", "getPos", "getCenter"}},
-  camset = {"camera", {"setPosition"}},
-  camsize= {"camera", {"getZoom", "getOrthographicSize", "getSize"}},
-  all    = {"entity", {"all", "getAll"}},
-  find   = {"entity", {"find"}},
-  items  = {"spawn", {"getItems"}},
-  itemstr= {"spawn", {"getItemsString", "getItemsAsString", "getItemsStr", "getItemString"}},
-  all2   = {"world", {"getEntities", "getAllEntities", "findEntities", "getAll", "findAll"}},
-  near   = {"world", {"getEntitiesInRadius", "findEntitiesInRadius", "overlapCircle", "queryCircle", "findInRadius", "getNearbyEntities"}},
-  chippos= {"chip", {"getPosition", "getPos"}},
-  chipent= {"chip", {"getEntity", "getSelf", "getEntityId", "getId"}},
-  setvar = {"variables", {"setString", "set", "save", "setGlobal"}},
-  getvar = {"variables", {"getString", "get", "load", "getGlobal"}},
+  create = {"spawn", {"create"}}, clone = {"spawn", {"clone"}}, gone = {"spawn", {"destroy", "remove", "delete", "despawn"}}, items = {"spawn", {"getItems"}},
+  dt = {"env", {"getDeltaTime", "deltaTime"}}, campos = {"camera", {"getPosition"}}, camset = {"camera", {"setPosition"}}, camsize = {"camera", {"getZoom"}},
+  all = {"entity", {"all"}}, find = {"entity", {"find"}}, chippos = {"chip", {"getPosition"}}, chipent = {"chip", {"getEntity", "getSelf", "getEntityId", "getId"}},
 }
 local function try(f, ...)
   local ok, a, b, c, d = pcall(f, ...)
@@ -133,8 +93,8 @@ local function try(f, ...)
 end
 local GLOBALS = {
   spawn  = try(function() return spawn end),   env   = try(function() return env end),
-  camera = try(function() return camera end),  world = try(function() return world end),  entity = try(function() return entity end),
-  chip   = try(function() return chip end),    variables = try(function() return variables end),
+  camera = try(function() return camera end),  entity = try(function() return entity end),
+  chip   = try(function() return chip end),
 }
 local function field(o, k) return o[k] end
 local function method(o, k, ...) return o[k](o, ...) end
@@ -258,14 +218,14 @@ function A.log(s) pcall(function() print(s) end) end
 
 ---- spawning: the answer arrives in OnSpawned, wrong names are dropped
 local ALIAS = {
-  human = {"human", "Human", "melon", "Melon", "living_human", "living_melon", "pumpkin", "corn"},
-  block = {"plastic_plate", "snow_block", "block_snow", "brick", "crate_wood", "plastic_block", "block_plastic", "block_concrete", "crate_metal", "crate", "Crate", "box", "wooden_box", "Brick"},
+  human = U.split("human|Human|melon|Melon|living_human|living_melon|pumpkin|corn"),
+  block = U.split("plastic_plate|snow_block|block_snow|brick|crate_wood|plastic_block|block_plastic|block_concrete|crate_metal|crate|Crate|box|wooden_box|Brick"),
   axe = {"axe", "Axe"}, hammer = {"hammer", "Hammer"}, sword = {"sword", "Sword", "katana"},
   spear = {"spear", "Spear"}, pickaxe = {"pickaxe", "Pickaxe"}, bow = {"bow", "Bow", "crossbow"},
   cannon = {"cannon", "Cannon"},
 }
 function A.spawn(kind, x, y, cb, arg, src)
-  local rq = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0, src = not A.noClone and src or nil}
+  local rq = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0, src = src}
   if kind == "human" then insert(A.q, 1, rq) else A.q[#A.q + 1] = rq end        -- people before walls
 end
 local function finish(rq, list) rq.cb(list, rq.arg) end
@@ -331,9 +291,7 @@ local function judge(kind, st)
   if best then st.i, st.ok, st.spare = best, true, pr.got[best]
   else
     st.i = pr.to + 1
-    if st.i > #(ALIAS[kind] or {}) then
-      if kind == "block" and A.tplBlock then A.tpl.block, A.tplBlock = A.tplBlock, nil else st.dead = true end     -- then the wired object after all
-    end
+    if st.i > #(ALIAS[kind] or {}) then st.dead = true end
   end
 end
 local function answer(rq, l)                     -- an object for a probe arrived
@@ -350,14 +308,11 @@ local function issue(rq)
   if not st then st = {i = 1}; A.alias[rq.kind] = st end
   if st.busy then return false end               -- copying is not proven yet, wait in line
   local rid
-  local tpl = rq.src or A.tpl[rq.kind]
-  if tpl and not st.noTemplate and A.valid(tpl.e) then   -- copy the item the player wired, or an NPC
+  local src = rq.src
+  if src and not A.noClone and A.valid(src.e) then       -- copy a body that is already there
     st.mode = st.mode or 1
-    if st.mode > 2 then
-      if rq.src then rq.src, st.mode = nil, nil A.noClone = true else st.noTemplate = true end
-      return issue(rq)
-    end
-    rid = A.m("clone", st.mode == 1 and tpl.id or tpl.e, rq.x, rq.y)
+    if st.mode > 2 then A.noClone = true return issue(rq) end
+    rid = A.m("clone", st.mode == 1 and src.id or src.e, rq.x, rq.y)
     if rid == nil or rid == false then st.mode = st.mode + 1 return issue(rq) end
     rq.ai, rq.mode = 0, st.mode
     if not st.cok then st.busy = true end
@@ -421,84 +376,37 @@ function A.onSpawned(id, ents)
   end
 end
 
----- recognizes a wired item by its name (it can be any object in the game)
-local WORDS = {
-  {"axe", {"axe", "hatchet"}, "pickaxe"}, {"pickaxe", {"pickaxe", "pick"}},
-  {"hammer", {"hammer", "wrench", "crowbar", "mallet"}},
-  {"sword", {"sword", "knife", "katana", "machete", "blade", "dagger", "saber"}},
-  {"spear", {"spear", "pike", "lance", "halberd", "trident"}},
-  {"bow", {"bow", "gun", "pistol", "rifle", "shotgun", "revolver", "smg", "ak", "m4", "m16", "uzi", "sniper"}},
-  {"cannon", {"cannon", "bazooka", "rpg", "launcher", "mortar", "minigun"}},
-  {"wood", {"wood", "plank", "log", "crate", "chair", "table"}},
-  {"stone", {"stone", "brick", "concrete", "rock", "tile"}},
-  {"ore", {"metal", "iron", "steel", "ore", "gold", "copper", "rail"}},
-  {"food", {"apple", "food", "bread", "burger", "pumpkin", "banana", "meat"}},
-}
-local MATERIAL = {wood = true, stone = true, ore = true, food = true}
-local LIVING = {"human", "melon", "npc", "zombie", "person", "skeleton", "soldier", "man", "mutant"}
-local function word(s, w)      -- short names only count as whole words
-  if #w > 3 then return s:find(w, 1, true) ~= nil end
-  return (" " .. s:gsub("[^%a%d]", " ") .. " "):find(" " .. w .. " ", 1, true) ~= nil
-end
-function A.classify(s)
-  for _, d in ipairs(WORDS) do
-    if not (d[3] and s:find(d[3], 1, true)) then
-      for _, w in ipairs(d[2]) do if word(s, w) then return d[1] end end
-    end
-  end
-end
 ---- time: the game's own value, else measured with the clock, else TPS
 function A.clock()
   A.ticks = A.ticks + 1
   local now = try(function() return os.time() end)
-  if type(now) == "number" and now ~= A.tick0 then       -- real ticks per second, to notice a slow phone
+  if type(now) == "number" and now ~= A.tick0 then       -- real ticks per second, also to notice a slow phone
     if A.tick0 and now - A.tick0 == 1 then
       local k = A.ticks - A.tickN
       A.rate = A.rate and U.lerp(A.rate, k, 0.15) or k
       A.peak = max(A.peak or 0, A.rate)
+      A.step = U.clamp(1 / A.rate, 0.01, 0.2)
     end
     A.tick0, A.tickN = now, A.ticks
   end
   local d = A.m("dt")
-  if type(d) == "number" and d > 0.001 and d < 0.5 then A.step = d
-  elseif not A.calibrated then
-    local s = try(function() return os.time() end)
-    if type(s) == "number" then
-      if not A.sec then A.sec = s
-      elseif s ~= A.sec then
-        A.sec = s
-        if not A.t0 then A.t0, A.k0 = s, A.ticks
-        elseif s - A.t0 >= 3 then
-          A.step = U.clamp((s - A.t0) / (A.ticks - A.k0), 0.005, 0.2)
-          A.calibrated = true
-        end
-      end
-    end
-  end
+  if type(d) == "number" and d > 0.001 and d < 0.5 then A.step = d end
   A.now = A.now + A.step
   return A.step
 end
 
 ---- diagnostics: which game functions were found and which are missing
 function A.report()
-  local yes, no = {}, {}
-  local function look(store, names, mod)
-    for k, st in pairs(store) do
-      local list = mod and names[k][2] or names[k]
-      if st.ok then yes[#yes + 1] = (mod and names[k][1] .. "." or "") .. list[st.i] else no[#no + 1] = k end
-    end
-  end
-  look(A.ent, ENT_NAMES) look(A.mod, MOD_NAMES, true)
-  for k, st in pairs(A.alias) do
-    if st.ok then yes[#yes + 1] = "spawn:" .. k .. "=" .. (ALIAS[k][st.i] or "?") else no[#no + 1] = "spawn:" .. k end
-  end
-  table.sort(yes) table.sort(no)
-  return "FOUND: " .. concat(yes, " ") .. " | MISSING: " .. concat(no, " ")
+  local no = {}
+  for _, q in ipairs({A.ent, A.mod}) do for k, st in pairs(q) do if not st.ok then no[#no + 1] = k end end end
+  for k, st in pairs(A.alias) do if st.dead then no[#no + 1] = "spawn " .. k end end
+  table.sort(no)
+  return concat(no, " ")
 end
 
 ---------------------------------------------------------------- world
 local W = {
-  t = 0, speed = 1, awake = false, cx = 0, gy = nil, bs = 1, bh = 1,
+  t = 0, speed = 1, awake = false, cx = 0, gy = nil,
   npcs = {}, nodes = {}, towns = {}, nations = {}, rel = {}, ground = {},
   chron = {}, uid = 0, creator = 0, warsEver = 0, chat = "", event = "", seen = {},
 }
@@ -519,10 +427,8 @@ local P = {free = {}, nfree = 0, n = 0, rubble = {}, fails = 0, nat = {}, kindOf
 function P.cap() return min(CFG.MAX_BLOCKS, P.limit or 1e9) end
 function P.used() return P.n - P.nfree end
 function P.size(e, w, h)
-  if W.fancy == false then return end
-  local q = P.nat[P.kindOf[e] or "plain"]
-  local nw, nh = q and q[1] or W.bs, q and q[2] or W.bh
-  A.e(e, "scale", (w or nw) / nw, (h or nh) / nh)
+  local q = P.nat[P.kindOf[e] or "plain"] or {1, 1}
+  A.e(e, "scale", (w or q[1]) / q[1], (h or q[2]) / q[2])
 end
 function P.set(e, x, y, c, a, w, h, rot, z)
   P.size(e, w, h)
@@ -559,20 +465,12 @@ local function measure(e, kind)                 -- how big is the object, and ca
   if w and w > 0.04 and w < 15 and h > 0.04 and h < 15 then P.nat[kind] = {w, h}
   elseif kind ~= "plain" then return false       -- without its size it can't be used for building
   end
-  if kind == "plain" then
-    P.sized = true
-    if CFG.BLOCK > 0 then P.nat.plain = {CFG.BLOCK, CFG.BLOCK} end
-    local q = P.nat.plain or {1, 1}
-    P.nat.plain = q
-    W.fancy = CFG.DETAIL > 0 and A.has("scale") and true or false
-    W.turn = A.has("rot") and true or false
-    if W.fancy then W.bs, W.bh = 1, 1 else W.bs, W.bh = q[1], q[2] end
-  end
+  if kind == "plain" then P.sized, P.nat.plain = true, P.nat.plain or {1, 1} end
   return true
 end
 function P.kind(k)                              -- the pool that is really available for this material
   if k == "stone" and (P.bad.stone or not ALIAS.mat_stone) then k = "brick" end      -- no stone in the game: gray bricks
-  if not k or k == "plain" or P.bad[k] or W.fancy == false or not ALIAS["mat_" .. k] then return "plain" end
+  if not k or k == "plain" or P.bad[k] or not ALIAS["mat_" .. k] then return "plain" end
   return k
 end
 local function reuse(kind)
