@@ -182,6 +182,9 @@ the mod keeps running:
 - **No camera:** the speed bar doesn't follow the screen, it stays 7 meters above the ground.
 - **Length limit:** how much text a chip accepts is unknown. `python3 tools/chips.py 9000` makes smaller (and more) parts.
 
+The console shows four stages: `[cube] 1/4` the code is running, `2/4` the crystal is built, `3/4` started, `4/4` the wave is running. If not
+even the first one appears, the code was not pasted completely.
+
 15 seconds after the explosion the console (and the output `string.debug`) shows `[bridge] NPCs: ... | OBJECTS: ... | FOUND: ... |
 MISSING: ...`: how many NPCs were found, how they walk, which objects are used and which functions exist. `chips/test.lua` prints even
 more about the game. If something doesn't work, that line and

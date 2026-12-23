@@ -279,33 +279,59 @@ end
 
 ---------------------------------------------------------------- the crystal rises, bursts, and the wave starts
 local Q = {st = "sleep", t = 0, up = 0}
-function Q.go()
-  if Q.st ~= "ready" then return end
+function Q.go()                                  -- somebody touched it: remembered even if the crystal isn't there yet
+  if Q.st ~= "ready" or Q.want then return end
+  Q.want = A.now
+  A.log("[cube] 3/4 started")
+end
+function Q.rise()
   Q.st, Q.t = "rise", 0
   if Q.e and A.valid(Q.e) then A.e(Q.e, "collide", false) A.e(Q.e, "freeze", true) A.color(Q.e, {0, 0, 0}, 0) end
   W.fill()
   W.tell("The Crystal of Knowledge awakens...")
+end
+function Q.make()                                -- the crystal and the invisible core that can be touched
+  if Q.asked or not IT.plain then return end
+  Q.asked = true
+  P.take(Q.x, Q.y, {0.7, 0.4, 1}, function(e)
+    A.log("[cube] 2/4 " .. (e and "crystal made of " .. tostring(ALIAS.block[A.alias.block.i] or "the wired object") or "no object can be spawned, the crystal stays invisible"))
+    if Q.st ~= "ready" then if e then P.give(e) end return end
+    if e and not Q.e then
+      P.size(e, 1.3, 1.9)
+      A.e(e, "freeze", false) A.e(e, "collide", true) A.color(e, {0.7, 0.4, 1}, 0.02)
+      Q.e, Q.own = e, true
+    elseif e then P.give(e) end
+    if e then CR.build(Q.x, Q.y) else Q.none = true end
+  end)
+end
+function Q.shown()                               -- are nearly all parts of the crystal there?
+  local c = 0
+  for _, p in ipairs(CR.parts) do if p.e then c = c + 1 end end
+  return #CR.parts > 0 and c >= #CR.parts * 0.95
 end
 function Q.tick(dt)
   if Q.st == "done" or Q.st == "sleep" then return end
   Q.t = Q.t + dt
   local e = Q.e
   if Q.st == "ready" then
+    Q.make()
     if Q.t > 2 then W.fill() end
-    if e and A.valid(e) then                     -- an invisible core inside the crystal: touching or moving it starts everything
+    if e and A.valid(e) then                     -- touching or moving the core starts everything
       local x, y = A.pos(e)
       if Q.own then
-        if Q.lx and x and abs(x - Q.lx) > 0.1 then return Q.go() end
+        if Q.lx and x and abs(x - Q.lx) > 0.1 then Q.go() end
         A.setPos(e, Q.x, Q.y) A.setVel(e, 0, 0)
         Q.lx = Q.x
       else
         if x then Q.x, Q.y = x, y end            -- the player's own object: the crystal follows it
-        if A.e(e, "active") == true then if Q.wasOff then return Q.go() end else Q.wasOff = true end
+        if A.e(e, "active") == true then if Q.wasOff then Q.go() end else Q.wasOff = true end
       end
     end
-    if num("start") > 0 then return Q.go() end
+    if num("start") > 0 then Q.go() end
     CR.x, CR.y = Q.x, Q.y + 0.12 * sin(Q.t * 1.8)
     CR.draw(dt, 0.9)
+    -- wait for the crystal, but never for long: the minds matter more than the picture
+    if Q.want and (Q.shown() or Q.none or A.now - Q.want > 5) then Q.rise() end
   elseif Q.st == "rise" then                     -- up it goes, the symbols circle faster and faster
     local k = min(1, Q.t / CFG.RISE_TIME)
     Q.up = CFG.RISE * k * k * (3 - 2 * k)
@@ -463,9 +489,8 @@ end
 function W.fill()                                -- too few NPCs in the scene? then some more of the same kind arrive
   if W.filled then return end
   W.filled = true
-  if not IT.ok then IT.done = nil IT.load() end      -- the list may not have been ready when the chip started
+  if not IT.ok then IT.step, IT.done = nil, nil IT.load() end      -- the list may not have been ready when the chip started
   W.discover()
-  A.log("[bridge] NPCs found: " .. #W.sleep .. " (" .. (A.how or "?") .. ")")
   for i = 1, CFG.MIN_NPCS - #W.sleep do
     local side = i % 2 == 0 and 1 or -1
     W.newcomer(W.cx + side * (6 + (i % 4) * 2.2 + (i > 4 and 6 or 0)), W.gy + 1.8, function(b) if b then W.notice(b) end end)
@@ -473,6 +498,7 @@ function W.fill()                                -- too few NPCs in the scene? t
 end
 function W.wake()
   W.awake, W.wokeT = true, A.now
+  A.log("[cube] 4/4 the wave is running, NPCs found: " .. #W.sleep .. " (" .. (A.how or "?") .. ")")
   local d = Z.read(str("load")) or Z.read(A.m("getvar", "cube_of_knowledge"))
   if d then local ok, err = pcall(Z.world, d) if not ok then A.log("could not read the save: " .. tostring(err)) end end
   W.restored = d and true or nil
@@ -529,15 +555,8 @@ function W.setup()
     Q.e, Q.own, Q.x, Q.y = cube, false, x, y
     A.color(cube, {1, 1, 1}, 0)
   else Q.x, Q.y = W.cx, W.gy + 2.4 end
-  P.take(Q.x, Q.y, {0.7, 0.4, 1}, function(e)
-    if e and not Q.e then
-      P.size(e, 1.3, 1.9)
-      A.e(e, "freeze", false) A.e(e, "collide", true) A.color(e, {0.7, 0.4, 1}, 0.02)
-      Q.e, Q.own = e, true
-    elseif e then P.give(e) end
-    if e then CR.build(Q.x, Q.y) end
-    Q.st, Q.t = "ready", 0
-  end)
+  Q.st, Q.t = "ready", 0
+  A.log("[cube] 1/4 the code is running, " .. #IT.names .. " objects known. Activate the chip or move the crystal")
 end
 function W.settle(dt)                            -- new wanderers arrive when few people are left
   local alive = 0
@@ -679,6 +698,7 @@ end
 function OnTick()
   local dt = A.clock()
   if not W.ready then guard(W.setup) end
+  guard(IT.work)
   guard(A.pump)
   guard(A.look, W.awake and 25 or 80)
   guard(Q.tick, dt)

@@ -33,39 +33,51 @@ local GUESS = {                                  -- if the game gives no list: n
   wheel = {"wheel"}, barrel = {"barrel", "barrel_wood"}, chair = {"chair"}, table = {"table"},
 }
 local function norm(s) return " " .. (s:lower():gsub("[^%a%d]+", " ")) .. " " end
-function IT.load()
-  if IT.done then return end
-  IT.done = true
-  IT.names, IT.low = {}, {}
+local ORDER = {"plain", "wood", "brick", "stone", "metal", "glass", "leaf", "wheel", "tree", "barrel", "chair", "table", "lamp", "flower", "box", "anvil", "bed",
+  "axe", "pickaxe", "hammer", "sword", "spear", "bow", "cannon", "drill", "laser"}
+function IT.load()                               -- ask for the list; it is read bit by bit, so the game doesn't stutter
+  if IT.step then return end
+  IT.names, IT.low, IT.step = {}, {}, 0
   local seen = {}
   local function add(v)
     if type(v) == "table" then
       for _, f in ipairs({"id", "name", "key", "internalName", 1}) do local q = try(field, v, f) if type(q) == "string" then v = q break end end
     end
-    if type(v) == "string" and #v > 1 and #v < 60 and not seen[v] then seen[v] = true IT.names[#IT.names + 1] = v end
+    if type(v) == "string" and #v > 1 and #v < 60 and not seen[v] and #IT.names < 4000 then seen[v] = true IT.names[#IT.names + 1] = v end
   end
   local t = A.m("items")
   if type(t) ~= "table" and type(t) ~= "string" then t = A.m("itemstr") end
   if type(t) == "table" then for k, v in pairs(t) do if type(k) == "string" and type(v) ~= "string" then add(k) else add(v) end end
   elseif type(t) == "string" then for v in t:gmatch("[^,;|\n]+") do add((v:gsub("^%s+", ""):gsub("%s+$", ""))) end end
   table.sort(IT.names, function(a, b) if #a ~= #b then return #a < #b end return a < b end)
-  for i, v in ipairs(IT.names) do IT.low[i] = norm(v) end
   IT.ok = #IT.names > 0
-  for k, d in pairs(PICK) do
-    local l = IT.match(d[1], d[2])
-    if #l == 0 and not IT.ok then l = GUESS[k] or {} end
-    if TOOLKIND[k] then
-      if #l > 0 then IT[k] = true ALIAS[k] = l elseif IT.ok then ALIAS[k] = nil end
-    elseif k == "plain" then
-      if A.alias.block then l = {} end           -- already in use
-      for i = #l, 1, -1 do insert(ALIAS.block, 1, l[i]) end
-      if IT.ok then A.tpl.block = nil end        -- the list is better than a wired crate
-    elseif #l > 0 and not A.alias["mat_" .. k] then ALIAS["mat_" .. k] = l end
+end
+function IT.work()                               -- a little on every tick
+  if not IT.step or IT.done then return end
+  if #IT.low < #IT.names then
+    for i = #IT.low + 1, min(#IT.names, #IT.low + 400) do IT.low[i] = norm(IT.names[i]) end
+    return
   end
-  if IT.ok and not A.alias.human then
-    local l = IT.match({"human", "melon", "pumpkin", "corn", "apple", "cactus", "robot"}, {"gun", "slice", "seed", "chip", "helmet", "armor", "arm", "head", "leg", "juice", "pie", "hat"})
-    for i = #l, 1, -1 do insert(ALIAS.human, 1, l[i]) end
+  IT.step = IT.step + 1
+  local k = ORDER[IT.step]
+  if not k then
+    if IT.ok and not A.alias.human then
+      local l = IT.match({"human", "melon", "pumpkin", "corn", "apple", "cactus", "robot"}, {"gun", "slice", "seed", "chip", "helmet", "armor", "arm", "head", "leg", "juice", "pie", "hat"})
+      for i = #l, 1, -1 do insert(ALIAS.human, 1, l[i]) end
+    end
+    IT.done = true
+    return
   end
+  local d = PICK[k]
+  local l = IT.match(d[1], d[2])
+  if #l == 0 and not IT.ok then l = GUESS[k] or {} end
+  if TOOLKIND[k] then
+    if #l > 0 then IT[k] = true ALIAS[k] = l elseif IT.ok then ALIAS[k] = nil end
+  elseif k == "plain" then
+    if #l > 0 and A.tpl.block then A.tplBlock, A.tpl.block = A.tpl.block, nil end        -- better than a wired crate
+    if not A.alias.block then for i = min(#l, 3), 1, -1 do insert(ALIAS.block, 1, l[i]) end end
+    IT.plain = true
+  elseif #l > 0 and not A.alias["mat_" .. k] then ALIAS["mat_" .. k] = l end
 end
 function IT.match(want, bad)                     -- up to five names: exact words first, then parts of words
   local out, used = {}, {}

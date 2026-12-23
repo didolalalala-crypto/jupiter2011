@@ -446,5 +446,34 @@ if part(12, "12) Real objects instead of crates") then
   check((c.crate_wood or 0) <= 6, "almost no crates: " .. (c.crate_wood or 0))
   noErr(m)
 end
+if part(13, "13) It always starts, and soon") then
+  for _, c in ipairs({
+    {"everything known", {}},
+    {"unknown names are never answered", {silent = true, nolist = true, only = {"crate_wood", "human"}}},
+    {"the list has names that can't be spawned", {silent = true, only = {"crate_wood", "human"}}},
+    {"no object can be spawned at all", {silent = true, only = {}}},
+    {"no object can be spawned, no list, no scale", {silent = true, nolist = true, only = {}, without = {"setScale", "getSize"}}},
+    {"a wired crate is the only object", {silent = true, only = {}, wired = true}},
+  }) do
+    for _, early in ipairs({0.6, 5}) do
+      local opt = {profile = "full", seed = 5}
+      for k, v in pairs(c[2]) do opt[k] = v end
+      math.randomseed(5)
+      local m = Mock.new(opt)
+      local W
+      m.env.CUBE_TEST = function(w) W = w end
+      for i, k in ipairs({"melon", "corn", "human", "melon"}) do m.make(k, -14 + i * 6, 0.95) end
+      if c[2].wired then m.env.inputs.entity.block = m.make("crate_wood", 9, 0.6) end
+      m.load(FILE)
+      m.run(early)
+      m.env.OnActivated()
+      local t = 0
+      while #W.npcs < 4 and t < 60 do m.tick() t = t + m.dt end
+      check(#W.npcs >= 4 and t < 11, ("%s, activated after %.1f s: everybody awake %.1f s later"):format(c[1], early, t))
+      check(has(m, "[cube] 1/4") and has(m, "[cube] 3/4") and has(m, "[cube] 4/4"), "the console shows every stage")
+      noErr(m)
+    end
+  end
+end
 print(fails == 0 and "\nALL PASSED" or ("\n" .. fails .. " TESTS FAILED"))
 os.exit(fails == 0 and 0 or 1)

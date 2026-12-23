@@ -259,7 +259,7 @@ function A.log(s) pcall(function() print(s) end) end
 ---- spawning: the answer arrives in OnSpawned, wrong names are dropped
 local ALIAS = {
   human = {"human", "Human", "melon", "Melon", "living_human", "living_melon", "pumpkin", "corn"},
-  block = {"plastic_plate", "block_snow", "snow_block", "plastic_block", "block_plastic", "block_concrete", "brick", "crate_metal", "crate_wood"},
+  block = {"plastic_plate", "snow_block", "block_snow", "brick", "crate_wood", "plastic_block", "block_plastic", "block_concrete", "crate_metal", "crate", "Crate", "box", "wooden_box", "Brick"},
   axe = {"axe", "Axe"}, hammer = {"hammer", "Hammer"}, sword = {"sword", "Sword", "katana"},
   spear = {"spear", "Spear"}, pickaxe = {"pickaxe", "Pickaxe"}, bow = {"bow", "Bow", "crossbow"},
   cannon = {"cannon", "Cannon"},
@@ -269,31 +269,89 @@ function A.spawn(kind, x, y, cb, arg, src)
   if kind == "human" then insert(A.q, 1, rq) else A.q[#A.q + 1] = rq end        -- people before walls
 end
 local function finish(rq, list) rq.cb(list, rq.arg) end
-local function failed(rq)
-  local st = A.alias[rq.kind]
-  st.busy = false
-  if st.ok then return finish(rq, nil) end
-  if rq.ai == 0 then st.mode = max(st.mode or 1, (rq.mode or 1) + 1)
-  elseif st.i == rq.ai then st.i = st.i + 1 end
-  insert(A.q, 1, rq)
-end
-local function succeeded(rq, list)
-  local st = A.alias[rq.kind]
-  st.ok, st.busy = true, false
+local function mark(list)
   for _, e in ipairs(list) do
     A.mine[A.key(e)] = true
     if A.id(e) == nil then A.anon = true end     -- own parts can't be told apart from the player's objects
   end
+end
+local function failed(rq)
+  local st = A.alias[rq.kind]
+  st.busy = false
+  if rq.ai ~= 0 or st.cok then return finish(rq, nil) end
+  st.mode = max(st.mode or 1, (rq.mode or 1) + 1)            -- copying didn't work this way, try the next one
+  insert(A.q, 1, rq)
+end
+local function succeeded(rq, list)
+  local st = A.alias[rq.kind]
+  st.busy = false
+  if rq.ai == 0 then st.cok = true else st.ok = true end
+  mark(list)
   finish(rq, list)
+end
+---- Nobody knows the exact names of the game's objects. Several names are tried at the same time and the
+---- best one that really appears wins. A name the game doesn't know may never be answered, so don't wait long.
+local function probe(st, rq)
+  local names = ALIAS[rq.kind] or {}
+  local pr = {t = A.now, got = {}, left = 0, from = st.i}
+  pr.to = min(#names, st.i + (rq.kind == "human" and st.i == 1 and 0 or 4))
+  st.probe = pr
+  local high = rq.kind == "human" and 0 or 13    -- out of sight
+  for i = pr.from, pr.to do
+    local rid = A.m("create", names[i], rq.x + (i - pr.from) * 1.5 * (high > 0 and 1 or 0), rq.y + high)
+    if type(rid) == "number" or type(rid) == "string" then
+      local l = A.early[rid]
+      A.early[rid] = nil
+      if l then if #l > 0 then mark(l) pr.got[i] = l end
+      else pr.left = pr.left + 1 A.wait[rid] = {probe = pr, st = st, i = i, t = A.now} end
+    elseif rid then
+      local e = A.wrap(rid)                      -- some versions return the object at once
+      if e then mark({e}) pr.got[i] = {e} end
+    end
+  end
+end
+local function fits(kind, e)                     -- a plain part should be small and more or less square
+  if kind ~= "block" then return true end
+  local w, h = A.size(e)
+  return not w or max(w, h) < 6 and min(w, h) > 0.08 and max(w, h) / min(w, h) < 2.6
+end
+local function judge(kind, st)
+  local pr = st.probe
+  local any = U.any(pr.got)
+  if pr.left > 0 and A.now - pr.t < (any and 0.5 or 1.5) then return end
+  st.probe, pr.done = nil, true
+  local best
+  for pass = 1, 2 do
+    for i = pr.from, pr.to do
+      local l = pr.got[i]
+      if l and not best and A.valid(l[1]) and (pass == 2 or fits(kind, l[1])) then best = i end
+    end
+  end
+  for i, l in pairs(pr.got) do if i ~= best then A.destroy(l[1]) end end
+  if best then st.i, st.ok, st.spare = best, true, pr.got[best]
+  else
+    st.i = pr.to + 1
+    if st.i > #(ALIAS[kind] or {}) then
+      if kind == "block" and A.tplBlock then A.tpl.block, A.tplBlock = A.tplBlock, nil else st.dead = true end     -- then the wired object after all
+    end
+  end
+end
+local function answer(rq, l)                     -- an object for a probe arrived
+  local pr, st = rq.probe, rq.st
+  pr.left = pr.left - 1
+  if #l == 0 then return end
+  mark(l)
+  if not pr.done then pr.got[rq.i] = l
+  elseif not st.ok then st.i, st.ok, st.dead, st.spare = rq.i, true, nil, l            -- slow, but it works
+  else A.destroy(l[1]) end
 end
 local function issue(rq)
   local st = A.alias[rq.kind]
   if not st then st = {i = 1}; A.alias[rq.kind] = st end
-  if st.busy then return false end           -- name not proven yet, wait in line
+  if st.busy then return false end               -- copying is not proven yet, wait in line
   local rid
-  local names = ALIAS[rq.kind]
   local tpl = rq.src or A.tpl[rq.kind]
-  if tpl and not st.noTemplate and A.valid(tpl.e) then   -- copy the item the player wired
+  if tpl and not st.noTemplate and A.valid(tpl.e) then   -- copy the item the player wired, or an NPC
     st.mode = st.mode or 1
     if st.mode > 2 then
       if rq.src then rq.src, st.mode = nil, nil A.noClone = true else st.noTemplate = true end
@@ -302,18 +360,30 @@ local function issue(rq)
     rid = A.m("clone", st.mode == 1 and tpl.id or tpl.e, rq.x, rq.y)
     if rid == nil or rid == false then st.mode = st.mode + 1 return issue(rq) end
     rq.ai, rq.mode = 0, st.mode
+    if not st.cok then st.busy = true end
   else
-    local nm = names[st.i]
-    if not nm then st.dead = true finish(rq, nil) return true end
+    if st.dead then finish(rq, nil) return true end
+    if not st.ok then
+      if not st.probe then probe(st, rq) end
+      return false
+    end
     rq.ai = st.i
-    rid = A.m("create", nm, rq.x, rq.y)
+    local l = st.spare
+    if l then
+      st.spare = nil
+      if A.valid(l[1]) then
+        if rq.kind ~= "human" then A.setPos(l[1], rq.x, rq.y) A.setVel(l[1], 0, 0) end
+        succeeded(rq, l)
+        return true
+      end
+    end
+    rid = A.m("create", ALIAS[rq.kind][st.i], rq.x, rq.y)
   end
   if rid == nil or rid == false then failed(rq) return true end
   if type(rid) ~= "number" and type(rid) ~= "string" then
-    local e = A.wrap(rid)                      -- some versions return the object at once
+    local e = A.wrap(rid)
     if e then succeeded(rq, {e}) return true end
   end
-  if not st.ok then st.busy = true end
   rq.t = A.now
   if A.early[rid] ~= nil then
     local l = A.early[rid]; A.early[rid] = nil
@@ -323,6 +393,7 @@ local function issue(rq)
 end
 function A.dead(kind) local s = A.alias[kind] return s and s.dead end
 function A.pump()
+  for kind, st in pairs(A.alias) do if st.probe then judge(kind, st) end end
   local budget, i, looked = 6, 1, 0
   while budget > 0 and A.q[i] and looked < 30 do
     looked = looked + 1
@@ -330,7 +401,12 @@ function A.pump()
     if issue(rq) then budget = budget - 1 else insert(A.q, i, rq) i = i + 1 end
   end
   for id, rq in pairs(A.wait) do
-    if A.now - rq.t > 4 then A.wait[id] = nil failed(rq) break end
+    local st = rq.st or A.alias[rq.kind]
+    if A.now - rq.t > (rq.probe and 20 or (st.ok or st.cok) and 4 or 1.5) then
+      A.wait[id] = nil
+      if not rq.probe then failed(rq) end
+      break
+    end
   end
 end
 function A.onSpawned(id, ents)
@@ -338,7 +414,8 @@ function A.onSpawned(id, ents)
   local rq = A.wait[id]
   if rq then
     A.wait[id] = nil
-    if #l > 0 then succeeded(rq, l) else failed(rq) end
+    if rq.probe then answer(rq, l)
+    elseif #l > 0 then succeeded(rq, l) else failed(rq) end
   else
     A.early[id] = l
   end

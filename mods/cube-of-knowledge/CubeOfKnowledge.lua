@@ -259,7 +259,7 @@ function A.log(s) pcall(function() print(s) end) end
 ---- spawning: the answer arrives in OnSpawned, wrong names are dropped
 local ALIAS = {
   human = {"human", "Human", "melon", "Melon", "living_human", "living_melon", "pumpkin", "corn"},
-  block = {"plastic_plate", "block_snow", "snow_block", "plastic_block", "block_plastic", "block_concrete", "brick", "crate_metal", "crate_wood"},
+  block = {"plastic_plate", "snow_block", "block_snow", "brick", "crate_wood", "plastic_block", "block_plastic", "block_concrete", "crate_metal", "crate", "Crate", "box", "wooden_box", "Brick"},
   axe = {"axe", "Axe"}, hammer = {"hammer", "Hammer"}, sword = {"sword", "Sword", "katana"},
   spear = {"spear", "Spear"}, pickaxe = {"pickaxe", "Pickaxe"}, bow = {"bow", "Bow", "crossbow"},
   cannon = {"cannon", "Cannon"},
@@ -269,31 +269,89 @@ function A.spawn(kind, x, y, cb, arg, src)
   if kind == "human" then insert(A.q, 1, rq) else A.q[#A.q + 1] = rq end        -- people before walls
 end
 local function finish(rq, list) rq.cb(list, rq.arg) end
-local function failed(rq)
-  local st = A.alias[rq.kind]
-  st.busy = false
-  if st.ok then return finish(rq, nil) end
-  if rq.ai == 0 then st.mode = max(st.mode or 1, (rq.mode or 1) + 1)
-  elseif st.i == rq.ai then st.i = st.i + 1 end
-  insert(A.q, 1, rq)
-end
-local function succeeded(rq, list)
-  local st = A.alias[rq.kind]
-  st.ok, st.busy = true, false
+local function mark(list)
   for _, e in ipairs(list) do
     A.mine[A.key(e)] = true
     if A.id(e) == nil then A.anon = true end     -- own parts can't be told apart from the player's objects
   end
+end
+local function failed(rq)
+  local st = A.alias[rq.kind]
+  st.busy = false
+  if rq.ai ~= 0 or st.cok then return finish(rq, nil) end
+  st.mode = max(st.mode or 1, (rq.mode or 1) + 1)            -- copying didn't work this way, try the next one
+  insert(A.q, 1, rq)
+end
+local function succeeded(rq, list)
+  local st = A.alias[rq.kind]
+  st.busy = false
+  if rq.ai == 0 then st.cok = true else st.ok = true end
+  mark(list)
   finish(rq, list)
+end
+---- Nobody knows the exact names of the game's objects. Several names are tried at the same time and the
+---- best one that really appears wins. A name the game doesn't know may never be answered, so don't wait long.
+local function probe(st, rq)
+  local names = ALIAS[rq.kind] or {}
+  local pr = {t = A.now, got = {}, left = 0, from = st.i}
+  pr.to = min(#names, st.i + (rq.kind == "human" and st.i == 1 and 0 or 4))
+  st.probe = pr
+  local high = rq.kind == "human" and 0 or 13    -- out of sight
+  for i = pr.from, pr.to do
+    local rid = A.m("create", names[i], rq.x + (i - pr.from) * 1.5 * (high > 0 and 1 or 0), rq.y + high)
+    if type(rid) == "number" or type(rid) == "string" then
+      local l = A.early[rid]
+      A.early[rid] = nil
+      if l then if #l > 0 then mark(l) pr.got[i] = l end
+      else pr.left = pr.left + 1 A.wait[rid] = {probe = pr, st = st, i = i, t = A.now} end
+    elseif rid then
+      local e = A.wrap(rid)                      -- some versions return the object at once
+      if e then mark({e}) pr.got[i] = {e} end
+    end
+  end
+end
+local function fits(kind, e)                     -- a plain part should be small and more or less square
+  if kind ~= "block" then return true end
+  local w, h = A.size(e)
+  return not w or max(w, h) < 6 and min(w, h) > 0.08 and max(w, h) / min(w, h) < 2.6
+end
+local function judge(kind, st)
+  local pr = st.probe
+  local any = U.any(pr.got)
+  if pr.left > 0 and A.now - pr.t < (any and 0.5 or 1.5) then return end
+  st.probe, pr.done = nil, true
+  local best
+  for pass = 1, 2 do
+    for i = pr.from, pr.to do
+      local l = pr.got[i]
+      if l and not best and A.valid(l[1]) and (pass == 2 or fits(kind, l[1])) then best = i end
+    end
+  end
+  for i, l in pairs(pr.got) do if i ~= best then A.destroy(l[1]) end end
+  if best then st.i, st.ok, st.spare = best, true, pr.got[best]
+  else
+    st.i = pr.to + 1
+    if st.i > #(ALIAS[kind] or {}) then
+      if kind == "block" and A.tplBlock then A.tpl.block, A.tplBlock = A.tplBlock, nil else st.dead = true end     -- then the wired object after all
+    end
+  end
+end
+local function answer(rq, l)                     -- an object for a probe arrived
+  local pr, st = rq.probe, rq.st
+  pr.left = pr.left - 1
+  if #l == 0 then return end
+  mark(l)
+  if not pr.done then pr.got[rq.i] = l
+  elseif not st.ok then st.i, st.ok, st.dead, st.spare = rq.i, true, nil, l            -- slow, but it works
+  else A.destroy(l[1]) end
 end
 local function issue(rq)
   local st = A.alias[rq.kind]
   if not st then st = {i = 1}; A.alias[rq.kind] = st end
-  if st.busy then return false end           -- name not proven yet, wait in line
+  if st.busy then return false end               -- copying is not proven yet, wait in line
   local rid
-  local names = ALIAS[rq.kind]
   local tpl = rq.src or A.tpl[rq.kind]
-  if tpl and not st.noTemplate and A.valid(tpl.e) then   -- copy the item the player wired
+  if tpl and not st.noTemplate and A.valid(tpl.e) then   -- copy the item the player wired, or an NPC
     st.mode = st.mode or 1
     if st.mode > 2 then
       if rq.src then rq.src, st.mode = nil, nil A.noClone = true else st.noTemplate = true end
@@ -302,18 +360,30 @@ local function issue(rq)
     rid = A.m("clone", st.mode == 1 and tpl.id or tpl.e, rq.x, rq.y)
     if rid == nil or rid == false then st.mode = st.mode + 1 return issue(rq) end
     rq.ai, rq.mode = 0, st.mode
+    if not st.cok then st.busy = true end
   else
-    local nm = names[st.i]
-    if not nm then st.dead = true finish(rq, nil) return true end
+    if st.dead then finish(rq, nil) return true end
+    if not st.ok then
+      if not st.probe then probe(st, rq) end
+      return false
+    end
     rq.ai = st.i
-    rid = A.m("create", nm, rq.x, rq.y)
+    local l = st.spare
+    if l then
+      st.spare = nil
+      if A.valid(l[1]) then
+        if rq.kind ~= "human" then A.setPos(l[1], rq.x, rq.y) A.setVel(l[1], 0, 0) end
+        succeeded(rq, l)
+        return true
+      end
+    end
+    rid = A.m("create", ALIAS[rq.kind][st.i], rq.x, rq.y)
   end
   if rid == nil or rid == false then failed(rq) return true end
   if type(rid) ~= "number" and type(rid) ~= "string" then
-    local e = A.wrap(rid)                      -- some versions return the object at once
+    local e = A.wrap(rid)
     if e then succeeded(rq, {e}) return true end
   end
-  if not st.ok then st.busy = true end
   rq.t = A.now
   if A.early[rid] ~= nil then
     local l = A.early[rid]; A.early[rid] = nil
@@ -323,6 +393,7 @@ local function issue(rq)
 end
 function A.dead(kind) local s = A.alias[kind] return s and s.dead end
 function A.pump()
+  for kind, st in pairs(A.alias) do if st.probe then judge(kind, st) end end
   local budget, i, looked = 6, 1, 0
   while budget > 0 and A.q[i] and looked < 30 do
     looked = looked + 1
@@ -330,7 +401,12 @@ function A.pump()
     if issue(rq) then budget = budget - 1 else insert(A.q, i, rq) i = i + 1 end
   end
   for id, rq in pairs(A.wait) do
-    if A.now - rq.t > 4 then A.wait[id] = nil failed(rq) break end
+    local st = rq.st or A.alias[rq.kind]
+    if A.now - rq.t > (rq.probe and 20 or (st.ok or st.cok) and 4 or 1.5) then
+      A.wait[id] = nil
+      if not rq.probe then failed(rq) end
+      break
+    end
   end
 end
 function A.onSpawned(id, ents)
@@ -338,7 +414,8 @@ function A.onSpawned(id, ents)
   local rq = A.wait[id]
   if rq then
     A.wait[id] = nil
-    if #l > 0 then succeeded(rq, l) else failed(rq) end
+    if rq.probe then answer(rq, l)
+    elseif #l > 0 then succeeded(rq, l) else failed(rq) end
   else
     A.early[id] = l
   end
@@ -636,39 +713,51 @@ local GUESS = {                                  -- if the game gives no list: n
   wheel = {"wheel"}, barrel = {"barrel", "barrel_wood"}, chair = {"chair"}, table = {"table"},
 }
 local function norm(s) return " " .. (s:lower():gsub("[^%a%d]+", " ")) .. " " end
-function IT.load()
-  if IT.done then return end
-  IT.done = true
-  IT.names, IT.low = {}, {}
+local ORDER = {"plain", "wood", "brick", "stone", "metal", "glass", "leaf", "wheel", "tree", "barrel", "chair", "table", "lamp", "flower", "box", "anvil", "bed",
+  "axe", "pickaxe", "hammer", "sword", "spear", "bow", "cannon", "drill", "laser"}
+function IT.load()                               -- ask for the list; it is read bit by bit, so the game doesn't stutter
+  if IT.step then return end
+  IT.names, IT.low, IT.step = {}, {}, 0
   local seen = {}
   local function add(v)
     if type(v) == "table" then
       for _, f in ipairs({"id", "name", "key", "internalName", 1}) do local q = try(field, v, f) if type(q) == "string" then v = q break end end
     end
-    if type(v) == "string" and #v > 1 and #v < 60 and not seen[v] then seen[v] = true IT.names[#IT.names + 1] = v end
+    if type(v) == "string" and #v > 1 and #v < 60 and not seen[v] and #IT.names < 4000 then seen[v] = true IT.names[#IT.names + 1] = v end
   end
   local t = A.m("items")
   if type(t) ~= "table" and type(t) ~= "string" then t = A.m("itemstr") end
   if type(t) == "table" then for k, v in pairs(t) do if type(k) == "string" and type(v) ~= "string" then add(k) else add(v) end end
   elseif type(t) == "string" then for v in t:gmatch("[^,;|\n]+") do add((v:gsub("^%s+", ""):gsub("%s+$", ""))) end end
   table.sort(IT.names, function(a, b) if #a ~= #b then return #a < #b end return a < b end)
-  for i, v in ipairs(IT.names) do IT.low[i] = norm(v) end
   IT.ok = #IT.names > 0
-  for k, d in pairs(PICK) do
-    local l = IT.match(d[1], d[2])
-    if #l == 0 and not IT.ok then l = GUESS[k] or {} end
-    if TOOLKIND[k] then
-      if #l > 0 then IT[k] = true ALIAS[k] = l elseif IT.ok then ALIAS[k] = nil end
-    elseif k == "plain" then
-      if A.alias.block then l = {} end           -- already in use
-      for i = #l, 1, -1 do insert(ALIAS.block, 1, l[i]) end
-      if IT.ok then A.tpl.block = nil end        -- the list is better than a wired crate
-    elseif #l > 0 and not A.alias["mat_" .. k] then ALIAS["mat_" .. k] = l end
+end
+function IT.work()                               -- a little on every tick
+  if not IT.step or IT.done then return end
+  if #IT.low < #IT.names then
+    for i = #IT.low + 1, min(#IT.names, #IT.low + 400) do IT.low[i] = norm(IT.names[i]) end
+    return
   end
-  if IT.ok and not A.alias.human then
-    local l = IT.match({"human", "melon", "pumpkin", "corn", "apple", "cactus", "robot"}, {"gun", "slice", "seed", "chip", "helmet", "armor", "arm", "head", "leg", "juice", "pie", "hat"})
-    for i = #l, 1, -1 do insert(ALIAS.human, 1, l[i]) end
+  IT.step = IT.step + 1
+  local k = ORDER[IT.step]
+  if not k then
+    if IT.ok and not A.alias.human then
+      local l = IT.match({"human", "melon", "pumpkin", "corn", "apple", "cactus", "robot"}, {"gun", "slice", "seed", "chip", "helmet", "armor", "arm", "head", "leg", "juice", "pie", "hat"})
+      for i = #l, 1, -1 do insert(ALIAS.human, 1, l[i]) end
+    end
+    IT.done = true
+    return
   end
+  local d = PICK[k]
+  local l = IT.match(d[1], d[2])
+  if #l == 0 and not IT.ok then l = GUESS[k] or {} end
+  if TOOLKIND[k] then
+    if #l > 0 then IT[k] = true ALIAS[k] = l elseif IT.ok then ALIAS[k] = nil end
+  elseif k == "plain" then
+    if #l > 0 and A.tpl.block then A.tplBlock, A.tpl.block = A.tpl.block, nil end        -- better than a wired crate
+    if not A.alias.block then for i = min(#l, 3), 1, -1 do insert(ALIAS.block, 1, l[i]) end end
+    IT.plain = true
+  elseif #l > 0 and not A.alias["mat_" .. k] then ALIAS["mat_" .. k] = l end
 end
 function IT.match(want, bad)                     -- up to five names: exact words first, then parts of words
   local out, used = {}, {}
@@ -4750,7 +4839,7 @@ function X.pickup(n)                            -- discovers a weapon or tool on
 end
 ---------------------------------------------------------------- the crystal of knowledge
 -- A diamond with a question mark, circled by seven symbols: fire, gear, eye, book, heart, star, bolt.
-local CR = {parts = {}}
+local CR = {parts = {}, x = 0, y = 0, spin = 0, open = 1, size = 1}
 local GLYPH = {
   {{"..#..", ".##..", ".###.", "#####", ".###."}, {1.0, 0.45, 0.15}},
   {{".#.#.", "#####", ".#.#.", "#####", ".#.#."}, {0.75, 0.78, 0.85}},
@@ -5198,33 +5287,59 @@ end
 
 ---------------------------------------------------------------- the crystal rises, bursts, and the wave starts
 local Q = {st = "sleep", t = 0, up = 0}
-function Q.go()
-  if Q.st ~= "ready" then return end
+function Q.go()                                  -- somebody touched it: remembered even if the crystal isn't there yet
+  if Q.st ~= "ready" or Q.want then return end
+  Q.want = A.now
+  A.log("[cube] 3/4 started")
+end
+function Q.rise()
   Q.st, Q.t = "rise", 0
   if Q.e and A.valid(Q.e) then A.e(Q.e, "collide", false) A.e(Q.e, "freeze", true) A.color(Q.e, {0, 0, 0}, 0) end
   W.fill()
   W.tell("The Crystal of Knowledge awakens...")
+end
+function Q.make()                                -- the crystal and the invisible core that can be touched
+  if Q.asked or not IT.plain then return end
+  Q.asked = true
+  P.take(Q.x, Q.y, {0.7, 0.4, 1}, function(e)
+    A.log("[cube] 2/4 " .. (e and "crystal made of " .. tostring(ALIAS.block[A.alias.block.i] or "the wired object") or "no object can be spawned, the crystal stays invisible"))
+    if Q.st ~= "ready" then if e then P.give(e) end return end
+    if e and not Q.e then
+      P.size(e, 1.3, 1.9)
+      A.e(e, "freeze", false) A.e(e, "collide", true) A.color(e, {0.7, 0.4, 1}, 0.02)
+      Q.e, Q.own = e, true
+    elseif e then P.give(e) end
+    if e then CR.build(Q.x, Q.y) else Q.none = true end
+  end)
+end
+function Q.shown()                               -- are nearly all parts of the crystal there?
+  local c = 0
+  for _, p in ipairs(CR.parts) do if p.e then c = c + 1 end end
+  return #CR.parts > 0 and c >= #CR.parts * 0.95
 end
 function Q.tick(dt)
   if Q.st == "done" or Q.st == "sleep" then return end
   Q.t = Q.t + dt
   local e = Q.e
   if Q.st == "ready" then
+    Q.make()
     if Q.t > 2 then W.fill() end
-    if e and A.valid(e) then                     -- an invisible core inside the crystal: touching or moving it starts everything
+    if e and A.valid(e) then                     -- touching or moving the core starts everything
       local x, y = A.pos(e)
       if Q.own then
-        if Q.lx and x and abs(x - Q.lx) > 0.1 then return Q.go() end
+        if Q.lx and x and abs(x - Q.lx) > 0.1 then Q.go() end
         A.setPos(e, Q.x, Q.y) A.setVel(e, 0, 0)
         Q.lx = Q.x
       else
         if x then Q.x, Q.y = x, y end            -- the player's own object: the crystal follows it
-        if A.e(e, "active") == true then if Q.wasOff then return Q.go() end else Q.wasOff = true end
+        if A.e(e, "active") == true then if Q.wasOff then Q.go() end else Q.wasOff = true end
       end
     end
-    if num("start") > 0 then return Q.go() end
+    if num("start") > 0 then Q.go() end
     CR.x, CR.y = Q.x, Q.y + 0.12 * sin(Q.t * 1.8)
     CR.draw(dt, 0.9)
+    -- wait for the crystal, but never for long: the minds matter more than the picture
+    if Q.want and (Q.shown() or Q.none or A.now - Q.want > 5) then Q.rise() end
   elseif Q.st == "rise" then                     -- up it goes, the symbols circle faster and faster
     local k = min(1, Q.t / CFG.RISE_TIME)
     Q.up = CFG.RISE * k * k * (3 - 2 * k)
@@ -5382,9 +5497,8 @@ end
 function W.fill()                                -- too few NPCs in the scene? then some more of the same kind arrive
   if W.filled then return end
   W.filled = true
-  if not IT.ok then IT.done = nil IT.load() end      -- the list may not have been ready when the chip started
+  if not IT.ok then IT.step, IT.done = nil, nil IT.load() end      -- the list may not have been ready when the chip started
   W.discover()
-  A.log("[bridge] NPCs found: " .. #W.sleep .. " (" .. (A.how or "?") .. ")")
   for i = 1, CFG.MIN_NPCS - #W.sleep do
     local side = i % 2 == 0 and 1 or -1
     W.newcomer(W.cx + side * (6 + (i % 4) * 2.2 + (i > 4 and 6 or 0)), W.gy + 1.8, function(b) if b then W.notice(b) end end)
@@ -5392,6 +5506,7 @@ function W.fill()                                -- too few NPCs in the scene? t
 end
 function W.wake()
   W.awake, W.wokeT = true, A.now
+  A.log("[cube] 4/4 the wave is running, NPCs found: " .. #W.sleep .. " (" .. (A.how or "?") .. ")")
   local d = Z.read(str("load")) or Z.read(A.m("getvar", "cube_of_knowledge"))
   if d then local ok, err = pcall(Z.world, d) if not ok then A.log("could not read the save: " .. tostring(err)) end end
   W.restored = d and true or nil
@@ -5448,15 +5563,8 @@ function W.setup()
     Q.e, Q.own, Q.x, Q.y = cube, false, x, y
     A.color(cube, {1, 1, 1}, 0)
   else Q.x, Q.y = W.cx, W.gy + 2.4 end
-  P.take(Q.x, Q.y, {0.7, 0.4, 1}, function(e)
-    if e and not Q.e then
-      P.size(e, 1.3, 1.9)
-      A.e(e, "freeze", false) A.e(e, "collide", true) A.color(e, {0.7, 0.4, 1}, 0.02)
-      Q.e, Q.own = e, true
-    elseif e then P.give(e) end
-    if e then CR.build(Q.x, Q.y) end
-    Q.st, Q.t = "ready", 0
-  end)
+  Q.st, Q.t = "ready", 0
+  A.log("[cube] 1/4 the code is running, " .. #IT.names .. " objects known. Activate the chip or move the crystal")
 end
 function W.settle(dt)                            -- new wanderers arrive when few people are left
   local alive = 0
@@ -5598,6 +5706,7 @@ end
 function OnTick()
   local dt = A.clock()
   if not W.ready then guard(W.setup) end
+  guard(IT.work)
   guard(A.pump)
   guard(A.look, W.awake and 25 or 80)
   guard(Q.tick, dt)

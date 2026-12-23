@@ -69,11 +69,13 @@ function Mock.new(opt)
   local valid = {human = true, crate_wood = true}
   if full then for _, k in ipairs(ITEMS) do valid[k] = true end end
   for _, k in ipairs(opt.names or {}) do valid[k] = true end
+  if opt.only then valid = {} for _, k in ipairs(opt.only) do valid[k] = true end end
   local rid = 0
   local function request(f) rid = rid + 1 M.spawnq[#M.spawnq + 1] = {rid, f, M.time + 0.1} return rid end
   local spawn = {
     create = function(name, x, y)
       assert(type(name) == "string" and type(x) == "number" and type(y) == "number")
+      if opt.silent and not valid[name] then M.unknown = (M.unknown or 0) + 1 return 900000 + M.unknown end      -- never answered
       return request(function() if valid[name] then M.spawned = (M.spawned or 0) + 1 return {obj(M.make(name, x, y))} end end)
     end,
     clone = function(src, x, y)

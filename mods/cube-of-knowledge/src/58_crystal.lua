@@ -1,6 +1,6 @@
 ---------------------------------------------------------------- the crystal of knowledge
 -- A diamond with a question mark, circled by seven symbols: fire, gear, eye, book, heart, star, bolt.
-local CR = {parts = {}}
+local CR = {parts = {}, x = 0, y = 0, spin = 0, open = 1, size = 1}
 local GLYPH = {
   {{"..#..", ".##..", ".###.", "#####", ".###."}, {1.0, 0.45, 0.15}},
   {{".#.#.", "#####", ".#.#.", "#####", ".#.#."}, {0.75, 0.78, 0.85}},

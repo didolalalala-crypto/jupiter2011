@@ -1,546 +1,554 @@
-"the leaders insulted each other"})..".")end;local Z,_,bf,bg=o,p,dv,fJ;if h()<0.5 then Z,_,
-bf,bg=p,o,fJ,dv end;local fO=Z.leader;local ca=Z.pol.war+(fO and fO.tr.brave-fO.tr.kind*0.7
-or 0)*0.5-z.op*0.9+m.clamp((bf-bg)/(bf+bg+1),-0.5,0.5)*0.6-Z.tired*0.8;local fP=Z.pol.trade+0.25+z.op*0.6;
-if a.WARS and au.t>z.cool and ca>fP and fH>=2 and fI>=2 and not au.atWar(o)and not au.atWar(
-p)then au.declare(z,Z,_,z.op<-0.3 and"an old grudge"or bf>bg and"hunger for conquest"or"a border dispute")elseif
-fP>0.3 and h()<0.5 then au.trade(z,o,p)end end end end end;function au.revolt()for r,y in ipairs(
-au.towns)do local eK=y.nat;if eK and y.pop>=3 and eK.leader and eK.leader.home~=y and au.t-(
-y.reb or y.born)>240 and h()<(y.conq and 0.09 or 0.035)then y.reb,y.conq,y.nat=au.t,nil,nil;
-au.nationFrom(y)local z=au.relOf(eK,y.nat)z.op,z.cool=-0.5,au.t+40;au.tell("REVOLT! "..y.name.." broke away from "..eK.name..".",
-true)for r,aY in ipairs(au.npcs)do if aY.home==y and not aY.dead then bF.remember(aY,"revolt",
-"we won our independence from "..eK.name,4)end end;return end end end;function au.trade(z,
-o,p)local y,ax;for r,q in ipairs(au.towns)do if q.nat==o then y=y or q elseif q.nat==p then
-ax=ax or q end end;if not y or not ax then return end;local fQ,fR;for r,t in ipairs({"wood",
-"stone","food","ore","fiber"})do if y.stock[t]-ax.stock[t]>3 then fQ=t elseif ax.stock[t]-y.stock[t]>3
-then fR=t end end;if not(fQ and fR)then return end;local aB=cx.has(y,"market")+cx.has(ax,"market")>0
-and 3 or 2;local fS,fT=cw.name(fQ,cw.local_(y,fQ)),cw.name(fR,cw.local_(ax,fR))y.stock[fQ],
-ax.stock[fQ]=y.stock[fQ]-aB,ax.stock[fQ]+aB;ax.stock[fR],y.stock[fR]=ax.stock[fR]-aB,y.stock[fR]+aB;
-cw.move(y,ax,fQ,aB)cw.move(ax,y,fR,aB)z.op=m.clamp(z.op+0.035,-1,0.8)o.pol.trade,p.pol.trade=d(
-0.6,o.pol.trade+0.02),d(0.6,p.pol.trade+0.02)if h()<0.3 then au.tell(o.name.." and "..p.name.." traded "..fS.." for "..fT..".")end;
-if h()<0.15 then for q in pairs(y.know)do if not ax.know[q]then ax.know[q]=true;break end end
-end end;local fU={}function fU.die(aY,eJ)if aY.dead then return end;aY.dead,aY.goal,aY.hp=true,
-nil,0;aY.deadT=A.now;bF.inherit(aY)dw.tint(aY,{0.35,0.35,0.38})if A.has("hp")then A.e(aY.hpOf,
-"sethp",0)end;A.e(aY.hpOf,"kill")dw.release(aY)dM.drop(aY,true)aY.fly=nil;local fC=eJ and" (killed by "..eJ.name..")"or""au.tell(
-aY.name.." died"..fC..".")if aY.home then aY.home.pop=aY.home.pop-1 end;for r,J in ipairs(
-au.npcs)do if not J.dead and J~=aY then local p=J.bond[aY.id]or 0;if p>0.3 or J.home and J.home==aY.home
-then bF.remember(J,"loss","we lost "..aY.name,3+p*2,aY.name)if eJ then bF.feel(J,eJ.id,-0.5)end
-end end end end;function fU.capture(aY,c0)au.tell(c0.name.." was captured and taken to "..aY.home.name..".")bF.remember(
-c0,"captive","I was taken captive to "..aY.home.name,4,aY.name)c0.hp,c0.order,c0.trek,c0.job,
-c0.goal=45,nil,nil,nil,nil;if c0.nh then A.e(c0.hpOf,"sethp",c0.nh*0.45)c0.nhLast=c0.nh*0.45
-end;cx.join(c0,aY.home)c0.trek={x=aY.home.x}end;function fU.hit(aY,c0,fV)local n,J=dM.near(
-aY),dM.near(c0)if n and n.force then fV=fV*n.force end;if J and J.armor then fV=fV*(1-J.armor)end;
-c0.hp=c0.hp-fV;c0.hitT,c0.enemyId=au.t,aY.id;bF.feel(c0,aY.id,-0.25)if A.has("hp")and c0.nh
-then local aw=A.e(c0.hpOf,"hp")if type(aw)=="number"then local n=e(c0.nh*0.05,aw-c0.nh*fV/100)A.e(
-c0.hpOf,"sethp",n)c0.nhLast=n end end;if au.speed<=3 then dw.push(c0,m.sign(c0.x-aY.x)*2.2,
-1.8)end;if not c0.grT or au.t-c0.grT>30 then c0.grT=au.t;bF.remember(c0,"grudge",aY.name.." attacked me",
-3.5,aY.name)end;if c0.hp<=0 then local o,p=aY.home and aY.home.nat,c0.home and c0.home.nat;
-local z=o and p and o~=p and au.relOf(o,p)local ca=z and z.st=="war"if ca then z.k[o.id]=(
-z.k[o.id]or 0)+1 end;if ca and h()<0.65 then fU.capture(aY,c0)else fU.die(c0,aY)end;return
-true end end;local fW={}local function fX(aY,Z)return Z<aY.x and"left"or"right"end;function
-fW.exchange(aY,J)local fY=aY.bond[J.id]or 0;local bS=m.clamp(0.4+(J.bond[aY.id]or 0)*0.6,0.05,
-1)local V=0;local fZ={}local function aU(ao,E)fZ[#fZ+1]={ao*(0.5+h()),E}end;local function
-f_(t,n)au.say(aY,t,n,true)au.lastSay=A.now;J.reply={k=t.."2",v={o=aY.name,e=n and n.e},t=A.now+0.8,
-to=aY.name}end;if not aY.met[J.id]then aU(2.2,function()aY.met[J.id],J.met[aY.id]=true,true;
-f_("hello",{o=J.name})end)end;for a0,n in pairs(aY.sites)do local e9=au.node(a0)if e9 and not
-J.sites[a0]then aU(1.4,function()J.sites[a0]=n*bS;V=V+0.4;f_("site",{d=fX(aY,e9.x),k=cw.name(
-e9.kind,e9.var),m=b(c(e9.x-aY.x)+0.5)})end)break end end;for q in pairs(aY.know)do if not J.know[q]and
-h()<0.7 then aU(1.9,function()bF.learnTech(J,q,aY.name)V=V+0.8;local aw=cg[q]f_("tech",{t=by[q],
-a=bz[aw[1]]or bw[aw[1]],b=bz[aw[2]]or bw[aw[2]]})end)break end end;for t in pairs(aY.tried)do
-J.tried[t]=true end;for c1,n in pairs(aY.skill)do if n>J.skill[c1]+0.12 and c1~="speech"then
-aU(1.2,function()bF.practice(J,c1,0.12*bS)V=V+0.4;f_("skill",{w=bD[c1]})end)break end end;
-local ca,g0=aY.home and aY.home.nat and au.atWar(aY.home.nat)if ca then g0=ca.a==aY.home.nat
-and ca.b or ca.a;aU(1.5,function()f_("war",{c=g0.name})end)elseif aY.home and aY.home.nat and#au.nations>1
-then local s=au.nations[1]==aY.home.nat and au.nations[2]or au.nations[1]aU(0.7,function()f_(
-"peace",{c=s.name})end)end;for a0,p in pairs(aY.bond)do local W=au.byId(a0)if W and W~=J and
-c(p)>0.45 then aU(0.9,function()bF.feel(J,a0,p*0.2*bS)f_(p<0 and"grudge"or"friend",{e=W.name})end)break
-end end;if aY.hunger>0.6 then aU(1.3,function()f_("hungry")end)end;if aY.home and aY.home.project
-then aU(1.0,function()f_("plan",{b=bA[aY.home.project.bp]})end)end;if aY.brag then aU(1.8,
-function()local a2,t=aY.brag,aY.bragKey;aY.brag,aY.bragKey=nil,nil;f_(t or"invent",{i=a2})end)end;
-if aY.ride and h()<0.4 then aU(0.8,function()f_("ride",{i=aY.ride.name})end)end;if au.tallest
-and h()<0.3 then aU(0.8,function()f_("tower",{i=au.tallest.name})end)end;if not aY.child then
-aU(0.6,function()f_("cube")end)end;aU(0.3,function()f_("era",{z=bB[au.era()]})end)if aY.handT
-and au.t>0 and aY.god<0.2 then aU(0.7,function()f_("hand")end)end;if#aY.mem>0 then local c0=m.pick(
-aY.mem)if c0.k=="born"or c0.k=="voice"then aU(0,function()f_("era",{z=bB[au.era()]})end)elseif
-c0.k=="loss"and c0.who then aU(1.1,function()f_("sad",{e=c0.who})end)else aU(0.8,function(
-)f_("past",{x=b(c0.t/120)+1,y=c0.s})end)end end;table.sort(fZ,function(o,p)return o[1]>p[1]end)fZ[1][2](
-)if aY.skill.speech>0.7 and fZ[2]and fZ[2][1]>0.6 then fZ[2][2]()end;bF.imitate(J,aY,bS)bF.imitate(
-aY,J,m.clamp(0.4+fY*0.6,0.05,1))local g1=0.05+0.08*(aY.tr.kind+J.tr.kind)/2;bF.feel(aY,J.id,
-g1)bF.feel(J,aY.id,g1+V*0.08)aY.lonely,J.lonely=e(0,aY.lonely-0.5),e(0,J.lonely-0.4)bF.practice(
-J,"speech",0.02)return V end;function au.byId(a0)for r,aY in ipairs(au.npcs)do if aY.id==a0
-and not aY.dead then return aY end end end;local g2={}local function g3(aY)local n=dM.near(
-aY)return 5+(n and n.load or 0)-((aY.inv.wood or 0)+(aY.inv.stone or 0)+(aY.inv.ore or 0)+(
-aY.inv.fiber or 0)+(aY.inv.food or 0))end;function g2.store(aY)local y=aY.home;if not y then
-return end;for t,n in pairs(aY.inv)do local g4=t=="food"and 1 or 0;if n>g4 then y.stock[t]=d(
-60,y.stock[t]+n-g4)aY.inv[t]=g4;cw.move(aY,y,t,n-g4)end end;for q in pairs(aY.know)do y.know[q]=true
-end;for q in pairs(y.know)do if not aY.know[q]and h()<0.35 then bF.learnTech(aY,q,y.name)break
-end end;for t in pairs(aY.tried)do y.tried[t]=true end;for a0,n in pairs(y.sites or{})do if
-not aY.sites[a0]then aY.sites[a0]=n*0.8 end end;y.sites=y.sites or{}for a0,n in pairs(aY.sites)do
-y.sites[a0]=e(y.sites[a0]or 0,n)end;cx.ready(y)end;local function g5(a4)return{start=function(
-aY,cj)if g3(aY)<=0 and not aY.home then return false end;local bT,dO;for a0,n in pairs(aY.sites)do
-local e9=au.node(a0)if not e9 then aY.sites[a0]=nil elseif e9.kind==a4 then local ax=n-c(e9.x-aY.x)*0.09;
-if not dO or ax>dO then bT,dO=e9,ax end end end;if not bT then if a4=="food"and aY.hunger>0.4
-then cj.look=true;cj.dir=h()<0.5 and-1 or 1;return end;return false end;cj.nd,cj.need=bT,bF.sense(
-aY)cj.val=0.12+0.3*cj.need[a4=="wood"and 7 or a4=="stone"and 8 or a4=="food"and 9 or a4=="ore"and
-10 or 11]cj.got=0;if g3(aY)<=0 then cj.back=true end end,tick=function(aY,cj,dx)if cj.look
-then for a0 in pairs(aY.sites)do local e9=au.node(a0)if e9 and e9.kind==a4 then return 0.6
-end end;if dw.walk(aY,au.cx+cj.dir*a.WORLD_R,2)then cj.dir=-cj.dir end;return end;if cj.back
-then if not aY.home or dw.walk(aY,aY.home.x+(aY.id%5-2)*0.6,1)then g2.store(aY)return cj.got*cj.val-0.05
-end;return end;local e9=cj.nd;if not dw.walk(aY,e9.x+(aY.id%3-1)*0.5,0.6)then return end;local
-g6=aY.tools.gather;if g6 then dw.hold(aY,g6)end;cj.w=(cj.w or 0)+dx*(0.5+aY.skill.gather)*(
-g6 and g6.p or 1)/1.6*eA.boost(aY.home,"gather")aY.swing=e(aY.swing or 0,cj.w%1>0.7 and 1 or
-0)while cj.w>=1 do cj.w=cj.w-1;local ax=d(1,b(e9.amt))if ax<=0 or g3(aY)<=0 then aY.sites[e9.id]=m.lerp(
-aY.sites[e9.id]or 2,cj.got,0.5)if e9.loose and e9.amt<=0 then A.destroy(e9.ent)end;if cj.got==0
-then return-0.35 end;bF.practice(aY,"gather",0.05)cj.back=true;return end;e9.amt=e9.amt-ax;
-aY.inv[a4]=(aY.inv[a4]or 0)+ax;cw.add(aY,a4,e9.var or cw.land(e9.x)[a4],ax)dI.chips(aY.x+aY.dir*0.8,
-aY.y+0.2,cw.color(a4,e9.var),aY.dir)cj.got=cj.got+ax end end}end;for r,t in ipairs(cc)do g2[t]=g5(
-t)end;g2.eat={start=function(aY,cj)if aY.hunger<0.25 or bF.stock(aY,"food")<1 then return false
-end;cj.home=(aY.inv.food or 0)<1 end,tick=function(aY,cj,dx)if cj.home and not dw.walk(aY,
-aY.home.x,1.2)then return end;cj.w=(cj.w or 0)+dx;if cj.w<1.2 then return end;if bF.stock(
-aY,"food")<1 then return-0.3 end;local aw=aY.hunger;while aY.hunger>0.15 and bF.stock(aY,"food")>=1
-do bF.spend(aY,"food",1)aY.hunger=e(0,aY.hunger-(aY.know.cooking and 0.6 or 0.4))end;return(
-aw-aY.hunger)*2 end}g2.rest={start=function(aY)if aY.energy>0.75 and aY.hp>80 then return false
-end end,tick=function(aY,cj,dx)if aY.home and not dw.walk(aY,aY.home.x+(aY.id%7-3)*0.9,1)then
-return end;cj.e0=cj.e0 or aY.energy;cj.w=(cj.w or 0)+dx;local g7=aY.home and cx.sum(aY.home,
-"house")>0;aY.energy=d(1,aY.energy+dx*(g7 and 0.09 or 0.055))cj.d=(cj.d or 0)+dx;if cj.d>0.8
-then cj.d=0;bF.dream(aY)end;if aY.energy>=1 or cj.w>18 or aY.hitT and au.t-aY.hitT<1 then return(
-aY.energy-cj.e0)*1.6 end end}g2.explore={start=function(aY,cj)local p,dO;for r=1,5 do local
-Z=m.clamp(aY.x+(h()-0.5)*50,au.cx-a.WORLD_R,au.cx+a.WORLD_R)local n=-(aY.seen[b(Z/5)]or 0)+h(
-)if not dO or n>dO then p,dO=Z,n end end;cj.x,cj.k0,cj.n0=p,m.count(aY.sites),aY.fresh or 0
-end,tick=function(aY,cj)if not dw.walk(aY,cj.x,1.5)then return end;return(m.count(aY.sites)-cj.k0)*0.9+(
-(aY.fresh or 0)-cj.n0)*0.12*(0.5+aY.tr.curious)-0.12 end}g2.experiment={start=function(aY,
-cj)cj.a,cj.b,cj.k=bF.untried(aY)if not cj.a then return false end end,tick=function(aY,cj,
-dx)if aY.home and not dw.walk(aY,aY.home.x+1.5,2)then return end;cj.w=(cj.w or 0)+dx*(1+aY.skill.craft)*eA.boost(
-aY.home,"learn")*(aY.home and cx.has(aY.home,"observatory")>0 and 1.3 or 1)aY.swing=e(aY.swing
-or 0,cj.w%0.8>0.6 and 1 or 0)if cj.w<7 then return end;for r,Z in ipairs({cj.a,cj.b})do if
-bw[Z]and Z~="brick"and Z~="metal"and bF.stock(aY,Z)>=1 then bF.spend(aY,Z,1)end end;bF.practice(
-aY,"craft",0.025)local q=ce[cj.k]local aw=q and cf[q]if aw and(aY.skill.craft<aw or h()<0.4)then
-if h()<0.4 then au.say(aY,"bump")end;return aY.skill.craft<aw and-0.05 or 0.1 end;aY.tried[cj.k]=true;
-if aY.home then aY.home.tried[cj.k]=true end;if q and bF.learnTech(aY,q)then local g8=not au.tech[q]au.tech[q]=au.tech[q]or
-aY.name;if aY.home then aY.home.know[q]=true end;local g9,ga=bz[cj.a]or bw[cj.a],bz[cj.b]or
-bw[cj.b]if g8 then au.tell("DISCOVERY: "..aY.name.." combined "..g9 .." and "..ga.." and discovered "..by[q].."!",
-true)end;au.checkEra()return 2.2 end;return-0.08 end}local function gb(aY)local z,fe;for q,
-X in pairs(ch)do if aY.know[q]and bF.afford(aY,X.c)then local G=aY.home and aY.home.design[X.use]local
-bc=G and G.base==q and G.p or X.p;local n=bc-(aY.tools[X.use]and aY.tools[X.use].p or 1)if
-n>0.15 and(not fe or n>fe)then z,fe={t=q,g=X,p=bc,d=G and G.base==q and G},n end end end;return
-z,fe end;g2.craft={start=function(aY,cj)local aw=aY.home;if aw and aY.know.metal and aw.stock.ore>=4
-and aw.stock.metal<3 and h()<0.6 then cj.mk={"ore","metal"}return end;cj.r,cj.gain=gb(aY)if
-cj.r then return end;cj.v=dM.best(aY)if cj.v then return end;local y=aY.home;if y and aY.know.metal
-and y.stock.ore>=2 and y.stock.metal<6 then cj.mk={"ore","metal"}elseif y and aY.know.brick
-and y.stock.stone>=4 and y.stock.brick<8 then cj.mk={"stone","brick"}else return false end
-end,tick=function(aY,cj,dx)if aY.home and not dw.walk(aY,aY.home.x-1.5,2)then return end;local
-gc=aY.home and cx.has(aY.home,"workshop")>0 and 1.8 or 1;if aY.home and cx.has(aY.home,"powerplant")>0
-then gc=gc*1.4 end;cj.w=(cj.w or 0)+dx*(0.7+aY.skill.craft)*gc;aY.swing=e(aY.swing or 0,cj.w%0.7>0.5
-and 1 or 0)if cj.w<3.5 then return end;bF.practice(aY,"craft",0.05)if cj.v then if not bF.afford(
-aY,dM.KIND[cj.v].c)then return-0.1 end;local z=dM.build(aY,cj.v)local g8=not(au.firsts and
-au.firsts[cj.v])au.firsts=au.firsts or{}au.firsts[cj.v]=true;au.tell(aY.name..(g8 and" built the first "..dM.KIND[cj.v].name.." in the world!"or" built "..bm.a(
-z.name).."."),g8)return 1.1 end;if cj.mk then local y=aY.home;if y.stock[cj.mk[1]]<2 then return-0.1
-end;local ax=d(6,b(y.stock[cj.mk[1]]/2)*2)if not aY.know.steel then ax=d(ax,4)end;y.stock[cj.mk[1]]=y.stock[cj.mk[1]]-ax;
-y.stock[cj.mk[2]]=d(60,y.stock[cj.mk[2]]+ax)cw.add(y,cj.mk[2],cw.use(y,cj.mk[1],ax),ax)return
-0.5 end;local z=cj.r;if not bF.afford(aY,z.g.c)then return-0.1 end;local aW={}for t,ax in pairs(
-z.g.c)do aW[t]=bF.spend(aY,t,ax)end;local c0=dn.materials(aY,aW)local X=z.d and z.d.gene;if
-not X then X={}for a2=1,4 do X[a2]=0.3+h()*0.4 end end;aY.tools[z.g.use]={kind=z.t,p=z.p*(
-0.9+0.2*aY.skill.craft)*dn.quality(c0),name=z.d and z.d.name or dn.title(z.t,c0),far=z.g.far,
-g=X,m=c0,own=z.d and true or nil}dw.hold(aY,aY.tools[z.g.use])aY.made=(aY.made or 0)+1;return
-0.5+cj.gain*0.8 end}g2.invent={start=function(aY,cj)local y=aY.home;if not y or aY.skill.craft<0.08
-then return false end;local gd={}local s,n={},{}for q,X in pairs(ch)do if aY.know[q]and bF.afford(
-aY,X.c)then s[#s+1]=q end end;if#s>0 then gd[#gd+1]={"tool",1}end;if au.fancy then for q,G
-in pairs(dM.KIND)do if aY.know[q]and bF.afford(aY,G.c)and(aY.ride or dM.count()<dM.MAX)then
-n[#n+1]=q end end;if#n>0 then gd[#gd+1]={"vehicle",0.8}end;if#y.blds>=4 and au.t-(y.styleT
-or y.born)>240 and bF.stock(aY,"stone")>=1 then gd[#gd+1]={"style",0.7}end;if aY.know.gear
-and y.stock.wood+y.stock.stone+y.stock.metal*2>=3 and au.t-(y.gadT or 0)>60 and not y.plan_
-then gd[#gd+1]={"machine",1}end end;if#gd==0 then return false end;local c5=0;for r,a2 in ipairs(
-gd)do c5=c5+a2[2]end;local ge=h()*c5;for r,a2 in ipairs(gd)do ge=ge-a2[2]if ge<=0 then cj.what=a2[1]break
-end end;cj.what=cj.what or gd[1][1]cj.item=cj.what=="vehicle"and m.pick(n)or#s>0 and m.pick(
-s)or nil end,tick=function(aY,cj,dx)local y=aY.home;if not dw.walk(aY,y.x-1.5,2)then return
-end;cj.w=(cj.w or 0)+dx*(0.6+aY.skill.craft)aY.swing=e(aY.swing or 0,cj.w%0.6>0.4 and 1 or
-0)if cj.w<4 then return end;if cj.what~="tool"then return g2.idea(aY,y,cj)end;local X=ch[cj.item]if
-not bF.afford(aY,X.c)then return-0.1 end;local aW={}for t,ax in pairs(X.c)do aW[t]=bF.spend(
-aY,t,ax)end;local G=y.design[X.use]local dQ={}for a2=1,4 do dQ[a2]=m.clamp((G and G.gene[a2]or
-0.5)+m.gauss()*0.3,0,1)end;local bc=bF.power(X.p,X.use,dQ)bF.practice(aY,"craft",0.05)local
-eK=G and bF.power(ch[G.base].p,X.use,G.gene)or X.p*0.95;if bc>eK+0.03 then local U=bm.word(
-).." "..bx[cj.item]y.design[X.use]={gene=dQ,base=cj.item,p=bc,name=U,by=aY.name}local c0=dn.materials(
-aY,aW)aY.tools[X.use]={kind=cj.item,p=bc*dn.quality(c0),name=U,far=X.far,g=dQ,m=c0,own=true}dw.hold(
-aY,aY.tools[X.use])aY.brag=U;au.inventions=(au.inventions or 0)+1;au.tell("INVENTION: "..aY.name.." designed a new tool: the "..U..", made of "..dn.recipe(
-c0,cj.item).." (power "..("%.1f"):format(bc)..").",au.inventions%4==1)bF.remember(aY,"invent",
-"I invented the "..U,4)return 1.4 end;return-0.12 end}function g2.credit(aY,dR,bV,eB)aY.brag,
-aY.bragKey=dR,"proud"au.inventions=(au.inventions or 0)+1;au.tell("INVENTION: "..bV,eB)bF.remember(
-aY,"invent","I invented the "..dR,4)bF.practice(aY,"craft",0.05)return 1.4 end;function g2.idea(
-aY,y,cj)if cj.what=="vehicle"then local G,t=dM.KIND[cj.item],"v_"..cj.item;if not bF.afford(
-aY,G.c)then return-0.1 end;local J,X=y.design[t],{}for a2=1,4 do X[a2]=m.clamp((J and J.gene[a2]or
-0.5)+m.gauss()*0.32,0,1)end;local bc=dM.fit(X)if bc<(J and J.p or 0.95)+0.01 then for c0,ax
-in pairs(G.c)do bF.spend(aY,c0,math.ceil(ax/2))end;bF.practice(aY,"craft",0.05)return-0.1 end;
-local U=bm.word().." "..G.name;y.design[t]={gene=X,p=bc,name=U,by=aY.name}local z=dM.build(
-aY,cj.item,X,U)return g2.credit(aY,U,aY.name.." designed a new vehicle: the "..U..", made of "..(
+{"border stones were moved","a storehouse was robbed","two hunters got into a fight","both want the same ore field",
+"the leaders insulted each other"})..".")end;local Z,_,bp,bq=o,p,dE,fS;if h()<0.5 then Z,_,
+bp,bq=p,o,fS,dE end;local fX=Z.leader;local cj=Z.pol.war+(fX and fX.tr.brave-fX.tr.kind*0.7
+or 0)*0.5-z.op*0.9+m.clamp((bp-bq)/(bp+bq+1),-0.5,0.5)*0.6-Z.tired*0.8;local fY=Z.pol.trade+0.25+z.op*0.6;
+if a.WARS and aF.t>z.cool and cj>fY and fQ>=2 and fR>=2 and not aF.atWar(o)and not aF.atWar(
+p)then aF.declare(z,Z,_,z.op<-0.3 and"an old grudge"or bp>bq and"hunger for conquest"or"a border dispute")elseif
+fY>0.3 and h()<0.5 then aF.trade(z,o,p)end end end end end;function aF.revolt()for r,y in ipairs(
+aF.towns)do local eT=y.nat;if eT and y.pop>=3 and eT.leader and eT.leader.home~=y and aF.t-(
+y.reb or y.born)>240 and h()<(y.conq and 0.09 or 0.035)then y.reb,y.conq,y.nat=aF.t,nil,nil;
+aF.nationFrom(y)local z=aF.relOf(eT,y.nat)z.op,z.cool=-0.5,aF.t+40;aF.tell("REVOLT! "..y.name.." broke away from "..eT.name..".",
+true)for r,b8 in ipairs(aF.npcs)do if b8.home==y and not b8.dead then bP.remember(b8,"revolt",
+"we won our independence from "..eT.name,4)end end;return end end end;function aF.trade(z,
+o,p)local y,aH;for r,q in ipairs(aF.towns)do if q.nat==o then y=y or q elseif q.nat==p then
+aH=aH or q end end;if not y or not aH then return end;local fZ,f_;for r,t in ipairs({"wood",
+"stone","food","ore","fiber"})do if y.stock[t]-aH.stock[t]>3 then fZ=t elseif aH.stock[t]-y.stock[t]>3
+then f_=t end end;if not(fZ and f_)then return end;local aL=cG.has(y,"market")+cG.has(aH,"market")>0
+and 3 or 2;local g0,g1=cF.name(fZ,cF.local_(y,fZ)),cF.name(f_,cF.local_(aH,f_))y.stock[fZ],
+aH.stock[fZ]=y.stock[fZ]-aL,aH.stock[fZ]+aL;aH.stock[f_],y.stock[f_]=aH.stock[f_]-aL,y.stock[f_]+aL;
+cF.move(y,aH,fZ,aL)cF.move(aH,y,f_,aL)z.op=m.clamp(z.op+0.035,-1,0.8)o.pol.trade,p.pol.trade=d(
+0.6,o.pol.trade+0.02),d(0.6,p.pol.trade+0.02)if h()<0.3 then aF.tell(o.name.." and "..p.name.." traded "..g0
+.." for "..g1 ..".")end;if h()<0.15 then for q in pairs(y.know)do if not aH.know[q]then aH.know[q]=true;
+break end end end end;local g2={}function g2.die(b8,eS)if b8.dead then return end;b8.dead,
+b8.goal,b8.hp=true,nil,0;b8.deadT=A.now;bP.inherit(b8)dF.tint(b8,{0.35,0.35,0.38})if A.has(
+"hp")then A.e(b8.hpOf,"sethp",0)end;A.e(b8.hpOf,"kill")dF.release(b8)dV.drop(b8,true)b8.fly=nil;
+local fL=eS and" (killed by "..eS.name..")"or""aF.tell(b8.name.." died"..fL..".")if b8.home
+then b8.home.pop=b8.home.pop-1 end;for r,J in ipairs(aF.npcs)do if not J.dead and J~=b8 then
+local p=J.bond[b8.id]or 0;if p>0.3 or J.home and J.home==b8.home then bP.remember(J,"loss",
+"we lost "..b8.name,3+p*2,b8.name)if eS then bP.feel(J,eS.id,-0.5)end end end end end;function
+g2.capture(b8,c9)aF.tell(c9.name.." was captured and taken to "..b8.home.name..".")bP.remember(
+c9,"captive","I was taken captive to "..b8.home.name,4,b8.name)c9.hp,c9.order,c9.trek,c9.job,
+c9.goal=45,nil,nil,nil,nil;if c9.nh then A.e(c9.hpOf,"sethp",c9.nh*0.45)c9.nhLast=c9.nh*0.45
+end;cG.join(c9,b8.home)c9.trek={x=b8.home.x}end;function g2.hit(b8,c9,g3)local n,J=dV.near(
+b8),dV.near(c9)if n and n.force then g3=g3*n.force end;if J and J.armor then g3=g3*(1-J.armor)end;
+c9.hp=c9.hp-g3;c9.hitT,c9.enemyId=aF.t,b8.id;bP.feel(c9,b8.id,-0.25)if A.has("hp")and c9.nh
+then local al=A.e(c9.hpOf,"hp")if type(al)=="number"then local n=e(c9.nh*0.05,al-c9.nh*g3/100)A.e(
+c9.hpOf,"sethp",n)c9.nhLast=n end end;if aF.speed<=3 then dF.push(c9,m.sign(c9.x-b8.x)*2.2,
+1.8)end;if not c9.grT or aF.t-c9.grT>30 then c9.grT=aF.t;bP.remember(c9,"grudge",b8.name.." attacked me",
+3.5,b8.name)end;if c9.hp<=0 then local o,p=b8.home and b8.home.nat,c9.home and c9.home.nat;
+local z=o and p and o~=p and aF.relOf(o,p)local cj=z and z.st=="war"if cj then z.k[o.id]=(
+z.k[o.id]or 0)+1 end;if cj and h()<0.65 then g2.capture(b8,c9)else g2.die(c9,b8)end;return
+true end end;local g4={}local function g5(b8,Z)return Z<b8.x and"left"or"right"end;function
+g4.exchange(b8,J)local g6=b8.bond[J.id]or 0;local c1=m.clamp(0.4+(J.bond[b8.id]or 0)*0.6,0.05,
+1)local V=0;local g7={}local function b4(ak,E)g7[#g7+1]={ak*(0.5+h()),E}end;local function
+g8(t,n)aF.say(b8,t,n,true)aF.lastSay=A.now;J.reply={k=t.."2",v={o=b8.name,e=n and n.e},t=A.now+0.8,
+to=b8.name}end;if not b8.met[J.id]then b4(2.2,function()b8.met[J.id],J.met[b8.id]=true,true;
+g8("hello",{o=J.name})end)end;for a0,n in pairs(b8.sites)do local ei=aF.node(a0)if ei and not
+J.sites[a0]then b4(1.4,function()J.sites[a0]=n*c1;V=V+0.4;g8("site",{d=g5(b8,ei.x),k=cF.name(
+ei.kind,ei.var),m=b(c(ei.x-b8.x)+0.5)})end)break end end;for q in pairs(b8.know)do if not J.know[q]and
+h()<0.7 then b4(1.9,function()bP.learnTech(J,q,b8.name)V=V+0.8;local al=cp[q]g8("tech",{t=bI[q],
+a=bJ[al[1]]or bG[al[1]],b=bJ[al[2]]or bG[al[2]]})end)break end end;for t in pairs(b8.tried)do
+J.tried[t]=true end;for ca,n in pairs(b8.skill)do if n>J.skill[ca]+0.12 and ca~="speech"then
+b4(1.2,function()bP.practice(J,ca,0.12*c1)V=V+0.4;g8("skill",{w=bN[ca]})end)break end end;
+local cj,g9=b8.home and b8.home.nat and aF.atWar(b8.home.nat)if cj then g9=cj.a==b8.home.nat
+and cj.b or cj.a;b4(1.5,function()g8("war",{c=g9.name})end)elseif b8.home and b8.home.nat and#aF.nations>1
+then local s=aF.nations[1]==b8.home.nat and aF.nations[2]or aF.nations[1]b4(0.7,function()g8(
+"peace",{c=s.name})end)end;for a0,p in pairs(b8.bond)do local W=aF.byId(a0)if W and W~=J and
+c(p)>0.45 then b4(0.9,function()bP.feel(J,a0,p*0.2*c1)g8(p<0 and"grudge"or"friend",{e=W.name})end)break
+end end;if b8.hunger>0.6 then b4(1.3,function()g8("hungry")end)end;if b8.home and b8.home.project
+then b4(1.0,function()g8("plan",{b=bK[b8.home.project.bp]})end)end;if b8.brag then b4(1.8,
+function()local a2,t=b8.brag,b8.bragKey;b8.brag,b8.bragKey=nil,nil;g8(t or"invent",{i=a2})end)end;
+if b8.ride and h()<0.4 then b4(0.8,function()g8("ride",{i=b8.ride.name})end)end;if aF.tallest
+and h()<0.3 then b4(0.8,function()g8("tower",{i=aF.tallest.name})end)end;if not b8.child then
+b4(0.6,function()g8("cube")end)end;b4(0.3,function()g8("era",{z=bL[aF.era()]})end)if b8.handT
+and aF.t>0 and b8.god<0.2 then b4(0.7,function()g8("hand")end)end;if#b8.mem>0 then local c9=m.pick(
+b8.mem)if c9.k=="born"or c9.k=="voice"then b4(0,function()g8("era",{z=bL[aF.era()]})end)elseif
+c9.k=="loss"and c9.who then b4(1.1,function()g8("sad",{e=c9.who})end)else b4(0.8,function(
+)g8("past",{x=b(c9.t/120)+1,y=c9.s})end)end end;table.sort(g7,function(o,p)return o[1]>p[1]end)g7[1][2](
+)if b8.skill.speech>0.7 and g7[2]and g7[2][1]>0.6 then g7[2][2]()end;bP.imitate(J,b8,c1)bP.imitate(
+b8,J,m.clamp(0.4+g6*0.6,0.05,1))local ga=0.05+0.08*(b8.tr.kind+J.tr.kind)/2;bP.feel(b8,J.id,
+ga)bP.feel(J,b8.id,ga+V*0.08)b8.lonely,J.lonely=e(0,b8.lonely-0.5),e(0,J.lonely-0.4)bP.practice(
+J,"speech",0.02)return V end;function aF.byId(a0)for r,b8 in ipairs(aF.npcs)do if b8.id==a0
+and not b8.dead then return b8 end end end;local gb={}local function gc(b8)local n=dV.near(
+b8)return 5+(n and n.load or 0)-((b8.inv.wood or 0)+(b8.inv.stone or 0)+(b8.inv.ore or 0)+(
+b8.inv.fiber or 0)+(b8.inv.food or 0))end;function gb.store(b8)local y=b8.home;if not y then
+return end;for t,n in pairs(b8.inv)do local gd=t=="food"and 1 or 0;if n>gd then y.stock[t]=d(
+60,y.stock[t]+n-gd)b8.inv[t]=gd;cF.move(b8,y,t,n-gd)end end;for q in pairs(b8.know)do y.know[q]=true
+end;for q in pairs(y.know)do if not b8.know[q]and h()<0.35 then bP.learnTech(b8,q,y.name)break
+end end;for t in pairs(b8.tried)do y.tried[t]=true end;for a0,n in pairs(y.sites or{})do if
+not b8.sites[a0]then b8.sites[a0]=n*0.8 end end;y.sites=y.sites or{}for a0,n in pairs(b8.sites)do
+y.sites[a0]=e(y.sites[a0]or 0,n)end;cG.ready(y)end;local function ge(a4)return{start=function(
+b8,cs)if gc(b8)<=0 and not b8.home then return false end;local ao,dX;for a0,n in pairs(b8.sites)do
+local ei=aF.node(a0)if not ei then b8.sites[a0]=nil elseif ei.kind==a4 then local aH=n-c(ei.x-b8.x)*0.09;
+if not dX or aH>dX then ao,dX=ei,aH end end end;if not ao then if a4=="food"and b8.hunger>0.4
+then cs.look=true;cs.dir=h()<0.5 and-1 or 1;return end;return false end;cs.nd,cs.need=ao,bP.sense(
+b8)cs.val=0.12+0.3*cs.need[a4=="wood"and 7 or a4=="stone"and 8 or a4=="food"and 9 or a4=="ore"and
+10 or 11]cs.got=0;if gc(b8)<=0 then cs.back=true end end,tick=function(b8,cs,dG)if cs.look
+then for a0 in pairs(b8.sites)do local ei=aF.node(a0)if ei and ei.kind==a4 then return 0.6
+end end;if dF.walk(b8,aF.cx+cs.dir*a.WORLD_R,2)then cs.dir=-cs.dir end;return end;if cs.back
+then if not b8.home or dF.walk(b8,b8.home.x+(b8.id%5-2)*0.6,1)then gb.store(b8)return cs.got*cs.val-0.05
+end;return end;local ei=cs.nd;if not dF.walk(b8,ei.x+(b8.id%3-1)*0.5,0.6)then return end;local
+gf=b8.tools.gather;if gf then dF.hold(b8,gf)end;cs.w=(cs.w or 0)+dG*(0.5+b8.skill.gather)*(
+gf and gf.p or 1)/1.6*eJ.boost(b8.home,"gather")b8.swing=e(b8.swing or 0,cs.w%1>0.7 and 1 or
+0)while cs.w>=1 do cs.w=cs.w-1;local aH=d(1,b(ei.amt))if aH<=0 or gc(b8)<=0 then b8.sites[ei.id]=m.lerp(
+b8.sites[ei.id]or 2,cs.got,0.5)if ei.loose and ei.amt<=0 then A.destroy(ei.ent)end;if cs.got==0
+then return-0.35 end;bP.practice(b8,"gather",0.05)cs.back=true;return end;ei.amt=ei.amt-aH;
+b8.inv[a4]=(b8.inv[a4]or 0)+aH;cF.add(b8,a4,ei.var or cF.land(ei.x)[a4],aH)dR.chips(b8.x+b8.dir*0.8,
+b8.y+0.2,cF.color(a4,ei.var),b8.dir)cs.got=cs.got+aH end end}end;for r,t in ipairs(cl)do gb[t]=ge(
+t)end;gb.eat={start=function(b8,cs)if b8.hunger<0.25 or bP.stock(b8,"food")<1 then return false
+end;cs.home=(b8.inv.food or 0)<1 end,tick=function(b8,cs,dG)if cs.home and not dF.walk(b8,
+b8.home.x,1.2)then return end;cs.w=(cs.w or 0)+dG;if cs.w<1.2 then return end;if bP.stock(
+b8,"food")<1 then return-0.3 end;local al=b8.hunger;while b8.hunger>0.15 and bP.stock(b8,"food")>=1
+do bP.spend(b8,"food",1)b8.hunger=e(0,b8.hunger-(b8.know.cooking and 0.6 or 0.4))end;return(
+al-b8.hunger)*2 end}gb.rest={start=function(b8)if b8.energy>0.75 and b8.hp>80 then return false
+end end,tick=function(b8,cs,dG)if b8.home and not dF.walk(b8,b8.home.x+(b8.id%7-3)*0.9,1)then
+return end;cs.e0=cs.e0 or b8.energy;cs.w=(cs.w or 0)+dG;local gg=b8.home and cG.sum(b8.home,
+"house")>0;b8.energy=d(1,b8.energy+dG*(gg and 0.09 or 0.055))cs.d=(cs.d or 0)+dG;if cs.d>0.8
+then cs.d=0;bP.dream(b8)end;if b8.energy>=1 or cs.w>18 or b8.hitT and aF.t-b8.hitT<1 then return(
+b8.energy-cs.e0)*1.6 end end}gb.explore={start=function(b8,cs)local p,dX;for r=1,5 do local
+Z=m.clamp(b8.x+(h()-0.5)*50,aF.cx-a.WORLD_R,aF.cx+a.WORLD_R)local n=-(b8.seen[b(Z/5)]or 0)+h(
+)if not dX or n>dX then p,dX=Z,n end end;cs.x,cs.k0,cs.n0=p,m.count(b8.sites),b8.fresh or 0
+end,tick=function(b8,cs)if not dF.walk(b8,cs.x,1.5)then return end;return(m.count(b8.sites)-cs.k0)*0.9+(
+(b8.fresh or 0)-cs.n0)*0.12*(0.5+b8.tr.curious)-0.12 end}gb.experiment={start=function(b8,
+cs)cs.a,cs.b,cs.k=bP.untried(b8)if not cs.a then return false end end,tick=function(b8,cs,
+dG)if b8.home and not dF.walk(b8,b8.home.x+1.5,2)then return end;cs.w=(cs.w or 0)+dG*(1+b8.skill.craft)*eJ.boost(
+b8.home,"learn")*(b8.home and cG.has(b8.home,"observatory")>0 and 1.3 or 1)b8.swing=e(b8.swing
+or 0,cs.w%0.8>0.6 and 1 or 0)if cs.w<7 then return end;for r,Z in ipairs({cs.a,cs.b})do if
+bG[Z]and Z~="brick"and Z~="metal"and bP.stock(b8,Z)>=1 then bP.spend(b8,Z,1)end end;bP.practice(
+b8,"craft",0.025)local q=cn[cs.k]local al=q and co[q]if al and(b8.skill.craft<al or h()<0.4)then
+if h()<0.4 then aF.say(b8,"bump")end;return b8.skill.craft<al and-0.05 or 0.1 end;b8.tried[cs.k]=true;
+if b8.home then b8.home.tried[cs.k]=true end;if q and bP.learnTech(b8,q)then local gh=not aF.tech[q]aF.tech[q]=aF.tech[q]or
+b8.name;if b8.home then b8.home.know[q]=true end;local gi,gj=bJ[cs.a]or bG[cs.a],bJ[cs.b]or
+bG[cs.b]if gh then aF.tell("DISCOVERY: "..b8.name.." combined "..gi.." and "..gj.." and discovered "..bI[q].."!",
+true)end;aF.checkEra()return 2.2 end;return-0.08 end}local function gk(b8)local z,fn;for q,
+X in pairs(cq)do if b8.know[q]and bP.afford(b8,X.c)then local G=b8.home and b8.home.design[X.use]local
+bm=G and G.base==q and G.p or X.p;local n=bm-(b8.tools[X.use]and b8.tools[X.use].p or 1)if
+n>0.15 and(not fn or n>fn)then z,fn={t=q,g=X,p=bm,d=G and G.base==q and G},n end end end;return
+z,fn end;gb.craft={start=function(b8,cs)local al=b8.home;if al and b8.know.metal and al.stock.ore>=4
+and al.stock.metal<3 and h()<0.6 then cs.mk={"ore","metal"}return end;cs.r,cs.gain=gk(b8)if
+cs.r then return end;cs.v=dV.best(b8)if cs.v then return end;local y=b8.home;if y and b8.know.metal
+and y.stock.ore>=2 and y.stock.metal<6 then cs.mk={"ore","metal"}elseif y and b8.know.brick
+and y.stock.stone>=4 and y.stock.brick<8 then cs.mk={"stone","brick"}else return false end
+end,tick=function(b8,cs,dG)if b8.home and not dF.walk(b8,b8.home.x-1.5,2)then return end;local
+gl=b8.home and cG.has(b8.home,"workshop")>0 and 1.8 or 1;if b8.home and cG.has(b8.home,"powerplant")>0
+then gl=gl*1.4 end;cs.w=(cs.w or 0)+dG*(0.7+b8.skill.craft)*gl;b8.swing=e(b8.swing or 0,cs.w%0.7>0.5
+and 1 or 0)if cs.w<3.5 then return end;bP.practice(b8,"craft",0.05)if cs.v then if not bP.afford(
+b8,dV.KIND[cs.v].c)then return-0.1 end;local z=dV.build(b8,cs.v)local gh=not(aF.firsts and
+aF.firsts[cs.v])aF.firsts=aF.firsts or{}aF.firsts[cs.v]=true;aF.tell(b8.name..(gh and" built the first "..dV.KIND[cs.v].name.." in the world!"or" built "..bw.a(
+z.name).."."),gh)return 1.1 end;if cs.mk then local y=b8.home;if y.stock[cs.mk[1]]<2 then return-0.1
+end;local aH=d(6,b(y.stock[cs.mk[1]]/2)*2)if not b8.know.steel then aH=d(aH,4)end;y.stock[cs.mk[1]]=y.stock[cs.mk[1]]-aH;
+y.stock[cs.mk[2]]=d(60,y.stock[cs.mk[2]]+aH)cF.add(y,cs.mk[2],cF.use(y,cs.mk[1],aH),aH)return
+0.5 end;local z=cs.r;if not bP.afford(b8,z.g.c)then return-0.1 end;local b6={}for t,aH in pairs(
+z.g.c)do b6[t]=bP.spend(b8,t,aH)end;local c9=dx.materials(b8,b6)local X=z.d and z.d.gene;if
+not X then X={}for a2=1,4 do X[a2]=0.3+h()*0.4 end end;b8.tools[z.g.use]={kind=z.t,p=z.p*(
+0.9+0.2*b8.skill.craft)*dx.quality(c9),name=z.d and z.d.name or dx.title(z.t,c9),far=z.g.far,
+g=X,m=c9,own=z.d and true or nil}dF.hold(b8,b8.tools[z.g.use])b8.made=(b8.made or 0)+1;return
+0.5+cs.gain*0.8 end}gb.invent={start=function(b8,cs)local y=b8.home;if not y or b8.skill.craft<0.08
+then return false end;local gm={}local s,n={},{}for q,X in pairs(cq)do if b8.know[q]and bP.afford(
+b8,X.c)then s[#s+1]=q end end;if#s>0 then gm[#gm+1]={"tool",1}end;if aF.fancy then for q,G
+in pairs(dV.KIND)do if b8.know[q]and bP.afford(b8,G.c)and(b8.ride or dV.count()<dV.MAX)then
+n[#n+1]=q end end;if#n>0 then gm[#gm+1]={"vehicle",0.8}end;if#y.blds>=4 and aF.t-(y.styleT
+or y.born)>240 and bP.stock(b8,"stone")>=1 then gm[#gm+1]={"style",0.7}end;if b8.know.gear
+and y.stock.wood+y.stock.stone+y.stock.metal*2>=3 and aF.t-(y.gadT or 0)>60 and not y.plan_
+then gm[#gm+1]={"machine",1}end end;if#gm==0 then return false end;local ce=0;for r,a2 in ipairs(
+gm)do ce=ce+a2[2]end;local gn=h()*ce;for r,a2 in ipairs(gm)do gn=gn-a2[2]if gn<=0 then cs.what=a2[1]break
+end end;cs.what=cs.what or gm[1][1]cs.item=cs.what=="vehicle"and m.pick(n)or#s>0 and m.pick(
+s)or nil end,tick=function(b8,cs,dG)local y=b8.home;if not dF.walk(b8,y.x-1.5,2)then return
+end;cs.w=(cs.w or 0)+dG*(0.6+b8.skill.craft)b8.swing=e(b8.swing or 0,cs.w%0.6>0.4 and 1 or
+0)if cs.w<4 then return end;if cs.what~="tool"then return gb.idea(b8,y,cs)end;local X=cq[cs.item]if
+not bP.afford(b8,X.c)then return-0.1 end;local b6={}for t,aH in pairs(X.c)do b6[t]=bP.spend(
+b8,t,aH)end;local G=y.design[X.use]local dZ={}for a2=1,4 do dZ[a2]=m.clamp((G and G.gene[a2]or
+0.5)+m.gauss()*0.3,0,1)end;local bm=bP.power(X.p,X.use,dZ)bP.practice(b8,"craft",0.05)local
+eT=G and bP.power(cq[G.base].p,X.use,G.gene)or X.p*0.95;if bm>eT+0.03 then local U=bw.word(
+).." "..bH[cs.item]y.design[X.use]={gene=dZ,base=cs.item,p=bm,name=U,by=b8.name}local c9=dx.materials(
+b8,b6)b8.tools[X.use]={kind=cs.item,p=bm*dx.quality(c9),name=U,far=X.far,g=dZ,m=c9,own=true}dF.hold(
+b8,b8.tools[X.use])b8.brag=U;aF.inventions=(aF.inventions or 0)+1;aF.tell("INVENTION: "..b8.name.." designed a new tool: the "..U..", made of "..dx.recipe(
+c9,cs.item).." (power "..("%.1f"):format(bm)..").",aF.inventions%4==1)bP.remember(b8,"invent",
+"I invented the "..U,4)return 1.4 end;return-0.12 end}function gb.credit(b8,d_,c3,eK)b8.brag,
+b8.bragKey=d_,"proud"aF.inventions=(aF.inventions or 0)+1;aF.tell("INVENTION: "..c3,eK)bP.remember(
+b8,"invent","I invented the "..d_,4)bP.practice(b8,"craft",0.05)return 1.4 end;function gb.idea(
+b8,y,cs)if cs.what=="vehicle"then local G,t=dV.KIND[cs.item],"v_"..cs.item;if not bP.afford(
+b8,G.c)then return-0.1 end;local J,X=y.design[t],{}for a2=1,4 do X[a2]=m.clamp((J and J.gene[a2]or
+0.5)+m.gauss()*0.32,0,1)end;local bm=dV.fit(X)if bm<(J and J.p or 0.95)+0.01 then for c9,aH
+in pairs(G.c)do bP.spend(b8,c9,math.ceil(aH/2))end;bP.practice(b8,"craft",0.05)return-0.1 end;
+local U=bw.word().." "..G.name;y.design[t]={gene=X,p=bm,name=U,by=b8.name}local z=dV.build(
+b8,cs.item,X,U)return gb.credit(b8,U,b8.name.." designed a new vehicle: the "..U..", made of "..(
 G.c.metal and z.m.metal or z.m.wood).." and "..(G.c.fiber and z.m.fiber or z.m.wood)..".",
-not(au.firsts and au.firsts[cj.item]))elseif cj.what=="style"then y.styleT=au.t;bF.spend(aY,
-"stone",1)local T,ed=cF.invent(y)if not T then return-0.05 end;return g2.credit(aY,T.name.." style",
-aY.name.." designed a new building style for "..y.name..": the "..T.name.." style with "..l(
-ed,", ",1,d(3,#ed))..".",true)end;y.gadT=au.t;local gf={}for E in pairs(eA.WHAT)do gf[#gf+1]=E
-end;table.sort(gf)local E=m.pick(gf)local gg,b_=eA.power(aY)y.gadgets=y.gadgets or{}local eK=y.gadgets[E]local
+not(aF.firsts and aF.firsts[cs.item]))elseif cs.what=="style"then y.styleT=aF.t;bP.spend(b8,
+"stone",1)local T,em=cO.invent(y)if not T then return-0.05 end;return gb.credit(b8,T.name.." style",
+b8.name.." designed a new building style for "..y.name..": the "..T.name.." style with "..l(
+em,", ",1,d(3,#em))..".",true)end;y.gadT=aF.t;local go={}for E in pairs(eJ.WHAT)do go[#go+1]=E
+end;table.sort(go)local E=m.pick(go)local gp,c8=eJ.power(b8)y.gadgets=y.gadgets or{}local eT=y.gadgets[E]local
 t=y.stock.metal>=1 and"metal"or y.stock.wood>=2 and"wood"or y.stock.stone>=2 and"stone"if not
-t or eK and eK.lv>=6 then return-0.05 end;local ax=t=="metal"and 1 or 2;y.stock[t]=y.stock[t]-ax;
-cw.use(y,t,ax)if h()>0.45+0.5*aY.skill.craft then return-0.08 end;if eK then eK.lv,eK.mark=eK.lv+1,
-(eK.mark or 1)+1;return g2.credit(aY,eK.name.." Mark "..eK.mark,aY.name.." improved the "..eK.name..": Mark "..eK.mark.." makes "..eA.HELP[E].." in "..y.name.." even better.")end;
-local U,gh=bm.word(),m.pick(eA.WHAT[E])y.gadgets[E]={lv=1+b(b_/2),name=U}y.plan_={use=E,seed=h(
-100000)}return g2.credit(aY,U,aY.name.." invented the "..U..", "..bm.a(gg).." "..gh.." that helps with "..eA.HELP[E].." in "..y.name..".",
-true)end;g2.build={start=function(aY,cj)local y=aY.home;if not y then local J,G=cx.near(aY.x,
-20)if J and J.pop<9 and not(J.nat and aY.exile==J.nat.id)then cj.go=J;return end;local Z=aY.x;
-if G and G<20 then Z=au.freeLand(aY.x)end;if J and not Z then cj.go=J;return end;cj.found=Z
-or aY.x;return end;if not y.project or not cx.ready(y)then return false end end,tick=function(
-aY,cj,dx)if cj.go then if not dw.walk(aY,cj.go.x,2)then return end;cx.join(aY,cj.go)return
-1 end;if cj.found then if not dw.walk(aY,cj.found,1)then return end;local J=cx.near(aY.x,14)if
-J then cx.join(aY,J)else cx.found(aY,aY.x)end;return 1.5 end;local y=aY.home;local bc=y.project;
-if not bc then return cj.r or 0.1 end;if not dw.walk(aY,bc.x+bc.w/2,bc.w/2+0.6)then return
-end;local g6=aY.tools.build;if g6 then dw.hold(aY,g6)end;cj.w=(cj.w or 0)+dx*(0.5+aY.skill.build)*(
-g6 and g6.p or 1)/1.5*eA.boost(y,"build")aY.swing=e(aY.swing or 0,cj.w%1>0.6 and 1 or 0)if
-cj.w<1 then return end;cj.w=0;local F,gi=cx.lay(y,aY)if not F then return cj.r or-0.15 end;
-cj.r=(cj.r or 0)+0.3;bF.practice(aY,"build",0.03)aY.blocks=(aY.blocks or 0)+1;if gi then bF.remember(
-aY,"build","we built "..bm.a(bA[gi]).." in "..y.name,2.5)return cj.r+1 end;if cj.r>1.4 then
-return cj.r end end}g2.chat={start=function(aY,cj)local p,dO;for r,J in ipairs(au.npcs)do if
-J~=aY and not J.dead and not au.hostile(aY,J)then local G=c(J.x-aY.x)if G<16 then local n=(
-aY.bond[J.id]or 0)*2-G*0.15+h()*2;if not dO or n>dO then p,dO=J,n end end end end;if not p
-or aY.lonely<0.12 then return false end;cj.o=p end,tick=function(aY,cj,dx)if cj.o.dead then
-return-0.05 end;if not dw.walk(aY,cj.o.x,1.6)then cj.w2=(cj.w2 or 0)+dx;if cj.w2>14 then return-0.1
-end;return end;cj.w=(cj.w or 0)+dx;if cj.w<1.5 then return end;local ag=aY.lonely;local V=fW.exchange(
-aY,cj.o)return(ag-aY.lonely)*1.1+V*0.7 end}local function gj(aY)local o=aY.home and aY.home.nat;
-local z,g0;if o then z,g0=au.atWar(o)end;if not g0 then return end;local p,bh;for r,y in ipairs(
-au.towns)do if y.nat==g0 and#y.blds>0 then local G=c(y.x-aY.x)if not bh or G<bh then p,bh=y,
-G end end end;return p,z,o end;g2.fight={start=function(aY,cj)if aY.hp<45 or aY.age<40 then
-return false end;cj.m=bF.enemy(aY,14)if not cj.m then cj.s,cj.r,cj.a=gj(aY)if not cj.s then
-return false end end;if h()<0.3 then au.say(aY,"fight")end end,tick=function(aY,cj,dx)cj.sum=cj.sum
-or 0;cj.h0=cj.h0 or aY.hp;local function a1()return cj.sum-(cj.h0-aY.hp)*0.012*(1.4-aY.tr.brave)end;
-if aY.hp<30 or aY.job.t>45 then return a1()end;local g6=aY.tools.fight;if g6 then dw.hold(
-aY,g6)end;local gk=g6 and g6.far or 1.4;local c0=cj.m;if not c0 or c0.dead then c0=bF.enemy(
-aY,14)cj.m=c0 end;cj.w=(cj.w or 0)+dx;if c0 then if not dw.walk(aY,c0.x,gk)then return end;
-aY.dir=m.sign(c0.x-aY.x)if cj.w<1 then return end;cj.w=0;aY.swing=1;local gl=0;if c0.home and
-c(c0.x-c0.home.x)<12 then gl=d(0.65,cx.sum(c0.home,"def")*eA.boost(c0.home,"defend"))end;local
-fV=2.6*(g6 and g6.p or 1)*(0.5+aY.skill.fight)*(0.6+0.8*h())*(1-gl)bF.practice(aY,"fight",
-0.03)if gk>2 then dI.shot(aY.x+aY.dir*0.7,aY.y+0.15,c0.x,c0.y+0.2,g6.kind,g6.m and cw.color(
-"wood",g6.m.wood)or{0.6,0.45,0.3})end;cj.sum=cj.sum+fV*0.04;if fU.hit(aY,c0,fV)then cj.sum=cj.sum+0.8;
-bF.remember(aY,"kill","I fought "..c0.name.." and won",3)return a1()end;return end;local y=cj.s;
-if not y or y.nat==cj.a or#y.blds==0 or cj.r.st~="war"then return a1()end;local p=y.blds[#y.blds]if
-not dw.walk(aY,p.x+p.w/2,e(1.2,gk*0.6))then return end;if cj.w<1.6/(g6 and g6.p or 1)+0.6 then
-return end;cj.w=0;aY.swing=1;local gm=aY.ride and aY.ride.kind=="plane"and c(aY.ride.x-aY.x)<6;
-if gm then dI.add(p.x+p.w/2,p.g+9,0.2,0.4,{0.2,0.2,0.22},0,-9,0.9,{g=6})cx.raze(y,aY.dir)end;
-if cx.raze(y,aY.dir)then cj.sum=cj.sum+0.12;cj.r.raz[cj.a.id]=(cj.r.raz[cj.a.id]or 0)+1 end
-end}g2.flee={start=function(aY,cj)local W=bF.enemy(aY,12)if not W then return false end;cj.h,
-cj.x=aY.hp,aY.home and c(aY.home.x-aY.x)>3 and aY.home.x or aY.x+m.sign(aY.x-W.x)*14 end,tick=function(
-aY,cj)if not dw.walk(aY,cj.x,1.5)and aY.job.t<12 then return end;return(bF.enemy(aY,10)and-0.1
-or 0.5)-(cj.h-aY.hp)*0.02 end}g2.guard={start=function(aY,cj)if not aY.home or not aY.home.nat
-then return false end;cj.x=h()<0.5 and aY.home.l or aY.home.r end,tick=function(aY,cj,dx)if
-not dw.walk(aY,cj.x,1.2)then return end;if aY.tools.fight then dw.hold(aY,aY.tools.fight)end;
-cj.w=(cj.w or 0)+dx;if bF.enemy(aY,12)then return 0.5 end;if cj.w>6 then return au.atWar(aY.home.nat)and
-0.12 or-0.15 end end}g2.move={start=function(aY)if not aY.trek then return false end end,tick=function(
-aY)local t=aY.trek;if not t then return 0 end;local Z=t.x;if not dw.walk(aY,Z,1.5)then return
+t or eT and eT.lv>=6 then return-0.05 end;local aH=t=="metal"and 1 or 2;y.stock[t]=y.stock[t]-aH;
+cF.use(y,t,aH)if h()>0.45+0.5*b8.skill.craft then return-0.08 end;if eT then eT.lv,eT.mark=eT.lv+1,
+(eT.mark or 1)+1;return gb.credit(b8,eT.name.." Mark "..eT.mark,b8.name.." improved the "..eT.name..": Mark "..eT.mark.." makes "..eJ.HELP[E].." in "..y.name.." even better.")end;
+local U,gq=bw.word(),m.pick(eJ.WHAT[E])y.gadgets[E]={lv=1+b(c8/2),name=U}y.plan_={use=E,seed=h(
+100000)}return gb.credit(b8,U,b8.name.." invented the "..U..", "..bw.a(gp).." "..gq.." that helps with "..eJ.HELP[E].." in "..y.name..".",
+true)end;gb.build={start=function(b8,cs)local y=b8.home;if not y then local J,G=cG.near(b8.x,
+20)if J and J.pop<9 and not(J.nat and b8.exile==J.nat.id)then cs.go=J;return end;local Z=b8.x;
+if G and G<20 then Z=aF.freeLand(b8.x)end;if J and not Z then cs.go=J;return end;cs.found=Z
+or b8.x;return end;if not y.project or not cG.ready(y)then return false end end,tick=function(
+b8,cs,dG)if cs.go then if not dF.walk(b8,cs.go.x,2)then return end;cG.join(b8,cs.go)return
+1 end;if cs.found then if not dF.walk(b8,cs.found,1)then return end;local J=cG.near(b8.x,14)if
+J then cG.join(b8,J)else cG.found(b8,b8.x)end;return 1.5 end;local y=b8.home;local bm=y.project;
+if not bm then return cs.r or 0.1 end;if not dF.walk(b8,bm.x+bm.w/2,bm.w/2+0.6)then return
+end;local gf=b8.tools.build;if gf then dF.hold(b8,gf)end;cs.w=(cs.w or 0)+dG*(0.5+b8.skill.build)*(
+gf and gf.p or 1)/1.5*eJ.boost(y,"build")b8.swing=e(b8.swing or 0,cs.w%1>0.6 and 1 or 0)if
+cs.w<1 then return end;cs.w=0;local F,gr=cG.lay(y,b8)if not F then return cs.r or-0.15 end;
+cs.r=(cs.r or 0)+0.3;bP.practice(b8,"build",0.03)b8.blocks=(b8.blocks or 0)+1;if gr then bP.remember(
+b8,"build","we built "..bw.a(bK[gr]).." in "..y.name,2.5)return cs.r+1 end;if cs.r>1.4 then
+return cs.r end end}gb.chat={start=function(b8,cs)local p,dX;for r,J in ipairs(aF.npcs)do if
+J~=b8 and not J.dead and not aF.hostile(b8,J)then local G=c(J.x-b8.x)if G<16 then local n=(
+b8.bond[J.id]or 0)*2-G*0.15+h()*2;if not dX or n>dX then p,dX=J,n end end end end;if not p
+or b8.lonely<0.12 then return false end;cs.o=p end,tick=function(b8,cs,dG)if cs.o.dead then
+return-0.05 end;if not dF.walk(b8,cs.o.x,1.6)then cs.w2=(cs.w2 or 0)+dG;if cs.w2>14 then return-0.1
+end;return end;cs.w=(cs.w or 0)+dG;if cs.w<1.5 then return end;local ai=b8.lonely;local V=g4.exchange(
+b8,cs.o)return(ai-b8.lonely)*1.1+V*0.7 end}local function gs(b8)local o=b8.home and b8.home.nat;
+local z,g9;if o then z,g9=aF.atWar(o)end;if not g9 then return end;local p,br;for r,y in ipairs(
+aF.towns)do if y.nat==g9 and#y.blds>0 then local G=c(y.x-b8.x)if not br or G<br then p,br=y,
+G end end end;return p,z,o end;gb.fight={start=function(b8,cs)if b8.hp<45 or b8.age<40 then
+return false end;cs.m=bP.enemy(b8,14)if not cs.m then cs.s,cs.r,cs.a=gs(b8)if not cs.s then
+return false end end;if h()<0.3 then aF.say(b8,"fight")end end,tick=function(b8,cs,dG)cs.sum=cs.sum
+or 0;cs.h0=cs.h0 or b8.hp;local function a1()return cs.sum-(cs.h0-b8.hp)*0.012*(1.4-b8.tr.brave)end;
+if b8.hp<30 or b8.job.t>45 then return a1()end;local gf=b8.tools.fight;if gf then dF.hold(
+b8,gf)end;local gt=gf and gf.far or 1.4;local c9=cs.m;if not c9 or c9.dead then c9=bP.enemy(
+b8,14)cs.m=c9 end;cs.w=(cs.w or 0)+dG;if c9 then if not dF.walk(b8,c9.x,gt)then return end;
+b8.dir=m.sign(c9.x-b8.x)if cs.w<1 then return end;cs.w=0;b8.swing=1;local gu=0;if c9.home and
+c(c9.x-c9.home.x)<12 then gu=d(0.65,cG.sum(c9.home,"def")*eJ.boost(c9.home,"defend"))end;local
+g3=2.6*(gf and gf.p or 1)*(0.5+b8.skill.fight)*(0.6+0.8*h())*(1-gu)bP.practice(b8,"fight",
+0.03)if gt>2 then dR.shot(b8.x+b8.dir*0.7,b8.y+0.15,c9.x,c9.y+0.2,gf.kind,gf.m and cF.color(
+"wood",gf.m.wood)or{0.6,0.45,0.3})end;cs.sum=cs.sum+g3*0.04;if g2.hit(b8,c9,g3)then cs.sum=cs.sum+0.8;
+bP.remember(b8,"kill","I fought "..c9.name.." and won",3)return a1()end;return end;local y=cs.s;
+if not y or y.nat==cs.a or#y.blds==0 or cs.r.st~="war"then return a1()end;local p=y.blds[#y.blds]if
+not dF.walk(b8,p.x+p.w/2,e(1.2,gt*0.6))then return end;if cs.w<1.6/(gf and gf.p or 1)+0.6 then
+return end;cs.w=0;b8.swing=1;local gv=b8.ride and b8.ride.kind=="plane"and c(b8.ride.x-b8.x)<6;
+if gv then dR.add(p.x+p.w/2,p.g+9,0.2,0.4,{0.2,0.2,0.22},0,-9,0.9,{g=6})cG.raze(y,b8.dir)end;
+if cG.raze(y,b8.dir)then cs.sum=cs.sum+0.12;cs.r.raz[cs.a.id]=(cs.r.raz[cs.a.id]or 0)+1 end
+end}gb.flee={start=function(b8,cs)local W=bP.enemy(b8,12)if not W then return false end;cs.h,
+cs.x=b8.hp,b8.home and c(b8.home.x-b8.x)>3 and b8.home.x or b8.x+m.sign(b8.x-W.x)*14 end,tick=function(
+b8,cs)if not dF.walk(b8,cs.x,1.5)and b8.job.t<12 then return end;return(bP.enemy(b8,10)and-0.1
+or 0.5)-(cs.h-b8.hp)*0.02 end}gb.guard={start=function(b8,cs)if not b8.home or not b8.home.nat
+then return false end;cs.x=h()<0.5 and b8.home.l or b8.home.r end,tick=function(b8,cs,dG)if
+not dF.walk(b8,cs.x,1.2)then return end;if b8.tools.fight then dF.hold(b8,b8.tools.fight)end;
+cs.w=(cs.w or 0)+dG;if bP.enemy(b8,12)then return 0.5 end;if cs.w>6 then return aF.atWar(b8.home.nat)and
+0.12 or-0.15 end end}gb.move={start=function(b8)if not b8.trek then return false end end,tick=function(
+b8)local t=b8.trek;if not t then return 0 end;local Z=t.x;if not dF.walk(b8,Z,1.5)then return
 end;if t.follow and not t.follow.dead then if t.follow.trek then return end;if t.follow.home
-then cx.join(aY,t.follow.home)end else local J=cx.near(aY.x,14)if J then cx.join(aY,J)else
-local gn,go=aY.home and aY.home.know,aY.home and aY.home.tried;local y=cx.found(aY,aY.x,t.nat)for
-q in pairs(gn or{})do y.know[q]=true end;for q in pairs(go or{})do y.tried[q]=true end;if t.nat
-then au.tell(y.name.." is the newest town of "..t.nat.name..".",true)end end end;aY.trek=nil;
-return 2 end}g2.idle={start=function()end,tick=function(aY,cj,dx)aY.goal=nil;cj.w=(cj.w or
-0)+dx;if cj.w>1.5 then return-0.1 end end}function g2.choose(aY)aY.phi=bF.sense(aY)local aa={
-}local gp=0;for r,o in ipairs(bI)do gp=gp+aY.cnt[o]end;for r,o in ipairs(bI)do local ax=bF.q(
-aY,o,aY.phi)ax=ax+(0.25+0.35*aY.tr.curious)*f(math.log(gp+2)/(aY.cnt[o]+4))+m.gauss()*0.12;
-if o=="move"and aY.trek then ax=ax+3 end;if aY.order and aY.order.a==o and au.t<aY.order.t
-then ax=ax+(aY.order.k or 0.9)end;aa[#aa+1]={o,ax}end;table.sort(aa,function(o,p)return o[2]>p[2]end)aY.goal=nil;
-for r,s in ipairs(aa)do local cj={t=0}aY.act=s[1]if g2[s[1]].start(aY,cj)~=false then aY.job=cj;
-bF.absorb(aY)return end end end;function g2.step(aY,dx)aY.age=aY.age+dx;aY.hunger=d(1,aY.hunger+dx*0.0055)aY.energy=e(
-0,aY.energy-dx*0.004)aY.lonely=d(1,aY.lonely+dx*0.006/eA.boost(aY.home,"joy")*(aY.know.music
-and 0.8 or 1))if aY.hunger>=1 then aY.hp=aY.hp-dx*0.2 elseif aY.hp<100 and not(aY.hitT and
-au.t-aY.hitT<4)then aY.hp=d(100,aY.hp+dx*0.5*(aY.know.medicine and 1.7 or 1)*eA.boost(aY.home,
-"heal")*(aY.home and cx.has(aY.home,"hospital")>0 and 1.6 or 1))end;if aY.hp<=0 then return
-fU.die(aY)end;aY.eye=(aY.eye or 0)+dx;if aY.eye>0.8 then aY.eye=0;local p=b(aY.x/5)if not aY.seen[p]then
-aY.fresh=(aY.fresh or 0)+1 end;aY.seen[p]=(aY.seen[p]or 0)+0.1;for r,e9 in ipairs(au.nodes)do
-if c(e9.x-aY.x)<9 and not aY.sites[e9.id]then aY.sites[e9.id]=4 end end;if au.arms then g2.pickup(
-aY)end;if aY.lonely>0.22 and aY.act~="chat"and aY.act~="fight"and aY.act~="flee"and au.t-(
-aY.talkT or-99)>14 then for r,J in ipairs(au.npcs)do if J~=aY and not J.dead and c(J.x-aY.x)<3
-and au.t-(J.talkT or-99)>7 and not au.hostile(aY,J)then aY.talkT,J.talkT=au.t,au.t;fW.exchange(
-aY,J)break end end end;local W=bF.enemy(aY,6)if W and aY.job and aY.act~="fight"and aY.act~="flee"and
-aY.act~="move"then bF.reward(aY,0)g2.choose(aY)end end;if not aY.job then g2.choose(aY)return
-end;local cj=aY.job;cj.t=cj.t+dx;local z=g2[aY.act].tick(aY,cj,dx)if not z and cj.t>75 then
-z=-0.4;if cj.nd then aY.sites[cj.nd.id]=0 end end;if z and not aY.dead then bF.reward(aY,z)aY.job,
-aY.goal=nil,nil end end;function g2.pickup(aY)for a2,ao in ipairs(au.arms)do if not A.valid(
-ao.e)then k(au.arms,a2)return end;local Z=A.pos(ao.e)if Z and c(Z-aY.x)<2 and(not aY.tools[ao.use]or
-aY.tools[ao.use].p<ao.p)then k(au.arms,a2)aY.tools[ao.use]={kind=ao.kind,p=ao.p,name=ao.name,
-ent=ao.e,far=ch[ao.kind].far}A.mine[A.key(ao.e)]=true;A.e(ao.e,"collide",false)A.e(ao.e,"freeze",
-true)dw.hold(aY,aY.tools[ao.use])bF.learnTech(aY,ao.kind)au.tech[ao.kind]=au.tech[ao.kind]or
-aY.name;au.tell(aY.name.." found "..bm.a(bx[ao.kind]).." on the ground and is learning to use it.")return
-end end end;local gq={parts={}}local gr={{{"..#..",".##..",".###.","#####",".###."},{1.0,0.45,
-0.15}},{{".#.#.","#####",".#.#.","#####",".#.#."},{0.75,0.78,0.85}},{{".....",".###.","#.#.#",
-".###.","....."},{0.35,0.95,0.90}},{{"##.##","#####","##.##","#####","##.##"},{0.45,0.62,1.0}},
-{{".#.#.","#####","#####",".###.","..#.."},{1.0,0.35,0.50}},{{"..#..","#####",".###.",".#.#.",
-"#...#"},{1.0,0.85,0.25}},{{"..##.",".##..","####.","..##.",".##.."},{0.75,0.45,1.0}}}local
-gs={".###.","#...#","....#","..##.","..#..",".....","..#.."}local function gt(f1,gu,E)for z,
-y in ipairs(f1)do local o=1;while o<=#y do if y:sub(o,o)=="#"then local p=o;while y:sub(p+1,
-p+1)=="#"do p=p+1 end;E((o+p)/2*gu-(#y+1)/2*gu,((#f1+1)/2-z)*gu,(p-o+1)*gu,gu)o=p+1 else o=o+1
-end end end end;function gq.build(Z,_)gq.x,gq.y,gq.spin,gq.open,gq.size,gq.parts=Z,_,0,1,1,
-{}local function e4(bc)bc.x,bc.y,bc.a,bc.rot=Z,_,bc.a or 1,bc.r;gq.parts[#gq.parts+1]=bc;av.put(
-bc)end;if au.fancy==false then e4({u=0,v=0,w=1,h=1,r=45,z=60,c={0.6,0.35,0.98}})for X,G in
-ipairs(gr)do e4({u=0,v=0,w=1,h=1,r=45,z=62,c=G[2],glyph=X})end;return end;local dc,gv,aY=0.8,
-1.3,a.DETAIL>=2 and 10 or 7;for a2=0,aY-1 do local n=-gv+(a2+0.5)*2*gv/aY;local c_=dc*(1-c(
-n)/gv)+0.02;local t=(n+gv)/(2*gv)e4({u=-c_/2,v=n,w=c_,h=2*gv/aY+0.01,z=60,c={0.55+0.25*t,0.30+0.35*t,
-0.98}})e4({u=c_/2,v=n,w=c_,h=2*gv/aY+0.01,z=60,c={0.36+0.2*t,0.12+0.25*t,0.78}})end;local bC=f(
-dc*dc+gv*gv)local o=m.deg(dc,gv)for y=-1,1,2 do for q=-1,1,2 do e4({u=y*dc/2,v=q*gv/2,w=bC+0.06,
-h=0.07,r=-y*q*o,z=61,c={0.93,0.85,1}})end end;e4({u=-0.27,v=0.42,w=0.34,h=0.06,r=o,z=61,c={
-1,1,1},a=0.8})gt(gs,0.15,function(cD,n,ao,aw)e4({u=cD,v=n,w=ao+0.01,h=aw+0.01,z=63,c={1,1,
-1}})end)for X,G in ipairs(gr)do gt(G[1],0.1,function(cD,n,ao,aw)e4({u=cD,v=n,w=ao+0.01,h=aw+0.01,
-z=62,c=G[2],glyph=X})end)end end;function gq.draw(dx,gw)gq.spin=gq.spin+dx*gw;gq.t=(gq.t or
-0)+dx;local gx=gw>1 and 1+0.03*g(gq.t*5)or 1;for r,bc in ipairs(gq.parts)do if bc.e then local
-t,Z,_,aB=gq.size*gx,gq.x,gq.y,bc.z;if bc.glyph then local o=gq.spin+bc.glyph*0.897598;local
-gy=g(o)local dt=2.1*gq.open;Z,_=Z+dt*math.cos(o),_+0.55*gq.open*gy+0.1*g(gq.t*3+bc.glyph)t=(
-0.95-0.25*gy)*(0.25+0.75*gq.open)aB=gy>0 and 55 or 65;if aB~=bc.zNow then bc.zNow=aB;A.e(bc.e,
-"order",aB)end;if gq.open<0.05 then t=0.05 end end;t=b(t*40+0.5)/40;A.setPos(bc.e,Z+bc.u*t,
-_+bc.v*t)if t~=bc.k then bc.k=t;av.size(bc.e,bc.w*t,bc.h*t)end end end end;function gq.clear(
-)for r,bc in ipairs(gq.parts)do av.drop(bc)end;gq.parts={}end;local gz={list={},r=0}local function
-gA(J)J.x,J.y,J.w,J.h,J.a,J.rot=gz.x,gz.y,0.3,0.3,1,J.rot or 0;gz.list[#gz.list+1]=J;av.put(
-J)end;function gz.start(Z,_)gz.x,gz.y,gz.t,gz.r,gz.on=Z,_,0,0,true;gz.max=a.WORLD_R*2+12;local
-gB=a.DETAIL>=2 and au.fancy~=false;local gC={{1,1,1},{1,0.96,0.80},{0.93,0.88,1}}for a2=0,
-3 do gA({kind="flash",rot=a2*22.5,z=80,c={1,1,1}})end;if au.fancy~=false then for a2=0,2 do
-for ax=0,3 do gA({kind="glow",i=a2,rot=ax*22.5+a2*7,z=72-a2,c=gC[a2+1]})end end;local aY=gB
-and 16 or 10;for a2=0,aY-1 do gA({kind="ray",an=a2*2*math.pi/aY+0.1,long=a2%2==0 and 1 or 0.62,
-z=69,c=gC[a2%3+1]})end end;for a2=0,gB and 27 or 13 do gA({kind="spark",an=a2*2.39996,v=6+9*(
-a2*0.618%1),rot=45,z=78,c=m.mix(gr[a2%7+1][2],{1,1,1},0.25)})end;local aY=au.fancy==false and
-16 or gB and 36 or 24;for a2=0,aY-1 do gA({kind="ring",an=a2*2*math.pi/aY,n=aY,late=0,z=75,
-c={0.95,0.98,1}})end;if gB then for a2=0,23 do gA({kind="ring",an=a2*2*math.pi/24,n=24,late=0.16,
-z=74,c={0.80,0.70,1}})end end;for y=-1,1,2 do for a2=0,2 do gA({kind="ground",s=y,i=a2,z=73,
-c={1,0.98,0.88}})end end end;function gz.shake(dx)if not a.SHAKE then return end;local aK=gz.t<1.1
-and 0.35*(1-gz.t/1.1)or 0;local bf,bg=aK*g(gz.t*71),aK*g(gz.t*57+1)local gD,gE=gz.sx or 0,
-gz.sy or 0;if bf~=gD or bg~=gE then local Z,_=Y(A.m("campos"))if Z then A.m("camset",Z+bf-gD,
-_+bg-gE)end;gz.sx,gz.sy=bf,bg end end;local function gF(q)return d(gz.max,a.WAVE*q*(0.7+0.3*d(
-1,q)))end;function gz.tick(dx)if not gz.on then return end;gz.t=gz.t+dx;local q=gz.t;gz.r=gF(
-q)gz.shake(dx)for a2=#gz.list,1,-1 do local bc=gz.list[a2]local t,Z,_,ao,aw,aA,o,gi=bc.kind,
-gz.x,gz.y,1,1,bc.rot,0,nil;if t=="flash"then local ax=q/0.8;ao=2+24*f(d(1,ax))aw,o,gi=ao,e(
-0,1-ax*ax),ax>=1 elseif t=="glow"then local ax=q/2.4;ao=(3.5+bc.i*4)*(0.6+0.6*f(d(1,ax)))aw,
-aA,o,gi=ao,bc.rot+q*(bc.i%2==0 and 18 or-18),(0.34-0.09*bc.i)*e(0,1-ax),ax>=1 elseif t=="ray"then
-local ax=q/1.7;local gG=bc.an+q*0.25;local gH,gI=9*ax,3+20*bc.long*f(d(1,ax*1.4))ao=e(0.2,
-gI-gH)Z,_=Z+math.cos(gG)*(gH+gI)/2,_+g(gG)*(gH+gI)/2;aw,aA,o,gi=0.42*(1.1-d(1,ax)),gG*57.29578,
-0.8*e(0,1-ax),ax>=1 elseif t=="spark"then local ax=q/2.6;local G=bc.v*(1-(1-d(1,ax))^2)Z,_=Z+math.cos(
-bc.an)*G,e(au.groundAt(Z)+0.15,_+g(bc.an)*G-1.6*q*q*0.5)ao=0.34*(1-0.6*d(1,ax))aw,aA,o,gi=ao,
-45+q*200,e(0,1-ax*ax),ax>=1 elseif t=="ring"then local z=gF(e(0,q-bc.late))Z,_=Z+z*math.cos(
-bc.an),_+z*g(bc.an)aA=bc.an*57.29578+90;ao,aw=2*math.pi*z/bc.n*1.12+0.1,0.45+d(1.5,z*0.06)o,
-gi=e(0,0.9-0.7*z/gz.max)*(bc.late>0 and 0.6 or 1),z>=gz.max;if _<au.groundAt(Z)-1.5 then o=0
-end else local z=e(0,gz.r-0.6-bc.i*1.6)Z=Z+bc.s*z;ao,aw=2.4+bc.i*0.8,0.5-bc.i*0.1;_,o,gi=au.groundAt(
-Z)+aw/2,0.6*e(0,1-z/gz.max)*(1-bc.i*0.25),gz.r>=gz.max end;if gi then av.drop(bc)k(gz.list,
-a2)elseif bc.e then A.setPos(bc.e,Z,_)A.e(bc.e,"rot",aA)av.size(bc.e,ao,aw)A.color(bc.e,bc.c,
-o)end end;if#gz.list==0 and gz.r>=gz.max then gz.on=false end end;local gJ={cube=function(
+then cG.join(b8,t.follow.home)end else local J=cG.near(b8.x,14)if J then cG.join(b8,J)else
+local gw,gx=b8.home and b8.home.know,b8.home and b8.home.tried;local y=cG.found(b8,b8.x,t.nat)for
+q in pairs(gw or{})do y.know[q]=true end;for q in pairs(gx or{})do y.tried[q]=true end;if t.nat
+then aF.tell(y.name.." is the newest town of "..t.nat.name..".",true)end end end;b8.trek=nil;
+return 2 end}gb.idle={start=function()end,tick=function(b8,cs,dG)b8.goal=nil;cs.w=(cs.w or
+0)+dG;if cs.w>1.5 then return-0.1 end end}function gb.choose(b8)b8.phi=bP.sense(b8)local aa={
+}local gy=0;for r,o in ipairs(bS)do gy=gy+b8.cnt[o]end;for r,o in ipairs(bS)do local aH=bP.q(
+b8,o,b8.phi)aH=aH+(0.25+0.35*b8.tr.curious)*f(math.log(gy+2)/(b8.cnt[o]+4))+m.gauss()*0.12;
+if o=="move"and b8.trek then aH=aH+3 end;if b8.order and b8.order.a==o and aF.t<b8.order.t
+then aH=aH+(b8.order.k or 0.9)end;aa[#aa+1]={o,aH}end;table.sort(aa,function(o,p)return o[2]>p[2]end)b8.goal=nil;
+for r,s in ipairs(aa)do local cs={t=0}b8.act=s[1]if gb[s[1]].start(b8,cs)~=false then b8.job=cs;
+bP.absorb(b8)return end end end;function gb.step(b8,dG)b8.age=b8.age+dG;b8.hunger=d(1,b8.hunger+dG*0.0055)b8.energy=e(
+0,b8.energy-dG*0.004)b8.lonely=d(1,b8.lonely+dG*0.006/eJ.boost(b8.home,"joy")*(b8.know.music
+and 0.8 or 1))if b8.hunger>=1 then b8.hp=b8.hp-dG*0.2 elseif b8.hp<100 and not(b8.hitT and
+aF.t-b8.hitT<4)then b8.hp=d(100,b8.hp+dG*0.5*(b8.know.medicine and 1.7 or 1)*eJ.boost(b8.home,
+"heal")*(b8.home and cG.has(b8.home,"hospital")>0 and 1.6 or 1))end;if b8.hp<=0 then return
+g2.die(b8)end;b8.eye=(b8.eye or 0)+dG;if b8.eye>0.8 then b8.eye=0;local p=b(b8.x/5)if not b8.seen[p]then
+b8.fresh=(b8.fresh or 0)+1 end;b8.seen[p]=(b8.seen[p]or 0)+0.1;for r,ei in ipairs(aF.nodes)do
+if c(ei.x-b8.x)<9 and not b8.sites[ei.id]then b8.sites[ei.id]=4 end end;if aF.arms then gb.pickup(
+b8)end;if b8.lonely>0.22 and b8.act~="chat"and b8.act~="fight"and b8.act~="flee"and aF.t-(
+b8.talkT or-99)>14 then for r,J in ipairs(aF.npcs)do if J~=b8 and not J.dead and c(J.x-b8.x)<3
+and aF.t-(J.talkT or-99)>7 and not aF.hostile(b8,J)then b8.talkT,J.talkT=aF.t,aF.t;g4.exchange(
+b8,J)break end end end;local W=bP.enemy(b8,6)if W and b8.job and b8.act~="fight"and b8.act~="flee"and
+b8.act~="move"then bP.reward(b8,0)gb.choose(b8)end end;if not b8.job then gb.choose(b8)return
+end;local cs=b8.job;cs.t=cs.t+dG;local z=gb[b8.act].tick(b8,cs,dG)if not z and cs.t>75 then
+z=-0.4;if cs.nd then b8.sites[cs.nd.id]=0 end end;if z and not b8.dead then bP.reward(b8,z)b8.job,
+b8.goal=nil,nil end end;function gb.pickup(b8)for a2,ak in ipairs(aF.arms)do if not A.valid(
+ak.e)then k(aF.arms,a2)return end;local Z=A.pos(ak.e)if Z and c(Z-b8.x)<2 and(not b8.tools[ak.use]or
+b8.tools[ak.use].p<ak.p)then k(aF.arms,a2)b8.tools[ak.use]={kind=ak.kind,p=ak.p,name=ak.name,
+ent=ak.e,far=cq[ak.kind].far}A.mine[A.key(ak.e)]=true;A.e(ak.e,"collide",false)A.e(ak.e,"freeze",
+true)dF.hold(b8,b8.tools[ak.use])bP.learnTech(b8,ak.kind)aF.tech[ak.kind]=aF.tech[ak.kind]or
+b8.name;aF.tell(b8.name.." found "..bw.a(bH[ak.kind]).." on the ground and is learning to use it.")return
+end end end;local gz={parts={},x=0,y=0,spin=0,open=1,size=1}local gA={{{"..#..",".##..",".###.",
+"#####",".###."},{1.0,0.45,0.15}},{{".#.#.","#####",".#.#.","#####",".#.#."},{0.75,0.78,0.85}},
+{{".....",".###.","#.#.#",".###.","....."},{0.35,0.95,0.90}},{{"##.##","#####","##.##","#####",
+"##.##"},{0.45,0.62,1.0}},{{".#.#.","#####","#####",".###.","..#.."},{1.0,0.35,0.50}},{{"..#..",
+"#####",".###.",".#.#.","#...#"},{1.0,0.85,0.25}},{{"..##.",".##..","####.","..##.",".##.."},
+{0.75,0.45,1.0}}}local gB={".###.","#...#","....#","..##.","..#..",".....","..#.."}local function
+gC(fa,gD,E)for z,y in ipairs(fa)do local o=1;while o<=#y do if y:sub(o,o)=="#"then local p=o;
+while y:sub(p+1,p+1)=="#"do p=p+1 end;E((o+p)/2*gD-(#y+1)/2*gD,((#fa+1)/2-z)*gD,(p-o+1)*gD,
+gD)o=p+1 else o=o+1 end end end end;function gz.build(Z,_)gz.x,gz.y,gz.spin,gz.open,gz.size,
+gz.parts=Z,_,0,1,1,{}local function ed(bm)bm.x,bm.y,bm.a,bm.rot=Z,_,bm.a or 1,bm.r;gz.parts[#gz.parts+1]=bm;
+aG.put(bm)end;if aF.fancy==false then ed({u=0,v=0,w=1,h=1,r=45,z=60,c={0.6,0.35,0.98}})for
+X,G in ipairs(gA)do ed({u=0,v=0,w=1,h=1,r=45,z=62,c=G[2],glyph=X})end;return end;local dl,
+gE,b8=0.8,1.3,a.DETAIL>=2 and 10 or 7;for a2=0,b8-1 do local n=-gE+(a2+0.5)*2*gE/b8;local d8=dl*(
+1-c(n)/gE)+0.02;local t=(n+gE)/(2*gE)ed({u=-d8/2,v=n,w=d8,h=2*gE/b8+0.01,z=60,c={0.55+0.25*t,
+0.30+0.35*t,0.98}})ed({u=d8/2,v=n,w=d8,h=2*gE/b8+0.01,z=60,c={0.36+0.2*t,0.12+0.25*t,0.78}})end;
+local bM=f(dl*dl+gE*gE)local o=m.deg(dl,gE)for y=-1,1,2 do for q=-1,1,2 do ed({u=y*dl/2,v=q*gE/2,
+w=bM+0.06,h=0.07,r=-y*q*o,z=61,c={0.93,0.85,1}})end end;ed({u=-0.27,v=0.42,w=0.34,h=0.06,r=o,
+z=61,c={1,1,1},a=0.8})gC(gB,0.15,function(cM,n,ak,al)ed({u=cM,v=n,w=ak+0.01,h=al+0.01,z=63,
+c={1,1,1}})end)for X,G in ipairs(gA)do gC(G[1],0.1,function(cM,n,ak,al)ed({u=cM,v=n,w=ak+0.01,
+h=al+0.01,z=62,c=G[2],glyph=X})end)end end;function gz.draw(dG,gF)gz.spin=gz.spin+dG*gF;gz.t=(
+gz.t or 0)+dG;local gG=gF>1 and 1+0.03*g(gz.t*5)or 1;for r,bm in ipairs(gz.parts)do if bm.e
+then local t,Z,_,aL=gz.size*gG,gz.x,gz.y,bm.z;if bm.glyph then local o=gz.spin+bm.glyph*0.897598;
+local gH=g(o)local dC=2.1*gz.open;Z,_=Z+dC*math.cos(o),_+0.55*gz.open*gH+0.1*g(gz.t*3+bm.glyph)t=(
+0.95-0.25*gH)*(0.25+0.75*gz.open)aL=gH>0 and 55 or 65;if aL~=bm.zNow then bm.zNow=aL;A.e(bm.e,
+"order",aL)end;if gz.open<0.05 then t=0.05 end end;t=b(t*40+0.5)/40;A.setPos(bm.e,Z+bm.u*t,
+_+bm.v*t)if t~=bm.k then bm.k=t;aG.size(bm.e,bm.w*t,bm.h*t)end end end end;function gz.clear(
+)for r,bm in ipairs(gz.parts)do aG.drop(bm)end;gz.parts={}end;local gI={list={},r=0}local function
+gJ(J)J.x,J.y,J.w,J.h,J.a,J.rot=gI.x,gI.y,0.3,0.3,1,J.rot or 0;gI.list[#gI.list+1]=J;aG.put(
+J)end;function gI.start(Z,_)gI.x,gI.y,gI.t,gI.r,gI.on=Z,_,0,0,true;gI.max=a.WORLD_R*2+12;local
+gK=a.DETAIL>=2 and aF.fancy~=false;local gL={{1,1,1},{1,0.96,0.80},{0.93,0.88,1}}for a2=0,
+3 do gJ({kind="flash",rot=a2*22.5,z=80,c={1,1,1}})end;if aF.fancy~=false then for a2=0,2 do
+for aH=0,3 do gJ({kind="glow",i=a2,rot=aH*22.5+a2*7,z=72-a2,c=gL[a2+1]})end end;local b8=gK
+and 16 or 10;for a2=0,b8-1 do gJ({kind="ray",an=a2*2*math.pi/b8+0.1,long=a2%2==0 and 1 or 0.62,
+z=69,c=gL[a2%3+1]})end end;for a2=0,gK and 27 or 13 do gJ({kind="spark",an=a2*2.39996,v=6+9*(
+a2*0.618%1),rot=45,z=78,c=m.mix(gA[a2%7+1][2],{1,1,1},0.25)})end;local b8=aF.fancy==false and
+16 or gK and 36 or 24;for a2=0,b8-1 do gJ({kind="ring",an=a2*2*math.pi/b8,n=b8,late=0,z=75,
+c={0.95,0.98,1}})end;if gK then for a2=0,23 do gJ({kind="ring",an=a2*2*math.pi/24,n=24,late=0.16,
+z=74,c={0.80,0.70,1}})end end;for y=-1,1,2 do for a2=0,2 do gJ({kind="ground",s=y,i=a2,z=73,
+c={1,0.98,0.88}})end end end;function gI.shake(dG)if not a.SHAKE then return end;local aU=gI.t<1.1
+and 0.35*(1-gI.t/1.1)or 0;local bp,bq=aU*g(gI.t*71),aU*g(gI.t*57+1)local gM,gN=gI.sx or 0,
+gI.sy or 0;if bp~=gM or bq~=gN then local Z,_=Y(A.m("campos"))if Z then A.m("camset",Z+bp-gM,
+_+bq-gN)end;gI.sx,gI.sy=bp,bq end end;local function gO(q)return d(gI.max,a.WAVE*q*(0.7+0.3*d(
+1,q)))end;function gI.tick(dG)if not gI.on then return end;gI.t=gI.t+dG;local q=gI.t;gI.r=gO(
+q)gI.shake(dG)for a2=#gI.list,1,-1 do local bm=gI.list[a2]local t,Z,_,ak,al,aK,o,gr=bm.kind,
+gI.x,gI.y,1,1,bm.rot,0,nil;if t=="flash"then local aH=q/0.8;ak=2+24*f(d(1,aH))al,o,gr=ak,e(
+0,1-aH*aH),aH>=1 elseif t=="glow"then local aH=q/2.4;ak=(3.5+bm.i*4)*(0.6+0.6*f(d(1,aH)))al,
+aK,o,gr=ak,bm.rot+q*(bm.i%2==0 and 18 or-18),(0.34-0.09*bm.i)*e(0,1-aH),aH>=1 elseif t=="ray"then
+local aH=q/1.7;local gP=bm.an+q*0.25;local gQ,gR=9*aH,3+20*bm.long*f(d(1,aH*1.4))ak=e(0.2,
+gR-gQ)Z,_=Z+math.cos(gP)*(gQ+gR)/2,_+g(gP)*(gQ+gR)/2;al,aK,o,gr=0.42*(1.1-d(1,aH)),gP*57.29578,
+0.8*e(0,1-aH),aH>=1 elseif t=="spark"then local aH=q/2.6;local G=bm.v*(1-(1-d(1,aH))^2)Z,_=Z+math.cos(
+bm.an)*G,e(aF.groundAt(Z)+0.15,_+g(bm.an)*G-1.6*q*q*0.5)ak=0.34*(1-0.6*d(1,aH))al,aK,o,gr=ak,
+45+q*200,e(0,1-aH*aH),aH>=1 elseif t=="ring"then local z=gO(e(0,q-bm.late))Z,_=Z+z*math.cos(
+bm.an),_+z*g(bm.an)aK=bm.an*57.29578+90;ak,al=2*math.pi*z/bm.n*1.12+0.1,0.45+d(1.5,z*0.06)o,
+gr=e(0,0.9-0.7*z/gI.max)*(bm.late>0 and 0.6 or 1),z>=gI.max;if _<aF.groundAt(Z)-1.5 then o=0
+end else local z=e(0,gI.r-0.6-bm.i*1.6)Z=Z+bm.s*z;ak,al=2.4+bm.i*0.8,0.5-bm.i*0.1;_,o,gr=aF.groundAt(
+Z)+al/2,0.6*e(0,1-z/gI.max)*(1-bm.i*0.25),gI.r>=gI.max end;if gr then aG.drop(bm)k(gI.list,
+a2)elseif bm.e then A.setPos(bm.e,Z,_)A.e(bm.e,"rot",aK)aG.size(bm.e,ak,al)A.color(bm.e,bm.c,
+o)end end;if#gI.list==0 and gI.r>=gI.max then gI.on=false end end;local gS={cube=function(
 )return inputs.entity.cube end,block=function()return inputs.entity.block end,npcs=function(
 )return inputs.array_entity.npcs end,items=function()return inputs.array_entity.items end,
 start=function()return inputs.num.start end,speed=function()return inputs.num.speed end,faster=function(
 )return inputs.num.faster end,slower=function()return inputs.num.slower end,say=function()return
-inputs.string.say end,load=function()return inputs.string.load end}local function gK(t)local
-n=D(gJ[t])return type(n)=="number"and n or 0 end;local function gL(t)local n=D(gJ[t])return
-type(n)=="string"and n or""end;local gM={}function gM.ser(n)local q=type(n)if q=="number"then
+inputs.string.say end,load=function()return inputs.string.load end}local function gT(t)local
+n=D(gS[t])return type(n)=="number"and n or 0 end;local function gU(t)local n=D(gS[t])return
+type(n)=="string"and n or""end;local gV={}function gV.ser(n)local q=type(n)if q=="number"then
 if n==b(n)and c(n)<1e9 then return("n%d;"):format(n)end;return"n"..("%.2f"):format(n):gsub(
 "0+$",""):gsub("%.$","")..";"elseif q=="boolean"then return n and"y"or"z"elseif q=="string"then
-return"s"..#n..":"..n elseif q=="table"then local J={"t"}for t,Z in pairs(n)do local y=gM.ser(
-Z)if y then J[#J+1]=gM.ser(t)..y end end;J[#J+1]="e"return l(J)end end;function gM.de(y,a2)local
-s=y:sub(a2,a2)if s=="n"then local cj=y:find(";",a2,true)return tonumber(y:sub(a2+1,cj-1)),
-cj+1 elseif s=="y"then return true,a2+1 elseif s=="z"then return false,a2+1 elseif s=="s"then
-local cj=y:find(":",a2,true)local aY=tonumber(y:sub(a2+1,cj-1))return y:sub(cj+1,cj+aY),cj+aY+1
+return"s"..#n..":"..n elseif q=="table"then local J={"t"}for t,Z in pairs(n)do local y=gV.ser(
+Z)if y then J[#J+1]=gV.ser(t)..y end end;J[#J+1]="e"return l(J)end end;function gV.de(y,a2)local
+s=y:sub(a2,a2)if s=="n"then local cs=y:find(";",a2,true)return tonumber(y:sub(a2+1,cs-1)),
+cs+1 elseif s=="y"then return true,a2+1 elseif s=="z"then return false,a2+1 elseif s=="s"then
+local cs=y:find(":",a2,true)local b8=tonumber(y:sub(a2+1,cs-1))return y:sub(cs+1,cs+b8),cs+b8+1
 elseif s=="t"then local q={}a2=a2+1;while y:sub(a2,a2)~="e"do if a2>#y then error("save is cut short")end;
-local t,n;t,a2=gM.de(y,a2)n,a2=gM.de(y,a2)q[t]=n end;return q,a2+1 end;error("save is damaged")end;
-local gN={"id","name","tr","w","cnt","skill","know","tried","mem","bond","met","hunger","energy",
-"god","age","x","total","blocks","made","child","iq"}function gM.pack()local G={v=1,t=au.t,
-uid=au.uid,tech=au.tech,chron=au.chron,creator=au.creator,wars=au.warsEver,lands=au.lands,
-tallest=au.tallest,launches=au.launches,firsts=au.firsts,npcs={},towns={},nats={}}for r,aY
-in ipairs(au.npcs)do if not aY.dead then local J={home=aY.home and aY.home.id,tools={}}for
-r,t in ipairs(gN)do J[t]=aY[t]end;if aY.ride then J.ride={kind=aY.ride.kind,g=aY.ride.g,m=aY.ride.m,
-name=aY.ride.name,x=aY.ride.x}end;if aY.home then for t in pairs(aY.tried)do aY.home.tried[t]=true
-end;J.tried={}end;for cD,q in pairs(aY.tools)do J.tools[cD]={kind=q.kind,p=q.p,name=q.name,
-far=q.far,g=q.g,m=q.m}end;G.npcs[#G.npcs+1]=J end end;for r,y in ipairs(au.towns)do local J={
+local t,n;t,a2=gV.de(y,a2)n,a2=gV.de(y,a2)q[t]=n end;return q,a2+1 end;error("save is damaged")end;
+local gW={"id","name","tr","w","cnt","skill","know","tried","mem","bond","met","hunger","energy",
+"god","age","x","total","blocks","made","child","iq"}function gV.pack()local G={v=1,t=aF.t,
+uid=aF.uid,tech=aF.tech,chron=aF.chron,creator=aF.creator,wars=aF.warsEver,lands=aF.lands,
+tallest=aF.tallest,launches=aF.launches,firsts=aF.firsts,npcs={},towns={},nats={}}for r,b8
+in ipairs(aF.npcs)do if not b8.dead then local J={home=b8.home and b8.home.id,tools={}}for
+r,t in ipairs(gW)do J[t]=b8[t]end;if b8.ride then J.ride={kind=b8.ride.kind,g=b8.ride.g,m=b8.ride.m,
+name=b8.ride.name,x=b8.ride.x}end;if b8.home then for t in pairs(b8.tried)do b8.home.tried[t]=true
+end;J.tried={}end;for cM,q in pairs(b8.tools)do J.tools[cM]={kind=q.kind,p=q.p,name=q.name,
+far=q.far,g=q.g,m=q.m}end;G.npcs[#G.npcs+1]=J end end;for r,y in ipairs(aF.towns)do local J={
 id=y.id,name=y.name,x=y.x,l=y.l,r=y.r,stock=y.stock,mix=y.mix,know=y.know,tried=y.tried,design=y.design,
 col=y.col,nat=y.nat and y.nat.id,born=y.born,renewed=y.renewed,style=y.style,gadgets=y.gadgets,
 plan_=y.plan_,ext=y.ext,level=y.level,blds={},ruins=y.ruins}for r,p in ipairs(y.blds)do local
-c0={}for r,aL in ipairs(p.blocks)do if aL.role~="prop"then c0[#c0+1]=aL.k.."."..(aL.v or"")end
-end;if y.project and y.project.old==p then c0={}end;J.blds[#J.blds+1]={bp=p.bp,x=p.x,w=p.w,
-look=p.look,born=p.born,back=p.back,name=p.name,m=l(c0,",")}end;G.towns[#G.towns+1]=J end;
-for r,s in ipairs(au.nations)do G.nats[#G.nats+1]={id=s.id,name=s.name,col=s.col,pol=s.pol,
-born=s.born,tired=s.tired,leader=s.leader and s.leader.id}end;G.rel={}for t,z in pairs(au.rel)do
+c9={}for r,aV in ipairs(p.blocks)do if aV.role~="prop"then c9[#c9+1]=aV.k.."."..(aV.v or"")end
+end;if y.project and y.project.old==p then c9={}end;J.blds[#J.blds+1]={bp=p.bp,x=p.x,w=p.w,
+look=p.look,born=p.born,back=p.back,name=p.name,m=l(c9,",")}end;G.towns[#G.towns+1]=J end;
+for r,s in ipairs(aF.nations)do G.nats[#G.nats+1]={id=s.id,name=s.name,col=s.col,pol=s.pol,
+born=s.born,tired=s.tired,leader=s.leader and s.leader.id}end;G.rel={}for t,z in pairs(aF.rel)do
 G.rel[t]={op=z.op,st=z.st,since=z.since,cool=z.cool,a=z.a.id,b=z.b.id,pa=z.pa,pb=z.pb,k=z.k,
-raz=z.raz}end;return"COK2"..gM.ser(G)end;function gM.save()if not au.awake then return end;
-local F,y=pcall(gM.pack)if F then au.save=y;A.m("setvar","cube_of_knowledge",y)end end;function
-gM.read(y)if type(y)~="string"or y:sub(1,4)~="COK2"then return end;local F,G=pcall(gM.de,y,
-5)if F and type(G)=="table"and G.v==1 then return G end end;function gM.world(G)au.t,au.uid,
-au.tech,au.chron,au.creator,au.warsEver,au.lands=G.t,G.uid,G.tech,G.chron,G.creator,G.wars,
-G.lands;local f2,c2={},{}for r,s in ipairs(G.nats)do f2[s.id]=s;au.nations[#au.nations+1]=s
-end;for r,y in ipairs(G.towns)do c2[y.id]=y;y.nat,y.pop=f2[y.nat],0;au.towns[#au.towns+1]=y;
-local eK=y.blds;y.blds={}y.mix=y.mix or{}for r,p in ipairs(eK)do if au.fancy and not p.look
-then p.look=cE.look(y,p.bp)end;if au.fancy or eX[p.bp].rows then local gO={bp=p.bp,x=p.x,w=p.w,
-look=p.look,born=p.born,back=p.back,name=p.name,blocks={},g=au.groundAt(p.x+p.w/2)}y.blds[#y.blds+1]=gO;
-local fo={}for ax in(p.m or""):gmatch("[^,]+")do fo[#fo+1]=ax end;local dm,r,eo,fi=cx.blueprint(
-p.bp,p.look)gO.smoke=fi;for r,X in ipairs(dm)do for r,cJ in ipairs(X)do local a2=#gO.blocks+1;
-if a2<=#fo or#fo==0 then local a4,n=(fo[a2]or""):match("^(%a+)%.(%a*)$")if not a4 then a4=cE.ROLE[cJ.role].mats[#cE.ROLE[cJ.role].mats]end;
-if not n or n==""then n=cw.local_(y,a4)end;local aL=cx.slot(y,gO,cJ,a4,n)gO.blocks[a2]=aL;
-av.put(aL)end end end;cx.props(y,gO)cx.wire(gO)end end end;for t,z in pairs(G.rel)do z.a,z.b=f2[z.a],
-f2[z.b]if z.a and z.b then au.rel[t]=z end end;au.tallest,au.launches,au.firsts=G.tallest,
-G.launches,G.firsts;au.savedNpcs,au.savedTowns,au.savedNats=G.npcs,c2,f2 end;au.tech,au.arms,
-au.sleep={},{},{}function au.checkEra()local W=au.era()if W>(au.lastEra or 1)then au.lastEra=W;
-au.tell("The "..bB[W].." has begun!",true)end end;function au.awaken(W,fH,fI)if not A.valid(
-W)then return end;local aY={}dw.attach(aY,W)aY.own=A.mine[aY.body.key]or A.mine[A.key(W)]or
-A.mine[A.key(aY.root)]local eK;if au.savedNpcs and#au.savedNpcs>0 then eK=k(au.savedNpcs,1)end;
-aY.id=au.id()aY.tr=bF.traits(fH,fI)aY.w,aY.cnt=bF.new(fH,fI)aY.skill={}for t,n in pairs(bF.SKILL)do
-aY.skill[t]=n end;aY.know,aY.tried,aY.mem,aY.bond,aY.met={},{},{},{},{}aY.sites,aY.seen,aY.inv,
-aY.tools,aY.jump,aY.xp={},{},{},{},{},{}aY.hunger,aY.energy,aY.lonely,aY.hp=0.2+h()*0.2,0.8+h(
-)*0.2,0.3+h()*0.3,100;aY.god,aY.age,aY.dir=0.2,fH and 0 or 200,1;aY.rr,aY.rt=0.5,12;if eK then
-for r,t in ipairs(gN)do if t~="x"and eK[t]~=nil then aY[t]=eK[t]end end;aY.tools=eK.tools or{
-}aY.ride=eK.ride;local aw=eK.home and au.savedTowns[eK.home]if aw then aY.home=aw;aw.pop=aw.pop+1
-end;for r,s in ipairs(au.nations)do if s.leader==aY.id then s.leader=aY end end else aY.name=bm.person(
-au.names)if fH then bF.remember(aY,"born","I was born",3)for r,bc in ipairs({fH,fI})do aY.bond[bc.id],
-bc.bond[aY.id]=0.8,0.8;aY.met[bc.id],bc.met[aY.id]=true,true end;aY.child=true;for r,bc in
-ipairs({fH,fI})do for q in pairs(bc.know)do aY.know[q]=true end end else bF.remember(aY,"cube",
-"a wave of light went through me and I began to think",6)end end;bF.community(aY,fH and fH.home
-or au.towns[1])au.names[aY.name]=true;au.npcs[#au.npcs+1]=aY;aY.flash=1.6;if aY.home then cx.join(
-aY,aY.home)end;return aY end;au.names={}function au.closeTo(W)local Z,_=A.pos(W)if not Z then
-return true end;for r,aY in ipairs(au.npcs)do if c(aY.x-Z)<1.6 and c(aY.y-_)<2.6 then return
-true end end;for r,p in ipairs(au.sleep)do local gP,eJ=A.pos(p.core)if gP and c(gP-Z)<1.6 and
-c(eJ-_)<2.6 then return true end end end;function au.notice(p)if au.seen[p.key]then return
-end;for t in pairs(p.keys)do au.seen[t]=true end;au.seen[p.key]=true;if#au.npcs+#au.sleep<e(
-70,a.MAX_NPCS)then au.sleep[#au.sleep+1]=p end end;function au.discover()local gQ=A.list(D(
-gJ.npcs))for r,W in ipairs(gQ)do if not au.seen[A.key(W)]then au.notice(A.adopt({W}))end end;
-local aa=A.scan()for r,W in ipairs(aa)do local t=A.key(W)if not au.seen[t]and A.mine[t]then
-au.seen[t]=true end;if not au.seen[t]and not A.tplKey[t]then local p,P=A.body(W)local a0=A.id(
-W)if p then if A.mine[P]then au.seen[P]=true elseif a0~=nil and not A.anon or not au.closeTo(
-p.core)then au.notice(p)else for ax in pairs(p.keys)do au.seen[ax]=true end end elseif A.bodies[P]==false
-then au.seen[t]=true;local U=A.name(W)local Z=A.pos(W)local s=A.classify(U)if a0~=nil and not
-A.anon and Z and s and a.SALVAGE and P==t and c(Z-au.cx)<a.WORLD_R then if al[s]then au.nodes[#au.nodes+1]={
-id=au.id(),kind=s,x=Z,amt=4,max=4,ents={},loose=true,ent=W}au.gift(Z)elseif ch[s]then au.arms[#au.arms+1]={
-e=W,kind=s,use=ch[s].use,p=ch[s].p*(0.9+h()*0.5),name=U}au.gift(Z)end end end end end;if#au.npcs+#au.sleep==0
-and#aa>3 then for r,p in ipairs(A.gather(aa))do au.notice(p)end end end;function au.model(
-)local p=au.sleep[1]or au.npcs[1]and au.npcs[1].body;return p and{id=A.id(p.top)or p.top,e=p.top}or
-nil end;function au.newcomer(Z,_,a5)A.spawn("human",Z,_,function(ag)a5(ag and ag[1]and A.adopt(
-ag)or nil)end,nil,au.model())end;function au.rouse()for a2=#au.sleep,1,-1 do local p=au.sleep[a2]if
-not A.valid(p.core)then k(au.sleep,a2)else local Z,_=A.pos(p.core)local G=Z and gz.on and f(
-(Z-gz.x)^2+(_-gz.y)^2)or 0;if Z and(not gz.on or G<=gz.r or gz.r>=gz.max)then k(au.sleep,a2)local
-bd=A.e(p.core,"hp")if not(type(bd)=="number"and bd<=0)then local aY=au.awaken(p.top)if aY then
-au.woke=(au.woke or 0)+1;if au.woke<=40 then aY.reply={k=au.restored and"recall"or"wake",v={
-},t=A.now+0.5+au.woke%8*0.8}end end end end end end end;function au.gift(Z)if not au.awake
-or au.t<20 or A.now-(au.giftT or-99)<6 then return end;au.giftT=A.now;for r,aY in ipairs(au.npcs)do
-if not aY.dead and c(aY.x-Z)<14 then aY.god=d(1,aY.god+0.15)bF.remember(aY,"gift","a gift fell from the sky",
-3)au.say(aY,"gift")return end end end;local gR={st="sleep",t=0,up=0}function gR.go()if gR.st~="ready"then
-return end;gR.st,gR.t="rise",0;if gR.e and A.valid(gR.e)then A.e(gR.e,"collide",false)A.e(
-gR.e,"freeze",true)A.color(gR.e,{0,0,0},0)end;au.fill()au.tell("The Crystal of Knowledge awakens...")end;
-function gR.tick(dx)if gR.st=="done"or gR.st=="sleep"then return end;gR.t=gR.t+dx;local W=gR.e;
-if gR.st=="ready"then if gR.t>2 then au.fill()end;if W and A.valid(W)then local Z,_=A.pos(
-W)if gR.own then if gR.lx and Z and c(Z-gR.lx)>0.1 then return gR.go()end;A.setPos(W,gR.x,
-gR.y)A.setVel(W,0,0)gR.lx=gR.x else if Z then gR.x,gR.y=Z,_ end;if A.e(W,"active")==true then
-if gR.wasOff then return gR.go()end else gR.wasOff=true end end end;if gK("start")>0 then return
-gR.go()end;gq.x,gq.y=gR.x,gR.y+0.12*g(gR.t*1.8)gq.draw(dx,0.9)elseif gR.st=="rise"then local
-t=d(1,gR.t/a.RISE_TIME)gR.up=a.RISE*t*t*(3-2*t)gq.x,gq.y,gq.open=gR.x,gR.y+gR.up,1+0.15*t;
-gq.draw(dx,1.2+9*t*t)if t>=1 then gR.st,gR.t="snap",0 end elseif gR.st=="snap"then local t=d(
-1,gR.t/0.35)gq.open,gq.size=1.15*(1-t*t),1-0.15*t+0.45*t*t*t;gq.draw(dx,12)if t>=1 then gR.st="done"gq.clear(
-)if W then if gR.own then av.give(W)else A.destroy(W)end end;au.level()gz.start(gR.x,gR.y+gR.up)au.wake(
-)end end end;local ds={lv=3,seg={},kx=nil}function ds.build()ds.on=true;for a2=1,#a.SPEEDS
-do av.take(au.cx,(au.gy or 0)+a.BAR_UP,{0.2,0.2,0.22},function(W)if not W then return end;
-av.size(W,0.6,0.35)A.e(W,"order",40)ds.seg[a2]=W;ds.dirty=true end)end;av.take(au.cx,(au.gy
-or 0)+a.BAR_UP,{1,1,1},function(W)if not W then return end;av.size(W,0.45,0.8)A.e(W,"order",
-41)A.e(W,"freeze",false)ds.knob=W end)end;function ds.setLevel(a2)a2=m.clamp(a2,1,#a.SPEEDS)ds.lv=a2;
-au.speed=a.SPEEDS[a2]ds.dirty=true end;function ds.place()local Z,_=Y(A.m("campos"))if Z then
-local aw=A.m("camsize")if type(aw)~="number"or aw<2 or aw>60 then aw=a.BAR_UP+1 end;return
-Z,_+aw-1.2 end;return au.cx,(au.gy or 0)+a.BAR_UP end;function ds.tick(dx)local n=gK("speed")if
-n~=(ds.v or 0)then ds.v=n;if n>0 then local p=1;for a2,y in ipairs(a.SPEEDS)do if c(y-n)<c(
-a.SPEEDS[p]-n)then p=a2 end end;ds.setLevel(p)au.speed=m.clamp(n,0,a.SPEEDS[#a.SPEEDS])end
-end;local E,y=gK("faster")>0,gK("slower")>0;if E and not ds.f then ds.setLevel(ds.lv+1)end;
-if y and not ds.s then ds.setLevel(ds.lv-1)end;ds.f,ds.s=E,y;if not ds.on then return end;
-local eH,dZ=ds.place()local aY=#a.SPEEDS;local bU=au.fancy and 0.68 or au.bs*1.05;local cN=eH-(
-aY-1)/2*bU;if ds.dirty or eH~=ds.cx or dZ~=ds.cy then for a2=1,aY do local W=ds.seg[a2]if W
-and A.valid(W)then A.setPos(W,cN+(a2-1)*bU,dZ)if ds.dirty then local t=(a2-1)/(aY-1)A.color(
-W,a2<=ds.lv and{0.2+0.8*t,0.85-0.6*t,0.25}or{0.2,0.2,0.22},a2<=ds.lv and 1 or 0.6)end end end;
-ds.dirty=false end;local W=ds.knob;if W and A.valid(W)then local Z=A.pos(W)if ds.kx and Z and
-c(Z-ds.kx)>0.1 then ds.drag=A.now;ds.off=m.clamp(Z-cN,0,(aY-1)*bU)local a2=b(ds.off/bU+0.5)+1;
-if a2~=ds.lv then ds.setLevel(a2)end end;if not ds.drag or A.now-ds.drag>0.4 then ds.off=(
-ds.lv-1)*bU;ds.drag=nil end;ds.kx=cN+ds.off;A.setPos(W,ds.kx,dZ)A.setVel(W,0,0)end;ds.cx,ds.cy=eH,
-dZ end;local gS={{{"peace"},"peace"},{{"war","attack","fight","conquer"},"war"},{{"build",
+raz=z.raz}end;return"COK2"..gV.ser(G)end;function gV.save()if not aF.awake then return end;
+local F,y=pcall(gV.pack)if F then aF.save=y;A.m("setvar","cube_of_knowledge",y)end end;function
+gV.read(y)if type(y)~="string"or y:sub(1,4)~="COK2"then return end;local F,G=pcall(gV.de,y,
+5)if F and type(G)=="table"and G.v==1 then return G end end;function gV.world(G)aF.t,aF.uid,
+aF.tech,aF.chron,aF.creator,aF.warsEver,aF.lands=G.t,G.uid,G.tech,G.chron,G.creator,G.wars,
+G.lands;local fb,cb={},{}for r,s in ipairs(G.nats)do fb[s.id]=s;aF.nations[#aF.nations+1]=s
+end;for r,y in ipairs(G.towns)do cb[y.id]=y;y.nat,y.pop=fb[y.nat],0;aF.towns[#aF.towns+1]=y;
+local eT=y.blds;y.blds={}y.mix=y.mix or{}for r,p in ipairs(eT)do if aF.fancy and not p.look
+then p.look=cN.look(y,p.bp)end;if aF.fancy or f5[p.bp].rows then local gX={bp=p.bp,x=p.x,w=p.w,
+look=p.look,born=p.born,back=p.back,name=p.name,blocks={},g=aF.groundAt(p.x+p.w/2)}y.blds[#y.blds+1]=gX;
+local fx={}for aH in(p.m or""):gmatch("[^,]+")do fx[#fx+1]=aH end;local dw,r,ex,fr=cG.blueprint(
+p.bp,p.look)gX.smoke=fr;for r,X in ipairs(dw)do for r,cS in ipairs(X)do local a2=#gX.blocks+1;
+if a2<=#fx or#fx==0 then local a4,n=(fx[a2]or""):match("^(%a+)%.(%a*)$")if not a4 then a4=cN.ROLE[cS.role].mats[#cN.ROLE[cS.role].mats]end;
+if not n or n==""then n=cF.local_(y,a4)end;local aV=cG.slot(y,gX,cS,a4,n)gX.blocks[a2]=aV;
+aG.put(aV)end end end;cG.props(y,gX)cG.wire(gX)end end end;for t,z in pairs(G.rel)do z.a,z.b=fb[z.a],
+fb[z.b]if z.a and z.b then aF.rel[t]=z end end;aF.tallest,aF.launches,aF.firsts=G.tallest,
+G.launches,G.firsts;aF.savedNpcs,aF.savedTowns,aF.savedNats=G.npcs,cb,fb end;aF.tech,aF.arms,
+aF.sleep={},{},{}function aF.checkEra()local W=aF.era()if W>(aF.lastEra or 1)then aF.lastEra=W;
+aF.tell("The "..bL[W].." has begun!",true)end end;function aF.awaken(W,fQ,fR)if not A.valid(
+W)then return end;local b8={}dF.attach(b8,W)b8.own=A.mine[b8.body.key]or A.mine[A.key(W)]or
+A.mine[A.key(b8.root)]local eT;if aF.savedNpcs and#aF.savedNpcs>0 then eT=k(aF.savedNpcs,1)end;
+b8.id=aF.id()b8.tr=bP.traits(fQ,fR)b8.w,b8.cnt=bP.new(fQ,fR)b8.skill={}for t,n in pairs(bP.SKILL)do
+b8.skill[t]=n end;b8.know,b8.tried,b8.mem,b8.bond,b8.met={},{},{},{},{}b8.sites,b8.seen,b8.inv,
+b8.tools,b8.jump,b8.xp={},{},{},{},{},{}b8.hunger,b8.energy,b8.lonely,b8.hp=0.2+h()*0.2,0.8+h(
+)*0.2,0.3+h()*0.3,100;b8.god,b8.age,b8.dir=0.2,fQ and 0 or 200,1;b8.rr,b8.rt=0.5,12;if eT then
+for r,t in ipairs(gW)do if t~="x"and eT[t]~=nil then b8[t]=eT[t]end end;b8.tools=eT.tools or{
+}b8.ride=eT.ride;local al=eT.home and aF.savedTowns[eT.home]if al then b8.home=al;al.pop=al.pop+1
+end;for r,s in ipairs(aF.nations)do if s.leader==b8.id then s.leader=b8 end end else b8.name=bw.person(
+aF.names)if fQ then bP.remember(b8,"born","I was born",3)for r,bm in ipairs({fQ,fR})do b8.bond[bm.id],
+bm.bond[b8.id]=0.8,0.8;b8.met[bm.id],bm.met[b8.id]=true,true end;b8.child=true;for r,bm in
+ipairs({fQ,fR})do for q in pairs(bm.know)do b8.know[q]=true end end else bP.remember(b8,"cube",
+"a wave of light went through me and I began to think",6)end end;bP.community(b8,fQ and fQ.home
+or aF.towns[1])aF.names[b8.name]=true;aF.npcs[#aF.npcs+1]=b8;b8.flash=1.6;if b8.home then cG.join(
+b8,b8.home)end;return b8 end;aF.names={}function aF.closeTo(W)local Z,_=A.pos(W)if not Z then
+return true end;for r,b8 in ipairs(aF.npcs)do if c(b8.x-Z)<1.6 and c(b8.y-_)<2.6 then return
+true end end;for r,p in ipairs(aF.sleep)do local gY,eS=A.pos(p.core)if gY and c(gY-Z)<1.6 and
+c(eS-_)<2.6 then return true end end end;function aF.notice(p)if aF.seen[p.key]then return
+end;for t in pairs(p.keys)do aF.seen[t]=true end;aF.seen[p.key]=true;if#aF.npcs+#aF.sleep<e(
+70,a.MAX_NPCS)then aF.sleep[#aF.sleep+1]=p end end;function aF.discover()local gZ=A.list(D(
+gS.npcs))for r,W in ipairs(gZ)do if not aF.seen[A.key(W)]then aF.notice(A.adopt({W}))end end;
+local aa=A.scan()for r,W in ipairs(aa)do local t=A.key(W)if not aF.seen[t]and A.mine[t]then
+aF.seen[t]=true end;if not aF.seen[t]and not A.tplKey[t]then local p,P=A.body(W)local a0=A.id(
+W)if p then if A.mine[P]then aF.seen[P]=true elseif a0~=nil and not A.anon or not aF.closeTo(
+p.core)then aF.notice(p)else for aH in pairs(p.keys)do aF.seen[aH]=true end end elseif A.bodies[P]==false
+then aF.seen[t]=true;local U=A.name(W)local Z=A.pos(W)local s=A.classify(U)if a0~=nil and not
+A.anon and Z and s and a.SALVAGE and P==t and c(Z-aF.cx)<a.WORLD_R then if ax[s]then aF.nodes[#aF.nodes+1]={
+id=aF.id(),kind=s,x=Z,amt=4,max=4,ents={},loose=true,ent=W}aF.gift(Z)elseif cq[s]then aF.arms[#aF.arms+1]={
+e=W,kind=s,use=cq[s].use,p=cq[s].p*(0.9+h()*0.5),name=U}aF.gift(Z)end end end end end;if#aF.npcs+#aF.sleep==0
+and#aa>3 then for r,p in ipairs(A.gather(aa))do aF.notice(p)end end end;function aF.model(
+)local p=aF.sleep[1]or aF.npcs[1]and aF.npcs[1].body;return p and{id=A.id(p.top)or p.top,e=p.top}or
+nil end;function aF.newcomer(Z,_,a5)A.spawn("human",Z,_,function(ai)a5(ai and ai[1]and A.adopt(
+ai)or nil)end,nil,aF.model())end;function aF.rouse()for a2=#aF.sleep,1,-1 do local p=aF.sleep[a2]if
+not A.valid(p.core)then k(aF.sleep,a2)else local Z,_=A.pos(p.core)local G=Z and gI.on and f(
+(Z-gI.x)^2+(_-gI.y)^2)or 0;if Z and(not gI.on or G<=gI.r or gI.r>=gI.max)then k(aF.sleep,a2)local
+bn=A.e(p.core,"hp")if not(type(bn)=="number"and bn<=0)then local b8=aF.awaken(p.top)if b8 then
+aF.woke=(aF.woke or 0)+1;if aF.woke<=40 then b8.reply={k=aF.restored and"recall"or"wake",v={
+},t=A.now+0.5+aF.woke%8*0.8}end end end end end end end;function aF.gift(Z)if not aF.awake
+or aF.t<20 or A.now-(aF.giftT or-99)<6 then return end;aF.giftT=A.now;for r,b8 in ipairs(aF.npcs)do
+if not b8.dead and c(b8.x-Z)<14 then b8.god=d(1,b8.god+0.15)bP.remember(b8,"gift","a gift fell from the sky",
+3)aF.say(b8,"gift")return end end end;local g_={st="sleep",t=0,up=0}function g_.go()if g_.st~="ready"or
+g_.want then return end;g_.want=A.now;A.log("[cube] 3/4 started")end;function g_.rise()g_.st,
+g_.t="rise",0;if g_.e and A.valid(g_.e)then A.e(g_.e,"collide",false)A.e(g_.e,"freeze",true)A.color(
+g_.e,{0,0,0},0)end;aF.fill()aF.tell("The Crystal of Knowledge awakens...")end;function g_.make(
+)if g_.asked or not aX.plain then return end;g_.asked=true;aG.take(g_.x,g_.y,{0.7,0.4,1},function(
+W)A.log("[cube] 2/4 "..(W and"crystal made of "..tostring(a3.block[A.alias.block.i]or"the wired object")or"no object can be spawned, the crystal stays invisible"))if
+g_.st~="ready"then if W then aG.give(W)end;return end;if W and not g_.e then aG.size(W,1.3,
+1.9)A.e(W,"freeze",false)A.e(W,"collide",true)A.color(W,{0.7,0.4,1},0.02)g_.e,g_.own=W,true
+elseif W then aG.give(W)end;if W then gz.build(g_.x,g_.y)else g_.none=true end end)end;function
+g_.shown()local s=0;for r,bm in ipairs(gz.parts)do if bm.e then s=s+1 end end;return#gz.parts>0
+and s>=#gz.parts*0.95 end;function g_.tick(dG)if g_.st=="done"or g_.st=="sleep"then return
+end;g_.t=g_.t+dG;local W=g_.e;if g_.st=="ready"then g_.make()if g_.t>2 then aF.fill()end;if
+W and A.valid(W)then local Z,_=A.pos(W)if g_.own then if g_.lx and Z and c(Z-g_.lx)>0.1 then
+g_.go()end;A.setPos(W,g_.x,g_.y)A.setVel(W,0,0)g_.lx=g_.x else if Z then g_.x,g_.y=Z,_ end;
+if A.e(W,"active")==true then if g_.wasOff then g_.go()end else g_.wasOff=true end end end;
+if gT("start")>0 then g_.go()end;gz.x,gz.y=g_.x,g_.y+0.12*g(g_.t*1.8)gz.draw(dG,0.9)if g_.want
+and(g_.shown()or g_.none or A.now-g_.want>5)then g_.rise()end elseif g_.st=="rise"then local
+t=d(1,g_.t/a.RISE_TIME)g_.up=a.RISE*t*t*(3-2*t)gz.x,gz.y,gz.open=g_.x,g_.y+g_.up,1+0.15*t;
+gz.draw(dG,1.2+9*t*t)if t>=1 then g_.st,g_.t="snap",0 end elseif g_.st=="snap"then local t=d(
+1,g_.t/0.35)gz.open,gz.size=1.15*(1-t*t),1-0.15*t+0.45*t*t*t;gz.draw(dG,12)if t>=1 then g_.st="done"gz.clear(
+)if W then if g_.own then aG.give(W)else A.destroy(W)end end;aF.level()gI.start(g_.x,g_.y+g_.up)aF.wake(
+)end end end;local dB={lv=3,seg={},kx=nil}function dB.build()dB.on=true;for a2=1,#a.SPEEDS
+do aG.take(aF.cx,(aF.gy or 0)+a.BAR_UP,{0.2,0.2,0.22},function(W)if not W then return end;
+aG.size(W,0.6,0.35)A.e(W,"order",40)dB.seg[a2]=W;dB.dirty=true end)end;aG.take(aF.cx,(aF.gy
+or 0)+a.BAR_UP,{1,1,1},function(W)if not W then return end;aG.size(W,0.45,0.8)A.e(W,"order",
+41)A.e(W,"freeze",false)dB.knob=W end)end;function dB.setLevel(a2)a2=m.clamp(a2,1,#a.SPEEDS)dB.lv=a2;
+aF.speed=a.SPEEDS[a2]dB.dirty=true end;function dB.place()local Z,_=Y(A.m("campos"))if Z then
+local al=A.m("camsize")if type(al)~="number"or al<2 or al>60 then al=a.BAR_UP+1 end;return
+Z,_+al-1.2 end;return aF.cx,(aF.gy or 0)+a.BAR_UP end;function dB.tick(dG)local n=gT("speed")if
+n~=(dB.v or 0)then dB.v=n;if n>0 then local p=1;for a2,y in ipairs(a.SPEEDS)do if c(y-n)<c(
+a.SPEEDS[p]-n)then p=a2 end end;dB.setLevel(p)aF.speed=m.clamp(n,0,a.SPEEDS[#a.SPEEDS])end
+end;local E,y=gT("faster")>0,gT("slower")>0;if E and not dB.f then dB.setLevel(dB.lv+1)end;
+if y and not dB.s then dB.setLevel(dB.lv-1)end;dB.f,dB.s=E,y;if not dB.on then return end;
+local eQ,e7=dB.place()local b8=#a.SPEEDS;local c2=aF.fancy and 0.68 or aF.bs*1.05;local cW=eQ-(
+b8-1)/2*c2;if dB.dirty or eQ~=dB.cx or e7~=dB.cy then for a2=1,b8 do local W=dB.seg[a2]if W
+and A.valid(W)then A.setPos(W,cW+(a2-1)*c2,e7)if dB.dirty then local t=(a2-1)/(b8-1)A.color(
+W,a2<=dB.lv and{0.2+0.8*t,0.85-0.6*t,0.25}or{0.2,0.2,0.22},a2<=dB.lv and 1 or 0.6)end end end;
+dB.dirty=false end;local W=dB.knob;if W and A.valid(W)then local Z=A.pos(W)if dB.kx and Z and
+c(Z-dB.kx)>0.1 then dB.drag=A.now;dB.off=m.clamp(Z-cW,0,(b8-1)*c2)local a2=b(dB.off/c2+0.5)+1;
+if a2~=dB.lv then dB.setLevel(a2)end end;if not dB.drag or A.now-dB.drag>0.4 then dB.off=(
+dB.lv-1)*c2;dB.drag=nil end;dB.kx=cW+dB.off;A.setPos(W,dB.kx,e7)A.setVel(W,0,0)end;dB.cx,dB.cy=eQ,
+e7 end;local h0={{{"peace"},"peace"},{{"war","attack","fight","conquer"},"war"},{{"build",
 "house","city","town","country","castle"},"build"},{{"food","eat","farm","hungry"},"food"},
 {{"invent","tool","weapon","design","machine","car","plane","tower","skyscraper"},"invent"},
 {{"learn","discover","research","try"},"experiment"},{{"explore","search","travel"},"explore"},
-{{"talk","chat","speak"},"chat"},{{"rest","sleep"},"rest"}}local gT={stop=true,["end"]=true,
-no=true,never=true,dont=true,against=true}function au.order(y)local o,gU;for ao in y:lower(
-):gsub("'",""):gmatch("%a+")do if gT[ao]then gU=true end;for r,J in ipairs(gS)do for r,t in
-ipairs(J[1])do if not o and(ao==t or ao==t.."s"or#t>3 and ao:sub(1,#t)==t)then o=J[2]end end
-end end;if o=="war"and gU then o="peace"end;return o end;function au.hear(y)au.tell("The Creator: \""..y.."\"")local
-o=au.order(y)local aq,ar=0,0;local aF,fS;for r,aY in ipairs(au.npcs)do if not aY.dead then
-if aY.god+h()*0.6>0.15 then aq=aq+1;aF=aF or aY;if o and g2[o]then aY.order={a=o,t=au.t+120}end;
-bF.remember(aY,"voice","the voice in the sky said \""..y.."\"",2)else ar=ar+1;fS=fS or aY end
-end end;if aF then au.say(aF,"yes",{q=y},true)elseif fS then au.say(fS,"no",{q=y},true)end;
-if aq>ar then if o=="peace"then for r,z in pairs(au.rel)do z.op=d(1,z.op+0.4)if z.st=="war"then
-au.endWar(z)break end end end;if o=="war"and a.WARS then for r,z in pairs(au.rel)do z.op=z.op-0.6;
-if z.st~="war"then au.declare(z,z.a,z.b,"an order from the sky")break end end end end end;
-local gV=0;local function gW(E,...)local F,W=pcall(E,...)if not F then gV=gV+1;au.err=tostring(
-W)if gV<=5 then A.log("[cube error] "..au.err)end end;return F end;function au.level()local
-gX={}for r,p in ipairs(au.sleep)do if A.valid(p.core)then local q={}dw.attach(q,p.top)gX[#gX+1]=q.y-q.foot
-end end;table.sort(gX)if#gX>0 then au.gy=gX[b(#gX/2)+1]end end;function au.fill()if au.filled
-then return end;au.filled=true;if not aN.ok then aN.done=nil;aN.load()end;au.discover()A.log(
-"[bridge] NPCs found: "..#au.sleep.." ("..(A.how or"?")..")")for a2=1,a.MIN_NPCS-#au.sleep
-do local eV=a2%2==0 and 1 or-1;au.newcomer(au.cx+eV*(6+a2%4*2.2+(a2>4 and 6 or 0)),au.gy+1.8,
-function(p)if p then au.notice(p)end end)end end;function au.wake()au.awake,au.wokeT=true,
-A.now;local G=gM.read(gL("load"))or gM.read(A.m("getvar","cube_of_knowledge"))if G then local
-F,gY=pcall(gM.world,G)if not F then A.log("could not read the save: "..tostring(gY))end end;
-au.restored=G and true or nil;au.discover()for a2=#au.sleep+1,au.savedNpcs and#au.savedNpcs
-or 0 do au.births=(au.births or 0)+1;local Z=au.savedNpcs[a2].x or au.cx;au.newcomer(Z,au.groundAt(
-Z)+1.6,function(p)au.births=au.births-1;if p then au.notice(p)end end)end;au.seedNodes()ds.build(
-)ds.setLevel(3)au.tell(G and"The minds have returned. Everyone remembers the past."or"The crystal burst into light! A wave of knowledge races across the world, and everyone it touches begins to think.",
-true)end;function au.setup()if au.ready then return end;au.ready=true;for t,n in pairs(D(function(
-)return CUBE_CFG end)or{})do if a[t]~=nil then a[t]=n end end;A.tplKey={}aN.load()local p=D(
-gJ.block)local gZ=A.wrap(p)if gZ then A.tpl.block={id=p,e=gZ}A.tplKey[A.key(gZ)]=true end;
-local g_=D(gJ.items)if type(g_)=="table"then for a2=1,#g_ do local W=A.wrap(g_[a2])if W then
-local t=A.classify(A.name(W))A.tplKey[A.key(W)]=true;if t and al[t]or not t then if not A.tpl.block
-then A.tpl.block={id=g_[a2],e=W}end elseif not A.tpl[t]then A.tpl[t]={id=g_[a2],e=W}end end
-end end;local h0=A.wrap(D(gJ.cube))local Z,_;if h0 then Z,_=A.pos(h0)else Z,_=Y(A.m("chippos"))if
+{{"talk","chat","speak"},"chat"},{{"rest","sleep"},"rest"}}local h1={stop=true,["end"]=true,
+no=true,never=true,dont=true,against=true}function aF.order(y)local o,h2;for ak in y:lower(
+):gsub("'",""):gmatch("%a+")do if h1[ak]then h2=true end;for r,J in ipairs(h0)do for r,t in
+ipairs(J[1])do if not o and(ak==t or ak==t.."s"or#t>3 and ak:sub(1,#t)==t)then o=J[2]end end
+end end;if o=="war"and h2 then o="peace"end;return o end;function aF.hear(y)aF.tell("The Creator: \""..y.."\"")local
+o=aF.order(y)local aB,aC=0,0;local aP,g0;for r,b8 in ipairs(aF.npcs)do if not b8.dead then
+if b8.god+h()*0.6>0.15 then aB=aB+1;aP=aP or b8;if o and gb[o]then b8.order={a=o,t=aF.t+120}end;
+bP.remember(b8,"voice","the voice in the sky said \""..y.."\"",2)else aC=aC+1;g0=g0 or b8 end
+end end;if aP then aF.say(aP,"yes",{q=y},true)elseif g0 then aF.say(g0,"no",{q=y},true)end;
+if aB>aC then if o=="peace"then for r,z in pairs(aF.rel)do z.op=d(1,z.op+0.4)if z.st=="war"then
+aF.endWar(z)break end end end;if o=="war"and a.WARS then for r,z in pairs(aF.rel)do z.op=z.op-0.6;
+if z.st~="war"then aF.declare(z,z.a,z.b,"an order from the sky")break end end end end end;
+local h3=0;local function h4(E,...)local F,W=pcall(E,...)if not F then h3=h3+1;aF.err=tostring(
+W)if h3<=5 then A.log("[cube error] "..aF.err)end end;return F end;function aF.level()local
+h5={}for r,p in ipairs(aF.sleep)do if A.valid(p.core)then local q={}dF.attach(q,p.top)h5[#h5+1]=q.y-q.foot
+end end;table.sort(h5)if#h5>0 then aF.gy=h5[b(#h5/2)+1]end end;function aF.fill()if aF.filled
+then return end;aF.filled=true;if not aX.ok then aX.step,aX.done=nil,nil;aX.load()end;aF.discover(
+)for a2=1,a.MIN_NPCS-#aF.sleep do local f3=a2%2==0 and 1 or-1;aF.newcomer(aF.cx+f3*(6+a2%4*2.2+(
+a2>4 and 6 or 0)),aF.gy+1.8,function(p)if p then aF.notice(p)end end)end end;function aF.wake(
+)aF.awake,aF.wokeT=true,A.now;A.log("[cube] 4/4 the wave is running, NPCs found: "..#aF.sleep.." ("..(
+A.how or"?")..")")local G=gV.read(gU("load"))or gV.read(A.m("getvar","cube_of_knowledge"))if
+G then local F,h6=pcall(gV.world,G)if not F then A.log("could not read the save: "..tostring(
+h6))end end;aF.restored=G and true or nil;aF.discover()for a2=#aF.sleep+1,aF.savedNpcs and#aF.savedNpcs
+or 0 do aF.births=(aF.births or 0)+1;local Z=aF.savedNpcs[a2].x or aF.cx;aF.newcomer(Z,aF.groundAt(
+Z)+1.6,function(p)aF.births=aF.births-1;if p then aF.notice(p)end end)end;aF.seedNodes()dB.build(
+)dB.setLevel(3)aF.tell(G and"The minds have returned. Everyone remembers the past."or"The crystal burst into light! A wave of knowledge races across the world, and everyone it touches begins to think.",
+true)end;function aF.setup()if aF.ready then return end;aF.ready=true;for t,n in pairs(D(function(
+)return CUBE_CFG end)or{})do if a[t]~=nil then a[t]=n end end;A.tplKey={}aX.load()local p=D(
+gS.block)local h7=A.wrap(p)if h7 then A.tpl.block={id=p,e=h7}A.tplKey[A.key(h7)]=true end;
+local h8=D(gS.items)if type(h8)=="table"then for a2=1,#h8 do local W=A.wrap(h8[a2])if W then
+local t=A.classify(A.name(W))A.tplKey[A.key(W)]=true;if t and ax[t]or not t then if not A.tpl.block
+then A.tpl.block={id=h8[a2],e=W}end elseif not A.tpl[t]then A.tpl[t]={id=h8[a2],e=W}end end
+end end;local h9=A.wrap(D(gS.cube))local Z,_;if h9 then Z,_=A.pos(h9)else Z,_=Y(A.m("chippos"))if
 not Z then local s=A.wrap(A.m("chipent"))if s then Z,_=A.pos(s)end end;if not Z then Z,_=Y(
-A.m("campos"))end end;au.cx,au.gy=Z or 0,(_ or 1)-0.5;if h0 then A.tplKey[A.key(h0)]=true;
-A.mine[A.key(h0)]=true;A.seed(D(gJ.cube))_=_+1.4;A.setPos(h0,Z,_)A.e(h0,"freeze",true)gR.e,
-gR.own,gR.x,gR.y=h0,false,Z,_;A.color(h0,{1,1,1},0)else gR.x,gR.y=au.cx,au.gy+2.4 end;av.take(
-gR.x,gR.y,{0.7,0.4,1},function(W)if W and not gR.e then av.size(W,1.3,1.9)A.e(W,"freeze",false)A.e(
-W,"collide",true)A.color(W,{0.7,0.4,1},0.02)gR.e,gR.own=W,true elseif W then av.give(W)end;
-if W then gq.build(gR.x,gR.y)end;gR.st,gR.t="ready",0 end)end;function au.settle(dx)local be=0;
-for a2=#au.npcs,1,-1 do local aY=au.npcs[a2]if not aY.dead then be=be+1 elseif A.now-aY.deadT>25
-then if aY.own or not A.valid(aY.root)then if A.valid(aY.root)then dw.destroy(aY)end;k(au.npcs,
-a2)end end end;au.alive=be;au.wander=(au.wander or 0)+dx;if a.MIN_NPCS>0 and be+(au.births
-or 0)<a.MIN_NPCS and au.wander>(be<4 and 40 or 100)then au.wander=0;au.births=(au.births or
-0)+1;au.newcomer(au.cx+(h()-0.5)*30,au.groundAt(au.cx)+1.8,function(p)au.births=au.births-1;
-if p then for ax in pairs(p.keys)do au.seen[ax]=true end end;local aY=p and au.awaken(p.top)if
-aY then au.tell("A wanderer arrived from far away: "..aY.name..".")end end)end end;function
-au.step(dx)au.t=au.t+dx;au.sub=dx;for r,aY in ipairs(au.npcs)do if not aY.dead and not gW(
-g2.step,aY,dx)then aY.job,aY.goal=nil,nil end end;au.growNodes(dx)e3.step(dx)for a2=#au.towns,
-1,-1 do cx.tick(au.towns[a2],dx)end;au.dipT=(au.dipT or 0)+dx;if au.dipT>12 then au.dipT=0;
-au.diplomacy()end;au.settle(dx)end;function au.tick(dx)au.rouse()for a2=#au.npcs,1,-1 do local
-aY=au.npcs[a2]if not aY.dead then if not dw.read(aY)then aY.vanish=(aY.vanish or 0)+1;if aY.vanish>2
-then aY.dead,aY.deadT=true,A.now-99;if aY.home then aY.home.pop=aY.home.pop-1 end;au.tell(
-aY.name.." suddenly vanished.")for r,J in ipairs(au.npcs)do if not J.dead and c(J.x-aY.x)<12
-then bF.remember(J,"loss",aY.name.." vanished before my eyes",4,aY.name)J.god=J.god-0.1 end
-end end end;if aY.flash then aY.flash=aY.flash-dx;if aY.flash<=0 then aY.flash=nil;dw.tint(
-aY,aY.home and m.shade(au.colorOf(aY.home),0.55)or{1,1,1})else dw.tint(aY,{1,0.95,0.6+0.4*g(
-A.now*20)})end end;if aY.reply and A.now>aY.reply.t then local z=aY.reply;aY.reply=nil;au.say(
-aY,z.k,z.v,true)end end end;if au.speed>0 then local h1=dx*au.speed;local t=e(1,math.ceil(
-h1/0.5))for r=1,t do au.step(h1/t)end end;for r,aY in ipairs(au.npcs)do if not aY.dead then
-dw.drive(aY,dx)end end;dI.tick(dx)cx.anim(dx)e3.draw()av.sweep()if A.now-(au.scanT or-9)>3
-then au.scanT=A.now;au.discover()au.fixNodes()au.fixTowns()end;if A.now-(au.saveT or A.now)>a.AUTOSAVE
-then au.saveT=A.now;gM.save()end;au.saveT=au.saveT or A.now;if not au.debug and au.wokeT and
-A.now-au.wokeT>15 then local eU={}for t in pairs(A.kinds or{})do eU[#eU+1]=t end;table.sort(
-eU)au.debug="NPCs: "..#au.npcs.." ("..l(eU,", ").."), found by "..(A.how or"?")..", walking by "..(
-au.wayKnown and dw.WAYS[au.way]or"?").." | OBJECTS: "..aN.report().." | "..A.report()..(au.err
-and" | ERROR: "..au.err or"")A.log("[bridge] "..au.debug)end;local h2=gL("say")if h2~=(au.lastHeard
-or"")then au.lastHeard=h2;if#h2>0 then au.hear(h2)end end end;function au.fixNodes()for r,
-e9 in ipairs(au.nodes)do local X=au.ground[b(e9.x/3)]if X and not e9.loose and c(X-(e9.gy or
-au.gy or 0))>0.25 then e9.gy=X;for r,aL in ipairs(e9.ents)do aL.y=X+aL.dy;if aL.e then A.setPos(
-aL.e,aL.x,aL.y)end end end end end;function au.fixTowns()local function dN(p)local X=p.g and
-au.ground[b((p.x+p.w/2)/3)]if not X or c(X-p.g)<0.2 then return end;for r,aL in ipairs(p.blocks)do
-aL.y=aL.y+X-p.g;if aL.py then aL.py=aL.py+X-p.g end;if aL.e and A.valid(aL.e)then A.setPos(
-aL.e,aL.x,aL.y)end end;p.g=X end;for r,y in ipairs(au.towns)do for r,p in ipairs(y.blds)do
-dN(p)end;if y.project then dN(y.project)end end end;function au.status()local h3,s=0,0;for
-r,aY in ipairs(au.npcs)do if not aY.dead then h3=h3+bF.iq(aY)s=s+1 end end;h3=s>0 and b(h3/s)or
-0;return s,h3 end;local function h4()outputs.string.chat=au.chat;outputs.string.event=au.event;
-outputs.string.save=au.save or""outputs.string.debug=au.debug or""local s,h3,h5=0,0,0;if au.awake
-then if A.now-(au.statT or-9)>0.5 then au.statT=A.now;au.s1,au.s2=au.status()end;s,h3=au.s1,
-au.s2;for r,z in pairs(au.rel)do if z.st=="war"then h5=h5+1 end end;outputs.string.status="x"..au.speed.." | Day "..au.day(
-).." | "..bB[au.era()].." | Population "..s.." | IQ "..h3 .." | Towns "..#au.towns.." | Countries "..#au.nations..(
-h5>0 and" | WAR"or"")else outputs.string.status="The Crystal of Knowledge is waiting: interact with it"end;
-outputs.num.speed_now=au.speed;outputs.num.population=s;outputs.num.iq=h3;outputs.num.nations=#au.nations;
-outputs.num.wars=h5 end;function OnInit()pcall(function()math.randomseed(os.time())end)gW(
-au.setup)end;function OnTick()local dx=A.clock()if not au.ready then gW(au.setup)end;gW(A.pump)gW(
-A.look,au.awake and 25 or 80)gW(gR.tick,dx)gW(gz.tick,dx)if au.awake then gW(ds.tick,dx)gW(
-au.tick,dx)end;gW(h4)end;function OnActivated()if A.ticks<10 then return end;if au.awake then
-ds.setLevel(ds.lv%#a.SPEEDS+1)else gR.go()end end;function OnDeactivated()gW(gM.save)end;function
-OnSpawned(h6,h7)gW(A.onSpawned,h6,h7)end;function OnDestroy()gW(gM.save)end;D(function()CUBE_TEST(
-au,bF,a,av,{D=cE,TL=dn,NL=dE,K=cw,S=cx,FX=dI,A=A,VH=dM,ST=cF,RB=e3,GD=eA,B=dw,X=g2,Q=gR,CR=gq,
-BL=gz,IT=aN})end)
+A.m("campos"))end end;aF.cx,aF.gy=Z or 0,(_ or 1)-0.5;if h9 then A.tplKey[A.key(h9)]=true;
+A.mine[A.key(h9)]=true;A.seed(D(gS.cube))_=_+1.4;A.setPos(h9,Z,_)A.e(h9,"freeze",true)g_.e,
+g_.own,g_.x,g_.y=h9,false,Z,_;A.color(h9,{1,1,1},0)else g_.x,g_.y=aF.cx,aF.gy+2.4 end;g_.st,
+g_.t="ready",0;A.log("[cube] 1/4 the code is running, "..#aX.names.." objects known. Activate the chip or move the crystal")end;
+function aF.settle(dG)local bo=0;for a2=#aF.npcs,1,-1 do local b8=aF.npcs[a2]if not b8.dead
+then bo=bo+1 elseif A.now-b8.deadT>25 then if b8.own or not A.valid(b8.root)then if A.valid(
+b8.root)then dF.destroy(b8)end;k(aF.npcs,a2)end end end;aF.alive=bo;aF.wander=(aF.wander or
+0)+dG;if a.MIN_NPCS>0 and bo+(aF.births or 0)<a.MIN_NPCS and aF.wander>(bo<4 and 40 or 100)then
+aF.wander=0;aF.births=(aF.births or 0)+1;aF.newcomer(aF.cx+(h()-0.5)*30,aF.groundAt(aF.cx)+1.8,
+function(p)aF.births=aF.births-1;if p then for aH in pairs(p.keys)do aF.seen[aH]=true end end;
+local b8=p and aF.awaken(p.top)if b8 then aF.tell("A wanderer arrived from far away: "..b8.name..".")end
+end)end end;function aF.step(dG)aF.t=aF.t+dG;aF.sub=dG;for r,b8 in ipairs(aF.npcs)do if not
+b8.dead and not h4(gb.step,b8,dG)then b8.job,b8.goal=nil,nil end end;aF.growNodes(dG)ec.step(
+dG)for a2=#aF.towns,1,-1 do cG.tick(aF.towns[a2],dG)end;aF.dipT=(aF.dipT or 0)+dG;if aF.dipT>12
+then aF.dipT=0;aF.diplomacy()end;aF.settle(dG)end;function aF.tick(dG)aF.rouse()for a2=#aF.npcs,
+1,-1 do local b8=aF.npcs[a2]if not b8.dead then if not dF.read(b8)then b8.vanish=(b8.vanish
+or 0)+1;if b8.vanish>2 then b8.dead,b8.deadT=true,A.now-99;if b8.home then b8.home.pop=b8.home.pop-1
+end;aF.tell(b8.name.." suddenly vanished.")for r,J in ipairs(aF.npcs)do if not J.dead and c(
+J.x-b8.x)<12 then bP.remember(J,"loss",b8.name.." vanished before my eyes",4,b8.name)J.god=J.god-0.1
+end end end end;if b8.flash then b8.flash=b8.flash-dG;if b8.flash<=0 then b8.flash=nil;dF.tint(
+b8,b8.home and m.shade(aF.colorOf(b8.home),0.55)or{1,1,1})else dF.tint(b8,{1,0.95,0.6+0.4*g(
+A.now*20)})end end;if b8.reply and A.now>b8.reply.t then local z=b8.reply;b8.reply=nil;aF.say(
+b8,z.k,z.v,true)end end end;if aF.speed>0 then local ha=dG*aF.speed;local t=e(1,math.ceil(
+ha/0.5))for r=1,t do aF.step(ha/t)end end;for r,b8 in ipairs(aF.npcs)do if not b8.dead then
+dF.drive(b8,dG)end end;dR.tick(dG)cG.anim(dG)ec.draw()aG.sweep()if A.now-(aF.scanT or-9)>3
+then aF.scanT=A.now;aF.discover()aF.fixNodes()aF.fixTowns()end;if A.now-(aF.saveT or A.now)>a.AUTOSAVE
+then aF.saveT=A.now;gV.save()end;aF.saveT=aF.saveT or A.now;if not aF.debug and aF.wokeT and
+A.now-aF.wokeT>15 then local f2={}for t in pairs(A.kinds or{})do f2[#f2+1]=t end;table.sort(
+f2)aF.debug="NPCs: "..#aF.npcs.." ("..l(f2,", ").."), found by "..(A.how or"?")..", walking by "..(
+aF.wayKnown and dF.WAYS[aF.way]or"?").." | OBJECTS: "..aX.report().." | "..A.report()..(aF.err
+and" | ERROR: "..aF.err or"")A.log("[bridge] "..aF.debug)end;local hb=gU("say")if hb~=(aF.lastHeard
+or"")then aF.lastHeard=hb;if#hb>0 then aF.hear(hb)end end end;function aF.fixNodes()for r,
+ei in ipairs(aF.nodes)do local X=aF.ground[b(ei.x/3)]if X and not ei.loose and c(X-(ei.gy or
+aF.gy or 0))>0.25 then ei.gy=X;for r,aV in ipairs(ei.ents)do aV.y=X+aV.dy;if aV.e then A.setPos(
+aV.e,aV.x,aV.y)end end end end end;function aF.fixTowns()local function dW(p)local X=p.g and
+aF.ground[b((p.x+p.w/2)/3)]if not X or c(X-p.g)<0.2 then return end;for r,aV in ipairs(p.blocks)do
+aV.y=aV.y+X-p.g;if aV.py then aV.py=aV.py+X-p.g end;if aV.e and A.valid(aV.e)then A.setPos(
+aV.e,aV.x,aV.y)end end;p.g=X end;for r,y in ipairs(aF.towns)do for r,p in ipairs(y.blds)do
+dW(p)end;if y.project then dW(y.project)end end end;function aF.status()local hc,s=0,0;for
+r,b8 in ipairs(aF.npcs)do if not b8.dead then hc=hc+bP.iq(b8)s=s+1 end end;hc=s>0 and b(hc/s)or
+0;return s,hc end;local function hd()outputs.string.chat=aF.chat;outputs.string.event=aF.event;
+outputs.string.save=aF.save or""outputs.string.debug=aF.debug or""local s,hc,he=0,0,0;if aF.awake
+then if A.now-(aF.statT or-9)>0.5 then aF.statT=A.now;aF.s1,aF.s2=aF.status()end;s,hc=aF.s1,
+aF.s2;for r,z in pairs(aF.rel)do if z.st=="war"then he=he+1 end end;outputs.string.status="x"..aF.speed.." | Day "..aF.day(
+).." | "..bL[aF.era()].." | Population "..s.." | IQ "..hc.." | Towns "..#aF.towns.." | Countries "..#aF.nations..(
+he>0 and" | WAR"or"")else outputs.string.status="The Crystal of Knowledge is waiting: interact with it"end;
+outputs.num.speed_now=aF.speed;outputs.num.population=s;outputs.num.iq=hc;outputs.num.nations=#aF.nations;
+outputs.num.wars=he end;function OnInit()pcall(function()math.randomseed(os.time())end)h4(
+aF.setup)end;function OnTick()local dG=A.clock()if not aF.ready then h4(aF.setup)end;h4(aX.work)h4(
+A.pump)h4(A.look,aF.awake and 25 or 80)h4(g_.tick,dG)h4(gI.tick,dG)if aF.awake then h4(dB.tick,
+dG)h4(aF.tick,dG)end;h4(hd)end;function OnActivated()if A.ticks<10 then return end;if aF.awake
+then dB.setLevel(dB.lv%#a.SPEEDS+1)else g_.go()end end;function OnDeactivated()h4(gV.save)end;
+function OnSpawned(hf,hg)h4(A.onSpawned,hf,hg)end;function OnDestroy()h4(gV.save)end;D(function(
+)CUBE_TEST(aF,bP,a,aG,{D=cN,TL=dx,NL=dN,K=cF,S=cG,FX=dR,A=A,VH=dV,ST=cO,RB=ec,GD=eJ,B=dF,X=gb,
+Q=g_,CR=gz,BL=gI,IT=aX})end)
