@@ -6,7 +6,7 @@ local T = {
 @INPUTS@
 }
 local F
-local msg, tick, step = "", 0, 0
+local msg, tick, step, at, touched = "", 0, 0, 0
 local function say(s) msg = s pcall(function() print("[cube] " .. s) end) end
 local function try(f) local ok, v = pcall(f) if ok then return v end end
 local A = "@ALPHABET@"
@@ -152,7 +152,7 @@ local function start(code)
   local function g(q) return try(q) end
   F = f(via(function() return inputs end), via(function() return outputs end), g(function() return spawn end), g(function() return world end),
     g(function() return camera end), g(function() return env end), g(function() return chip end), g(function() return variables end),
-    g(function() return Entity end), g(function() return print end), g(function() return os end), SET)
+    g(function() return entity end), g(function() return Entity end), g(function() return print end), g(function() return os end), SET)
 end
 local job
 local function load1()
@@ -171,7 +171,7 @@ local function load1()
     rest(#code)
     start(code)
     if F.OnInit then F.OnInit() end
-    say("ready: activate the chip or touch the cube")
+    say("unpacked")
   end
   local cr = try(function() return coroutine end)
   if cr then
@@ -181,10 +181,14 @@ local function load1()
 end
 function OnTick()
   tick = tick + 1
-  if F and step == 2 then F.OnTick() return end
+  if F and step == 2 then
+    F.OnTick()
+    if touched and tick > at + 12 then touched = nil F.OnActivated() end
+    return
+  end
   local ok, e = pcall(function()
     if step == 0 and tick % 20 == 5 then load1() if job then step = 1 end
-    elseif step == 1 and job() then step = 2 end
+    elseif step == 1 and job() then step, at = 2, tick end
   end)
   if not ok then
     step = 3
@@ -193,7 +197,7 @@ function OnTick()
   end
   outputs.string.status = msg
 end
-function OnActivated() if step == 2 then F.OnActivated() end end
+function OnActivated() if step == 2 and tick > at + 12 then F.OnActivated() elseif tick > 10 then touched = true end end        -- remembered while unpacking
 function OnDeactivated() if step == 2 then F.OnDeactivated() end end
 function OnSpawned(id, list) if F then F.OnSpawned(id, list) end end
 function OnDestroy() if step == 2 then F.OnDestroy() end end

@@ -11,43 +11,23 @@ and every NPC it passes through starts to think, whatever kind it is (melons, hu
 
 ## Setup
 
-The whole script crashed the game when it was pasted at once. Pasted in pieces it goes in, so use this:
-
-### One chip, four plain pieces (5400 lines)
-
-1. Open a **Lua Chip** and delete the sample code. Paste `long_pieces/long1.txt`, put the cursor at the very end, paste
-   `long2.txt`, then `long3.txt` and `long4.txt`. Nothing belongs between them.
+1. Open a **Lua Chip**, delete everything in it and paste **`CubeOfKnowledge_CHIP.txt`** (1001 lines, one paste).
 2. Put the NPCs you like into the scene. With fewer than six, the chip adds copies of them.
-3. Run the game, wait three seconds, then activate the chip, or grab and move the crystal.
+3. Run the game and wait about ten seconds: the script unpacks itself and the crystal appears.
+4. Activate the chip, or grab and move the crystal.
 
 Nothing has to be wired. An object wired to `cube` disappears and the crystal takes its place. An object wired to `block` is
 used for the plain parts if the game doesn't tell the chip which objects exist.
 
-A tablet pastes at most 131,072 characters at once and cuts off the rest without a warning. `CubeOfKnowledge_ALL.txt` (the same code
-in one file) is longer than that. `two_pieces/part1.txt` and `part2.txt` fit, and so does the packed `one_chip/all.lua` (the whole mod in
-85 KB, needs a chip that can load code).
+**Why is it packed?** A Lua Chip reads only the first 100,000 characters and ignores the rest without a warning. The plain script
+(`CubeOfKnowledge.lua`) has 290,000, so it can't run in the game, no matter in how many pieces it is pasted. The packed file has 86,000 and
+holds the complete mod. The chip must be able to load code; if it can't, the console says `this chip has no load function`.
 
-The first line holds careful settings (`CUBE_CFG={DETAIL=1,MAX_BLOCKS=450,MAX_NPCS=14}`); raise them once it runs well.
+The first line holds careful settings (`DETAIL=1,MAX_BLOCKS=450,MAX_NPCS=14`); raise them once it runs well.
 
-`pieces/piece1.txt` to `piece4.txt` are the same mod with shorter names inside (2200 lines). Use one set or the other, never both.
-
-### If that is still too long: compressed versions
-
-These need a chip that can load code. Check with `chips/test.lua` (1 KB) first: it must show `load: YES`.
-
-**One chip, four compressed pieces (79 KB)**
-
-1. Paste `one_chip/piece1.txt` into a Lua Chip. Put the cursor at the very end and paste `piece2.txt`, then `piece3.txt` and
-   `piece4.txt`. Nothing belongs between them; an extra line break does no harm.
-2. Run the game. The output `status` shows the unpacking progress and then `The Crystal of Knowledge is waiting`. Activate the chip,
-   or grab and move the crystal.
-
-**Several chips (12 KB each)**
-
-Paste `chips/part1.lua` to `chips/part6.lua` into six Lua Chips and `chips/main.lua` into a seventh. Wire the output `part` of
-chip 1 to `p1` of the main chip, of chip 2 to `p2`, and so on. Then continue with step 2 above.
-
-Both start with the same careful settings.
+If the tablet has trouble with one paste: `one_chip/piece1.txt` to `piece4.txt` are the same file in four pieces, pasted one below the other into
+one chip. `chips/` holds it for several chips: paste `part1.lua` to `part6.lua` into six chips and `main.lua` into a seventh, and wire the output
+`part` of chip 1 to `p1` of the main chip, of chip 2 to `p2`, and so on.
 
 ### Optional wires (normal chips, buttons, levers, any object)
 
@@ -180,10 +160,9 @@ the mod keeps running:
   plain blocks in the right colors. Without rotation the roofs are built in steps.
 - **No saving:** memory is lost when the scene closes. Keep the `string.save` output and give it back through `string.load`.
 - **No camera:** the speed bar doesn't follow the screen, it stays 7 meters above the ground.
-- **Length limit:** how much text a chip accepts is unknown. `python3 tools/chips.py 9000` makes smaller (and more) parts.
 
 The console shows four stages: `[cube] 1/4` the code is running, `2/4` the crystal is built, `3/4` started, `4/4` the wave is running. If not
-even the first one appears, the code was not pasted completely.
+even the first one appears, the chip did not read the whole code.
 
 15 seconds after the explosion the console (and the output `string.debug`) shows `[bridge] NPCs: ... | OBJECTS: ... | FOUND: ... |
 MISSING: ...`: how many NPCs were found, how they walk, which objects are used and which functions exist. `chips/test.lua` prints even
@@ -210,9 +189,7 @@ python3 tools/build.py        # src/*.lua -> CubeOfKnowledge.lua and .min.lua
 sh test/all.sh                # all tests in parallel, on LuaJIT, Lua 5.1 and 5.4
 luajit test/milestones.lua    # measures the starting brain by what it achieves
 luajit test/learning.lua 40   # learning on/off comparison
-python3 tools/pieces.py       # makes pieces/ (needs node and luamin)
-luajit test/pieces.lua        # pastes the pieces together in the test scene and plays
-python3 tools/chips.py        # makes one_chip/ and chips/ (needs node and luamin)
+python3 tools/chips.py        # makes CubeOfKnowledge_CHIP.txt, one_chip/ and chips/ (needs node and luamin)
 luajit test/chips.lua         # joins the chips in the test scene and plays
 python3 tools/train.py        # evolves the starting brain again
 ```

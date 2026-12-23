@@ -51,12 +51,24 @@ for _, g in ipairs({{"pasted directly", ""}, {"with an extra line between the pi
   m.run(40)
   check(#m.errs == 0 and status(m):find("Towns [1-9]"), status(m) .. tostring(m.errs[1] or ""))
 end
-check(#read("one_chip/all.lua") < 131072 and read("one_chip/all.lua"):gsub("%s", "") == read(joined({1, 2, 3, 4}, "")):gsub("%s", ""), "one_chip/all.lua is the same and fits into one paste: " .. #read("one_chip/all.lua") .. " characters")
-do                                               -- all of it, and nothing missing
-  local m = game({file = "one_chip/all.lua", seed = 5})
-  m.run(10) m.env.OnActivated() m.run(12)
-  check((m.env.outputs.num.population or 0) >= 6 and #m.errs == 0, "one paste: people awake " .. tostring(m.env.outputs.num.population))
-  local x = game({file = "one_chip/all.lua", seed = 5, noload = true})
+check(#read("CubeOfKnowledge_CHIP.txt") < 100000 and read("CubeOfKnowledge_CHIP.txt") == read("one_chip/all.lua"), "the file to paste is shorter than the chip's limit of 100000 characters")
+check( read("one_chip/all.lua"):gsub("%s", "") == read(joined({1, 2, 3, 4}, "")):gsub("%s", ""), "one_chip/all.lua is the same and fits into one paste: " .. #read("one_chip/all.lua") .. " characters")
+for _, when in ipairs({1.5, 10}) do              -- the player's own NPCs, activated while it still unpacks or later
+  local m = game({file = "CubeOfKnowledge_CHIP.txt", seed = 5})
+  local mine, x0, far = {}, {}, {}
+  for i, k in ipairs({"melon", "corn", "space_robot", "human", "melon", "melon", "corn"}) do mine[i] = m.make(k, -16 + i * 4, 0.95) end
+  m.run(when) m.env.OnActivated()
+  local t = 0
+  while (m.env.outputs.num.population or 0) < 7 and t < 30 do m.tick() t = t + m.dt end
+  check(m.env.outputs.num.population == 7, ("one paste, activated after %.1f s: all 7 of the player's NPCs awake %.1f s later"):format(when, t))
+  for _, id in ipairs(mine) do x0[id], far[id] = m.ents[id].x, 0 end
+  for _ = 1, 20 * 45 do m.tick() for _, id in ipairs(mine) do if m.ents[id] then far[id] = math.max(far[id], math.abs(m.ents[id].x - x0[id])) end end end
+  local c = 0
+  for _, id in ipairs(mine) do if far[id] > 2 then c = c + 1 end end
+  check(c == 7 and #m.errs == 0, "one paste: " .. c .. " of 7 walk around " .. tostring(m.errs[1] or ""))
+end
+do
+  local x = game({file = "CubeOfKnowledge_CHIP.txt", seed = 5, noload = true})
   x.run(10)
   check(status(x):find("no load function", 1, true), "one paste, chip can't load code: " .. status(x))
 end

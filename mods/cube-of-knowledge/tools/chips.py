@@ -22,7 +22,7 @@ def luamin(src):                                 # LUAMIN_DIR: a folder where "n
     assert r.returncode == 0 and r.stdout, r.stderr
     return r.stdout.strip()
 
-names = "inputs,outputs,spawn,world,camera,env,chip,variables,Entity,print,os,CUBE_CFG"
+names = "inputs,outputs,spawn,world,camera,env,chip,variables,entity,Entity,print,os,CUBE_CFG"
 calls = "OnInit,OnTick,OnActivated,OnDeactivated,OnSpawned,OnDestroy"
 src = (root / "CubeOfKnowledge.lua").read_text()
 code = luamin(f"local {names} = ...\nlocal {calls}\n{src}\nreturn {{{','.join(f'{c}={c}' for c in calls.split(','))}}}")
@@ -64,6 +64,8 @@ a, b = small.split('"@@"')
 lines = [text[j:j + 80] for j in range(0, len(text), 80)]
 whole = a + "[[\n" + "\n".join(lines) + "\n]]" + b + "\n"
 (one / "all.lua").write_text(whole)
+assert len(whole) < 99000, "a Lua Chip reads only the first 100000 characters"
+(root / "CubeOfKnowledge_CHIP.txt").write_text(whole)        # the file to paste
 for f in one.glob("piece*"): f.unlink()
 rows, cut, k = whole.split("\n"), [], 0
 goal = len(whole) / PIECES
