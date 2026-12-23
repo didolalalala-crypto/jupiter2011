@@ -1,36 +1,36 @@
 'use strict';
 // Runs a list of steps full screen: stage on the sky, words and buttons on the ground, one clock for everything.
 class Player {
-  constructor(list, opt = {}) { this.list = list; this.opt = opt; this.i = opt.i || 0; this.mode = opt.mode || 'normal'; this.alive = true; this.run(); }
+  constructor(list, opt = {}) { this.list = list; this.opt = opt; this.i = opt.i || 0; this.mode = opt.mode || 'normal'; this.alive = true; Player.now = this; this.run(); }
   run() {
     noBan(); const o = this.opt; this.guest = o.brk ? null : guestOf();
-    this.dots = h('div', { class: 'pdots', role: 'progressbar', 'aria-label': 'Sabah ilerlemesi', 'aria-valuemin': 0, 'aria-valuemax': this.list.length }, this.list.map(() => h('i')));
-    this.clock = h('button', { class: 'chip', type: 'button', 'aria-label': 'Adımları gör', onclick: () => this.listSheet() });
-    this.vb = iconBtn('voice', 'Koçun sesi', () => { S.settings.voice = !S.settings.voice; Store.save(); if (!S.settings.voice) Voice.hush(); this.voiceIcon(); });
+    this.dots = h('div', { class: 'pdots', role: 'progressbar', 'aria-label': _t('Morning progress'), 'aria-valuemin': 0, 'aria-valuemax': this.list.length }, this.list.map(() => h('i')));
+    this.clock = h('button', { class: 'chip', type: 'button', 'aria-label': _t('See the steps'), onclick: () => this.listSheet() });
+    this.vb = iconBtn('voice', _t('Coach voice'), () => { S.settings.voice = !S.settings.voice; Store.save(); if (!S.settings.voice) Voice.hush(); this.voiceIcon(); });
     this.stage = h('div', { class: 'stage' }); this.av = h('div', { class: 'av' }); this.cap = h('p', { class: 'cap', 'aria-live': 'polite' }); this.h1 = h('h1'); this.big = h('span', { class: 'big' }); this.cue = h('p', { class: 'cue' }); this.body = h('div', { class: 'pbody' });
-    this.pb = iconBtn('pause', 'Duraklat', () => this.pause()); this.sb = iconBtn('next', o.brk ? 'Bitir' : 'Bu adımı atla', () => o.brk ? this.close() : this.finish(true));
+    this.pb = iconBtn('pause', _t('Pause'), () => this.pause()); this.sb = iconBtn('next', o.brk ? _t('Finish') : _t('Skip this step'), () => o.brk ? this.close() : this.finish(true));
     this.mb = h('button', { class: 'go', type: 'button', onclick: () => this.mainFn && this.mainFn() }, h('i'), h('span'));
-    this.el = h('main', { class: 'play' }, h('header', { class: 'ptop' }, iconBtn('x', 'Kapat', () => this.close()), o.brk ? h('span', { class: 'sp' }) : this.dots, o.brk ? null : this.clock, this.vb), this.stage, h('section', { class: 'ground' }, h('div', { class: 'say' }, this.av, this.cap), h('div', { class: 'ttl' }, this.h1, this.big), this.cue, this.body, h('div', { class: 'ctl' }, this.pb, this.mb, this.sb)));
+    this.el = h('main', { class: 'play' }, h('header', { class: 'ptop' }, iconBtn('x', _t('Close'), () => this.close()), o.brk ? h('span', { class: 'sp' }) : this.dots, o.brk ? null : this.clock, this.vb), this.stage, h('section', { class: 'ground' }, h('div', { class: 'say' }, this.av, this.cap), h('div', { class: 'ttl' }, this.h1, this.big), this.cue, this.body, h('div', { class: 'ctl' }, this.pb, this.mb, this.sb)));
     screen(this.el); this.voiceIcon(); this.gr = this.el.querySelector('.ground'); this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(this.gr);
     this.last = performance.now(); const loop = t => { if (!this.alive) return; const dt = Math.min(100, t - this.last); this.last = t; this.tick(dt); this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop);
     this.lock(); this.vis = () => { if (!document.hidden) this.lock(); }; document.addEventListener('visibilitychange', this.vis);
     this.open(this.i);
   }
-  async lock() { try { this.wl = await navigator.wakeLock.request('screen'); } catch { } }
+  async lock() { Native.awake(true); try { this.wl = await navigator.wakeLock.request('screen'); } catch { } }
   voiceIcon() { this.vb.replaceChildren(icon(S.settings.voice ? 'voice' : 'mute')); this.vb.setAttribute('aria-pressed', S.settings.voice); }
   fit() { const y = this.gr.getBoundingClientRect().top / innerHeight; if (Math.abs(y - Sky.now.hor) > .002) { Sky.now.hor = y; if (Sky.target) Sky.target.hor = y; Sky.draw(); } }
   light() { const n = this.list.length, k = this.i / n; return this.opt.brk ? { t: clockLight(), alt: this.list[0].id === 'mola_nefes' ? -.7 : .34, x: .5, r: .3 } : { t: lerp(.1, 1, k), alt: lerp(-.3, .62, k), x: .5, r: .3 }; }
-  left() { if (this.opt.brk) return; const rest = this.list.slice(this.i).filter(s => !STEPS[s.id].road).reduce((a, s) => a + s.secs, 0), go = this.opt.leave ? this.opt.leave - nowMin() : 0; this.clock.replaceChildren(icon('list', 18), h('span', {}, this.opt.leave && go > 0 && go < 300 ? `Çıkışa ${Math.floor(go)} dk` : `${Math.max(1, Math.round(rest / 60))} dk kaldı`)); this.clock.classList.toggle('late', !!this.opt.leave && go > 0 && rest / 60 > go + 1); }
+  left() { if (this.opt.brk) return; const rest = this.list.slice(this.i).filter(s => !STEPS[s.id].road).reduce((a, s) => a + s.secs, 0), go = this.opt.leave ? this.opt.leave - nowMin() : 0; this.clock.replaceChildren(icon('list', 18), h('span', {}, this.opt.leave && go > 0 && go < 300 ? _t('Go in {0} min', Math.floor(go)) : _t('{0} min left', Math.max(1, Math.round(rest / 60))))); this.clock.classList.toggle('late', !!this.opt.leave && go > 0 && rest / 60 > go + 1); }
   open(i) {
     this.end && this.end(); this.end = null; this.i = i; const st = this.list[i]; if (!st) return this.allDone();
     if (!this.opt.brk) { S.run = { date: dayKey(), mode: this.mode, ids: this.list.map(s => s.id), i }; Store.save(); }
     this.id = st.id; this.secs = st.secs; this.paused = false; this.seqd = null; this.stepT = 0; this.between = false; this.stage.replaceChildren(); this.stage.className = 'stage s-' + st.id; this.body.replaceChildren(); this.cue.textContent = ''; this.big.textContent = ''; this.el.classList.remove('rise', 'nofig');
     const visit = this.guest && this.guest.step === st.id && this.guest.coach !== S.coach; this.coach = visit ? this.guest.coach : S.coach; this.bust = new Bust(this.coach); this.av.replaceChildren(this.bust.svg); this.av.style.display = ''; this.av.style.setProperty('--c', COACH[this.coach].color);
     [...this.dots.children].forEach((d, k) => d.className = k < i ? 'on' : k === i ? 'now' : ''); this.dots.setAttribute('aria-valuenow', i); this.left(); this.pbIcon();
-    const l = this.light(); shade(l.t); Sky.go(l, 900); this.title(STEPS[st.id] ? STEPS[st.id].t : ''); this.main('Tamam', () => this.finish());
+    const l = this.light(); shade(l.t); Sky.go(l, 900); this.title(STEPS[st.id] ? STEPS[st.id].t : ''); this.main(_t('OK'), () => this.finish());
     const line = visit ? COACH[this.coach].guest + ' ' + say(this.coach, COACH[this.coach].step[st.id]) : COACH[this.coach].step ? say(this.coach, COACH[this.coach].step[st.id] || '') : '';
     const r = RUN[st.id](this, line) || {}; this.ticker = r.tick; this.end = () => { r.end && r.end(); this.ticker = null; };
-    if (visit) toast(`Konuk koç: ${COACH[this.coach].name}`);
+    if (visit) toast(_t('Guest coach: {0}', COACH[this.coach].name));
   }
   title(t) { this.h1.textContent = t; }
   speak(t, o = {}) { this.cap.textContent = o.cap || t; return Voice.speak(t, { coach: this.coach, ...o }); }
@@ -43,7 +43,7 @@ class Player {
   nextItem() {
     const q = this.seqd; q.i++; q.t = 0; const x = q.items[q.i]; if (!x) return this.finish(); const last = q.i === q.items.length - 1;
     if (x.title) this.title(x.title); this.cue.textContent = ''; if (q.i || q.fx) { Snd.fx('chime'); buzz(30); }
-    this.main(last ? 'Tamam' : 'Sıradaki', () => { Snd.fx('tick'); this.nextItem(); }); x.enter && x.enter(); if (x.cue || x.lead) this.tell(x);
+    this.main(last ? _t('OK') : _t('Next'), () => { Snd.fx('tick'); this.nextItem(); }); x.enter && x.enter(); if (x.cue || x.lead) this.tell(x);
   }
   tick(dt) {
     const talking = Voice.speaking; this.bust.tick(dt, talking); if (this.between) return this.betweenTick(dt);
@@ -51,7 +51,7 @@ class Player {
     if (q && q.items[q.i]) { const x = q.items[q.i], ms = x.secs * 1000; q.t += dt; x.tick && x.tick(clamp(q.t / ms), q.t, dt); const rest = q.items.slice(q.i + (q.each ? q.items.length : 1)).reduce((a, y) => a + y.secs, 0) + x.secs - q.t / 1000, s = mmss(rest); if (this.big.textContent !== s) this.big.textContent = s; this.fill(q.t / ms); if (q.t >= ms) { if (q.hold) { q.hold(); this.seqd = null; } else this.nextItem(); } }
     this.ticker && this.ticker(dt, talking); if ((this.lt = (this.lt || 0) + dt) > 5000) { this.lt = 0; this.left(); }
   }
-  pbIcon() { this.pb.replaceChildren(icon(this.paused ? 'play' : 'pause')); this.pb.setAttribute('aria-label', this.paused ? 'Devam et' : 'Duraklat'); this.el.classList.toggle('paused', this.paused); }
+  pbIcon() { this.pb.replaceChildren(icon(this.paused ? 'play' : 'pause')); this.pb.setAttribute('aria-label', this.paused ? _t('Resume') : _t('Pause')); this.el.classList.toggle('paused', this.paused); }
   pause(v = !this.paused) { this.paused = v; this.pbIcon(); if (v) Voice.hush(); this.onpause && this.onpause(v); }
   async wait(ms) { let t = 0; const id = this.id; while (t < ms && this.alive && this.id === id && !this.between) { await sleep(80); if (!this.paused) t += 80; } return this.alive && this.id === id && !this.between; }
   finish(skipped) {
@@ -61,16 +61,16 @@ class Player {
     this.between = true; this.bt = 0; this.i++; const next = this.list[this.i]; if (!next) return this.allDone();
     this.stage.replaceChildren(); this.stage.className = 'stage'; this.body.replaceChildren(); this.big.textContent = ''; this.cue.textContent = ''; this.el.classList.add('rise'); this.av.style.display = '';
     if (!skipped) { Snd.fx('step'); buzz([20, 40, 20]); } const l = this.light(); Sky.go(l, 1500); shade(l.t); [...this.dots.children].forEach((x, k) => x.className = k < this.i ? 'on' : k === this.i ? 'now' : '');
-    this.title(STEPS[next.id].t); this.cue.textContent = `Sırada, yaklaşık ${next.secs < 60 ? next.secs + ' saniye' : Math.round(next.secs / 60) + ' dakika'}.`; this.main('Başla', () => this.open(this.i)); this.speak(say(this.coach, skipped ? COACH[this.coach].skip : COACH[this.coach].praise));
+    this.title(STEPS[next.id].t); this.cue.textContent = next.secs < 60 ? _t('Up next, about {0} seconds.', next.secs) : _t('Up next, about {0} {0|minute|minutes}.', Math.round(next.secs / 60)); this.main(_t('Go'), () => this.open(this.i)); this.speak(say(this.coach, skipped ? COACH[this.coach].skip : COACH[this.coach].praise));
   }
   betweenTick(dt) { if (!S.settings.hands || this.paused) return; this.bt += dt; this.fill(this.bt / 4500); if (this.bt >= 4500) this.open(this.i); }
   listSheet() {
     const was = this.paused; if (!this.between) this.pause(true); let close; const jump = k => { close(); if (k === this.i && !this.between) { this.pause(false); return; } this.between = true; this.end && this.end(); this.end = null; Voice.hush(); this.open(k); };
-    close = sheet('Sabahın adımları', h('div', { class: 'rows' }, this.list.map((s, k) => h('button', { type: 'button', class: 'row' + (k === this.i ? ' now' : ''), onclick: () => jump(k) }, icon(STEPS[s.id].ic), h('span', {}, h('b', {}, STEPS[s.id].t), h('small', {}, s.secs < 60 ? `${s.secs} sn` : `${Math.round(s.secs / 60)} dk`)), today().steps[s.id] ? icon('check') : null))), { onclose: () => { if (this.alive && !this.between) this.pause(was); } });
+    close = sheet(_t('This morning\'s steps'), h('div', { class: 'rows' }, this.list.map((s, k) => h('button', { type: 'button', class: 'row' + (k === this.i ? ' now' : ''), onclick: () => jump(k) }, icon(STEPS[s.id].ic), h('span', {}, h('b', {}, STEPS[s.id].t), h('small', {}, s.secs < 60 ? _t('{0} sec', s.secs) : _t('{0} min', Math.round(s.secs / 60)))), today().steps[s.id] ? icon('check') : null))), { onclose: () => { if (this.alive && !this.between) this.pause(was); } });
   }
-  stop() { if (!this.alive) return; this.alive = false; this.end && this.end(); cancelAnimationFrame(this.raf); this.ro.disconnect(); document.removeEventListener('visibilitychange', this.vis); Voice.hush(); Music.stop(); Cam.stop(); try { this.wl && this.wl.release(); } catch { } }
+  stop() { if (!this.alive) return; this.alive = false; this.end && this.end(); cancelAnimationFrame(this.raf); this.ro.disconnect(); document.removeEventListener('visibilitychange', this.vis); Voice.hush(); Music.stop(); Cam.stop(); Native.awake(false); try { this.wl && this.wl.release(); } catch { } }
   close(ok) { this.stop(); this.opt.onclose && this.opt.onclose(ok); go('bugun'); }
   allDone() { this.stop(); S.run = null; const d = today(); d.done = true; d.doneAt = hhmm(nowMin()); d.guest = this.guest && this.guest.coach; Store.save(); finale(this.coach); }
 }
 // break of one minute or two in the middle of the day
-function startBreak(kind, opt = {}) { Snd.wake(); new Player([{ id: 'mola_' + kind, secs: opt.secs || 60 }], { brk: true, arg: opt.arg, onclose: ok => { if (ok) { const d = today(); d.breaks++; if (opt.key) d.log[opt.key] = 1; Store.save(); toast(pick(['Bir mola daha, bir kuş daha.', 'Şafağına bir kuş kondu.', 'Güzel, devam.'])); } } }); }
+function startBreak(kind, opt = {}) { Snd.wake(); new Player([{ id: 'mola_' + kind, secs: opt.secs || 60 }], { brk: true, arg: opt.arg, onclose: ok => { if (ok) { const d = today(); d.breaks++; if (opt.key) d.log[opt.key] = 1; Store.save(); toast(pick([_t('Another break, another bird.'), _t('A bird just landed in your sunrise.'), _t('Nice, keep going.')])); } } }); }

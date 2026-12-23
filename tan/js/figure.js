@@ -109,7 +109,7 @@ const ease = k => .5 - Math.cos(Math.PI * Math.min(1, Math.max(0, k))) / 2;
 class Figure {
   constructor(coach, opt = {}) {
     this.coach = coach; const c = this.c = LOOKS[coach];
-    const s = this.svg = svg('svg', { viewBox: opt.view || '0 0 300 520', class: 'figure', role: 'img', 'aria-label': opt.label || 'Hareketi gösteren koç' });
+    const s = this.svg = svg('svg', { viewBox: opt.view || '0 0 300 520', class: 'figure', role: 'img', 'aria-label': opt.label || _t('Your coach showing the movement') });
     s.innerHTML = `<ellipse class="shadow" cx="150" cy="503" rx="70" ry="8" fill="#000" opacity=".18"/><g class="root" transform="translate(150 500)"><g class="chair"></g><g class="legs"></g><g class="body"></g><g class="legsF"></g></g>`;
     this.root = s.querySelector('.root'); this.legs = s.querySelector('.legs'); this.legsF = s.querySelector('.legsF'); this.body = s.querySelector('.body'); this.chair = s.querySelector('.chair'); this.shadow = s.querySelector('.shadow');
     this.head = new Head(coach);

@@ -1,0 +1,21 @@
+{
+  "name": "sunup-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sunup as an installable phone app: the web app in ../tan inside a native shell",
+  "scripts": {
+    "www": "node scripts/www.mjs",
+    "sync": "npm run www && cap sync android",
+    "apk": "npm run sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "^9.0.0",
+    "@capacitor-community/text-to-speech": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}

@@ -13,12 +13,12 @@ const Remind = {
     for (const e of events()) { const id = k + e.key; if (e.done || this.seen[id] || m < e.m || m > e.m + 3) continue; this.seen[id] = 1; if (e.kind === 'aksam' && route === 'aksam') continue; if (!$('.play')) { Snd.fx('chime'); buzz([60, 80, 60]); this.banner(e); } if (document.hidden && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(e.name, { body: `${COACH[S.coach].name}: ${this.line(e)}`, icon: 'icons/icon-192.png', tag: e.key })).catch(() => { }); }
   },
   line: e => e.kind === 'aksam' ? COACH[S.coach].eve : e.sub && !e.key.startsWith('b') ? e.sub : pick(COACH[S.coach].brk),
-  banner(e) { noBan(); const b = h('div', { class: 'ban', role: 'alert' }, h('div', { class: 'av', style: { '--c': COACH[S.coach].color } }, new Bust(S.coach).svg), h('div', {}, h('b', {}, e.name), h('small', {}, this.line(e))), h('button', { type: 'button', class: 'mini', onclick: () => { b.remove(); doEvent(e); } }, ['ogun', 'program', 'takviye'].includes(e.kind) ? 'Tamam' : e.kind === 'aksam' ? 'Hazırla' : 'Başlat'), iconBtn('x', 'Sonra', () => b.remove())); $('#layer').append(b); setTimeout(() => b.remove(), 45000); }
+  banner(e) { noBan(); const b = h('div', { class: 'ban', role: 'alert' }, h('div', { class: 'av', style: { '--c': COACH[S.coach].color } }, new Bust(S.coach).svg), h('div', {}, h('b', {}, e.name), h('small', {}, this.line(e))), h('button', { type: 'button', class: 'mini', onclick: () => { b.remove(); doEvent(e); } }, ['ogun', 'program', 'takviye'].includes(e.kind) ? _t('OK') : e.kind === 'aksam' ? _t('Prepare') : _t('Start')), iconBtn('x', _t('Later'), () => b.remove())); $('#layer').append(b); setTimeout(() => b.remove(), 45000); }
 };
 
-Store.load(); Sky.init(); Voice.init(); Brain.init();
+Store.load(); Sky.init(); Native.init(); Voice.init(); Brain.init();
 document.fonts && document.fonts.load('700 20px Gabarito').catch(() => { });
 go('bugun'); setInterval(() => Remind.tick(), 15000); Remind.tick();
 Store.connect().then(r => { if (r === 'newer' && !$('.play')) go(route || 'bugun'); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.ready && route === 'bugun' && $('.home') && !$('.sheet')) go('bugun'); });
-if ('serviceWorker' in navigator && !window.claude && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { }));
+if ('serviceWorker' in navigator && !window.claude && !Native.on && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { }));

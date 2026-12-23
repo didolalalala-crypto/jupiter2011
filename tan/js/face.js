@@ -9,7 +9,7 @@ const Cam = {
   },
   stop() { if (this.stream) for (const t of this.stream.getTracks()) t.stop(); this.stream = null; }
 };
-const mirrorVideo = () => h('video', { playsinline: true, muted: true, autoplay: true, class: 'cam', 'aria-label': 'Ön kameran' });
+const mirrorVideo = () => h('video', { playsinline: true, muted: true, autoplay: true, class: 'cam', 'aria-label': _t('Your front camera') });
 
 // ---- face points, found on the device by MediaPipe (files under mp/, fetched the first time a face is scanned)
 const Eye = {
@@ -57,7 +57,7 @@ const PLAIN = (() => {
 class FaceMap {
   constructor(opt = {}) {
     this.geo = opt.geo || (S.scans.face && S.scans.face.lines ? S.scans.face : PLAIN); this.live = !!opt.live; this.u = this.live ? 1 : 1;
-    this.svg = svg('svg', { viewBox: '0 0 300 380', class: 'facemap', role: 'img', 'aria-label': 'Yüz haritası ve masaj yolu' });
+    this.svg = svg('svg', { viewBox: '0 0 300 380', class: 'facemap', role: 'img', 'aria-label': _t('Face map with the massage path') });
     this.svg.innerHTML = `<g class="fdraw"></g><g class="fpath"></g><g class="tool"><path fill="#17a38c" d="M-22-13C-10-22 14-21 23-10C26-4 18 1 15 6C10 14-8 16-19 9C-26 4-28-7-22-13Z"/><path fill="#5fd0ba" d="M-18-11C-8-17 10-17 18-8C8-11-6-10-17-2C-20-5-20-9-18-11Z"/></g>`;
     this.gd = this.svg.querySelector('.fdraw'); this.gp = this.svg.querySelector('.fpath'); this.tool = this.svg.querySelector('.tool'); this.t = 0; if (!this.live) this.drawFace(); this.set(null);
   }

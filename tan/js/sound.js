@@ -48,31 +48,34 @@ const Music = {
   },
   duck(on) { if (this.on && this.g) this.g.gain.setTargetAtTime(on ? .28 : .8, Snd.ctx.currentTime, .25); if (this.el) this.el.volume = on ? .3 : 1; },
   stop() { clearInterval(this.tm); if (this.on && this.g) { const g = this.g, l = this.loop; g.gain.cancelScheduledValues(Snd.ctx.currentTime); g.gain.setTargetAtTime(0, Snd.ctx.currentTime, .4); setTimeout(() => { try { l && l.forEach(x => x.stop()); g.disconnect(); } catch { } }, 2200); } this.loop = null; this.on = false; this.mood = null; if (this.el) { this.el.pause(); this.el = null; } },
-  file(blob) { this.stop(); const a = this.el = new Audio(URL.createObjectURL(blob)); a.loop = true; a.play().catch(() => toast('Bu ses dosyası çalınamadı.')); this.mood = 'dosya'; },
+  file(blob) { this.stop(); const a = this.el = new Audio(URL.createObjectURL(blob)); a.loop = true; a.play().catch(() => toast(_t('This audio file could not be played.'))); this.mood = 'dosya'; },
   // the person's own song stays in this browser
   db() { return new Promise((ok, no) => { const r = indexedDB.open('tan-muzik', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = no; }); },
   async keep(f) { try { const d = await this.db(); await new Promise((ok, no) => { const t = d.transaction('s', 'readwrite'); t.objectStore('s').put({ blob: f, name: f.name }, 'song'); t.oncomplete = ok; t.onerror = no; }); return true; } catch { return false; } },
   async mine() { try { const d = await this.db(); return await new Promise(ok => { const r = d.transaction('s').objectStore('s').get('song'); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); } catch { return null; } }
 };
 
-// ---- the coach's voice: Claude's voice on claude.ai, the phone's own Turkish voice elsewhere, captions always
+// ---- the coach's voice: Claude's voice on claude.ai, the phone's own voice elsewhere, captions always
+// system voices that suit each character, where the device has them
+const LIKE = { nil: /samantha|uk english female|sonia|libby|karen|yelda|x-(sfg|iob|efu)/i, ates: /daniel|alex\b|aaron|uk english male|ryan|guy|david|tolga|cem|x-(iom|tpd|iol|ama)/i, defne: /serena|martha|zira|jenny|google us english|filiz|x-(tpf|iog|cfs)/i, mujgan: /moira|tessa|susan|hazel|catherine|emel|x-(tpc|mfm)/i };
 const Voice = {
   t: null, speaking: false, id: 0, voices: [],
   init() { const s = window.speechSynthesis; if (s) { const l = () => this.voices = s.getVoices(); l(); s.addEventListener && s.addEventListener('voiceschanged', l); } if (window.claude && claude.use) claude.use('tts').then(t => this.t = t).catch(() => { }); },
   find(lang) { return this.voices.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang)); },
-  has(lang = 'tr') { return !!this.t || this.find(lang).length > 0; },
-  async speak(text, { coach = S.coach, lang = 'tr', rate = 1, volume = 1, force = false } = {}) {
+  has(lang = UI) { return !!this.t || Native.speaks(lang) || this.find(lang).length > 0; },
+  async speak(text, { coach = S.coach, lang = UI, rate = 1, volume = 1, force = false } = {}) {
     const id = ++this.id, C = COACH[coach]; this.hush(); if (!text) return;
     const quiet = async () => { await sleep(Math.min(9000, 500 + text.length * 55)); };
     if (!S.settings.voice && !force) return quiet();
     this.speaking = true; Music.duck(true);
     try {
       if (this.t && volume === 1) { try { await this.t.speak(text, { voice: C.voice, rate: clamp(C.rate * rate, .7, 1.5), language: lang }); return; } catch (e) { if (id !== this.id) return; if (e && e.code === 'not_granted') this.t = null; } }
+      if (Native.on) { if (!Native.speaks(lang)) return await quiet(); await Promise.race([Native.say(text, lang, clamp(C.rate * rate, .5, 1.6), lang === UI ? C.pitch : 1, volume, coach).catch(() => { }), sleep(3500 + text.length * 140 / rate)]); return; }
       const vs = this.find(lang); if (!window.speechSynthesis || !vs.length) return await quiet();
-      await new Promise(ok => { const u = new SpeechSynthesisUtterance(text), men = coach === 'ates'; u.voice = vs.find(v => men === /male|erkek|tolga|cem|ahmet/i.test(v.name) && !/female/i.test(v.name)) || vs[0]; u.lang = u.voice.lang; u.rate = C.rate * rate; u.pitch = lang === 'tr' ? C.pitch : 1; u.volume = volume; u.onend = u.onerror = ok; this.u = u; speechSynthesis.speak(u); setTimeout(ok, 3500 + text.length * 140 / rate); });
+      await new Promise(ok => { const u = new SpeechSynthesisUtterance(text); u.voice = vs.find(v => LIKE[coach].test(v.name)) || vs.find(v => v.default) || vs[0]; u.lang = u.voice.lang; u.rate = C.rate * rate; u.pitch = lang === UI ? C.pitch : 1; u.volume = volume; u.onend = u.onerror = ok; this.u = u; speechSynthesis.speak(u); setTimeout(ok, 3500 + text.length * 140 / rate); });
     } finally { if (id === this.id) { this.speaking = false; Music.duck(false); } }
   },
-  hush() { this.speaking = false; try { this.t && this.t.stop && this.t.stop(); } catch { } try { window.speechSynthesis && speechSynthesis.cancel(); } catch { } Music.duck(false); },
+  hush() { if (this.speaking) Native.hush(); this.speaking = false; try { this.t && this.t.stop && this.t.stop(); } catch { } try { window.speechSynthesis && speechSynthesis.cancel(); } catch { } Music.duck(false); },
   // sentences hidden under the shower music: only a phone voice can speak that softly
-  whisper(text) { const v = this.find('tr'); if (!window.speechSynthesis || !v.length || this.speaking) return false; const u = new SpeechSynthesisUtterance(text); u.voice = v[0]; u.lang = v[0].lang; u.volume = .14; u.rate = .85; speechSynthesis.speak(u); return true; }
+  whisper(text) { if (this.speaking) return false; if (Native.on) { Native.say(text, UI, .85, 1, .14, S.coach).catch(() => { }); return true; } const v = this.find(UI); if (!window.speechSynthesis || !v.length || this.speaking) return false; const u = new SpeechSynthesisUtterance(text); u.voice = v[0]; u.lang = v[0].lang; u.volume = .14; u.rate = .85; speechSynthesis.speak(u); return true; }
 };

@@ -1,108 +1,108 @@
 'use strict';
 // Everything the coaches teach, in one place. Times are seconds.
 
-const NEEDS = { enerji: 'Enerji', sakinlik: 'Sakinlik', ozguven: 'Özgüven', duzen: 'Düzen', sevgi: 'Kendime şefkat', odak: 'Odak' };
+const NEEDS = { enerji: _t('Energy'), sakinlik: _t('Calm'), ozguven: _t('Confidence'), duzen: _t('Order'), sevgi: _t('Self-kindness'), odak: _t('Focus') };
 const AFFIRM = {
-  enerji: ['Bugün bana yetecek kadar gücüm var.', 'Bedenim uyanıyor, ben de onunla uyanıyorum.', 'Küçük bir adım bile beni hareket ettirir.', 'Bugüne merakla başlıyorum.', 'Enerjimi bana iyi gelen şeylere veriyorum.', 'Kalktım, demek ki başlayabiliyorum.'],
-  sakinlik: ['Acele etmeden de yetişebilirim.', 'Nefesim hep benimle, istediğim an ona dönebilirim.', 'Her şeyi bugün çözmek zorunda değilim.', 'Kontrol edemediğimi bırakıyorum.', 'Yavaş olmak geride kalmak değil.', 'İçimde sakin bir yer var, orayı biliyorum.'],
-  ozguven: ['Kendi sözüme güveniyorum.', 'Yerim burada ve bunu hak ettim.', 'Hata yapabilirim, yine de devam ederim.', 'Sesimi duyurmaktan çekinmiyorum.', 'Bugüne kadar aştıklarım gücümün kanıtı.', 'Kendimi başkasıyla kıyaslamıyorum.'],
-  duzen: ['Bugün en önemli tek işi önce yapıyorum.', 'Kendime verdiğim sözü tutuyorum.', 'Az ama düzenli olan bana yeter.', 'Karar vermek bana hafiflik veriyor.', 'Bitirdiğim her şey bana alan açıyor.', 'Bugünün planını ben yapıyorum.'],
-  sevgi: ['Kendimle sevdiğim biriyle konuşur gibi konuşuyorum.', 'Bedenim beni her gün taşıyor, ona teşekkür ederim.', 'Olduğum halimle değerliyim.', 'Dinlenmeye de hakkım var.', 'Bugün kendime nazik davranıyorum.', 'Aynadaki kişiyi seviyorum.'],
-  odak: ['Dikkatimi nereye vereceğimi ben seçiyorum.', 'Bir seferde tek bir şey yapıyorum.', 'Bildirimler bekleyebilir, ben beklemem.', 'Başladığım işin içinde kalabiliyorum.', 'Dağılırsam sakince geri dönerim.', 'Bugün derin bir nefes kadar net düşünüyorum.']
+  enerji: [_t('I have enough strength for today.'), _t('My body is waking up, and I wake up with it.'), _t('Even one small step gets me moving.'), _t('I start today with curiosity.'), _t('I give my energy to what is good for me.'), _t('I got up, so I can begin.')],
+  sakinlik: [_t('I can get there without rushing.'), _t('My breath is always with me; I can return to it any time.'), _t('I don\'t have to solve everything today.'), _t('I let go of what I can\'t control.'), _t('Being slow is not falling behind.'), _t('There is a calm place in me, and I know the way.')],
+  ozguven: [_t('I trust my own word.'), _t('I belong here, and I earned it.'), _t('I can make mistakes and still keep going.'), _t('I am not afraid to use my voice.'), _t('What I have come through is proof of my strength.'), _t('I don\'t compare myself with anyone.')],
+  duzen: [_t('I do the one thing that matters most first.'), _t('I keep the promises I make to myself.'), _t('A little, done regularly, is enough for me.'), _t('Making a decision makes me lighter.'), _t('Everything I finish makes room for me.'), _t('I am the one who plans today.')],
+  sevgi: [_t('I talk to myself the way I talk to someone I love.'), _t('My body carries me every day, and I thank it.'), _t('I am worthy just as I am.'), _t('I am allowed to rest.'), _t('I am gentle with myself today.'), _t('I love the person in the mirror.')],
+  odak: [_t('I choose where my attention goes.'), _t('I do one thing at a time.'), _t('Notifications can wait. I don\'t have to.'), _t('I can stay inside the work I start.'), _t('If I drift, I calmly come back.'), _t('Today I think as clearly as a deep breath.')]
 };
 const DUA = [
-  ['Rabbi yessir velâ tuassir, Rabbi temmim bi\'l-hayr.', 'Rabbim kolaylaştır, zorlaştırma; Rabbim hayırla tamamla.'],
-  ['Allah\'ım, bu günü bana ve sevdiklerime hayırlı eyle.'], ['Allah\'ım, bana bugün sabır, sağlık ve güzel söz ver.'],
-  ['Allah\'ım, yolumu açık, işimi bereketli, kalbimi geniş eyle.'], ['Allah\'ım, bugün kimseyi kırmamayı, kırılınca da affedebilmeyi nasip et.'], ['Verdiğin her nimet için şükürler olsun.']
+  [_t('My Lord, make it easy and do not make it hard.'), _t('My Lord, let it end in good.')],
+  [_t('God, make this day a good one for me and the people I love.')], [_t('God, give me patience, health and kind words today.')],
+  [_t('God, clear my path, bless my work and widen my heart.')], [_t('God, help me hurt no one today, and forgive when I am hurt.')], [_t('Thank you for every blessing I have been given.')]
 ];
-const THANKS = ['Bugün uyandığım için şükrediyorum.', 'Beni taşıyan bedenime teşekkür ediyorum.', 'Yanımda olan insanlar için şükrediyorum.', 'Bugün karşıma çıkacak iyi şeylere yer açıyorum.', 'Elimdekinin kıymetini biliyorum.'];
-const THANK_CHIPS = ['Sağlığım', 'Ailem', 'Sıcak bir ev', 'Bu sessizlik', 'Bir arkadaşım', 'Dünkü bir gülüş', 'Yeni bir gün'];
-const CHEER = ['Bugün bir şeyi yüzde yüz değil, yüzde seksen yap. Bitmiş olur.', 'Şu an ertelediğin işin ilk iki dakikasını yap, gerisi kolaylaşır.', 'Sabah kalktın, rutinini yaptın. Bugün zaten kazandın.', 'Birine teşekkür mesajı at. İkinize de iyi gelir.', 'Yorgunsan yavaşla, durma.', 'Bugün kendine bir kere "aferin" de. Şimdi olabilir.', 'Her "evet" bir "hayır"dır. Neye hayır diyorsun?', 'Mükemmel gün yok, toparlanan gün var.', 'Bir saat sonraki sen, şimdiki sana teşekkür etsin.', 'Omuzlarını indir, çeneni gevşet. Bak, hemen değişti.'];
-const HIDDEN = { sakin: ['Güvendeyim.', 'Yavaşlayabilirim.', 'Bedenim gevşiyor.', 'Her şey yolunda.', 'Kendime yeterim.', 'Nefesim derin.', 'Bugün hafifim.', 'Huzurluyum.'], enerji: ['Güçlüyüm.', 'Bugün benim günüm.', 'Başlıyorum ve bitiriyorum.', 'Enerjim yükseliyor.', 'Kendime güveniyorum.', 'Hazırım.', 'Cesurum.', 'Yapabilirim.'] };
+const THANKS = [_t('I am thankful that I woke up today.'), _t('I thank my body for carrying me.'), _t('I am thankful for the people beside me.'), _t('I make room for the good things coming my way today.'), _t('I know the worth of what I have.')];
+const THANK_CHIPS = [_t('My health'), _t('My family'), _t('A warm home'), _t('This quiet'), _t('A friend'), _t('A laugh from yesterday'), _t('A new day')];
+const CHEER = [_t('Do one thing today at eighty percent instead of a hundred. It will be finished.'), _t('Do the first two minutes of what you\'re putting off. The rest gets easier.'), _t('You got up and did your routine. You have already won today.'), _t('Send someone a thank-you message. It does you both good.'), _t('If you\'re tired, slow down. Don\'t stop.'), _t('Say "well done" to yourself once today. Now is a good time.'), _t('Every "yes" is a "no" to something. What are you saying no to?'), _t('There are no perfect days, only days you turn around.'), _t('Let the you of an hour from now thank the you of right now.'), _t('Drop your shoulders, loosen your jaw. See, it changed already.')];
+const HIDDEN = { sakin: [_t('I am safe.'), _t('I can slow down.'), _t('My body is letting go.'), _t('All is well.'), _t('I am enough.'), _t('My breath is deep.'), _t('I am light today.'), _t('I am at peace.')], enerji: [_t('I am strong.'), _t('Today is my day.'), _t('I start and I finish.'), _t('My energy is rising.'), _t('I trust myself.'), _t('I am ready.'), _t('I am brave.'), _t('I can do it.')] };
 
 // movement: [figure move, name, seconds, cue]
 const LYMPH = [
-  ['kopru', 'Köprücük pompası', 35, 'Ellerini çaprazla, köprücük kemiğinin altına koy. Küçük küçük bastır, bırak.'],
-  ['kol', 'Kol pompası', 40, 'Kolları yukarı uzat, dirseği bükerek indir. Koltuk altın açılıp kapansın.'],
-  ['omuz', 'Omuz daireleri', 30, 'Omuzları yukarı, geriye, aşağı çevir. Boynun uzun kalsın.'],
-  ['capraz', 'Çapraz dirsek diz', 45, 'Karşı dirsek, karşı diz. Karnını hafifçe topla.'],
-  ['parmak', 'Parmak ucu', 35, 'Yavaşça parmak ucuna çık, bir an dur, in. Baldırların pompa gibi çalışsın.'],
-  ['salla', 'Kol savurma', 35, 'Kolların ip gibi gevşek. Gövden dönsün, kollar peşinden gelsin.'],
-  ['sicra', 'Hafif sekme', 35, 'Topuklar yerden az kalksın yeter. Zıplama değil, titreşim.'],
-  ['yana', 'Yana uzanma', 40, 'Bir elini başının üstünden uzat, yanın boydan boya açılsın.'],
-  ['karin', 'Karın nefesi', 30, 'Eller karında. Burundan al, karnın şişsin. Yavaşça ver.']
+  ['kopru', _t('Collarbone pump'), 35, _t('Cross your hands and rest them just below your collarbones. Press lightly, release, repeat.')],
+  ['kol', _t('Arm pump'), 40, _t('Reach your arms up, then bend your elbows and pull down. Let your armpits open and close.')],
+  ['omuz', _t('Shoulder circles'), 30, _t('Roll your shoulders up, back and down. Keep your neck long.')],
+  ['capraz', _t('Elbow to knee'), 45, _t('Opposite elbow, opposite knee. Draw your belly in gently.')],
+  ['parmak', _t('Tiptoes'), 35, _t('Rise slowly onto your toes, pause, come down. Let your calves work like a pump.')],
+  ['salla', _t('Arm swings'), 35, _t('Arms loose like ropes. Your body turns and the arms follow.')],
+  ['sicra', _t('Light bounce'), 35, _t('Heels barely leave the floor. Not a jump, just a shake.')],
+  ['yana', _t('Side stretch'), 40, _t('Reach one hand over your head and open the whole side of your body.')],
+  ['karin', _t('Belly breath'), 30, _t('Hands on your belly. Breathe in through your nose and let it rise. Breathe out slowly.')]
 ];
 const DESK = [
-  ['boyun', 'Boyun esnetme', 60, 'Kulağını omzuna yaklaştır. Elin sadece ağırlık yapsın, çekme.'],
-  ['kurek', 'Kürek sıkıştırma', 60, 'Kolları kaktüs gibi aç, kürek kemiklerini birbirine yaklaştır.'],
-  ['donus', 'Oturarak dönüş', 60, 'Kalçan sabit, gövdeni çevir, arkana bak. Nefes verirken derinleş.'],
-  ['bilek', 'Bilek daireleri', 60, 'Klavyeyi bırak. Bileklerini yavaşça çevir, yarısında yön değiştir.'],
-  ['kalk', 'Otur kalk', 60, 'Sandalyenin ucuna in, dokun, kalk. Ağırlık topuklarda.'],
-  ['uzan', 'Tavana uzan', 60, 'Parmak ucuna çık, tavana uzan, sonra her şeyi bırak.'],
-  ['parmak', 'Baldır pompası', 60, 'Masaya tutunabilirsin. Çık, bir an dur, yavaş in.'],
-  ['omuz', 'Omuz daireleri', 60, 'Geriye doğru büyük daireler. Kulakla omuz arası açılsın.']
+  ['boyun', _t('Neck stretch'), 60, _t('Bring your ear toward your shoulder. Let your hand be a weight; don\'t pull.')],
+  ['kurek', _t('Shoulder blade squeeze'), 60, _t('Open your arms like a cactus and bring your shoulder blades together.')],
+  ['donus', _t('Seated twist'), 60, _t('Keep your hips still, turn your body and look behind you. Go deeper as you breathe out.')],
+  ['bilek', _t('Wrist circles'), 60, _t('Let go of the keyboard. Circle your wrists slowly, and change direction halfway.')],
+  ['kalk', _t('Sit to stand'), 60, _t('Lower to the edge of your chair, touch, stand up. Weight in your heels.')],
+  ['uzan', _t('Reach for the ceiling'), 60, _t('Rise onto your toes, reach for the ceiling, then let everything go.')],
+  ['parmak', _t('Calf pump'), 60, _t('Hold the desk if you like. Rise, pause, lower slowly.')],
+  ['omuz', _t('Shoulder circles'), 60, _t('Big circles backwards. Make space between your ears and shoulders.')]
 ];
-const EYES = ['goz', 'Göz molası', 60, 'En az altı metre uzağa bak. Sonra sağa, sola; ardından gözlerini kapat.'];
+const EYES = ['goz', _t('Eye break'), 60, _t('Look at least six meters (20 feet) away. Then right, then left, then close your eyes.')];
 
 // breathing: phases are [what, seconds, size of the sun 0..1]
 const BREATH = {
-  kutu: { name: 'Kutu nefesi', why: 'Dağınık hissettiğinde. Dört eşit kenar, tek odak.', ph: [['Al', 4, 1], ['Tut', 4, 1], ['Ver', 4, 0], ['Tut', 4, 0]] },
-  uzun: { name: 'Uzun veriş', why: 'Gerginken. Uzun nefes vermek kalp atışını yavaşlatır.', ph: [['Al', 4, 1], ['Ver', 6, 0]] },
-  ic: { name: 'Çifte iç çekiş', why: 'Hızlıca rahatlamak için: iki kısa al, bir uzun ver.', ph: [['Al', 2, .72], ['Biraz daha', 1, 1], ['Uzun ver', 6, 0]] },
-  esit: { name: 'Eşit nefes', why: 'Toparlanmak için. Al ve ver aynı uzunlukta.', ph: [['Al', 5, 1], ['Ver', 5, 0]] },
-  dys: { name: '4-7-8', why: 'Akşam için. Başın dönerse tutma süresini kısalt.', ph: [['Al', 4, 1], ['Tut', 7, 1], ['Ver', 8, 0]] }
+  kutu: { name: _t('Box breathing'), why: _t('For when you feel scattered. Four equal sides, one focus.'), ph: [[_t('Breathe in'), 4, 1], [_t('Hold##breath'), 4, 1], [_t('Breathe out'), 4, 0], [_t('Hold##breath'), 4, 0]] },
+  uzun: { name: _t('Long exhale'), why: _t('For when you are tense. A long breath out slows your heartbeat.'), ph: [[_t('Breathe in'), 4, 1], [_t('Breathe out'), 6, 0]] },
+  ic: { name: _t('Double sigh'), why: _t('For quick relief: two short breaths in, one long breath out.'), ph: [[_t('Breathe in'), 2, .72], [_t('A bit more'), 1, 1], [_t('Long out'), 6, 0]] },
+  esit: { name: _t('Even breath'), why: _t('To gather yourself. In and out for the same length.'), ph: [[_t('Breathe in'), 5, 1], [_t('Breathe out'), 5, 0]] },
+  dys: { name: '4-7-8', why: _t('For the evening. If you feel dizzy, shorten the hold.'), ph: [[_t('Breathe in'), 4, 1], [_t('Hold##breath'), 7, 1], [_t('Breathe out'), 8, 0]] }
 };
 
 // face paths: point names come from the face map. s: strokes drawn on one side and mirrored; dots: places to press
 const GUASHA = [
-  { t: 'Boyun', s: [['kulak', 'boyunY', 'kopru']], d: 'Kulağın altından köprücüğe, aşağı doğru. Yolu önce burası açar.' },
-  { t: 'Çene hattı', s: [['cene', 'ceneY', 'cenek', 'kulak']], d: 'Çenenin ortasından kulağına. Sonunda minik bir titreşim.' },
-  { t: 'Ağız kenarı', s: [['agiz', 'yanakA', 'kulak']], d: 'Dudağının köşesinden kulağa doğru, hafifçe yukarı.' },
-  { t: 'Elmacık', s: [['burun', 'elma', 'sakak']], d: 'Burnunun yanından elmacığın altına, oradan şakağa.' },
-  { t: 'Göz altı', s: [['gozIc', 'gozAlt', 'sakak']], d: 'Tüy kadar hafif. İç köşeden şakağa.' },
-  { t: 'Kaş', s: [['kasIc', 'kas', 'sakak']], d: 'Kaşının üstünden şakağa. Alnın gevşesin.' },
-  { t: 'Alın', s: [['alinA', 'alin'], ['kas', 'alinY']], d: 'Kaşların arasından saç çizgisine, yukarı doğru.' },
-  { t: 'Boyun, kapanış', s: [['kulak', 'boyunY', 'kopru']], d: 'Topladığını aşağı indir. Son üç geçiş.' }
+  { t: _t('Neck'), s: [['kulak', 'boyunY', 'kopru']], d: _t('From under your ear down to the collarbone. Opening this path comes first.') },
+  { t: _t('Jawline'), s: [['cene', 'ceneY', 'cenek', 'kulak']], d: _t('From the middle of your chin to your ear. End with a tiny wiggle.') },
+  { t: _t('Corner of the mouth'), s: [['agiz', 'yanakA', 'kulak']], d: _t('From the corner of your lips toward the ear, slightly upward.') },
+  { t: _t('Cheekbone'), s: [['burun', 'elma', 'sakak']], d: _t('From the side of your nose, under the cheekbone, out to the temple.') },
+  { t: _t('Under the eye'), s: [['gozIc', 'gozAlt', 'sakak']], d: _t('Light as a feather. From the inner corner to the temple.') },
+  { t: _t('Brow'), s: [['kasIc', 'kas', 'sakak']], d: _t('Along the top of your brow to the temple. Let your forehead soften.') },
+  { t: _t('Forehead'), s: [['alinA', 'alin'], ['kas', 'alinY']], d: _t('From between your brows up to the hairline.') },
+  { t: _t('Neck, to finish'), s: [['kulak', 'boyunY', 'kopru']], d: _t('Sweep everything down. Last three passes.') }
 ];
 const YOGA = [
-  { t: 'Yanak kaldırma', x: [{ open: .75, w: 7, smile: 0 }, { open: .4, w: 14, smile: 1.7, brow: .4 }], d: 'Ağzını O yap, sonra sadece yanaklarınla gülümse. Tut, bırak.' },
-  { t: 'Uzağa bak', x: [{ wide: 0, smile: .4 }, { wide: 1.3, brow: 1.4, smile: .3 }], d: 'Alnını kırıştırmadan gözlerini aç. Beş saniye, sonra gevşet.' },
-  { t: 'Tavanı öp', x: [{ up: .4, open: 0, w: 11, smile: .3 }, { up: 1.5, open: .16, w: 4.500, smile: -.3 }], d: 'Başını geriye al, dudaklarını tavana uzat. Boynun uzasın.' },
-  { t: 'Balon', x: [{ open: 0, w: 8, smile: 0, roll: -7 }, { open: 0, w: 8, smile: 0, roll: 7 }], d: 'Yanaklarını havayla doldur, havayı sağa sola gezdir.' },
-  { t: 'Aslan', x: [{ close: 1, open: 0, w: 7, smile: 0 }, { open: 1.1, w: 13, wide: 1.4, smile: .3 }], d: 'Yüzünü topla, sonra ağzını ve gözlerini kocaman aç. Sesli ver.' },
-  { t: 'Bırak', x: [{ close: 1, smile: .5 }, { close: 1, smile: .9 }], d: 'Gözlerini kapat. Çenen ağırlaşsın, dilin yerine otursun.' }
+  { t: _t('Cheek lift'), x: [{ open: .75, w: 7, smile: 0 }, { open: .4, w: 14, smile: 1.7, brow: .4 }], d: _t('Make an O with your mouth, then smile with only your cheeks. Hold, release.') },
+  { t: _t('Look far away'), x: [{ wide: 0, smile: .4 }, { wide: 1.3, brow: 1.4, smile: .3 }], d: _t('Open your eyes wide without wrinkling your forehead. Five seconds, then relax.') },
+  { t: _t('Kiss the ceiling'), x: [{ up: .4, open: 0, w: 11, smile: .3 }, { up: 1.5, open: .16, w: 4.500, smile: -.3 }], d: _t('Tilt your head back and push your lips toward the ceiling. Let your neck grow long.') },
+  { t: _t('Balloon'), x: [{ open: 0, w: 8, smile: 0, roll: -7 }, { open: 0, w: 8, smile: 0, roll: 7 }], d: _t('Fill your cheeks with air and move it from side to side.') },
+  { t: _t('Lion'), x: [{ close: 1, open: 0, w: 7, smile: 0 }, { open: 1.1, w: 13, wide: 1.4, smile: .3 }], d: _t('Scrunch up your face, then open your mouth and eyes as wide as you can. Breathe out loud.') },
+  { t: _t('Let go'), x: [{ close: 1, smile: .5 }, { close: 1, smile: .9 }], d: _t('Close your eyes. Let your jaw get heavy and your tongue settle.') }
 ];
 const CARE = [
-  { t: 'Yüzünü temizle', s: [['burun', 'elma'], ['cene', 'ceneY'], ['alinA', 'kas']], d: 'Ilık su, küçük daireler, parmak uçları. Otuz saniye yeter.' },
-  { t: 'Serum ya da tonik', dots: ['alin', 'elma', 'cene', 'burun'], d: 'Kullanıyorsan şimdi. Ovalama, avcunla bastır.' },
-  { t: 'Krem', s: [['burun', 'elma', 'sakak'], ['cene', 'ceneY', 'cenek'], ['alinA', 'alin']], d: 'Beş noktaya koy, içten dışa ve yukarı yay.' },
-  { t: 'Güneş koruyucu', dots: ['alin', 'elma', 'burun', 'cene', 'boyunY'], d: 'En son adım. İki parmak boyu, kulak ve boyun dahil.' }
+  { t: _t('Cleanse your face'), s: [['burun', 'elma'], ['cene', 'ceneY'], ['alinA', 'kas']], d: _t('Lukewarm water, small circles, fingertips. Thirty seconds is enough.') },
+  { t: _t('Serum or toner'), dots: ['alin', 'elma', 'cene', 'burun'], d: _t('If you use one, now is the time. Don\'t rub, press it in with your palms.') },
+  { t: _t('Cream'), s: [['burun', 'elma', 'sakak'], ['cene', 'ceneY', 'cenek'], ['alinA', 'alin']], d: _t('Dot it on five spots, then spread from the center outward and up.') },
+  { t: _t('Sunscreen'), dots: ['alin', 'elma', 'burun', 'cene', 'boyunY'], d: _t('The last step. Two finger lengths, ears and neck included.') }
 ];
-const BODYCARE = [['kremKol', 'Kollar', 'Bilekten omza doğru, uzun hareketlerle. Dirsekler dahil.'], ['kremBacak', 'Bacaklar', 'Ayak bileğinden dize, dizden yukarı.'], ['kremKarin', 'Karın', 'Avcunla, saat yönünde geniş daireler.']];
+const BODYCARE = [['kremKol', _t('Arms'), _t('From wrist to shoulder in long strokes. Elbows too.')], ['kremBacak', _t('Legs'), _t('From ankle to knee, then upward from the knee.')], ['kremKarin', _t('Belly'), _t('With your palm, wide circles, clockwise.')]];
 
 const SHOWER = {
-  kisa: [['Islan', .2, 'Ilık suyun altına gir, omuzlarını indir.'], ['Yıkan', .5, 'Hızlı ve sıralı: saç, kollar, gövde, bacaklar.'], ['Durulan', .3, 'Suyu enseden bırak. Sonunda istersen on saniye serin.']],
-  uzun: [['Islan', .1, 'Sadece su. Omuzların insin, nefesin uzasın.'], ['Saç', .2, 'Şampuanı saç dibine, parmak uçlarınla masaj yaparak.'], ['Bakım', .15, 'Kremini uçlara sür ve beklet.'], ['Beden', .25, 'Ayaklardan yukarı, kalbe doğru.'], ['Keyif', .2, 'Hiçbir şey yapma. Müziği dinle.'], ['Serin bitiş', .1, 'İstersen suyu serinlet. Kalp rahatsızlığın varsa ılıkta kal.']]
+  kisa: [[_t('Get wet'), .2, _t('Step under warm water and drop your shoulders.')], [_t('Wash'), .5, _t('Quick and in order: hair, arms, body, legs.')], [_t('Rinse'), .3, _t('Let the water run down your neck. Finish with ten cool seconds if you like.')]],
+  uzun: [[_t('Get wet'), .1, _t('Just water. Let your shoulders drop and your breath grow long.')], [_t('Hair'), .2, _t('Shampoo at the roots, massaging with your fingertips.')], [_t('Condition'), .15, _t('Put conditioner on the ends and leave it in.')], [_t('Body'), .25, _t('From your feet up, toward the heart.')], [_t('Enjoy'), .2, _t('Do nothing. Listen to the music.')], [_t('Cool finish'), .1, _t('Turn the water cooler if you like. If you have a heart condition, keep it warm.')]]
 };
 
 // the morning: seconds for short, normal and long
 const STEPS = {
-  ayna: { t: 'Ayna', d: [50, 80, 130], ic: 'mirror' }, dis: { t: 'Diş ve dil', d: [140, 140, 150], ic: 'brush' }, su: { t: 'İlk bardak', d: [25, 25, 25], ic: 'drop' }, takviye: { t: 'Takviye', d: [20, 20, 20], ic: 'pill' },
-  lenf: { t: 'Uyanış hareketleri', d: [150, 220, 300], ic: 'walk' }, sukur: { t: 'Şükür', d: [40, 60, 100], ic: 'heart' }, dus: { t: 'Duş', d: [180, 300, 720], ic: 'shower' }, krem: { t: 'Krem', d: [60, 150, 210], ic: 'sun' },
-  yuz: { t: 'Yüz masajı', d: [120, 120, 240], ic: 'face' }, giyin: { t: 'Giyinme', d: [180, 300, 420], ic: 'hanger' }, canta: { t: 'Çanta ve su', d: [45, 60, 60], ic: 'bag' }, araba: { t: 'Yol', d: [420, 600, 900], ic: 'road', road: true }, is: { t: 'Varış suyu', d: [20, 20, 20], ic: 'drop', road: true }
+  ayna: { t: _t('Mirror'), d: [50, 80, 130], ic: 'mirror' }, dis: { t: _t('Teeth and tongue'), d: [140, 140, 150], ic: 'brush' }, su: { t: _t('First glass'), d: [25, 25, 25], ic: 'drop' }, takviye: { t: _t('Supplements##step'), d: [20, 20, 20], ic: 'pill' },
+  lenf: { t: _t('Wake-up moves'), d: [150, 220, 300], ic: 'walk' }, sukur: { t: _t('Gratitude'), d: [40, 60, 100], ic: 'heart' }, dus: { t: _t('Shower'), d: [180, 300, 720], ic: 'shower' }, krem: { t: _t('Cream'), d: [60, 150, 210], ic: 'sun' },
+  yuz: { t: _t('Face massage'), d: [120, 120, 240], ic: 'face' }, giyin: { t: _t('Getting dressed'), d: [180, 300, 420], ic: 'hanger' }, canta: { t: _t('Bag and water'), d: [45, 60, 60], ic: 'bag' }, araba: { t: _t('The way to work'), d: [420, 600, 900], ic: 'road', road: true }, is: { t: _t('Arrival water'), d: [20, 20, 20], ic: 'drop', road: true }
 };
-const MODES = { kisa: { t: 'Kısa', i: 0, s: 'Hızlı duş, az ama tam.' }, normal: { t: 'Normal', i: 1, s: 'Her adıma yetecek kadar.' }, uzun: { t: 'Uzun', i: 2, s: 'Uzun duş, geniş bakım.' } };
+const MODES = { kisa: { t: _t('Short'), i: 0, s: _t('Quick shower, small but complete.') }, normal: { t: _t('Normal'), i: 1, s: _t('Enough time for every step.') }, uzun: { t: _t('Long'), i: 2, s: _t('A long shower and full care.') } };
 
 // clothes: slot, drawing, colour, name, weather (s sıcak, l ılık, k soğuk)
 const CLOTHES = {
-  ust: [['gomlek', '#f7f8f5', 'Beyaz gömlek', 'sl'], ['tisort', '#ff6b47', 'Mercan tişört', 's'], ['kazak', '#2f9a94', 'Petrol kazak', 'k'], ['gomlek', '#7db8e8', 'Mavi gömlek', 'sl'], ['kazak', '#e8b35a', 'Hardal kazak', 'lk'], ['tisort', '#1d2f3b', 'Lacivert tişört', 'sl']],
-  dis: [['yok', '#888', 'Üstüne bir şey yok', 's'], ['ceket', '#22384a', 'Lacivert blazer', 'lk'], ['ceket', '#d8a25e', 'Camel mont', 'k'], ['ceket', '#e0457b', 'Pembe blazer', 'l']],
-  alt: [['pantolon', '#3f6ea5', 'Kot pantolon', 'lk'], ['pantolon', '#22303a', 'Siyah kumaş pantolon', 'slk'], ['etek', '#c9583c', 'Kiremit midi etek', 'sl'], ['pantolon', '#e6ddcb', 'Krem pantolon', 'sl'], ['etek', '#2a4a45', 'Koyu yeşil etek', 'lk']],
-  ayak: [['spor', '#ffffff', 'Beyaz spor ayakkabı', 'sl'], ['topuklu', '#1d1a20', 'Siyah topuklu', 'sl'], ['bot', '#8a5436', 'Taba bot', 'lk'], ['spor', '#ffcf3f', 'Sarı spor ayakkabı', 'sl']],
-  aks: [['kolye', '#ffc71f', 'İnce kolye', 'slk'], ['kupe', '#ffc71f', 'Halka küpe', 'slk'], ['fular', '#ff6b47', 'Mercan fular', 'lk'], ['saat', '#22384a', 'Kol saati', 'slk'], ['canta', '#8a5436', 'Taba çanta', 'slk']]
+  ust: [['gomlek', '#f7f8f5', _t('White shirt'), 'sl'], ['tisort', '#ff6b47', _t('Coral T-shirt'), 's'], ['kazak', '#2f9a94', _t('Teal sweater'), 'k'], ['gomlek', '#7db8e8', _t('Blue shirt'), 'sl'], ['kazak', '#e8b35a', _t('Mustard sweater'), 'lk'], ['tisort', '#1d2f3b', _t('Navy T-shirt'), 'sl']],
+  dis: [['yok', '#888', _t('Nothing on top'), 's'], ['ceket', '#22384a', _t('Navy blazer'), 'lk'], ['ceket', '#d8a25e', _t('Camel coat'), 'k'], ['ceket', '#e0457b', _t('Pink blazer'), 'l']],
+  alt: [['pantolon', '#3f6ea5', _t('Jeans'), 'lk'], ['pantolon', '#22303a', _t('Black trousers'), 'slk'], ['etek', '#c9583c', _t('Terracotta midi skirt'), 'sl'], ['pantolon', '#e6ddcb', _t('Cream trousers'), 'sl'], ['etek', '#2a4a45', _t('Dark green skirt'), 'lk']],
+  ayak: [['spor', '#ffffff', _t('White sneakers'), 'sl'], ['topuklu', '#1d1a20', _t('Black heels'), 'sl'], ['bot', '#8a5436', _t('Tan boots'), 'lk'], ['spor', '#ffcf3f', _t('Yellow sneakers'), 'sl']],
+  aks: [['kolye', '#ffc71f', _t('Fine necklace'), 'slk'], ['kupe', '#ffc71f', _t('Hoop earrings'), 'slk'], ['fular', '#ff6b47', _t('Coral scarf'), 'lk'], ['saat', '#22384a', _t('Wristwatch'), 'slk'], ['canta', '#8a5436', _t('Tan bag'), 'slk']]
 };
-const SLOTS = { ust: 'Üst', dis: 'Üstüne', alt: 'Alt', ayak: 'Ayakkabı', aks: 'Aksesuar' };
-const KINDS = { ust: { gomlek: 'Gömlek', tisort: 'Tişört', kazak: 'Kazak' }, dis: { ceket: 'Ceket' }, alt: { pantolon: 'Pantolon', etek: 'Etek' }, ayak: { spor: 'Spor ayakkabı', topuklu: 'Topuklu', bot: 'Bot' }, aks: { kolye: 'Kolye', kupe: 'Küpe', fular: 'Fular', saat: 'Saat', canta: 'Çanta' } };
+const SLOTS = { ust: _t('Top'), dis: _t('Layer'), alt: _t('Bottom'), ayak: _t('Shoes'), aks: _t('Accessory') };
+const KINDS = { ust: { gomlek: _t('Shirt'), tisort: _t('T-shirt'), kazak: _t('Sweater') }, dis: { ceket: _t('Jacket') }, alt: { pantolon: _t('Trousers'), etek: _t('Skirt') }, ayak: { spor: _t('Sneakers'), topuklu: _t('Heels'), bot: _t('Boots') }, aks: { kolye: _t('Necklace'), kupe: _t('Earrings'), fular: _t('Scarf'), saat: _t('Watch'), canta: _t('Bag') } };
 const MALE_SKIP = ['etek', 'topuklu', 'kupe', 'kolye'];
 function garment(k, c) {
   const d = 'rgba(0,0,0,.16)', l = 'rgba(0,0,0,.28)';

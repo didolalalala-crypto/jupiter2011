@@ -1,0 +1,11 @@
+{
+  "appId": "app.sunup.morning",
+  "appName": "Sunup",
+  "webDir": "www",
+  "backgroundColor": "#08222eff",
+  "android": { "backgroundColor": "#08222eff" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css" },
+    "LocalNotifications": { "smallIcon": "ic_stat_sun", "iconColor": "#FF7A55" }
+  }
+}
