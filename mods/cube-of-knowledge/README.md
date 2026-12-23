@@ -59,10 +59,10 @@ Activating the chip again also goes one step up. Up to x3 NPCs walk with physics
     better versions: Mark II, Mark III...
 - **Vehicles:** cart, bicycle, car, tank, hot air balloon and airplane. They are used for long ways, carry more cargo, and fly over
   the towns. Tanks protect their driver, airplanes drop bombs in a war. Robots carry materials for their town.
-- **Towns and countries:** 28 kinds of buildings: hut, house, farm, windmill, greenhouse, workshop, factory, power plant, well,
+- **Towns and countries:** 27 kinds of buildings: hut, house, farm, windmill, greenhouse, workshop, factory, power plant, well,
   aqueduct, market, school, library, observatory, hospital, campfire, statue, triumphal arch, Cube Monument, wall, tower, castle,
   town hall, a landmark for every land, skyscraper, rocket pad and their own machines. Most of them do something useful.
-- **Skyscrapers** start with 6 floors and grow to 24 as the town discovers the elevator, electric light, computers and robots. Each
+- **Skyscrapers** start with 6 to 19 floors, depending on technology, and grow to 24 as the town discovers the elevator, electric light, computers and robots. Each
   has a name, and the world hears about it when one becomes the tallest.
 - **Rockets:** the first one in space sees all towns at once, and the countries like each other a little more afterwards.
 - **Politics:** leaders, trade, tension, war, drafts, captives, surrender, conquest, peace, revolts, migration, resettling
