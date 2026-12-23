@@ -1,0 +1,24 @@
+'use strict';
+let route = '';
+// swap the whole screen; every screen is one <main>
+function screen(el) { const a = $('#app'); a.replaceChildren(el); el.classList.add('in'); const t = el.querySelector('h1'); if (t && document.activeElement === document.body) { t.tabIndex = -1; } }
+function page(t, alt, r) { shade(t); Sky.extra = []; Sky.now.hor = .3; Sky.go({ t, alt, x: .5, r: r || .16, hor: .3 }, 800); }
+const noBan = () => document.querySelectorAll('.ban').forEach(b => b.remove());
+function go(name, arg) { Voice.hush(); noBan(); casts.length = 0; Music.stop(); if (!S.ready) return onboard(S.onb || 0); route = name; VIEW[name](arg); }
+
+// reminders while the app is open: a chime, a banner and, if allowed, a phone notification
+const Remind = {
+  seen: {}, tick() {
+    if (!S.ready) return; const k = dayKey(), m = nowMin(); if (this.day && this.day !== k && route && $('.home')) go(route); this.day = k;
+    for (const e of events()) { const id = k + e.key; if (e.done || this.seen[id] || m < e.m || m > e.m + 3) continue; this.seen[id] = 1; if (e.kind === 'aksam' && route === 'aksam') continue; if (!$('.play')) { Snd.fx('chime'); buzz([60, 80, 60]); this.banner(e); } if (document.hidden && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(e.name, { body: `${COACH[S.coach].name}: ${this.line(e)}`, icon: 'icons/icon-192.png', tag: e.key })).catch(() => { }); }
+  },
+  line: e => e.kind === 'aksam' ? COACH[S.coach].eve : e.sub && !e.key.startsWith('b') ? e.sub : pick(COACH[S.coach].brk),
+  banner(e) { noBan(); const b = h('div', { class: 'ban', role: 'alert' }, h('div', { class: 'av', style: { '--c': COACH[S.coach].color } }, new Bust(S.coach).svg), h('div', {}, h('b', {}, e.name), h('small', {}, this.line(e))), h('button', { type: 'button', class: 'mini', onclick: () => { b.remove(); doEvent(e); } }, ['ogun', 'program', 'takviye'].includes(e.kind) ? 'Tamam' : e.kind === 'aksam' ? 'Hazırla' : 'Başlat'), iconBtn('x', 'Sonra', () => b.remove())); $('#layer').append(b); setTimeout(() => b.remove(), 45000); }
+};
+
+Store.load(); Sky.init(); Voice.init(); Brain.init();
+document.fonts && document.fonts.load('700 20px Gabarito').catch(() => { });
+go('bugun'); setInterval(() => Remind.tick(), 15000); Remind.tick();
+Store.connect().then(r => { if (r === 'newer' && !$('.play')) go(route || 'bugun'); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.ready && route === 'bugun' && $('.home') && !$('.sheet')) go('bugun'); });
+if ('serviceWorker' in navigator && !window.claude && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { }));
