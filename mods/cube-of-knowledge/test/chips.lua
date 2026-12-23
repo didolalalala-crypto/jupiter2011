@@ -28,10 +28,34 @@ local function game(opt)
   local slow, tick = 0, m.tick
   function m.tick() local t = os.clock() tick() slow = math.max(slow, os.clock() - t) m.slow = slow end
   function m.run(s) for _ = 1, math.floor(s / m.dt) do m.tick() end end
-  m.load("chips/main.lua")
+  m.load(opt.file or "chips/main.lua")
   return m
 end
 local function status(m) return m.env.outputs.string.status or "" end
+local function read(p) local f = assert(io.open(p)) local s = f:read("*a") f:close() return s end
+local function joined(order, glue)               -- pieces pasted one after the other, as on the phone
+  local s = {}
+  for _, i in ipairs(order) do s[#s + 1] = read("one_chip/piece" .. i .. ".txt") end
+  local p = os.tmpname()
+  local f = assert(io.open(p, "w")) f:write(table.concat(s, glue)) f:close()
+  return p
+end
+for _, g in ipairs({{"pasted directly", ""}, {"with an extra line between the pieces", "\n\n"}, {"with a space between the pieces", " "}}) do
+  local m = game({file = joined({1, 2, 3, 4}, g[2]), seed = 5})
+  m.env.inputs.entity.block = m.make("box", 3, 0.5)
+  m.run(10)
+  check(status(m):find("interact", 1, true), "ONE chip, " .. g[1] .. ": " .. status(m) .. (" (slowest tick %.0f ms)"):format(m.slow * 1000))
+  m.env.OnActivated()
+  m.run(12)
+  m.env.inputs.num.speed = 20
+  m.run(40)
+  check(#m.errs == 0 and status(m):find("Towns [1-9]"), status(m) .. tostring(m.errs[1] or ""))
+end
+for _, o in ipairs({{1, 3, 2, 4}, {1, 2, 4}, {1, 2, 3, 3, 4}}) do
+  local m = game({file = joined(o, ""), seed = 5})
+  m.run(12)
+  check(status(m):find("wrong order", 1, true), "ONE chip, pieces " .. table.concat(o, ",") .. ": " .. status(m))
+end
 for _, c in ipairs({{"all functions", {}}, {"no coroutines", {nocoroutine = true}}, {"only confirmed functions", {profile = "min"}}}) do
   local opt = c[2]
   opt.seed = 5

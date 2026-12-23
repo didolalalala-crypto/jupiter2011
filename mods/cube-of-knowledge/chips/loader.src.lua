@@ -1,5 +1,6 @@
--- CUBE OF KNOWLEDGE - main chip. Wire part 1..@N@ to p1..p@N@, a square block to block.
+-- CUBE OF KNOWLEDGE
 local SET = {DETAIL = 1, MAX_BLOCKS = 450, MAX_NPCS = 14}   -- raise these when it runs well
+local D = @DATA@
 local N = @N@
 local T = {
 @INPUTS@
@@ -32,74 +33,112 @@ local function decode(list)                      -- text to bytes
   end
   return o
 end
-local function unpackAll(b, rest)                -- inflate, a little per tick
-  local p, bit, cnt, o, n = 1, 0, 0, {}, 0
-  local function bits(k)
-    while cnt < k do bit = bit + b[p] * 2 ^ cnt p = p + 1 cnt = cnt + 8 end
-    local r = bit % 2 ^ k
-    bit = floor(bit / 2 ^ k)
-    cnt = cnt - k
-    return r
+local function unpackAll(b, rest)                -- LZMA (lc 3, lp 0, pb 0), a little per tick
+  local p, range, code = 6, 4294967295, 0
+  for i = 2, 5 do code = code * 256 + b[i] end
+  local function norm()
+    if range < 16777216 then range = range * 256 code = code * 256 + (b[p] or 0) p = p + 1 end
   end
-  local function tree(l, m)
-    local cn, nx, t, c = {}, {}, {}, 0
-    for i = 0, 15 do cn[i] = 0 end
-    for i = 0, m - 1 do cn[l[i] or 0] = cn[l[i] or 0] + 1 end
-    cn[0] = 0
-    for i = 1, 15 do c = (c + cn[i - 1]) * 2 nx[i] = c end
-    for i = 0, m - 1 do
-      local q = l[i] or 0
-      if q > 0 then t[q * 65536 + nx[q]] = i nx[q] = nx[q] + 1 end
+  local function bit(t, i)
+    local v = t[i] or 1024
+    local bound = floor(range / 2048) * v
+    if code < bound then
+      range = bound
+      t[i] = v + floor((2048 - v) / 32)
+      norm()
+      return 0
     end
-    return t
+    range, code = range - bound, code - bound
+    t[i] = v - floor(v / 32)
+    norm()
+    return 1
   end
-  local function sym(t)
-    local c, q = 0, 0
-    while true do
-      c = c * 2 + bits(1)
-      q = q + 1
-      local s = t[q * 65536 + c]
-      if s then return s end
-      if q > 15 then error("part damaged") end
+  local function tree(t, at, n)
+    local m = 1
+    for _ = 1, n do m = m * 2 + bit(t, at + m) end
+    return m - 2 ^ n
+  end
+  local function back(t, at, n)
+    local m, v = 1, 0
+    for i = 0, n - 1 do
+      local q = bit(t, at + m)
+      m = m * 2 + q
+      v = v + q * 2 ^ i
     end
+    return v
   end
-  local ORD = {16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}
-  local last, mark = 0, 0
-  while last == 0 do
-    last = bits(1)
-    if bits(2) ~= 2 then error("part damaged") end
-    local hl, hd, hc = bits(5) + 257, bits(5) + 1, bits(4) + 4
-    local cl, l, i = {}, {}, 0
-    for q = 1, hc do cl[ORD[q]] = bits(3) end
-    local ct = tree(cl, 19)
-    while i < hl + hd do
-      local s = sym(ct)
-      if s < 16 then l[i] = s i = i + 1
-      else
-        local v, r = 0, 0
-        if s == 16 then v, r = l[i - 1], bits(2) + 3 elseif s == 17 then r = bits(3) + 3 else r = bits(7) + 11 end
-        for _ = 1, r do l[i] = v i = i + 1 end
+  local function len(t)
+    if bit(t, 0) == 0 then return 2 + tree(t, 100, 3) end
+    if bit(t, 1) == 0 then return 10 + tree(t, 200, 3) end
+    return 18 + tree(t, 300, 8)
+  end
+  local lit, slot, spec, align, L1, L2, S = {}, {}, {}, {}, {}, {}, {}
+  local st, r0, r1, r2, r3 = 0, 0, 0, 0, 0
+  local o, n, mark, sum = {}, 0, 0, 0
+  local function out(v)
+    n = n + 1
+    o[n] = v
+    sum = (sum * 31 + v) % 1000003
+  end
+  while n < @SIZE@ do
+    if bit(S, st) == 0 then
+      local at, m = floor((o[n] or 0) / 32) * 768, 1
+      if st >= 7 then
+        local mb = o[n - r0]
+        while m < 256 do
+          mb = mb * 2
+          local h = floor(mb / 256) % 2
+          local q = bit(lit, at + (1 + h) * 256 + m)
+          m = m * 2 + q
+          if q ~= h then break end
+        end
       end
-    end
-    local d = {}
-    for q = 0, hd - 1 do d[q] = l[hl + q] end
-    local lt, dt = tree(l, hl), tree(d, hd)
-    while true do
-      local s = sym(lt)
-      if s < 256 then n = n + 1 o[n] = char(s)
-      elseif s == 256 then break
+      while m < 256 do m = m * 2 + bit(lit, at + m) end
+      out(m - 256)
+      st = st < 4 and 0 or st < 10 and st - 3 or st - 6
+    else
+      local l
+      if bit(S, 20 + st) == 0 then
+        r3, r2, r1 = r2, r1, r0
+        l = len(L1)
+        st = st < 7 and 7 or 10
+        local sl = tree(slot, (l < 6 and l - 2 or 3) * 64, 6)
+        if sl < 4 then r0 = sl
+        else
+          local e = floor(sl / 2) - 1
+          r0 = (2 + sl % 2) * 2 ^ e
+          if sl < 14 then r0 = r0 + back(spec, sl * 64, e)
+          else
+            local v = 0
+            for _ = 1, e - 4 do
+              range = floor(range / 2)
+              if code >= range then code = code - range v = v * 2 + 1 else v = v * 2 end
+              norm()
+            end
+            r0 = r0 + v * 16 + back(align, 0, 4)
+          end
+        end
       else
-        local len, dist
-        s = s - 257
-        if s < 8 then len = s + 3 elseif s == 28 then len = 258
-        else local e = floor(s / 4) - 1 len = (4 + s % 4) * 2 ^ e + 3 + bits(e) end
-        s = sym(dt)
-        if s < 4 then dist = s + 1 else local e = floor(s / 2) - 1 dist = (2 + s % 2) * 2 ^ e + 1 + bits(e) end
-        for _ = 1, len do n = n + 1 o[n] = o[n - dist] end
+        if bit(S, 40 + st) == 0 then
+          if bit(S, 60 + st) == 0 then l = 1 end
+        else
+          local d
+          if bit(S, 80 + st) == 0 then d = r1
+          else
+            if bit(S, 100 + st) == 0 then d = r2 else d = r3 r3 = r2 end
+            r2 = r1
+          end
+          r1, r0 = r0, d
+        end
+        if l then st = st < 7 and 9 or 11 else l = len(L2) st = st < 7 and 8 or 11 end
       end
-      if n - mark > 6000 then mark = n rest(n) end
+      if r0 >= n then error("damaged") end
+      for _ = 1, l do out(o[n - r0]) end
     end
+    if n - mark > 3000 then mark = n rest(n) end
   end
+  if sum ~= @SUM@ or n ~= @SIZE@ then error("damaged") end
+  for i = 1, n do o[i] = char(o[i]) end
   return table.concat(o)
 end
 local function via(f)                            -- always the current table of the game
@@ -118,17 +157,16 @@ end
 local job
 local function load1()
   local parts = {}
-  for i = 1, N do
+  if D then parts = {D} else for i = 1, N do
     local s = try(T[i])
     local k = type(s) == "string" and s:match("^#(%d+) ")
     if not k then say("waiting for part " .. i .. " of " .. N) return end
     if tonumber(k) ~= i then say("p" .. i .. " is wired to part " .. k) return end
     parts[i] = s:gsub("^#%d+ ", "", 1)
-  end
-  say("all parts found, unpacking")
+  end end
+  say("unpacking")
   local function work(rest)
     local code = unpackAll(decode(parts), rest)
-    if #code ~= @SIZE@ then error("wrong size " .. #code .. ", copy the parts again") end
     say("starting")
     rest(#code)
     start(code)
@@ -148,7 +186,11 @@ function OnTick()
     if step == 0 and tick % 20 == 5 then load1() if job then step = 1 end
     elseif step == 1 and job() then step = 2 end
   end)
-  if not ok then step = 3 say("ERROR " .. tostring(e)) end
+  if not ok then
+    step = 3
+    e = tostring(e)
+    say(e:find("damaged") and "ERROR: a piece is missing, cut off or in the wrong order. Paste them again, 1 to @PIECES@." or "ERROR " .. e)
+  end
   outputs.string.status = msg
 end
 function OnActivated() if step == 2 then F.OnActivated() end end

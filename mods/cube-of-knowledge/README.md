@@ -10,20 +10,27 @@ starts to think. They learn, remember, talk, invent, build villages that grow in
 
 ## Setup
 
-The whole script (`CubeOfKnowledge.min.lua`, about 215 KB) crashed the game when it was pasted on a phone. The folder `chips/`
-holds exactly the same mod, compressed and split over several Lua Chips. Nothing is left out.
+The whole script (`CubeOfKnowledge.min.lua`, about 215 KB) crashed the game when it was put into a chip. So there are two small
+versions of exactly the same mod. Nothing is left out, it is only compressed.
 
-1. **Test first:** paste `chips/test.lua` (1 KB) into a **Lua Chip** and run it. The console and the output `string.info` must show
-   `load: YES`. If it shows `NO`, the parts can't be joined in this game version.
-2. Place six more Lua Chips and paste `chips/part1.lua` to `chips/part6.lua`, one file per chip (13 KB each).
-3. Paste `chips/main.lua` into another Lua Chip. Wire the output `part` of chip 1 to `p1`, of chip 2 to `p2`, and so on.
-4. Wire **a square brick or box** to `block` of the main chip. Buildings are made from copies of it (important, see below).
-   Wire the object that should be the cube to `cube`, or let the chip make its own.
-5. Run the game. The output `status` shows which part is missing, the unpacking progress and `The Cube of Knowledge is waiting`.
-   Then activate the main chip, or grab and move the chip's own cube.
+**First:** paste `chips/test.lua` (1 KB) into a **Lua Chip** and run it. The console and the output `string.info` must show
+`load: YES`. If it shows `NO`, the small versions can't work in this game version.
 
-The main chip starts with careful settings (`DETAIL = 1, MAX_BLOCKS = 450, MAX_NPCS = 14`). Raise them in its first line once it runs
-well. On a computer you can also try the single script `CubeOfKnowledge.min.lua`.
+### One chip, four pieces (75 KB)
+
+1. Paste `one_chip/piece1.txt` into a Lua Chip. Put the cursor at the very end and paste `piece2.txt`, then `piece3.txt` and
+   `piece4.txt`. Nothing belongs between them; an extra line break does no harm.
+2. Wire **a square brick or box** to `block`. Buildings are made from copies of it (important, see below). Wire the object that
+   should be the cube to `cube`, or let the chip make its own.
+3. Run the game. The output `status` shows the unpacking progress and then `The Cube of Knowledge is waiting`. Activate the chip,
+   or grab and move the chip's own cube.
+
+### Several chips, if one chip still crashes (12 KB each)
+
+Paste `chips/part1.lua` to `chips/part6.lua` into six Lua Chips and `chips/main.lua` into a seventh. Wire the output `part` of
+chip 1 to `p1` of the main chip, of chip 2 to `p2`, and so on. Then continue with step 2 above.
+
+Both start with careful settings (`DETAIL=1,MAX_BLOCKS=450,MAX_NPCS=14`). Raise them in the first lines once it runs well.
 
 ### Optional wires (normal chips, buttons, levers, any object)
 
@@ -173,7 +180,7 @@ python3 tools/build.py        # src/*.lua -> CubeOfKnowledge.lua and .min.lua
 sh test/all.sh                # all tests in parallel, on LuaJIT, Lua 5.1 and 5.4
 luajit test/milestones.lua    # measures the starting brain by what it achieves
 luajit test/learning.lua 40   # learning on/off comparison
-python3 tools/chips.py        # splits the mod for several chips (needs node and luamin)
+python3 tools/chips.py        # makes one_chip/ and chips/ (needs node and luamin)
 luajit test/chips.lua         # joins the chips in the test scene and plays
 python3 tools/train.py        # evolves the starting brain again
 ```
