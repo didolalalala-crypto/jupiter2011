@@ -189,9 +189,21 @@ end
 
 ---------------------------------------------------------------- main flow
 local errs = 0
+local function red(s)                            -- the first error: its line number appears in red in the sky
+  for i = 1, #s do for r = 1, 5 do
+    local d = tonumber(s:sub(i, i)) * 5 + r
+    local v = tonumber(("75557262277174771717557117471774757711117575775717"):sub(d, d))
+    for b = 0, 2 do if floor(v / 2 ^ b) % 2 == 1 then P.put({x = W.cx + i * 1.3 - b * 0.3, y = W.gy + 9 - r * 0.3, w = 0.3, h = 0.3, c = {1, 0.1, 0.1}, a = 1, z = 90}) end end
+  end end
+end
 local function guard(f, ...)
   local ok, e = pcall(f, ...)
-  if not ok then errs = errs + 1 W.err = tostring(e) if errs <= 5 then A.log("[cube error] " .. W.err) end end
+  if not ok then
+    errs = errs + 1
+    W.err = tostring(e)
+    if errs <= 5 then A.log("[cube error] " .. W.err) end
+    if errs == 1 then try(red, W.err:match(":%(?(%d+)") or "0") end
+  end
   return ok
 end
 function W.fill()                                -- too few NPCs in the scene? then some more of the same kind arrive
@@ -289,6 +301,7 @@ end
 local function emit()
   outputs.string.chat = W.chat
   outputs.string.event = W.event
+  if A.ticks % 10 > 0 then return end
   outputs.string.debug = W.debug or ""
   local c, iq = 0, 0
   for _, n in ipairs(W.npcs) do if not n.dead then c, iq = c + 1, iq + M.iq(n) end end
@@ -310,7 +323,7 @@ function OnTick()
   guard(W.setup)
   guard(IT.work)
   guard(A.pump)
-  guard(A.look, W.awake and 25 or 80)
+  guard(A.look, W.awake and 8 or 80)
   guard(Q.tick, dt)
   guard(BL.tick, dt)
   if W.awake then guard(H.tick) guard(W.tick, dt) end

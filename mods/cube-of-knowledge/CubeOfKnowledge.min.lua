@@ -63,6 +63,7 @@ all = {"entity", {"all"}}, find = {"entity", {"find"}}, chippos = {"chip", {"get
 local function try(f, ...)
 local ok, a, b, c, d = pcall(f, ...)
 if ok then return a, b, c, d end
+return nil
 end
 local GLOBALS = {
 spawn  = try(function() return spawn end),   env   = try(function() return env end),
@@ -98,6 +99,7 @@ function A.e(e, key, ...)
 if e == nil then return nil end
 local ok, a, b, c, d = attempt(A.ent, key, ENT_NAMES[key], e, method, ...)
 if ok then return a, b, c, d end
+return nil
 end
 function A.m(key, ...)
 local d = MOD_NAMES[key]
@@ -105,6 +107,7 @@ local g = GLOBALS[d[1]]
 if g == nil then return nil end
 local ok, a, b, c = attempt(A.mod, key, d[2], g, plain, ...)
 if ok then return a, b, c end
+return nil
 end
 function A.has(key) local s = A.ent[key] return s and s.ok end
 local function xy(a, b)
@@ -793,12 +796,13 @@ M.LR, M.GAMMA = 0.08, 0.85
 M.sigma = 0.06
 M.START = 8
 M.SKILL = {gather = 0.3, build = 0.3, fight = 0.25, craft = 0.2, speech = 0.5}
+local function digit(s, i) return ("0123456789abcdefghijklmnopqrstuvwxyz"):find(s:sub(i, i), 1, true) - 1 end
 function M.new(parentA, parentB)
 local w, cnt = {}, {}
 for _, a in ipairs(ACTS) do
 w[a], cnt[a] = {}, M.START
 for i = 1, NF do
-local v = tonumber(BRAIN[a]:sub(i * 2 - 1, i * 2), 36) / 100 - 3
+local v = (digit(BRAIN[a], i * 2 - 1) * 36 + digit(BRAIN[a], i * 2)) / 100 - 3
 if parentA then v = U.lerp(parentA.w[a][i], (parentB or parentA).w[a][i], rnd()) end
 w[a][i] = v + U.gauss() * M.sigma
 end
@@ -1929,7 +1933,7 @@ var = p.pref[kind] or K.local_(s, kind)
 end
 local sl = S.slot(s, p, part, kind, var)
 p.blocks[#p.blocks + 1] = sl
-local o = p.old and remove(p.old.blocks, 1)
+local o = p.old and p.old.blocks[1] and remove(p.old.blocks, 1)
 if o and o.e and not o.natural and P.kind(sl.item) == (P.kindOf[o.e] or "plain") then sl.e, o.e, o.gone = o.e, nil, true P.fit(sl)
 else if o then P.drop(o) end P.put(sl) end
 if i == 1 then FX.chips(sl.x, sl.y, sl.c, 0) end
@@ -1937,7 +1941,7 @@ end
 if p.i > #p.todo then
 local b = p.old or {bp = p.bp, x = p.x, w = p.w, name = p.name}
 if p.old then for _, o in ipairs(b.blocks) do P.drop(o) end else s.blds[#s.blds + 1] = b end
-b.blocks, b.g, b.look, b.smoke, b.born = p.blocks, p.g, p.look, p.smoke, W.t
+b.blocks, b.g, b.look, b.smoke, b.born, b.live = p.blocks, p.g, p.look, p.smoke, W.t, nil
 S.props(s, b)
 s.project, s.ready = nil, false
 if p.bp == "skyscraper" then
@@ -1991,7 +1995,7 @@ sl.gone = true
 if sl.e then if c < 3 then P.crumble(sl.e, dir) else P.give(sl.e) end c = c + 1 end
 if sl.cost then break end
 end
-b.smoke = nil
+b.smoke, b.live = nil, nil
 if #b.blocks == 0 then
 remove(s.blds)
 S.ruin(s, b)
@@ -2040,7 +2044,10 @@ local night = CFG.NIGHT and W.speed <= 10 and W.t % 120 > 72
 if night ~= (W.night or false) then W.night = night for _, s in ipairs(W.towns) do S.dye(s, true) end end
 W.frame = (W.frame or 0) + 1
 if W.frame % 2 == 0 then return end
-for _, s in ipairs(W.towns) do for _, b in ipairs(s.blds) do for _, sl in ipairs(b.blocks) do if sl.anim and sl.e then ANIM[sl.anim](sl.e, sl, A.now, s) end end end end
+for _, s in ipairs(W.towns) do for _, b in ipairs(s.blds) do
+if not b.live then b.live = {} for _, sl in ipairs(b.blocks) do if sl.anim then b.live[#b.live + 1] = sl end end end
+for _, sl in ipairs(b.live) do if sl.e then ANIM[sl.anim](sl.e, sl, A.now, s) end end
+end end
 W.puff = (W.puff or 0) + dt
 local s = W.puff > 0.25 and #W.towns > 0 and U.pick(W.towns)
 if s then
@@ -3121,9 +3128,21 @@ H.kx = x0 + H.off
 A.setPos(e, H.kx, cy) A.setVel(e, 0, 0)
 end
 local errs = 0
+local function red(s)
+for i = 1, #s do for r = 1, 5 do
+local d = tonumber(s:sub(i, i)) * 5 + r
+local v = tonumber(("75557262277174771717557117471774757711117575775717"):sub(d, d))
+for b = 0, 2 do if floor(v / 2 ^ b) % 2 == 1 then P.put({x = W.cx + i * 1.3 - b * 0.3, y = W.gy + 9 - r * 0.3, w = 0.3, h = 0.3, c = {1, 0.1, 0.1}, a = 1, z = 90}) end end
+end end
+end
 local function guard(f, ...)
 local ok, e = pcall(f, ...)
-if not ok then errs = errs + 1 W.err = tostring(e) if errs <= 5 then A.log("[cube error] " .. W.err) end end
+if not ok then
+errs = errs + 1
+W.err = tostring(e)
+if errs <= 5 then A.log("[cube error] " .. W.err) end
+if errs == 1 then try(red, W.err:match(":%(?(%d+)") or "0") end
+end
 return ok
 end
 function W.fill()
@@ -3221,6 +3240,7 @@ end
 local function emit()
 outputs.string.chat = W.chat
 outputs.string.event = W.event
+if A.ticks % 10 > 0 then return end
 outputs.string.debug = W.debug or ""
 local c, iq = 0, 0
 for _, n in ipairs(W.npcs) do if not n.dead then c, iq = c + 1, iq + M.iq(n) end end
@@ -3240,7 +3260,7 @@ local dt = A.clock()
 guard(W.setup)
 guard(IT.work)
 guard(A.pump)
-guard(A.look, W.awake and 25 or 80)
+guard(A.look, W.awake and 8 or 80)
 guard(Q.tick, dt)
 guard(BL.tick, dt)
 if W.awake then guard(H.tick) guard(W.tick, dt) end

@@ -23,7 +23,8 @@ Nothing has to be wired.
 out: it freezes the game when the chip is saved.
 
 The console shows which object names work (`[cube] object crate_wood: ok`) and four stages: `[cube] 1/4` the code is running, `2/4` the crystal is built, `3/4` started, `4/4` the wave is running. If not
-even the first one appears, the chip did not read the whole code.
+even the first one appears, the chip did not read the whole code. If something goes wrong, the line number of the first error also appears in
+red in the sky.
 
 ### Optional wires
 
@@ -105,6 +106,8 @@ found, how they walk, which objects are used and which functions are missing. Fu
 python3 tools/build.py        # src/*.lua -> CubeOfKnowledge.lua and .min.lua
 python3 tools/chip.py         # -> CubeOfKnowledge_CHIP.txt (needs node and luamin; stops if it is too long for a chip)
 sh test/all.sh                # all tests in parallel, on LuaJIT, Lua 5.1 and 5.4
+# The game behaves like MoonSharp, a Lua for C#. test/moonsharp.cs runs a test there (needs mono and MoonSharp.Interpreter.dll from NuGet):
+mcs -r:MoonSharp.Interpreter.dll -out:moonsharp.exe test/moonsharp.cs && mono moonsharp.exe test/chip.lua 1
 ```
 
 Settings are in the `CFG` table at the top of `src/10_core.lua`. A bigger version that no longer fits into a chip (rockets, robots, airplanes,

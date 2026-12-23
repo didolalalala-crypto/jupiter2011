@@ -71,9 +71,9 @@ if part(1, "1) The crystal, the explosion and the wave") then
   local s0 = m.env.outputs.num.speed_now
   for _ = 1, 12 do knob.x = knob.x + 0.15 m.tick() end
   check(m.env.outputs.num.speed_now > s0, "dragging the knob raised the speed: x" .. s0 .. " -> x" .. m.env.outputs.num.speed_now)
-  m.env.inputs.num.speed = 10 m.tick()
+  m.env.inputs.num.speed = 10 m.run(0.6)
   check(m.env.outputs.num.speed_now == 10, "the num.speed input (normal chip) sets the speed")
-  m.env.OnActivated() m.tick()
+  m.env.OnActivated() m.run(0.6)
   check(m.env.outputs.num.speed_now == 20, "activating the chip again goes one step up")
   noErr(m)
 end
@@ -343,6 +343,24 @@ if part(12, "12) Real objects instead of crates") then
   check((c.plank_wood or 0) > 20 and (c.brick or 0) + (c.plate_metal or 0) + (c.glass_panel or 0) > 10, "planks, bricks, metal and glass are used")
   check((c.crate_wood or 0) <= 6, "almost no crates: " .. (c.crate_wood or 0))
   noErr(m)
+end
+if part(14, "14) An error shows its line number in red") then
+  math.randomseed(5)
+  local m = Mock.new({profile = "full", real = true, seed = 5})
+  local X
+  m.env.CUBE_TEST = function(_, _, _, _, x) X = x end
+  m.load(FILE) m.run(5)
+  local old = X.BL.tick
+  X.BL.tick = function() error("chunk_1:(4071,3-9): broken", 0) end
+  m.run(2)
+  local grid = {}
+  for _, e in pairs(m.ents) do if e.c[1] == 1 and math.abs(e.c[2] - 0.1) < 1e-6 and e.c[4] == 1 then local r = math.floor(e.y / 0.3 + 0.5) grid[r] = grid[r] or {} grid[r][math.floor((e.x + 0.01) * 10 + 0.5)] = true end end
+  local rows = {}
+  for r in pairs(grid) do rows[#rows + 1] = r end
+  table.sort(rows, function(a, b) return a > b end)
+  for _, r in ipairs(rows) do local l = "   " for x = 6, 55 do if (x - 6) % 1 == 0 then l = l .. (grid[r][x] and "#" or "") .. (grid[r][x] and "" or " ") end end print(l) end
+  check(#rows == 5, "a number with five rows is drawn")
+  X.BL.tick = old
 end
 if part(13, "13) It always starts, and soon") then
   local few = {"crate_wood", "human", "melon"}

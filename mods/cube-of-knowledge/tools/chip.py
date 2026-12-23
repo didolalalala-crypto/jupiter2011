@@ -4,7 +4,7 @@
    nothing is packed, because packed text freezes the game when the chip is saved.
    LUAMIN_DIR=<folder where "npm install luamin" was run> python3 tools/chip.py      (after tools/build.py)"""
 import collections, itertools, pathlib, re, string, subprocess
-LIMIT, WIDTH = 99500, 100
+LIMIT, WIDTH = 99700, 110
 root = pathlib.Path(__file__).resolve().parent.parent
 src = (root / "CubeOfKnowledge.lua").read_text()
 src = re.sub(r"\ntry\(function\(\) CUBE_TEST.*", "\n", src)          # only for the test scene

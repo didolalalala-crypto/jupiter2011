@@ -90,6 +90,7 @@ local MOD_NAMES = {
 local function try(f, ...)
   local ok, a, b, c, d = pcall(f, ...)
   if ok then return a, b, c, d end
+  return nil                                     -- some Lua versions tell "nothing" from nil
 end
 local GLOBALS = {
   spawn  = try(function() return spawn end),   env   = try(function() return env end),
@@ -127,6 +128,7 @@ function A.e(e, key, ...)
   if e == nil then return nil end
   local ok, a, b, c, d = attempt(A.ent, key, ENT_NAMES[key], e, method, ...)
   if ok then return a, b, c, d end
+  return nil
 end
 function A.m(key, ...)
   local d = MOD_NAMES[key]
@@ -134,6 +136,7 @@ function A.m(key, ...)
   if g == nil then return nil end
   local ok, a, b, c = attempt(A.mod, key, d[2], g, plain, ...)
   if ok then return a, b, c end
+  return nil
 end
 function A.has(key) local s = A.ent[key] return s and s.ok end
 

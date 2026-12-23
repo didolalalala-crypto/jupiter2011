@@ -553,7 +553,7 @@ function S.lay(s, n)                           -- place one part and its trimmin
     end
     local sl = S.slot(s, p, part, kind, var)
     p.blocks[#p.blocks + 1] = sl
-    local o = p.old and remove(p.old.blocks, 1)          -- renovation: reshape an old part
+    local o = p.old and p.old.blocks[1] and remove(p.old.blocks, 1)          -- renovation: reshape an old part
     if o and o.e and not o.natural and P.kind(sl.item) == (P.kindOf[o.e] or "plain") then sl.e, o.e, o.gone = o.e, nil, true P.fit(sl)
     else if o then P.drop(o) end P.put(sl) end
     if i == 1 then FX.chips(sl.x, sl.y, sl.c, 0) end
@@ -561,7 +561,7 @@ function S.lay(s, n)                           -- place one part and its trimmin
   if p.i > #p.todo then
     local b = p.old or {bp = p.bp, x = p.x, w = p.w, name = p.name}
     if p.old then for _, o in ipairs(b.blocks) do P.drop(o) end else s.blds[#s.blds + 1] = b end
-    b.blocks, b.g, b.look, b.smoke, b.born = p.blocks, p.g, p.look, p.smoke, W.t
+    b.blocks, b.g, b.look, b.smoke, b.born, b.live = p.blocks, p.g, p.look, p.smoke, W.t, nil
     S.props(s, b)
     s.project, s.ready = nil, false
     if p.bp == "skyscraper" then
@@ -615,7 +615,7 @@ function S.raze(s, dir)                        -- an enemy breaks a part, its tr
     if sl.e then if c < 3 then P.crumble(sl.e, dir) else P.give(sl.e) end c = c + 1 end
     if sl.cost then break end
   end
-  b.smoke = nil
+  b.smoke, b.live = nil, nil
   if #b.blocks == 0 then
     remove(s.blds)
     S.ruin(s, b)
@@ -664,7 +664,10 @@ function S.anim(dt)
   if night ~= (W.night or false) then W.night = night for _, s in ipairs(W.towns) do S.dye(s, true) end end
   W.frame = (W.frame or 0) + 1
   if W.frame % 2 == 0 then return end
-  for _, s in ipairs(W.towns) do for _, b in ipairs(s.blds) do for _, sl in ipairs(b.blocks) do if sl.anim and sl.e then ANIM[sl.anim](sl.e, sl, A.now, s) end end end end
+  for _, s in ipairs(W.towns) do for _, b in ipairs(s.blds) do 
+    if not b.live then b.live = {} for _, sl in ipairs(b.blocks) do if sl.anim then b.live[#b.live + 1] = sl end end end
+    for _, sl in ipairs(b.live) do if sl.e then ANIM[sl.anim](sl.e, sl, A.now, s) end end
+  end end
   W.puff = (W.puff or 0) + dt
   local s = W.puff > 0.25 and #W.towns > 0 and U.pick(W.towns)
   if s then

@@ -10,12 +10,13 @@ M.sigma = 0.06                       -- small differences between people
 M.START = 8                          -- experience that comes with it; it only grows from here
 M.SKILL = {gather = 0.3, build = 0.3, fight = 0.25, craft = 0.2, speech = 0.5}
 
+local function digit(s, i) return ("0123456789abcdefghijklmnopqrstuvwxyz"):find(s:sub(i, i), 1, true) - 1 end
 function M.new(parentA, parentB)
   local w, cnt = {}, {}
   for _, a in ipairs(ACTS) do
     w[a], cnt[a] = {}, M.START
     for i = 1, NF do
-      local v = tonumber(BRAIN[a]:sub(i * 2 - 1, i * 2), 36) / 100 - 3
+      local v = (digit(BRAIN[a], i * 2 - 1) * 36 + digit(BRAIN[a], i * 2)) / 100 - 3
       if parentA then v = U.lerp(parentA.w[a][i], (parentB or parentA).w[a][i], rnd()) end
       w[a][i] = v + U.gauss() * M.sigma
     end
