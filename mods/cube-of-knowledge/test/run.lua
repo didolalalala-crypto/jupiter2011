@@ -61,7 +61,8 @@ end
 print("2) Uygarlık (5 farklı tohum, 25 dk simülasyon)")
 local agg = {tech = 0, wars = 0, nations = 0, inv = 0, towns = 0}
 for seed = 1, 5 do
-  local m = long({profile = "full", hills = seed % 2 == 0}, seed, 75, 20)
+  local W
+  local m = long({profile = "full", hills = seed % 2 == 0}, seed, 75, 20, function(m) m.env.CUBE_TEST = function(w) W = w end end)
   local o = m.env.outputs
   local b, i, w, n, r = 0, 0, 0, 0, 0
   for _, l in ipairs(m.log) do
@@ -74,6 +75,11 @@ for seed = 1, 5 do
   print(("   tohum %d: buluş %d, icat %d, savaş %d, ülke %d, konuşma %d | %s"):format(seed, b, i, w, n, r, o.string.status))
   check(r >= 150, "bol bol sohbet ediyorlar: " .. r)
   agg.tech, agg.inv, agg.wars, agg.nations = agg.tech + b, agg.inv + i, agg.wars + w, agg.nations + n
+  local wrong = 0
+  for _, s in ipairs(W.towns) do for _, b in ipairs(s.blds) do for _, sl in ipairs(b.blocks) do
+    if sl.ch == "F" and sl.e and math.abs(m.ents[sl.e.__id].c[1] - W.colorOf(s)[1]) > 0.01 then wrong = wrong + 1 end
+  end end end
+  check(wrong == 0, "bayraklar ülkenin renginde")
   noErr(m)
   check(m.count() < 420, "nesne sayısı sınırda: " .. m.count())
 end

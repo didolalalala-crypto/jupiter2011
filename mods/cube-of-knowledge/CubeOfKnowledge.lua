@@ -1147,7 +1147,13 @@ function S.lay(s, n)                           -- bir blok koy
   p.blocks[#p.blocks + 1] = slot
   P.take(slot.x, slot.y, c, function(e, a)
     if a.gone then if e then P.give(e) end
-    else a.e = e if e then A.setPos(e, a.x, a.y) end end
+    else
+      a.e = e
+      if e then
+        A.setPos(e, a.x, a.y)
+        if a.ch == "F" or a.ch == "r" then A.color(e, S.paint(s, a.ch)) end   -- blok gelene kadar ülke değişmiş olabilir
+      end
+    end
   end, slot)
   if p.i > #p.todo then
     s.blds[#s.blds + 1] = {bp = p.bp, x = p.x, w = p.w, blocks = p.blocks, g = p.g}
@@ -1183,9 +1189,13 @@ function S.raze(s, dir)                        -- düşman bir blok kırar
   return true
 end
 function S.recolor(s)
-  for _, b in ipairs(s.blds) do for _, sl in ipairs(b.blocks) do
-    if sl.e and (sl.ch == "F" or sl.ch == "r") then A.color(sl.e, S.paint(s, sl.ch)) end
-  end end
+  local function dye(b)
+    for _, sl in ipairs(b.blocks) do
+      if sl.e and (sl.ch == "F" or sl.ch == "r") then A.color(sl.e, S.paint(s, sl.ch)) end
+    end
+  end
+  for _, b in ipairs(s.blds) do dye(b) end
+  if s.project then dye(s.project) end
   for _, n in ipairs(W.npcs) do if n.home == s and not n.dead then B.tint(n, U.shade(W.colorOf(s), 0.55)) end end
 end
 function S.tick(s, dt)
