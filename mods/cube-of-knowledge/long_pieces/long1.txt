@@ -449,6 +449,7 @@ end
 return true
 end
 function P.kind(k)
+if k == "stone" and (P.bad.stone or not ALIAS.mat_stone) then k = "brick" end
 if not k or k == "plain" or P.bad[k] or W.fancy == false or not ALIAS["mat_" .. k] then return "plain" end
 return k
 end

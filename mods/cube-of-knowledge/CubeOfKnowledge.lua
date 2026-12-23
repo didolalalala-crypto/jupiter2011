@@ -493,6 +493,7 @@ local function measure(e, kind)                 -- how big is the object, and ca
   return true
 end
 function P.kind(k)                              -- the pool that is really available for this material
+  if k == "stone" and (P.bad.stone or not ALIAS.mat_stone) then k = "brick" end      -- no stone in the game: gray bricks
   if not k or k == "plain" or P.bad[k] or W.fancy == false or not ALIAS["mat_" .. k] then return "plain" end
   return k
 end
@@ -2152,7 +2153,7 @@ function NL.parts(kind, v, seed)
   end
   NL[kind](k, d)
   for _, p in ipairs(k.parts) do
-    if kind == "wood" then p.item = p.live and "leaf" or "wood" elseif kind == "stone" then p.item = "stone" elseif kind == "ore" and not p.live then p.item = "stone"
+    if kind == "wood" then p.item = p.live and "leaf" or "wood" elseif kind == "stone" or kind == "ore" and not p.live then p.item = IT.has("stone") and "stone" or nil      -- rocks are never made of bricks
     elseif kind == "food" and not p.live and d.form ~= "shroom" then p.item = "leaf" end
   end
   return k.parts

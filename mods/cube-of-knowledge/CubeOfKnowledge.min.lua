@@ -448,6 +448,7 @@ end
 return true
 end
 function P.kind(k)
+if k == "stone" and (P.bad.stone or not ALIAS.mat_stone) then k = "brick" end
 if not k or k == "plain" or P.bad[k] or W.fancy == false or not ALIAS["mat_" .. k] then return "plain" end
 return k
 end
@@ -2029,7 +2030,7 @@ return {{dx = 0, dy = 1.5, w = 2, h = 3, base = 0, natural = 4.2, item = "tree",
 end
 NL[kind](k, d)
 for _, p in ipairs(k.parts) do
-if kind == "wood" then p.item = p.live and "leaf" or "wood" elseif kind == "stone" then p.item = "stone" elseif kind == "ore" and not p.live then p.item = "stone"
+if kind == "wood" then p.item = p.live and "leaf" or "wood" elseif kind == "stone" or kind == "ore" and not p.live then p.item = IT.has("stone") and "stone" or nil
 elseif kind == "food" and not p.live and d.form ~= "shroom" then p.item = "leaf" end
 end
 return k.parts

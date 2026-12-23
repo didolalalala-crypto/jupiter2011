@@ -316,9 +316,9 @@ not au.fancy then local ag={{dx=0,dy=au.bs/2,w=au.bs,h=au.bs,c=a4=="wood"and G.b
 live=a4~="wood"}}if a4=="wood"then ag[2]={dx=0,dy=au.bs*1.5,w=au.bs,h=au.bs,c=G.leaf,live=true}end;
 return ag end;local t=dF(x)if a4=="wood"and aN.has("tree")then return{{dx=0,dy=1.5,w=2,h=3,
 base=0,natural=4.2,item="tree",c=m.mix(G.leaf,{1,1,1},0.35),live=true,z=-2}}end;dE[a4](t,G)for
-s,bc in ipairs(t.parts)do if a4=="wood"then bc.item=bc.live and"leaf"or"wood"elseif a4=="stone"then
-bc.item="stone"elseif a4=="ore"and not bc.live then bc.item="stone"elseif a4=="food"and not
-bc.live and G.form~="shroom"then bc.item="leaf"end end;return t.parts end;local dI={list={
+s,bc in ipairs(t.parts)do if a4=="wood"then bc.item=bc.live and"leaf"or"wood"elseif a4=="stone"or
+a4=="ore"and not bc.live then bc.item=aN.has("stone")and"stone"or nil elseif a4=="food"and
+not bc.live and G.form~="shroom"then bc.item="leaf"end end;return t.parts end;local dI={list={
 },max=16}function dI.add(Z,_,ao,aw,r,dJ,dK,dL,J)if not au.fancy or a.DETAIL<2 or au.speed>5
 or#dI.list>=dI.max or av.used()>av.cap()-20 then return end;local bc={x=Z,y=_,w=ao,h=aw,c=r,
 a=1,rot=0,vx=dJ,vy=dK,life=dL,t=0,g=0,grow=0,turn=0,z=20}if J then for o,p in pairs(J)do bc[o]=p

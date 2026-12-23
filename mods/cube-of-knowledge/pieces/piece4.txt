@@ -1,3 +1,4 @@
+"the leaders insulted each other"})..".")end;local Z,_,bf,bg=o,p,dv,fJ;if h()<0.5 then Z,_,
 bf,bg=p,o,fJ,dv end;local fO=Z.leader;local ca=Z.pol.war+(fO and fO.tr.brave-fO.tr.kind*0.7
 or 0)*0.5-z.op*0.9+m.clamp((bf-bg)/(bf+bg+1),-0.5,0.5)*0.6-Z.tired*0.8;local fP=Z.pol.trade+0.25+z.op*0.6;
 if a.WARS and au.t>z.cool and ca>fP and fH>=2 and fI>=2 and not au.atWar(o)and not au.atWar(

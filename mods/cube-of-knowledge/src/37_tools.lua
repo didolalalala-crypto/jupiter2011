@@ -262,7 +262,7 @@ function NL.parts(kind, v, seed)
   end
   NL[kind](k, d)
   for _, p in ipairs(k.parts) do
-    if kind == "wood" then p.item = p.live and "leaf" or "wood" elseif kind == "stone" then p.item = "stone" elseif kind == "ore" and not p.live then p.item = "stone"
+    if kind == "wood" then p.item = p.live and "leaf" or "wood" elseif kind == "stone" or kind == "ore" and not p.live then p.item = IT.has("stone") and "stone" or nil      -- rocks are never made of bricks
     elseif kind == "food" and not p.live and d.form ~= "shroom" then p.item = "leaf" end
   end
   return k.parts

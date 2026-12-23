@@ -140,24 +140,25 @@ and ao>0.04 and ao<15 and aw>0.04 and aw<15 then av.nat[a4]={ao,aw}elseif a4~="p
 false end;if a4=="plain"then av.sized=true;if a.BLOCK>0 then av.nat.plain={a.BLOCK,a.BLOCK}end;
 local ax=av.nat.plain or{1,1}av.nat.plain=ax;au.fancy=a.DETAIL>0 and A.has("scale")and true
 or false;au.turn=A.has("rot")and true or false;if au.fancy then au.bs,au.bh=1,1 else au.bs,
-au.bh=ax[1],ax[2]end end;return true end;function av.kind(t)if not t or t=="plain"or av.bad[t]or
-au.fancy==false or not a3["mat_"..t]then return"plain"end;return t end;local function aJ(a4)local
-ag=av.free[a4]while ag and#ag>0 do local W=k(ag)av.nfree=av.nfree-1;if A.valid(W)then return
-W end;av.n=av.n-1 end end;function av.take(Z,_,r,a5,a6,aK)local a4=av.kind(aK)local W=aJ(a4)if
-not W and av.n>=av.cap()and av.nfree>0 then for t in pairs(av.free)do W=W or aJ(t)end;if W
-then A.destroy(W)if not A.valid(W)then av.kindOf[W]=nil;av.n=av.n-1;W=nil end end end;if W
-then av.set(W,Z,_,r)a5(W,a6)return true end;if av.n>=av.cap()or a4=="plain"and A.dead("block")then
-return false end;av.n=av.n+1;A.spawn(a4=="plain"and"block"or"mat_"..a4,Z,_,function(ag)local
-W=ag and ag[1]if W and not av.nat[a4]and not aI(W,a4)then A.destroy(W)W=nil end;if not W then
-av.n=av.n-1;if a4~="plain"and not av.nat[a4]then av.bad[a4]=true;if not av.take(Z,_,r,a5,a6,
-"plain")then a5(nil,a6)end;return end;av.fails=av.fails+1;if av.sized and av.fails>=4 then
-av.limit=e(60,av.n)end;a5(nil,a6)return end;av.fails=0;av.kindOf[W]=a4;av.set(W,Z,_,r)a5(W,
-a6)end)return true end;function av.give(W)if not A.valid(W)then av.n=av.n-1;av.kindOf[W]=nil;
-return end;av.set(W,0,(au.gy or 0)-60,{0,0,0},0)local t=av.kindOf[W]or"plain"av.free[t]=av.free[t]or{
-}j(av.free[t],W)av.nfree=av.nfree+1 end;function av.tint(W,r)if(av.kindOf[W]or"plain")=="plain"then
-return r end;local ag=e(r[1],r[2],r[3],0.01)return{m.lerp(r[1]/ag,1,0.45)*m.lerp(ag,1,0.5),
-m.lerp(r[2]/ag,1,0.45)*m.lerp(ag,1,0.5),m.lerp(r[3]/ag,1,0.45)*m.lerp(ag,1,0.5)}end;function
-av.color(W,r,o)A.color(W,av.tint(W,r),o)end;function av.fit(aL)if aL.natural then local ax=av.nat[av.kindOf[aL.e]or"plain"]or{
+au.bh=ax[1],ax[2]end end;return true end;function av.kind(t)if t=="stone"and(av.bad.stone or
+not a3.mat_stone)then t="brick"end;if not t or t=="plain"or av.bad[t]or au.fancy==false or
+not a3["mat_"..t]then return"plain"end;return t end;local function aJ(a4)local ag=av.free[a4]while
+ag and#ag>0 do local W=k(ag)av.nfree=av.nfree-1;if A.valid(W)then return W end;av.n=av.n-1
+end end;function av.take(Z,_,r,a5,a6,aK)local a4=av.kind(aK)local W=aJ(a4)if not W and av.n>=av.cap(
+)and av.nfree>0 then for t in pairs(av.free)do W=W or aJ(t)end;if W then A.destroy(W)if not
+A.valid(W)then av.kindOf[W]=nil;av.n=av.n-1;W=nil end end end;if W then av.set(W,Z,_,r)a5(
+W,a6)return true end;if av.n>=av.cap()or a4=="plain"and A.dead("block")then return false end;
+av.n=av.n+1;A.spawn(a4=="plain"and"block"or"mat_"..a4,Z,_,function(ag)local W=ag and ag[1]if
+W and not av.nat[a4]and not aI(W,a4)then A.destroy(W)W=nil end;if not W then av.n=av.n-1;if
+a4~="plain"and not av.nat[a4]then av.bad[a4]=true;if not av.take(Z,_,r,a5,a6,"plain")then a5(
+nil,a6)end;return end;av.fails=av.fails+1;if av.sized and av.fails>=4 then av.limit=e(60,av.n)end;
+a5(nil,a6)return end;av.fails=0;av.kindOf[W]=a4;av.set(W,Z,_,r)a5(W,a6)end)return true end;
+function av.give(W)if not A.valid(W)then av.n=av.n-1;av.kindOf[W]=nil;return end;av.set(W,
+0,(au.gy or 0)-60,{0,0,0},0)local t=av.kindOf[W]or"plain"av.free[t]=av.free[t]or{}j(av.free[t],
+W)av.nfree=av.nfree+1 end;function av.tint(W,r)if(av.kindOf[W]or"plain")=="plain"then return
+r end;local ag=e(r[1],r[2],r[3],0.01)return{m.lerp(r[1]/ag,1,0.45)*m.lerp(ag,1,0.5),m.lerp(
+r[2]/ag,1,0.45)*m.lerp(ag,1,0.5),m.lerp(r[3]/ag,1,0.45)*m.lerp(ag,1,0.5)}end;function av.color(
+W,r,o)A.color(W,av.tint(W,r),o)end;function av.fit(aL)if aL.natural then local ax=av.nat[av.kindOf[aL.e]or"plain"]or{
 1,1}local E=d(1,aL.natural/e(ax[1],ax[2]))aL.w,aL.h=ax[1]*E,ax[2]*E;aL.y=aL.base+aL.h/2;if
 aL.dy then aL.dy=aL.h/2 end end;av.set(aL.e,aL.x,aL.y,av.tint(aL.e,aL.c),aL.a,aL.w,aL.h,aL.rot,
 aL.z)end;function av.put(aL)return av.take(aL.x,aL.y,aL.c,function(W,o)if o.gone then if W

@@ -493,6 +493,7 @@ local function measure(e, kind)                 -- how big is the object, and ca
   return true
 end
 function P.kind(k)                              -- the pool that is really available for this material
+  if k == "stone" and (P.bad.stone or not ALIAS.mat_stone) then k = "brick" end      -- no stone in the game: gray bricks
   if not k or k == "plain" or P.bad[k] or W.fancy == false or not ALIAS["mat_" .. k] then return "plain" end
   return k
 end

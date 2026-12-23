@@ -55,3 +55,4 @@ for k in range(1, PIECES + 1):
     print(f"long{k}.txt", c - at, "lines", (out / f"long{k}.txt").stat().st_size, "bytes")
     at = c
 print("together", len(lines), "lines")
+(root / "CubeOfKnowledge_ALL.txt").write_text("\n".join(lines) + "\n")        # everything in one file

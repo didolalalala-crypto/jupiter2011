@@ -23,6 +23,8 @@ The whole script crashed the game when it was pasted at once. Pasted in pieces i
 Nothing has to be wired. An object wired to `cube` disappears and the crystal takes its place. An object wired to `block` is
 used for the plain parts if the game doesn't tell the chip which objects exist.
 
+`CubeOfKnowledge_ALL.txt` is the same code in one file. If pasting it at once crashes the game, use the four pieces.
+
 The first line holds careful settings (`CUBE_CFG={DETAIL=1,MAX_BLOCKS=450,MAX_NPCS=14}`); raise them once it runs well.
 
 `pieces/piece1.txt` to `piece4.txt` are the same mod with shorter names inside (2200 lines). Use one set or the other, never both.

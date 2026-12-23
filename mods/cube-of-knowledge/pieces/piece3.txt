@@ -543,4 +543,3 @@ for s,ax in ipairs(au.towns)do if y.nat==o and ax.nat==p then fN=d(fN,e(ax.l-y.r
 end end;z.op=m.clamp(z.op*0.985+fM*0.05+(h()-0.52)*0.14-m.clamp((14-fN)/14,0,1)*0.03,-1,0.8)if
 h()<0.055 then z.op=e(-1,z.op-0.35)au.tell("Tension between "..o.name.." and "..p.name..": "..m.pick(
 {"border stones were moved","a storehouse was robbed","two hunters got into a fight","both want the same ore field",
-"the leaders insulted each other"})..".")end;local Z,_,bf,bg=o,p,dv,fJ;if h()<0.5 then Z,_,
