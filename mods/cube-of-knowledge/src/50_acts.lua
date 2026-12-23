@@ -8,7 +8,7 @@ function F.die(n, by)
   B.tint(n, {0.35, 0.35, 0.38})
   if A.has("hp") then A.e(n.root, "sethp", 0) end
   A.e(n.root, "kill")
-  if n.toolEnt then if n.toolOwn then A.destroy(n.toolEnt) else P.give(n.toolEnt) end n.toolEnt = nil end
+  B.release(n)
   local why = by and (" (killed by " .. by.name .. ")") or ""
   W.tell(n.name .. " died" .. why .. ".")
   if n.home then n.home.pop = n.home.pop - 1 end
@@ -70,7 +70,7 @@ function C.exchange(n, o)
     local nd = W.node(id)
     if nd and not o.sites[id] then
       add(1.4, function() o.sites[id] = v * trust got = got + 0.4
-        two("site", {d = dirName(n, nd.x), k = KIND[nd.kind], m = floor(abs(nd.x - n.x) + 0.5)}) end)
+        two("site", {d = dirName(n, nd.x), k = K.name(nd.kind, nd.var), m = floor(abs(nd.x - n.x) + 0.5)}) end)
       break
     end
   end
@@ -133,7 +133,7 @@ function X.store(n)
   if not s then return end
   for k, v in pairs(n.inv) do
     local keep = k == "food" and 1 or 0
-    if v > keep then s.stock[k] = min(60, s.stock[k] + v - keep) n.inv[k] = keep end
+    if v > keep then s.stock[k] = min(60, s.stock[k] + v - keep) n.inv[k] = keep K.move(n, s, k, v - keep) end
   end
   for t in pairs(n.know) do s.know[t] = true end
   for t in pairs(s.know) do if not n.know[t] and rnd() < 0.35 then M.learnTech(n, t, s.name) break end end
@@ -194,6 +194,8 @@ local function gather(kind)
         end
         nd.amt = nd.amt - q
         n.inv[kind] = (n.inv[kind] or 0) + q
+        K.add(n, kind, nd.var or K.land(nd.x)[kind], q)
+        FX.chips(n.x + n.dir * 0.8, n.y + 0.2, K.color(kind, nd.var), n.dir)
         j.got = j.got + q
       end
     end,
@@ -306,12 +308,17 @@ X.craft = {
       if s.stock[j.mk[1]] < 2 then return -0.1 end
       s.stock[j.mk[1]] = s.stock[j.mk[1]] - 2
       s.stock[j.mk[2]] = s.stock[j.mk[2]] + 2
+      K.add(s, j.mk[2], K.use(s, j.mk[1], 2), 2)
       return 0.5
     end
     local r = j.r
     if not M.afford(n, r.g.c) then return -0.1 end
-    for k, q in pairs(r.g.c) do M.spend(n, k, q) end
-    n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft), name = r.d and r.d.name or TOOL[r.t], far = r.g.far}
+    local used = {}
+    for k, q in pairs(r.g.c) do used[k] = M.spend(n, k, q) end
+    local m = TL.materials(n, used)
+    local g = r.d and r.d.gene
+    if not g then g = {} for i = 1, 4 do g[i] = 0.3 + rnd() * 0.4 end end        -- everyone's tool is a little different
+    n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft) * TL.quality(m), name = r.d and r.d.name or TL.title(r.t, m), far = r.g.far, g = g, m = m}
     B.hold(n, n.tools[r.g.use])
     n.made = (n.made or 0) + 1
     return 0.5 + j.gain * 0.8
@@ -334,7 +341,8 @@ X.invent = {                                    -- design its own tool: try, mea
     if j.w < 4 then return end
     local g = GEAR[j.item]
     if not M.afford(n, g.c) then return -0.1 end
-    for k, q in pairs(g.c) do M.spend(n, k, q) end
+    local used = {}
+    for k, q in pairs(g.c) do used[k] = M.spend(n, k, q) end
     local d = s.design[g.use]
     local gene = {}
     for i = 1, 4 do gene[i] = U.clamp((d and d.gene[i] or 0.5) + U.gauss() * 0.3, 0, 1) end
@@ -344,11 +352,12 @@ X.invent = {                                    -- design its own tool: try, mea
     if p > old + 0.03 then
       local nm = T.word() .. " " .. TOOL[j.item]
       s.design[g.use] = {gene = gene, base = j.item, p = p, name = nm, by = n.name}
-      n.tools[g.use] = {kind = j.item, p = p, name = nm, far = g.far}
+      local m = TL.materials(n, used)
+      n.tools[g.use] = {kind = j.item, p = p * TL.quality(m), name = nm, far = g.far, g = gene, m = m}
       B.hold(n, n.tools[g.use])
       n.brag = nm
       W.inventions = (W.inventions or 0) + 1
-      W.tell("INVENTION: " .. n.name .. " designed a new tool: the " .. nm .. " (power " .. ("%.1f"):format(p) .. ").", (W.inventions % 4) == 1)
+      W.tell("INVENTION: " .. n.name .. " designed a new tool: the " .. nm .. ", made of " .. TL.recipe(m, j.item) .. " (power " .. ("%.1f"):format(p) .. ").", (W.inventions % 4) == 1)
       M.remember(n, "invent", "I invented the " .. nm, 4)
       return 1.4
     end
@@ -454,6 +463,7 @@ X.fight = {
       if m.home and abs(m.x - m.home.x) < 12 then def = min(0.6, S.sum(m.home, "def")) end
       local dmg = 2.6 * (tl and tl.p or 1) * (0.5 + n.skill.fight) * (0.6 + 0.8 * rnd()) * (1 - def)
       M.practice(n, "fight", 0.03)
+      if reach > 2 then FX.shot(n.x + n.dir * 0.7, n.y + 0.15, m.x, m.y + 0.2, tl.kind, tl.m and K.color("wood", tl.m.wood) or {0.6, 0.45, 0.3}) end
       j.sum = j.sum + dmg * 0.04
       if F.hit(n, m, dmg) then
         j.sum = j.sum + 0.8

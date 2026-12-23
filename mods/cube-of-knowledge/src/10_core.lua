@@ -20,7 +20,9 @@
 local CFG = {
   MIN_NPCS   = 8,     -- the chip spawns NPCs up to this number (0 = off)
   MAX_NPCS   = 18,    -- highest population births can reach
-  MAX_BLOCKS = 220,   -- total blocks for buildings, resources and the bar
+  MAX_BLOCKS = 1200,  -- total parts for buildings, tools, resources and the bar
+  DETAIL     = 2,     -- looks: 0 plain blocks, 1 simple, 2 detailed, 3 very detailed
+  GAME_TOOLS = false, -- true: use the game's own tool objects when their names are found
   WORLD_R    = 42,    -- livable area on each side of the center (meters)
   RISE       = 1.0,   -- how many meters the cube rises
   RISE_TIME  = 2.2,   -- rise time (seconds)
@@ -30,6 +32,7 @@ local CFG = {
   TPS        = 20,    -- ticks per second if no clock can be read
   BAR_UP     = 7,     -- height of the bar above ground if the camera can't be read
   SALVAGE    = true,  -- may they collect and use materials lying around
+  NIGHT      = true,  -- windows and lamps light up at night
   WARS       = true,  -- can wars happen
   AUTOSAVE   = 20,    -- seconds between automatic memory saves
   SPEEDS     = {0, 0.5, 1, 2, 3, 5, 10, 20, 40},
@@ -49,6 +52,20 @@ function U.pair(a, b) if a > b then a, b = b, a end return a .. "+" .. b end
 function U.count(t) local c = 0 for _ in pairs(t) do c = c + 1 end return c end
 function U.keys(t) local k = {} for a in pairs(t) do k[#k + 1] = a end table.sort(k) return k end
 function U.lerp(a, b, k) return a + (b - a) * k end
+function U.mix(a, b, k) return {U.lerp(a[1], b[1], k), U.lerp(a[2], b[2], k), U.lerp(a[3], b[3], k)} end
+function U.mul(c, k) return {min(1, c[1] * k), min(1, c[2] * k), min(1, c[3] * k)} end
+function U.shade(c, k) return {U.lerp(c[1], 1, k), U.lerp(c[2], 1, k), U.lerp(c[3], 1, k)} end
+local atan2 = math.atan2 or math.atan
+function U.deg(dx, dy) return atan2(dy, dx) * 57.29578 end
+function U.dice(seed)                           -- repeatable dice: the same seed always gives the same house
+  local s = (floor(seed) * 7919 + 104729) % 2147483647
+  return function(a, b)
+    s = (s * 48271) % 2147483647
+    local r = s / 2147483647
+    if a then return a + (b - a) * r end
+    return r
+  end
+end
 function U.fill(s, v) return (s:gsub("{(%w+)}", function(k) return tostring(v[k] or "?") end)) end
 
 ---------------------------------------------------------------- game bridge
@@ -82,6 +99,7 @@ local ENT_NAMES = {
   sethp   = {"setHealth", "setHp"},
   kill    = {"kill", "die"},
   alive   = {"isAlive", "isLiving"},
+  order   = {"setSortingOrder", "setOrderInLayer", "setRenderOrder", "setOrder", "setZIndex"},
   destroy = {"destroy", "remove", "delete", "despawn"},
   active  = {"isActivated", "isActive", "getActivated"},
 }
@@ -317,6 +335,15 @@ end
 ---- time: the game's own value, else measured with the clock, else TPS
 function A.clock()
   A.ticks = A.ticks + 1
+  local now = try(function() return os.time() end)
+  if type(now) == "number" and now ~= A.tick0 then       -- real ticks per second, to notice a slow phone
+    if A.tick0 and now - A.tick0 == 1 then
+      local k = A.ticks - A.tickN
+      A.rate = A.rate and U.lerp(A.rate, k, 0.15) or k
+      A.peak = max(A.peak or 0, A.rate)
+    end
+    A.tick0, A.tickN = now, A.ticks
+  end
   local d = A.m("dt")
   if type(d) == "number" and d > 0.001 and d < 0.5 then A.step = d
   elseif not A.calibrated then
@@ -363,7 +390,7 @@ end
 
 ---------------------------------------------------------------- world
 local W = {
-  t = 0, speed = 1, awake = false, cx = 0, gy = nil, bs = 1,
+  t = 0, speed = 1, awake = false, cx = 0, gy = nil, bs = 1, bh = 1,
   npcs = {}, nodes = {}, towns = {}, nations = {}, rel = {}, ground = {},
   chron = {}, uid = 0, creator = 0, warsEver = 0, chat = "", event = "", seen = {},
 }
@@ -377,16 +404,32 @@ function W.groundAt(x)
   return W.gy or 0
 end
 
----- block pool: destroyed blocks are reused
-local P = {free = {}, n = 0, rubble = {}}
-function P.set(e, x, y, c, a)
-  if P.scaled[e] then A.e(e, "scale", 1, 1) P.scaled[e] = nil end
+---- block pool: every visible part (wall, roof, blade, leaf...) is a resized, turned and
+---- colored copy of one block. Parts that are no longer needed are reused.
+local P = {free = {}, n = 0, rubble = {}, fails = 0}
+function P.cap() return min(CFG.MAX_BLOCKS, P.limit or 1e9) end
+function P.size(e, w, h)
+  if W.fancy == false then return end
+  A.e(e, "scale", (w or W.bs) / W.bs, (h or W.bh) / W.bh)
+end
+function P.set(e, x, y, c, a, w, h, rot, z)
+  P.size(e, w, h)
   A.e(e, "collide", false)
   A.setPos(e, x, y)
   A.setVel(e, 0, 0)
-  A.e(e, "rot", 0)
+  A.e(e, "rot", rot or 0)
   A.e(e, "freeze", true)
+  if z then A.e(e, "order", z) end
   A.color(e, c, a)
+end
+local function measure(e)                       -- how big is one block, and can it be resized?
+  P.sized = true
+  local w, h = xy(A.e(e, "size"))
+  if CFG.BLOCK > 0 then W.bs, W.bh = CFG.BLOCK, CFG.BLOCK
+  elseif w and w > 0.1 and w < 6 then W.bs, W.bh = w, (h and h > 0.1 and h < 6) and h or w end
+  A.e(e, "scale", 1, 1) A.e(e, "rot", 0)
+  W.fancy = CFG.DETAIL > 0 and A.has("scale") and true or false
+  W.turn = A.has("rot") and true or false
 end
 function P.take(x, y, c, cb, arg)
   while #P.free > 0 do
@@ -394,17 +437,19 @@ function P.take(x, y, c, cb, arg)
     if A.valid(e) then P.set(e, x, y, c) cb(e, arg) return true end
     P.n = P.n - 1
   end
-  if P.n >= CFG.MAX_BLOCKS or A.dead("block") then return false end
+  if P.n >= P.cap() or A.dead("block") then return false end
   P.n = P.n + 1
   A.spawn("block", x, y, function(l)
     local e = l and l[1]
-    if not e then P.n = P.n - 1 cb(nil, arg) return end
-    if not P.sized then
-      P.sized = true
-      local w = xy(A.e(e, "size"))
-      if CFG.BLOCK > 0 then W.bs = CFG.BLOCK
-      elseif w and w > 0.1 and w < 4 then W.bs = w end
+    if not e then
+      P.n = P.n - 1
+      P.fails = P.fails + 1
+      if P.sized and P.fails >= 4 then P.limit = max(60, P.n) end    -- the game refuses more objects
+      cb(nil, arg)
+      return
     end
+    P.fails = 0
+    if not P.sized then measure(e) end
     P.set(e, x, y, c) cb(e, arg)
   end)
   return true
@@ -413,6 +458,22 @@ function P.give(e)
   if not A.valid(e) then P.n = P.n - 1 return end
   P.set(e, 0, (W.gy or 0) - 60, {0, 0, 0}, 0)
   P.free[#P.free + 1] = e
+end
+-- a slot describes one part: x, y, w, h, rot, z, c, a. It gets its block as soon as one is ready.
+function P.fit(sl) P.set(sl.e, sl.x, sl.y, sl.c, sl.a, sl.w, sl.h, sl.rot, sl.z) end
+function P.put(sl)
+  return P.take(sl.x, sl.y, sl.c, function(e, a)
+    if a.gone then if e then P.give(e) end return end
+    a.e = e
+    if e then
+      if a.paint then a.c = a.paint(a) end       -- colors may have changed while the block was spawning
+      P.fit(a)
+    end
+  end, sl)
+end
+function P.drop(sl)
+  sl.gone = true
+  if sl.e then P.give(sl.e) sl.e = nil end
 end
 function P.crumble(e, dir)
   if not A.valid(e) then P.n = P.n - 1 return end
@@ -423,5 +484,10 @@ end
 function P.sweep()
   for i = #P.rubble, 1, -1 do
     if A.now > P.rubble[i].t then P.give(P.rubble[i].e) remove(P.rubble, i) end
+  end
+  -- slow phone: stop adding parts when the game drops far below its usual speed
+  if A.peak and A.peak > 10 and A.rate < A.peak * 0.55 and P.n > 260 and not P.slow then
+    P.slow, P.limit = true, P.n
+    A.log("[bridge] the game is getting slow, no more parts will be added (" .. P.n .. ")")
   end
 end

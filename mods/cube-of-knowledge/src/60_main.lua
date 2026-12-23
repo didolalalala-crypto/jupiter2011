@@ -57,7 +57,7 @@ function Z.de(s, i)
 end
 local KEEP = {"id","name","tr","w","cnt","skill","know","tried","mem","bond","met","hunger","energy","god","age","x","total","blocks","made","child","iq"}
 function Z.pack()
-  local d = {v = 1, t = W.t, uid = W.uid, tech = W.tech, chron = W.chron, creator = W.creator, wars = W.warsEver, npcs = {}, towns = {}, nats = {}}
+  local d = {v = 1, t = W.t, uid = W.uid, tech = W.tech, chron = W.chron, creator = W.creator, wars = W.warsEver, lands = W.lands, npcs = {}, towns = {}, nats = {}}
   for _, n in ipairs(W.npcs) do
     if not n.dead then
       local o = {home = n.home and n.home.id, tools = {}}
@@ -66,14 +66,19 @@ function Z.pack()
         for k in pairs(n.tried) do n.home.tried[k] = true end
         o.tried = {}
       end
-      for u, t in pairs(n.tools) do o.tools[u] = {kind = t.kind, p = t.p, name = t.name, far = t.far} end
+      for u, t in pairs(n.tools) do o.tools[u] = {kind = t.kind, p = t.p, name = t.name, far = t.far, g = t.g, m = t.m} end
       d.npcs[#d.npcs + 1] = o
     end
   end
   for _, s in ipairs(W.towns) do
-    local o = {id = s.id, name = s.name, x = s.x, l = s.l, r = s.r, stock = s.stock, know = s.know, tried = s.tried, design = s.design,
-      col = s.col, nat = s.nat and s.nat.id, born = s.born, level = s.level, blds = {}, ruins = s.ruins}
-    for _, b in ipairs(s.blds) do o.blds[#o.blds + 1] = {bp = b.bp, x = b.x, w = b.w} end
+    local o = {id = s.id, name = s.name, x = s.x, l = s.l, r = s.r, stock = s.stock, mix = s.mix, know = s.know, tried = s.tried, design = s.design,
+      col = s.col, nat = s.nat and s.nat.id, born = s.born, renewed = s.renewed, level = s.level, blds = {}, ruins = s.ruins}
+    for _, b in ipairs(s.blds) do 
+      local m = {}
+      for i, sl in ipairs(b.blocks) do m[i] = sl.k .. "." .. (sl.v or "") end
+      if s.project and s.project.old == b then m = {} end      -- in the middle of a renovation: comes back whole
+      o.blds[#o.blds + 1] = {bp = b.bp, x = b.x, w = b.w, look = b.look, born = b.born, m = concat(m, ",")}
+    end
     d.towns[#d.towns + 1] = o
   end
   for _, c in ipairs(W.nations) do
@@ -94,7 +99,7 @@ function Z.read(s)
   if ok and type(d) == "table" and d.v == 1 then return d end
 end
 function Z.world(d)                              -- bring back countries and towns
-  W.t, W.uid, W.tech, W.chron, W.creator, W.warsEver = d.t, d.uid, d.tech, d.chron, d.creator, d.wars
+  W.t, W.uid, W.tech, W.chron, W.creator, W.warsEver, W.lands = d.t, d.uid, d.tech, d.chron, d.creator, d.wars, d.lands
   local nat, town = {}, {}
   for _, c in ipairs(d.nats) do nat[c.id] = c W.nations[#W.nations + 1] = c end
   for _, s in ipairs(d.towns) do
@@ -103,20 +108,29 @@ function Z.world(d)                              -- bring back countries and tow
     W.towns[#W.towns + 1] = s
     local old = s.blds
     s.blds = {}
+    s.mix = s.mix or {}
     for _, b in ipairs(old) do
-      local rows = PLAN[b.bp].rows
-      local nb = {bp = b.bp, x = b.x, w = b.w, blocks = {}, g = W.groundAt(b.x + b.w / 2)}
-      s.blds[#s.blds + 1] = nb
-      local g = nb.g
-      for r = #rows, 1, -1 do for c = 1, #rows[r] do
-        local ch = rows[r]:sub(c, c)
-        if ch ~= " " then
-          local col = S.paint(s, ch)
-          local sl = {x = b.x + (c - 0.5) * W.bs, y = g + (#rows - r + 0.5) * W.bs, ch = ch, c = col}
-          nb.blocks[#nb.blocks + 1] = sl
-          P.take(sl.x, sl.y, col, function(e, a) if a.gone then if e then P.give(e) end else a.e = e if e then A.setPos(e, a.x, a.y) end end end, sl)
-        end
-      end end
+      if W.fancy and not b.look then b.look = D.look(s, b.bp) end
+      if W.fancy or PLAN[b.bp].rows then
+        local nb = {bp = b.bp, x = b.x, w = b.w, look = b.look, born = b.born, blocks = {}, g = W.groundAt(b.x + b.w / 2)}
+        s.blds[#s.blds + 1] = nb
+        local mats = {}
+        for q in (b.m or ""):gmatch("[^,]+") do mats[#mats + 1] = q end
+        local groups, _, count, smoke = S.blueprint(b.bp, b.look)
+        nb.smoke = smoke
+        for _, g in ipairs(groups) do for _, part in ipairs(g) do
+          local i = #nb.blocks + 1
+          if i <= #mats or #mats == 0 then        -- a damaged building comes back damaged
+            local kind, v = (mats[i] or ""):match("^(%a+)%.(%a*)$")
+            if not kind then kind = D.ROLE[part.role].mats[#D.ROLE[part.role].mats] end
+            if not v or v == "" then v = K.local_(s, kind) end
+            local sl = S.slot(s, nb, part, kind, v)
+            nb.blocks[i] = sl
+            P.put(sl)
+          end
+        end end
+        S.wire(nb)
+      end
     end
   end
   for k, r in pairs(d.rel) do
@@ -245,7 +259,7 @@ function Q.go()
   Q.st, Q.t = "rise", 0
   if Q.e and A.valid(Q.e) then Q.x, Q.y = A.pos(Q.e) A.e(Q.e, "collide", false) A.e(Q.e, "freeze", true) end
   W.tell("The Cube of Knowledge awakens...")
-  for i = 1, 6 do P.take(Q.x, Q.y, {1, 0.9, 0.5}, function(e) if e then A.e(e, "scale", 0.2, 0.2) P.scaled[e] = true Q.sparks[#Q.sparks + 1] = {e = e, a = i * 1.047} end end) end
+  for i = 1, 6 do P.take(Q.x, Q.y, {1, 0.9, 0.5}, function(e) if e then P.size(e, 0.2, 0.2) Q.sparks[#Q.sparks + 1] = {e = e, a = i * 1.047} end end) end
 end
 function Q.spark(r, a, dt)
   for _, s in ipairs(Q.sparks) do
@@ -293,7 +307,6 @@ function Q.tick(dt)
   end
 end
 Q.up = 0
-P.scaled = {}
 
 ---------------------------------------------------------------- speed bar
 local H = {lv = 3, seg = {}, kx = nil}
@@ -302,13 +315,13 @@ function H.build()
   for i = 1, #CFG.SPEEDS do
     P.take(W.cx, (W.gy or 0) + CFG.BAR_UP, {0.2, 0.2, 0.22}, function(e)
       if not e then return end
-      A.e(e, "scale", 0.6, 0.35) P.scaled[e] = true
+      P.size(e, 0.6, 0.35) A.e(e, "order", 40)
       H.seg[i] = e H.dirty = true
     end)
   end
   P.take(W.cx, (W.gy or 0) + CFG.BAR_UP, {1, 1, 1}, function(e)
     if not e then return end
-    A.e(e, "scale", 0.45, 0.8) P.scaled[e] = true
+    P.size(e, 0.45, 0.8) A.e(e, "order", 41)
     A.e(e, "freeze", false)                      -- so a finger can drag it
     H.knob = e
   end)
@@ -342,7 +355,7 @@ function H.tick(dt)
   if not H.on then return end
   local cx, cy = H.place()
   local n = #CFG.SPEEDS
-  local gap = A.has("scale") and W.bs * 0.68 or W.bs * 1.05
+  local gap = W.fancy and 0.68 or W.bs * 1.05
   local x0 = cx - (n - 1) / 2 * gap
   if H.dirty or cx ~= H.cx or cy ~= H.cy then
     for i = 1, n do
@@ -553,6 +566,8 @@ function W.tick(dt)
     for _ = 1, k do W.step(total / k) end
   end
   for _, n in ipairs(W.npcs) do if not n.dead then B.drive(n, dt) end end
+  FX.tick(dt)
+  S.anim(dt)
   P.sweep()
   if A.now - (W.scanT or -9) > 3 then W.scanT = A.now W.discover() W.fixNodes() W.fixTowns() end
   if A.now - (W.saveT or A.now) > CFG.AUTOSAVE then W.saveT = A.now Z.save() end
@@ -569,7 +584,7 @@ function W.fixNodes()                            -- put resources on the ground 
     local g = W.ground[floor(nd.x / 3)]
     if g and not nd.loose and abs(g - (nd.gy or W.gy or 0)) > 0.25 then
       nd.gy = g
-      for _, p in ipairs(nd.ents) do A.setPos(p[1], nd.x, g + W.bs * p[3]) end
+      for _, sl in ipairs(nd.ents) do sl.y = g + sl.dy if sl.e then A.setPos(sl.e, sl.x, sl.y) end end
     end
   end
 end
@@ -579,6 +594,7 @@ function W.fixTowns()                            -- buildings too
     if not g or abs(g - b.g) < 0.2 then return end
     for _, sl in ipairs(b.blocks) do
       sl.y = sl.y + g - b.g
+      if sl.py then sl.py = sl.py + g - b.g end
       if sl.e and A.valid(sl.e) then A.setPos(sl.e, sl.x, sl.y) end
     end
     b.g = g
@@ -634,4 +650,4 @@ end
 function OnDeactivated() guard(Z.save) end
 function OnSpawned(requestId, entities) guard(A.onSpawned, requestId, entities) end
 function OnDestroy() guard(Z.save) end
-try(function() CUBE_TEST(W, M, CFG, P) end)       -- only for the test scene; does nothing in the game
+try(function() CUBE_TEST(W, M, CFG, P, {D = D, TL = TL, NL = NL, K = K, S = S, FX = FX, A = A}) end)       -- only for the test scene; does nothing in the game

@@ -40,7 +40,8 @@ local TECH = {fire="fire", blade="sharp stone", axe="the axe", hammer="the hamme
   arch="arches", cannon="the cannon", engine="the engine", flag="banners"}
 local PARTNAME = {fire="fire", blade="sharp stone", rope="rope", gear="gears", brick="bricks", metal="metal"}
 local BUILD = {hut="hut", house="house", farm="farm", workshop="workshop", tower="tower", wall="wall",
-  townhall="town hall", castle="castle", factory="factory", monument="Cube Monument"}
+  townhall="town hall", castle="castle", factory="factory", monument="Cube Monument",
+  campfire="campfire", well="well", market="market", windmill="windmill", school="school", statue="statue"}
 local ERAS = {"First Age","Stone Age","Fire Age","Metal Age","Age of Kingdoms","Machine Age"}
 
 ---- conversation templates

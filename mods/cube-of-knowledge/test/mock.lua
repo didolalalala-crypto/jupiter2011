@@ -29,12 +29,14 @@ function Mock.new(opt)
     function E:getId() return self.__id end
     function E:getVelocity() local r = raw(self) return r.vx, r.vy end
     function E:setRotation(a) raw(self).rot = a end
+    function E:setSortingOrder(z) raw(self).z = z end
     function E:setScale(x, y) local r = raw(self) r.sx, r.sy = x, y end
     function E:getHealth() return raw(self).hp end
     function E:setHealth(h) raw(self).hp = h end
     function E:isAlive() local h = raw(self).hp return h ~= nil and h > 0 end
     function E:destroy() local r = raw(self) for _, k in ipairs(r.kids or {}) do M.ents[k] = nil end M.ents[self.__id] = nil end
   end
+  for _, k in ipairs(opt.without or {}) do E[k] = nil end      -- imitate a missing function
   meta.__index = E
   meta.__eq = function(a, b) return a.__id == b.__id end
 

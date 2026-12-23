@@ -216,12 +216,6 @@ function M.untried(n)                -- pick a mix nobody tried
     end
   end
 end
-function M.spend(n, k, q)
-  local i = n.inv[k] or 0
-  local u = min(i, q)
-  n.inv[k] = i - u
-  if q > u and n.home then n.home.stock[k] = n.home.stock[k] - (q - u) end
-end
 function M.afford(n, c) for k, q in pairs(c) do if M.stock(n, k) < q then return false end end return true end
 function M.learnTech(n, t, from)
   if n.know[t] then return false end

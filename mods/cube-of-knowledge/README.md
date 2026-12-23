@@ -51,24 +51,48 @@ Activating the chip again also goes one step up. Up to x3 NPCs walk with physics
   memories fade. If the game's save feature works, they remember after the scene is reopened.
 - **Discoveries:** 18 of them (fire, axe, bricks, metal, farming, cannon, engine...). Nobody tells them the recipes.
 - **Their own tools:** they change a tool's shape, test it, keep what works and name it ("the Quickstrike hammer").
-- **Towns and countries:** hut, house, farm, workshop, wall, tower, town hall, castle, factory, Cube Monument.
+- **Towns and countries:** hut, house, farm, windmill, workshop, well, market, school, campfire, wall, tower, town hall, castle,
+  factory, statue, Cube Monument. A school teaches everyone what the town knows, a well helps the farms, a market improves trade.
 - **Politics:** leaders, trade, tension, war, drafts, captives, surrender, conquest, peace, revolts, migration, resettling
   abandoned towns. Leaders learn from how their wars end.
 - **Conversation:** what they say comes from their real memories and knowledge, and they teach better the more they talk.
   The sentences are built from templates; this is not a language model.
 - **You:** items you drop count as gifts from the sky. Throw people around and they stop trusting you.
 
+## Everything looks like what it is made of
+
+Each world has four of these six lands, and every town and tool takes its colors and style from the land around it:
+
+| Land | Wood | Stone | Ore | Roofs |
+|---|---|---|---|---|
+| the Oakwood | oak | granite | iron | gable, timber frame |
+| the Golden Coast | maple | sandstone | gold | barn roofs, later flat with battlements |
+| the Pine North | pine | slate | silver | steep, log walls |
+| the Blossom Valley | cherry | marble | copper | pagodas and domes |
+| the Dark Hollow | ebony | basalt | cobalt | gothic, pointed |
+| the White Plains | birch | limestone | tin | hip roofs |
+
+- **Buildings** use the material that was really carried there, so traded or looted stone shows up in the walls. Technology changes
+  them too: thatch, then wooden shingles, brick and tiles, and finally metal roofs. Old buildings are renovated, and houses grow to
+  four floors. Roofs, flags and awnings carry the country's color.
+- **Tools** have a handle, binding, head and cutting edge in the colors of their materials. The shape follows the tool's design, so
+  every invention looks different: longer, heavier, sharper or double-bladed. Better materials also make better tools.
+- **Movement:** mills turn, flags wave, fires flicker, chimneys smoke, crops grow, arrows fly, chips jump while working, and windows
+  and lamps light up at night.
+
+`buildings.png` and `tools.png` show the designs.
+
 At x1 the first huts appear after 1-3 minutes, the first country after 2-5, the first war mostly after 5-10, the Machine Age after 13-21.
 
 ## Are they really smart from the start?
 
-`test/milestones.lua` lives the same 40 worlds with different starting minds (test scene, worlds never seen in training):
+`test/milestones.lua` lives the same 24 worlds with different starting minds (test scene, worlds never seen in training):
 
 | Starting mind | Buildings, min 3 | Buildings, min 6 | Inventions, min 6 | Population, min 10 | Discoveries, min 6 |
 |---|---|---|---|---|---|
-| **Evolved (the mod)** | **6.8** | **11.5** | **10.4** | **15.3** | 8.6 |
-| Hand-written instinct (first version) | 1.0 | 5.2 | 0.7 | 12.3 | 12.1 |
-| Blank mind | 3.3 | 8.4 | 2.5 | 13.4 | 12.0 |
+| **Evolved (the mod)** | **6.2** | **11.5** | **8.8** | **14.9** | 7.5 |
+| Hand-written instinct (first version) | 0.7 | 5.5 | 0.5 | 12.0 | 12.4 |
+| Blank mind | 3.3 | 9.5 | 1.8 | 12.5 | 10.4 |
 
 The evolved mind settles and improves its tools first, so it completes the discoveries a little later.
 
@@ -76,8 +100,8 @@ Learning adds to that. The same brain with learning on and off:
 
 | | Discoveries, min 20 | Discoveries, min 35 | IQ, min 35 | Population, min 35 |
 |---|---|---|---|---|
-| **Learning on (the mod)** | **17.4** | **18.0** (all) | **183** | 11.4 |
-| Learning off | 13.2 | 14.3 | 167 | **17.7** |
+| **Learning on (the mod)** | **17.4** | **18.0** (all) | **183** | 13.0 |
+| Learning off | 13.2 | 14.8 | 168 | **17.9** |
 
 In long games the learning society is smaller: it makes better weapons, so its wars are harsher.
 Set `WARS = false` in `CFG` for a crowded world without war.
@@ -89,11 +113,14 @@ The full function list of the Lua Chip could not be read. Public sources show th
 `spawn.clone`, `OnSpawned`. The others (delete, rotate, scale, health, camera, scene scan, saving) are looked up under likely
 names. A feature that isn't found is skipped and the mod keeps running:
 
+- **Resizing and turning blocks:** the detailed looks need the game to have a "set scale" function. Without it the mod falls back to
+  plain blocks in the right colors. Without rotation the roofs are built in steps.
+- **Block shape:** designs assume a square block. If you wire a long plank to `entity.block`, buildings may look stretched.
 - **Block name:** names like `"brick"` are guesses. Wiring `entity.block` solves this.
 - **No scene scan:** only NPCs wired to `array_entity.npcs` and those spawned by the chip become smart.
 - **No saving:** memory is lost when the scene closes. Keep the `string.save` output and give it back through `string.load`.
 - **No camera:** the speed bar doesn't follow the screen, it stays 7 meters above the cube.
-- **Script length:** the file is about 100 KB. If the chip has a length limit, it may not fit.
+- **Script length:** the file is about 154 KB. If the chip has a length limit, it may not fit.
 
 15 seconds after the awakening the console shows `[bridge] FOUND: ... | MISSING: ...`. If something doesn't work, that line and
 the sample API script inside the chip are enough to correct the names (`src/10_core.lua`, `ENT_NAMES` and `MOD_NAMES`).
@@ -101,7 +128,11 @@ the sample API script inside the chip are enough to correct the names (`src/10_c
 ## Settings
 
 The `CFG` table at the top of the script: population (`MIN_NPCS`, `MAX_NPCS`), block limit (`MAX_BLOCKS`), area (`WORLD_R`),
-war (`WARS`), using materials on the ground (`SALVAGE`). If your phone lags, lower `MAX_BLOCKS` and `MAX_NPCS` first.
+war (`WARS`), using materials on the ground (`SALVAGE`), looks (`DETAIL` 0-3), lights at night (`NIGHT`).
+
+A developed world uses about 450-650 parts. If your phone lags, set `DETAIL = 1` or lower `MAX_BLOCKS` and `MAX_NPCS`. The mod
+also stops adding parts by itself when the game gets much slower than usual.
+
 With `SALVAGE` on, NPCs collect and use up the wood, stone and metal pieces you leave around.
 
 Saves made with the older Turkish version are not loaded, so no old names come back.
@@ -110,10 +141,10 @@ Saves made with the older Turkish version are not loaded, so no old names come b
 
 ```sh
 python3 tools/build.py        # src/*.lua -> CubeOfKnowledge.lua and .min.lua
-luajit test/run.lua           # tests (also pass on Lua 5.1 and 5.4)
+sh test/all.sh                # all tests in parallel, on LuaJIT, Lua 5.1 and 5.4
 luajit test/milestones.lua    # measures the starting brain by what it achieves
 luajit test/learning.lua 40   # learning on/off comparison
 python3 tools/train.py        # evolves the starting brain again
 ```
 
-`preview.png` is a drawing of the test scene, not a screenshot of the game.
+`preview.png`, `buildings.png` and `tools.png` are drawings of the test scene, not screenshots of the game.

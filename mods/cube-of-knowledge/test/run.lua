@@ -1,14 +1,20 @@
--- run: luajit test/run.lua   (from inside this folder)
+-- run: luajit test/run.lua [script file] [section numbers, e.g. 2,5]   (from inside this folder)
+-- sh test/all.sh runs every section on three Lua versions at the same time
 package.path = "./test/?.lua;" .. package.path
 local Mock = require("mock")
 local FILE = arg[1] or "CubeOfKnowledge.lua"
+local ONLY = arg[2]
 local fails = 0
+local function part(n, title)
+  if ONLY and not ("," .. ONLY .. ","):find("," .. n .. ",", 1, true) then return false end
+  print(title)
+  return true
+end
 local function check(ok, what) if not ok then fails = fails + 1 end print((ok and "  pass  " or "  FAIL  ") .. what) end
 local function has(m, pat) for _, l in ipairs(m.log) do if l[2]:find(pat, 1, true) then return l[1], l[2] end end end
 local function noErr(m) check(#m.errs == 0, "no script errors" .. (m.errs[1] and (": " .. m.errs[1]) or "")) end
 
-print("1) Full API: cube animation and awakening")
-do
+if part(1, "1) Full API: cube animation and awakening") then
   math.randomseed(1)
   local m = Mock.new({profile = "full"})
   local cube = m.make("gold_cube", 0, 0.5)
@@ -58,7 +64,7 @@ local function long(opt, seed, sec, speed, prep)
   return m
 end
 
-print("2) Civilization (5 different seeds, 25 simulated minutes)")
+if part(2, "2) Civilization (5 different seeds, 25 simulated minutes)") then
 local agg = {tech = 0, wars = 0, nations = 0, inv = 0, towns = 0}
 for seed = 1, 5 do
   local W
@@ -77,19 +83,19 @@ for seed = 1, 5 do
   agg.tech, agg.inv, agg.wars, agg.nations = agg.tech + b, agg.inv + i, agg.wars + w, agg.nations + n
   local wrong = 0
   for _, s in ipairs(W.towns) do for _, b in ipairs(s.blds) do for _, sl in ipairs(b.blocks) do
-    if sl.ch == "F" and sl.e and math.abs(m.ents[sl.e.__id].c[1] - W.colorOf(s)[1]) > 0.01 then wrong = wrong + 1 end
+    if sl.role == "flag" and sl.e and math.abs(m.ents[sl.e.__id].c[1] - W.colorOf(s)[1]) > 0.01 then wrong = wrong + 1 end
   end end end
   check(wrong == 0, "flags have the country's color")
   noErr(m)
-  check(m.count() < 420, "object count stays limited: " .. m.count())
+  check(m.count() < 1450, "object count stays limited: " .. m.count())
 end
 check(agg.tech >= 25, "discoveries happen: " .. agg.tech)
 check(agg.inv >= 5, "they design their own tools: " .. agg.inv)
 check(agg.nations >= 6, "countries are founded: " .. agg.nations)
 check(agg.wars >= 3, "wars break out: " .. agg.wars)
+end
 
-print("3) Minimal API (only confirmed functions + one wired block)")
-do
+if part(3, "3) Minimal API (only confirmed functions + one wired block)") then
   local W
   local m = long({profile = "min", hills = true}, 7, 60, 10, function(m) m.env.CUBE_TEST = function(w) W = w end m.env.inputs.entity.block = m.make("SomeBox", 3, 0.5) end)
   noErr(m)
@@ -102,15 +108,13 @@ do
   check(has(m, "New building"), "they could build")
 end
 
-print("4) No crash when no block can be spawned")
-do
+if part(4, "4) No crash when no block can be spawned") then
   local m = long({profile = "min"}, 8, 60, 10)
   noErr(m)
   check(m.env.outputs.num.population >= 8 and m.env.outputs.num.iq > 70, "the minds still work")
 end
 
-print("5) Memory: save, reopen the scene, they remember")
-do
+if part(5, "5) Memory: save, reopen the scene, they remember") then
   local vars = {}
   local m = long({profile = "full", vars = vars}, 3, 60, 20)
   m.env.OnDestroy()
@@ -125,8 +129,7 @@ do
   check(m3.env.outputs.num.population >= 8, "a damaged save does not break the game")
 end
 
-print("6) The player's items, voice and hand")
-do
+if part(6, "6) The player's items, voice and hand") then
   math.randomseed(11)
   local m = Mock.new({profile = "full"})
   local W
@@ -155,8 +158,7 @@ do
   check(has(m, "[bridge] FOUND:"), "the diagnostic report was written")
   noErr(m)
 end
-print("7) Smart from the start, and IQ only goes up")
-do
+if part(7, "7) Smart from the start, and IQ only goes up") then
   local low, down, worst, newLow, broken = 999, 0, 0, 0, 0
   for seed = 21, 23 do
     local m = Mock.new({profile = "full", seed = seed})
@@ -187,8 +189,7 @@ do
   check(newLow <= 5, ("newcomers start at the community's level (largest gap %.1f)"):format(newLow))
   check(worst <= 6, ("the average holds too (largest dip after deaths %.1f)"):format(worst))
 end
-print("8) Everything in the game is in English")
-do
+if part(8, "8) Everything in the game is in English") then
   local bad, seen, lines = nil, {}, 0
   local function look(s)
     lines = lines + 1
@@ -218,6 +219,82 @@ do
   local f = io.open(FILE) local src = f:read("*a") f:close()
   check(not src:find("[\128-\255]"), "the script has no non-English letters")
   check(not bad, lines .. " lines checked" .. (bad and (", bad one: " .. bad) or ""))
+end
+if part(9, "9) Looks: buildings and tools follow the materials") then
+  local function world(opt, minutes, prep)
+    opt.profile = opt.profile or "full"
+    local m = Mock.new(opt)
+    local o = {}
+    m.env.CUBE_TEST = function(W, M, CFG, P, X) o.W, o.M, o.CFG, o.P, o.X = W, M, CFG, P, X if prep then prep(o) end end
+    m.load(FILE) m.run(3) m.env.OnActivated() m.run(8)
+    m.env.inputs.num.speed = 20
+    while o.W.t < minutes * 60 do m.tick() end
+    return m, o
+  end
+  local vars = {}
+  local m, o = world({seed = 41, vars = vars}, 25)
+  noErr(m)
+  local kinds, renovated, tools, styles, named = {}, 0, 0, {}, 0
+  for _, s in ipairs(o.W.towns) do for _, b in ipairs(s.blds) do
+    styles[b.look.roof .. b.look.tier] = true
+    for _, sl in ipairs(b.blocks) do if sl.v then kinds[sl.k .. " " .. sl.v] = true end end
+  end end
+  for _, l in ipairs(m.log) do if l[2]:find("is renovating", 1, true) then renovated = renovated + 1 end end
+  for _, n in ipairs(o.W.npcs) do for _, t in pairs(n.tools) do tools = tools + 1 if t.m and t.m.wood and t.g then named = named + 1 end end end
+  local k = 0 for _ in pairs(kinds) do k = k + 1 end
+  local st = 0 for _ in pairs(styles) do st = st + 1 end
+  check(k >= 6, "buildings use many kinds of material: " .. k)
+  check(st >= 3, "different roofs and building ages: " .. st)
+  check(renovated >= 1, "old buildings are renovated: " .. renovated)
+  check(tools > 0 and named == tools, "every tool knows what it is made of: " .. named .. "/" .. tools)
+  check(o.P.n <= o.P.cap(), "parts stay under the limit: " .. o.P.n)
+  local whole = {}
+  for _, s in ipairs(o.W.towns) do for _, b in ipairs(s.blds) do whole[b] = not (s.project and s.project.old == b) end end
+  local used, dup = {}, 0
+  for _, s in ipairs(o.W.towns) do for _, b in ipairs(s.blds) do for _, sl in ipairs(b.blocks) do
+    if sl.e then if used[sl.e.__id] then dup = dup + 1 end used[sl.e.__id] = true end
+  end end end
+  for _, e in ipairs(o.P.free) do if used[e.__id] then dup = dup + 1 end end
+  check(dup == 0, "no block is used twice")
+  m.env.OnDestroy()
+  local m2, o2 = world({seed = 42, vars = vars}, 0)
+  local same, all = 0, 0
+  for i, s in ipairs(o.W.towns) do for j, b in ipairs(s.blds) do
+    local b2 = o2.W.towns[i].blds[j]
+    if whole[b] then for q, sl in ipairs(b.blocks) do
+      all = all + 1
+      local x = b2 and b2.blocks[q]
+      if x and x.k == sl.k and x.v == sl.v and x.role == sl.role and math.abs(x.x - sl.x) < 0.02 then same = same + 1 end
+    end end
+  end end
+  check(all > 50 and same == all, "a saved town comes back looking the same: " .. same .. "/" .. all)
+  noErr(m2)
+  for d = 0, 3 do noErr((world({seed = 50 + d}, 14, function(x) x.CFG.DETAIL = d end))) end
+  for _, w in ipairs({{"setRotation"}, {"setScale"}, {"setSortingOrder"}, {"setRotation", "setSortingOrder", "getVelocity", "getId"}}) do
+    local mm, oo = world({seed = 60, without = w}, 12)
+    noErr(mm)
+    local c = 0 for _, s in ipairs(oo.W.towns) do c = c + #s.blds end
+    check(c >= 4, "towns grow without " .. table.concat(w, ", ") .. ": " .. c .. " buildings")
+  end
+  -- no design may wait for something its builders can't have yet
+  local stuck, designs = nil, 0
+  local need = {factory = "metal", statue = "metal"}
+  for _, roof in ipairs({"gable", "steep", "hip", "pagoda", "gothic", "barn", "flat", "dome"}) do
+    for tier = 1, 4 do for _, bp in ipairs({"hut", "house", "farm", "workshop", "wall", "tower", "townhall", "castle", "factory", "monument",
+      "campfire", "well", "market", "windmill", "school", "statue"}) do for d = 1, 3 do
+      designs = designs + 1
+      local groups = o.X.D.parts(bp, {seed = tier * 17 + d, detail = d, tier = tier, roof = roof, wall = "log", floors = 2, flowers = true})
+      for _, g in ipairs(groups) do
+        local ok = false
+        for _, k in ipairs(o.X.D.ROLE[g.pay or g[1].role].mats) do if k == "wood" or k == "stone" or k == "fiber" or k == need[bp] then ok = true end end
+        if not ok then stuck = bp .. " " .. roof .. " tier " .. tier end
+      end
+    end end end
+  end
+  check(not stuck, designs .. " designs can all be finished" .. (stuck and (", stuck: " .. stuck) or ""))
+  local mm, oo = world({seed = 61}, 14, function(x) x.CFG.MAX_BLOCKS = 200 end)
+  noErr(mm)
+  check(oo.P.n <= 200, "a small part limit is respected: " .. oo.P.n)
 end
 print(fails == 0 and "\nALL PASSED" or ("\n" .. fails .. " TESTS FAILED"))
 os.exit(fails == 0 and 0 or 1)
