@@ -1,0 +1,480 @@
+CUBE_CFG={DETAIL=1,MAX_BLOCKS=450,MAX_NPCS=14};
+local a={MIN_NPCS=8,MAX_NPCS=22,MAX_BLOCKS=1500,DETAIL=2,GAME_TOOLS=false,WORLD_R=42,RISE=1.0,
+RISE_TIME=2.2,FADE_TIME=4.5,BLOCK=0,WALK=2.2,TPS=20,BAR_UP=7,SALVAGE=true,NIGHT=true,WARS=true,
+AUTOSAVE=20,SPEEDS={0,0.5,1,2,3,5,10,20,40}}local b,c,d,e,f=math.floor,math.abs,math.min,math.max,
+math.sqrt;local g,h,i=math.sin,math.random,math.huge;local j,k,l=table.insert,table.remove,
+table.concat;local m={}function m.clamp(n,o,p)if n<o then return o elseif n>p then return p
+end;return n end;function m.pick(q)return q[h(#q)]end;function m.sign(n)return n<0 and-1 or
+1 end;function m.gauss()return h()+h()+h()+h()-2 end;function m.pair(o,p)if o>p then o,p=p,
+o end;return o.."+"..p end;function m.count(q)local r=0;for s in pairs(q)do r=r+1 end;return
+r end;function m.keys(q)local t={}for o in pairs(q)do t[#t+1]=o end;table.sort(t)return t end;
+function m.lerp(o,p,t)return o+(p-o)*t end;function m.mix(o,p,t)return{m.lerp(o[1],p[1],t),
+m.lerp(o[2],p[2],t),m.lerp(o[3],p[3],t)}end;function m.mul(r,t)return{d(1,r[1]*t),d(1,r[2]*t),
+d(1,r[3]*t)}end;function m.shade(r,t)return{m.lerp(r[1],1,t),m.lerp(r[2],1,t),m.lerp(r[3],
+1,t)}end;local u=math.atan2 or math.atan;function m.deg(v,w)return u(w,v)*57.29578 end;function
+m.dice(x)local y=(b(x)*7919+104729)%2147483647;return function(o,p)y=y*48271%2147483647;local
+z=y/2147483647;if o then return o+(p-o)*z end;return z end end;function m.fill(y,n)return y:gsub(
+"{(%w+)}",function(t)return tostring(n[t]or"?")end)end;local A={ent={},mod={},q={},wait={},
+early={},alias={},mine={},ticks=0,now=0,step=1/a.TPS,tpl={}}local B={valid={"isValid"},pos={
+"getPosition","getPos"},setpos={"setPosition","setPos"},vel={"getVelocity","getLinearVelocity"},
+setvel={"setVelocity","setLinearVelocity"},force={"addForce","applyForce"},color={"setColor"},
+freeze={"freeze","setFrozen","setFreeze"},frot={"freezeRotation","setFreezeRotation"},collide={
+"setCollisionEnabled","setCollision"},rot={"setRotation","setAngle"},scale={"setScale","setLocalScale"},
+name={"getName"},id={"getId","getID","getEntityId","getInstanceId"},root={"getRoot"},kids={
+"getChildren"},size={"getSize","getBoundsSize"},bounds={"getBounds"},hp={"getHealth","getHp"},
+sethp={"setHealth","setHp"},kill={"kill","die"},alive={"isAlive","isLiving"},order={"setSortingOrder",
+"setOrderInLayer","setRenderOrder","setOrder","setZIndex"},destroy={"destroy","remove","delete",
+"despawn"},active={"isActivated","isActive","getActivated"}}local C={create={"spawn",{"create"}},
+clone={"spawn",{"clone"}},gone={"spawn",{"destroy","remove","delete","despawn"}},dt={"env",
+{"getDeltaTime","deltaTime","getTickDelta","getFixedDeltaTime"}},campos={"camera",{"getPosition",
+"getPos","getCenter"}},camsize={"camera",{"getOrthographicSize","getSize","getZoom"}},all={
+"world",{"getEntities","getAllEntities","findEntities","getAll","findAll"}},near={"world",
+{"getEntitiesInRadius","findEntitiesInRadius","overlapCircle","queryCircle","findInRadius",
+"getNearbyEntities"}},chippos={"chip",{"getPosition","getPos"}},chipent={"chip",{"getEntity",
+"getSelf","getEntityId","getId"}},setvar={"variables",{"setString","set","save","setGlobal"}},
+getvar={"variables",{"getString","get","load","getGlobal"}}}local function D(E,...)local F,
+o,p,r,G=pcall(E,...)if F then return o,p,r,G end end;local H={spawn=D(function()return spawn
+end),env=D(function()return env end),camera=D(function()return camera end),world=D(function(
+)return world end),chip=D(function()return chip end),variables=D(function()return variables
+end)}local function I(J,t)return J[t]end;local function K(J,t,...)return J[t](J,...)end;local
+function L(J,t,...)return J[t](...)end;local function M(E)local q=type(E)return q=="function"or
+q=="userdata"or q=="table"or q=="cdata"end;local function N(O,P,Q,R,S,...)local T=O[P]if not
+T then T={i=1,ok=false}O[P]=T end;while Q[T.i]do local U=Q[T.i]local V,E=pcall(I,R,U)if V and
+M(E)then local F,o,p,r,G=pcall(S,R,U,...)if F then T.ok=true;return true,o,p,r,G end;if T.ok
+then return false end elseif T.ok then return false end;T.i=T.i+1 end;return false end;function
+A.e(W,P,...)if W==nil then return nil end;local F,o,p,r,G=N(A.ent,P,B[P],W,K,...)if F then
+return o,p,r,G end end;function A.m(P,...)local G=C[P]local X=H[G[1]]if X==nil then return
+nil end;local F,o,p,r=N(A.mod,P,G[2],X,L,...)if F then return o,p,r end end;function A.has(
+P)local y=A.ent[P]return y and y.ok end;local function Y(o,p)if type(o)=="number"then return
+o,p or 0 end;if o~=nil then local Z,_=D(I,o,"x"),D(I,o,"y")if type(Z)=="number"then return
+Z,_ or 0 end;Z,_=D(I,o,1),D(I,o,2)if type(Z)=="number"then return Z,_ or 0 end end end;function
+A.wrap(n)if n==nil then return nil end;local q=type(n)if q=="number"or q=="string"then if n==0
+or n==""then return nil end;n=D(function()return Entity(n)end)end;if n~=nil and A.valid(n)then
+return n end end;function A.valid(W)if W==nil then return false end;local n=A.e(W,"valid")if
+n~=nil then return n and true or false end;return A.pos(W)~=nil end;function A.pos(W)return
+Y(A.e(W,"pos"))end;function A.setPos(W,Z,_)A.e(W,"setpos",Z,_)end;function A.setVel(W,Z,_)A.e(
+W,"setvel",Z,_)end;function A.vel(W)return Y(A.e(W,"vel"))end;function A.color(W,r,o)A.e(W,
+"color",r[1],r[2],r[3],o or r[4]or 1)end;function A.key(W)local a0=A.e(W,"id")if a0~=nil then
+return tostring(a0)end;return tostring(W)end;function A.name(W)local y=A.e(W,"name")return
+type(y)=="string"and y:lower()or""end;function A.destroy(W)if not A.valid(W)then return end;
+A.e(W,"destroy")if A.valid(W)then A.m("gone",W)end;if A.valid(W)then A.e(W,"collide",false)A.e(
+W,"freeze",true)A.color(W,{0,0,0},0)A.setPos(W,0,-900)end end;function A.list(q)local a1={
+}if type(q)=="table"then for a2=1,#q do local W=A.wrap(q[a2])if W then a1[#a1+1]=W end end
+end;return a1 end;function A.log(y)pcall(function()print(y)end)end;local a3={human={"human",
+"Human","melon","Melon"},block={"brick","Brick","wooden_box","wood_box","box","Box","crate",
+"metal_box","wood","stone","concrete"},axe={"axe","Axe"},hammer={"hammer","Hammer"},sword={
+"sword","Sword","katana"},spear={"spear","Spear"},pickaxe={"pickaxe","Pickaxe"},bow={"bow",
+"Bow","crossbow"},cannon={"cannon","Cannon"}}function A.spawn(a4,Z,_,a5,a6)local a7={kind=a4,
+x=Z,y=_,cb=a5,arg=a6,n=0}if a4=="human"then j(A.q,1,a7)else A.q[#A.q+1]=a7 end end;local function
+a8(a7,a9)a7.cb(a9,a7.arg)end;local function aa(a7)local T=A.alias[a7.kind]T.busy=false;if T.ok
+then return a8(a7,nil)end;if a7.ai==0 then T.mode=e(T.mode or 1,(a7.mode or 1)+1)elseif T.i==a7.ai
+then T.i=T.i+1 end;j(A.q,1,a7)end;local function ab(a7,a9)local T=A.alias[a7.kind]T.ok,T.busy=true,
+false;for s,W in ipairs(a9)do A.mine[A.key(W)]=true end;a8(a7,a9)end;local function ac(a7)local
+T=A.alias[a7.kind]if not T then T={i=1}A.alias[a7.kind]=T end;if T.busy then return false end;
+local ad;local Q=a3[a7.kind]local ae=A.tpl[a7.kind]if ae and not T.noTemplate and A.valid(
+ae.e)then T.mode=T.mode or 1;if T.mode>2 then T.noTemplate=true;return ac(a7)end;ad=A.m("clone",
+T.mode==1 and ae.id or ae.e,a7.x,a7.y)if ad==nil or ad==false then T.mode=T.mode+1;return ac(
+a7)end;a7.ai,a7.mode=0,T.mode else local U=Q[T.i]if not U then T.dead=true;a8(a7,nil)return
+true end;a7.ai=T.i;ad=A.m("create",U,a7.x,a7.y)end;if ad==nil or ad==false then aa(a7)return
+true end;if type(ad)~="number"and type(ad)~="string"then local W=A.wrap(ad)if W then ab(a7,
+{W})return true end end;if not T.ok then T.busy=true end;a7.t=A.now;if A.early[ad]~=nil then
+local af=A.early[ad]A.early[ad]=nil;if af and#af>0 then ab(a7,af)else aa(a7)end else A.wait[ad]=a7
+end;return true end;function A.dead(a4)local y=A.alias[a4]return y and y.dead end;function
+A.pump()local ag,a2,ah=6,1,0;while ag>0 and A.q[a2]and ah<30 do ah=ah+1;local a7=k(A.q,a2)if
+ac(a7)then ag=ag-1 else j(A.q,a2,a7)a2=a2+1 end end;for a0,a7 in pairs(A.wait)do if A.now-a7.t>4
+then A.wait[a0]=nil;aa(a7)break end end end;function A.onSpawned(a0,ai)local af=A.list(ai)local
+a7=A.wait[a0]if a7 then A.wait[a0]=nil;if#af>0 then ab(a7,af)else aa(a7)end else A.early[a0]=af
+end end;local aj={{"axe",{"axe","hatchet"},"pickaxe"},{"pickaxe",{"pickaxe","pick"}},{"hammer",
+{"hammer","wrench","crowbar","mallet"}},{"sword",{"sword","knife","katana","machete","blade",
+"dagger","saber"}},{"spear",{"spear","pike","lance","halberd","trident"}},{"bow",{"bow","gun",
+"pistol","rifle","shotgun","revolver","smg","ak","m4","m16","uzi","sniper"}},{"cannon",{"cannon",
+"bazooka","rpg","launcher","mortar","minigun"}},{"wood",{"wood","plank","log","crate","chair",
+"table"}},{"stone",{"stone","brick","concrete","rock","tile"}},{"ore",{"metal","iron","steel",
+"ore","gold","copper","rail"}},{"food",{"apple","food","bread","burger","pumpkin","banana",
+"meat"}}}local ak={wood=true,stone=true,ore=true,food=true}local al={"human","melon","npc",
+"zombie","person","skeleton","soldier","man","mutant"}local function am(y,an)if#an>3 then return
+y:find(an,1,true)~=nil end;return(" "..y:gsub("[^%a%d]"," ").." "):find(" "..an.." ",1,true)~=nil
+end;function A.classify(y)for s,G in ipairs(aj)do if not(G[3]and y:find(G[3],1,true))then for
+s,an in ipairs(G[2])do if am(y,an)then return G[1]end end end end end;function A.isLiving(
+W,y)if A.classify(y)then return false end;for s,an in ipairs(al)do if am(y,an)then return true
+end end;return A.e(W,"alive")==true end;function A.clock()A.ticks=A.ticks+1;local ao=D(function(
+)return os.time()end)if type(ao)=="number"and ao~=A.tick0 then if A.tick0 and ao-A.tick0==1
+then local t=A.ticks-A.tickN;A.rate=A.rate and m.lerp(A.rate,t,0.15)or t;A.peak=e(A.peak or
+0,A.rate)end;A.tick0,A.tickN=ao,A.ticks end;local G=A.m("dt")if type(G)=="number"and G>0.001
+and G<0.5 then A.step=G elseif not A.calibrated then local y=D(function()return os.time()end)if
+type(y)=="number"then if not A.sec then A.sec=y elseif y~=A.sec then A.sec=y;if not A.t0 then
+A.t0,A.k0=y,A.ticks elseif y-A.t0>=3 then A.step=m.clamp((y-A.t0)/(A.ticks-A.k0),0.005,0.2)A.calibrated=true
+end end end end;A.now=A.now+A.step;return A.step end;function A.report()local ap,aq={},{}local
+function ar(O,Q,as)for t,T in pairs(O)do local a9=as and Q[t][2]or Q[t]if T.ok then ap[#ap+1]=(
+as and Q[t][1].."."or"")..a9[T.i]else aq[#aq+1]=t end end end;ar(A.ent,B)ar(A.mod,C,true)for
+t,T in pairs(A.alias)do if T.ok then ap[#ap+1]="spawn:"..t.."="..(a3[t][T.i]or"?")else aq[#aq+1]="spawn:"..t
+end end;table.sort(ap)table.sort(aq)return"FOUND: "..l(ap," ").." | MISSING: "..l(aq," ")end;
+function A.scan(Z,_,z)local q=A.m("all")if type(q)~="table"then q=A.m("near",Z,_,z)end;return
+A.list(q)end;local at={t=0,speed=1,awake=false,cx=0,gy=nil,bs=1,bh=1,npcs={},nodes={},towns={
+},nations={},rel={},ground={},chron={},uid=0,creator=0,warsEver=0,chat="",event="",seen={}}function
+at.id()at.uid=at.uid+1;return at.uid end;function at.groundAt(Z)local p=b(Z/3)for G=0,12 do
+local X=at.ground[p-G]or at.ground[p+G]if X then return X end end;return at.gy or 0 end;local
+au={free={},n=0,rubble={},fails=0}function au.cap()return d(a.MAX_BLOCKS,au.limit or 1e9)end;
+function au.size(W,an,av)if at.fancy==false then return end;A.e(W,"scale",(an or at.bs)/at.bs,
+(av or at.bh)/at.bh)end;function au.set(W,Z,_,r,o,an,av,aw,ax)au.size(W,an,av)A.e(W,"collide",
+false)A.setPos(W,Z,_)A.setVel(W,0,0)A.e(W,"rot",aw or 0)A.e(W,"freeze",true)if ax then A.e(
+W,"order",ax)end;A.color(W,r,o)end;local function ay(W)au.sized=true;local an,av=Y(A.e(W,"size"))if
+a.BLOCK>0 then at.bs,at.bh=a.BLOCK,a.BLOCK elseif an and an>0.1 and an<6 then at.bs,at.bh=an,
+av and av>0.1 and av<6 and av or an end;A.e(W,"scale",1,1)A.e(W,"rot",0)at.fancy=a.DETAIL>0
+and A.has("scale")and true or false;at.turn=A.has("rot")and true or false end;function au.take(
+Z,_,r,a5,a6)while#au.free>0 do local W=k(au.free)if A.valid(W)then au.set(W,Z,_,r)a5(W,a6)return
+true end;au.n=au.n-1 end;if au.n>=au.cap()or A.dead("block")then return false end;au.n=au.n+1;
+A.spawn("block",Z,_,function(af)local W=af and af[1]if not W then au.n=au.n-1;au.fails=au.fails+1;
+if au.sized and au.fails>=4 then au.limit=e(60,au.n)end;a5(nil,a6)return end;au.fails=0;if
+not au.sized then ay(W)end;au.set(W,Z,_,r)a5(W,a6)end)return true end;function au.give(W)if
+not A.valid(W)then au.n=au.n-1;return end;au.set(W,0,(at.gy or 0)-60,{0,0,0},0)au.free[#au.free+1]=W
+end;function au.fit(az)au.set(az.e,az.x,az.y,az.c,az.a,az.w,az.h,az.rot,az.z)end;function au.put(
+az)return au.take(az.x,az.y,az.c,function(W,o)if o.gone then if W then au.give(W)end;return
+end;o.e=W;if W then if o.paint then o.c=o.paint(o)end;au.fit(o)end end,az)end;function au.drop(
+az)az.gone=true;if az.e then au.give(az.e)az.e=nil end end;function au.crumble(W,aA)if not
+A.valid(W)then au.n=au.n-1;return end;A.e(W,"freeze",false)A.e(W,"collide",true)A.setVel(W,
+aA*(1+h()*3),2+h()*3)au.rubble[#au.rubble+1]={e=W,t=A.now+5+h()*3}end;function au.sweep()for
+a2=#au.rubble,1,-1 do if A.now>au.rubble[a2].t then au.give(au.rubble[a2].e)k(au.rubble,a2)end
+end;if A.peak and A.peak>10 and A.rate<A.peak*0.55 and au.n>260 and not au.slow then au.slow,
+au.limit=true,au.n;A.log("[bridge] the game is getting slow, no more parts will be added ("..au.n..")")end
+end;local aB={}function aB.a(y)return(y:find("^[aeiouAEIOU]")and"an "or"a ")..y end;local aC={
+"Adam","Alice","Amber","Archie","Ash","Aurora","Blake","Brooke","Caleb","Charlie","Chloe",
+"Clara","Daisy","Dylan","Edith","Eleanor","Elliot","Emma","Ethan","Finn","Flora","Frank","George",
+"Grace","Hannah","Harry","Hazel","Henry","Iris","Isaac","Ivy","Jack","Jasper","Jude","Leo",
+"Lily","Logan","Lucy","Mason","Max","Milo","Nora","Oliver","Olive","Oscar","Owen","Penny",
+"Quinn","Riley","River","Robin","Rose","Rowan","Ruby","Sam","Scarlett","Theo","Violet","Willow",
+"Zoe"}local aD={"Oak","River","Stone","Ash","Raven","Silver","Iron","Wolf","Winter","Amber",
+"High","Green","Black","Bright","Storm","Elm","Fox","Maple"}local aE={"ford","ton","bury",
+"haven","wick","dale","bridge","field","port","brook","cliff","gate"}local aF={"Alb","Nor",
+"Val","Mer","Cal","Bram","Est","Dun","Kess","Thal","Wes","Ard","Lor","Cor"}local aG={"oria",
+"land","mark","ovia","avia","enia","gard","mere"}local aH={"Storm","Night","Sun","Bone","Star",
+"Frost","Thunder","Quick","Grim","Wild","Moon","Ember","Iron","Dawn"}local aI={"biter","fang",
+"breaker","song","maker","strike","edge","heart","hand","wing","claw","spark"}function aB.person(
+aJ)for s=1,60 do local aK=m.pick(aC)if not aJ[aK]then aJ[aK]=true;return aK end end;for a2=2,
+99 do local aK=m.pick(aC).." "..(({[2]="II",[3]="III",[4]="IV",[5]="V",[6]="VI",[7]="VII",
+[8]="VIII",[9]="IX"})[a2]or tostring(a2))if not aJ[aK]then aJ[aK]=true;return aK end end;return"Nameless"end;
+local function aL(a9,o,p)local aK;for s=1,30 do aK=m.pick(o)..m.pick(p)local aM=false;for s,
+J in ipairs(a9)do if J.name==aK then aM=true end end;if not aM then break end end;return aK
+end;function aB.town()return aL(at.towns,aD,aE)end;function aB.land()return aL(at.nations,
+aF,aG)end;function aB.word()return m.pick(aH)..m.pick(aI)end;local aN={wood="wood",stone="stone",
+ore="ore",fiber="fiber",food="food",brick="bricks",metal="metal"}local aO={axe="axe",hammer="hammer",
+spear="spear",bow="bow",pickaxe="pickaxe",sword="sword",cannon="cannon",engine="engine"}local
+aP={fire="fire",blade="sharp stone",axe="the axe",hammer="the hammer",rope="rope",spear="the spear",
+bow="the bow",brick="bricks",metal="metal casting",pickaxe="the pickaxe",sword="the sword",
+seed="farming",gear="gears",forge="the workshop",arch="arches",cannon="the cannon",engine="the engine",
+flag="banners"}local aQ={fire="fire",blade="sharp stone",rope="rope",gear="gears",brick="bricks",
+metal="metal"}local aR={hut="hut",house="house",farm="farm",workshop="workshop",tower="tower",
+wall="wall",townhall="town hall",castle="castle",factory="factory",monument="Cube Monument",
+campfire="campfire",well="well",market="market",windmill="windmill",school="school",statue="statue"}local
+aS={"First Age","Stone Age","Fire Age","Metal Age","Age of Kingdoms","Machine Age"}local aT={
+hello={"Hi {o}, I'm {n}.","Hello {o}! My mind is so clear today.","Hey {o}, good to see you.",
+"{o}, come and talk with me."},hello2={"Hi {o}!","Hello {o}, nice to meet you.","I was looking for you, {o}.",
+"Welcome, {o}."},site={"I found {k} on the {d}, about {m} meters away.","If you need {k}, look to the {d}, {m} meters.",
+"Keep in mind: there is {k} on the {d}."},site2={"I'll remember that.","Thanks, I'll check it out.",
+"I didn't know that place!","Got it, I won't forget."},tech={"Let me teach you something: {t}.",
+"I tried it and it worked: {a} plus {b} gives you {t}.","I figured out {t}, watch me."},tech2={
+"Incredible, I can do it too!","So that's how it's done.","We should tell everyone.","I see, let me try it as well."},
+skill={"One thing I noticed about {w}: it works when you don't rush.","Come, I'll show you how {w} is done.",
+"I made many mistakes, but I learned {w}."},skill2={"That opened my eyes.","I'll do it that way too.",
+"I learn so much from you."},grudge={"{e} hit me, and I haven't forgotten.","Don't trust {e}.",
+"{e} had better stay away from me."},grudge2={"I'll keep that in mind.","Maybe there was a reason?",
+"I haven't heard good things about {e} either."},friend={"{e} is a good person, they helped me.",
+"I like working with {e}."},friend2={"I like them too.","I'd like to meet them.","If you trust them, so do I."},
+hungry={"I'm so hungry, we need to find food.","Let's get some food before anything else."},
+hungry2={"I'm hungry too.","We should build a farm.","Hold on a little, we'll find some."},
+war={"We are at war with {c}, be careful.","This war is hard, but {s} will not fall.","I wish we could talk to {c}."},
+war2={"I'm with you.","This war should end.","My weapon is ready.","I haven't forgotten the ones we lost."},
+peace={"The peace with {c} is holding, that's good.","Trading with {c} helps us."},peace2={
+"I hope it stays that way.","Peace pays better.","Let's keep the walls strong anyway."},plan={
+"We're building a {b} for {s}, give us a hand.","Our next job is the {b}.","Once the {b} is done, {s} will grow."},
+plan2={"I'll bring materials.","Let's start right away.","I'll carry, you place."},invent={
+"I call my new tool the {i}. I designed it myself!","The {i} works much better than the old one."},
+proud={"Have you seen the {i}? I designed it.","The {i} was my idea.","Everyone is talking about the {i}. I made it!"},
+proud2={"I want one too.","How did you come up with that?","You should show it to everyone."},
+tower={"From the top of the {i} you can see the whole world.","The {i} touches the clouds.",
+"I helped build the {i}, floor by floor."},tower2={"I'm a little afraid of heights.","Ours should be even taller.",
+"What a view that must be."},ride={"I go everywhere with my {i} now.","My {i} is so much faster than walking.",
+"Want to see my {i}?"},ride2={"Take me with you!","Looks fast.","I'm still walking everywhere."},
+invent2={"Make one for me too.","How did you come up with that?","Are you a genius?"},cube={
+"When the cube rose, I suddenly started to think. You too?","What was there before the cube, do you remember?",
+"The cube is gone, but it left something in our minds."},cube2={"First it was dark, then there was light.",
+"I don't remember, as if I never was.","Maybe it will come back.","I think it is testing us."},
+hand={"An invisible hand lifted me, I swear.","Someone is up there, watching us.","Sometimes something pulls me and I can't see it."},
+hand2={"It happened to me too!","Could it be the Creator?","Don't be afraid, maybe it's only playing."},
+past={"I'll never forget day {x}: {y}.","I still think about it: {y}."},past2={"How could I forget.",
+"It feels like yesterday.","A lot changed that day."},era={"We live in the {z} now, that was quick.",
+"Our children will be smarter than us."},era2={"We're only getting started.","I wonder what tomorrow brings."},
+sad={"{e} is gone. I miss them.","I couldn't do anything for {e}."},sad2={"We won't forget them.",
+"I'm sorry for your loss.","Let's carve their name somewhere."},bump={"It almost worked, I'll try again.",
+"I nearly had it!","My hands aren't skilled enough yet."},wake={"I think, therefore I am.",
+"Everything just became clear.","First food, then shelter. That's the plan.","The cube gave us minds, let's not waste them.",
+"If we work together, we can build a city here.","Let's look around: where are the stone, wood and food?",
+"I know how to use these hands. Let's begin.","So this is the world. There is so much to understand."},
+recall={"I remember... I have lived before.","I know this place!","My memories are back."},
+fight={"This is for {s}!","Stand back!","Leave us alone!"},hurt={"Who did that?","Ouch! I won't forget this."},
+gift={"Something fell from the sky! Is it for us?","The Creator sent us a gift.","Look, we can use this!"},
+yes={"The Creator has spoken, let's listen.","I heard you: {q}.","As you wish."},no={"I don't trust you, voice in the sky.",
+"No. I make my own decisions.","I haven't forgotten the day you threw me around."}}local aU={
+gather="gathering",build="building",fight="fighting",craft="crafting"}local aV={eat={-0.43,
+2.89,-0.00,-0.05,0.61,-0.05,0.08,0.32,-0.13,0.01,-0.19,-0.19,0.08,-0.52,-0.29,0.17},rest={
+-0.11,0.02,2.08,-0.78,0.38,-0.04,0.40,0.03,0.29,-0.40,0.08,-0.32,-0.08,0.02,0.53,-0.19},wood={
+0.04,-0.14,-0.06,-0.13,-0.22,0.11,1.67,-0.23,-0.02,-0.17,-0.07,0.15,0.24,0.09,-0.28,-0.32},
+stone={0.24,-0.29,0.16,-0.11,0.09,-0.14,-0.19,1.26,-0.11,0.12,-0.05,0.19,-0.38,0.42,0.11,-0.05},
+ore={0.17,-0.07,-0.26,0.16,0.00,0.02,-0.20,-0.18,0.06,0.73,0.39,-0.15,-0.13,0.10,-0.29,-0.05},
+fiber={0.13,0.06,-0.70,0.60,0.32,-0.29,-0.11,0.55,-0.26,0.24,1.20,-0.17,-0.31,0.24,-0.14,-0.33},
+food={-0.09,1.26,0.16,0.13,-0.04,0.22,-0.57,-0.26,1.68,0.00,-0.10,0.44,-0.17,0.10,0.17,0.15},
+explore={-0.60,0.04,0.12,-0.08,-0.03,-0.25,-0.14,-0.46,-0.02,-0.59,-0.43,0.79,-0.06,0.48,-0.19,
+0.09},experiment={-0.01,0.11,-0.04,0.02,0.24,0.36,0.15,-0.13,-0.34,-0.12,-0.23,-0.10,0.40,
+0.43,1.30,0.00},craft={-0.10,0.08,-0.15,0.20,0.17,-0.02,0.16,0.16,0.44,-0.76,0.09,0.15,-0.33,
+0.15,-0.05,-0.30},invent={0.30,-0.23,0.80,0.11,0.12,-0.06,0.04,0.60,0.40,0.32,0.78,-0.07,0.89,
+0.15,0.15,0.08},build={0.68,0.11,0.15,-0.09,0.02,-0.47,0.36,0.24,0.65,0.37,0.40,0.61,0.02,
+-0.33,0.21,1.36},chat={0.09,0.17,0.35,0.27,0.02,0.67,-0.04,-0.13,-0.47,-0.15,-0.10,-0.33,0.35,
+-0.25,-0.06,0.13},fight={-0.94,-0.08,-0.08,0.76,-1.80,-0.19,0.17,-0.09,0.29,-0.34,-0.52,0.17,
+-0.28,0.80,0.27,0.12},flee={-0.56,0.15,-0.25,1.43,1.17,0.41,-0.02,0.36,-0.10,0.19,0.31,-0.19,
+0.31,0.18,0.27,0.12},guard={-0.16,0.34,0.33,0.18,-0.08,0.23,0.00,0.06,-0.23,-0.33,-0.43,0.19,
+-0.39,0.81,0.26,0.34},move={-0.28,0.13,-0.20,-0.16,0.33,0.00,-0.18,0.54,0.13,0.27,0.11,0.19,
+0.03,0.06,0.10,0.13},idle={-1.03,0.09,0.07,-0.27,0.17,-0.14,-0.17,-0.59,-0.31,-0.37,0.04,-0.23,
+0.00,-0.19,0.03,-0.37}}local aW={}local aX={"bias","hunger","tired","threat","hurt","lonely",
+"lwood","lstone","lfood","lore","lfiber","tool","home","war","curious","project"}local aY=#aX;
+local aZ={"eat","rest","wood","stone","ore","fiber","food","explore","experiment","craft",
+"invent","build","chat","fight","flee","guard","move","idle"}local a_={eat={bias=-0.6,hunger=2.6},
+rest={bias=-0.5,tired=2.0,hurt=0.8,threat=-1},wood={bias=0.1,lwood=0.9},stone={bias=0.05,lstone=0.9},
+ore={bias=-0.1,lore=0.8},fiber={bias=-0.05,lfiber=0.7},food={bias=0.1,lfood=0.9,hunger=0.7},
+explore={bias=0.15,curious=0.1},experiment={bias=0.1,curious=0.7},craft={bias=0.35,tool=-0.4},
+invent={bias=0.1},build={bias=0.2,project=0.9,home=-0.2},chat={bias=0.05,lonely=1.1},fight={
+bias=-0.7,war=1.3,threat=0.6,hurt=-1.6,tool=0.4},flee={bias=-0.8,threat=1.0,hurt=1.4},guard={
+bias=-0.5,war=0.6},move={bias=-0.3},idle={bias=-0.6}}aW.LR,aW.GAMMA=0.08,0.85;aW.learn=true;
+aW.brain=aV;aW.sigma=0.06;aW.START=8;aW.SKILL={gather=0.3,build=0.3,fight=0.25,craft=0.2,speech=0.5}function
+aW.new(b0,b1)local an,b2={},{}for s,o in ipairs(aZ)do an[o],b2[o]={},aW.START;for a2,E in ipairs(
+aX)do local n=aW.brain and aW.brain[o][a2]or a_[o][E]or 0;if b0 then n=m.lerp(b0.w[o][a2],
+(b1 or b0).w[o][a2],h())end;an[o][a2]=n+m.gauss()*aW.sigma end end;return an,b2 end;local function
+b3(o,p)return m.clamp((o and(o+(p or o))/2 or 0.5)+m.gauss()*0.22,0.05,0.95)end;function aW.traits(
+b4,b5)b4,b5=b4 and b4.tr or{},b5 and b5.tr or b4 and b4.tr or{}return{brave=b3(b4.brave,b5.brave),
+curious=b3(b4.curious,b5.curious),kind=b3(b4.kind,b5.kind),work=b3(b4.work,b5.work),lead=b3(
+b4.lead,b5.lead)}end;function aW.q(aK,o,b6)local y,an=0,aK.w[o]for a2=1,aY do y=y+an[a2]*b6[a2]end;
+return y end;function aW.update(aK,b6,o,b7,t)local G=m.clamp(b7-aW.q(aK,o,b6),-2.5,2.5)local
+b8=0;for a2=1,aY do b8=b8+b6[a2]*b6[a2]end;local X,an=aW.LR*(t or 1)*G/b8,aK.w[o]for a2=1,
+aY do an[a2]=an[a2]+X*b6[a2]end;return c(G)end;function aW.reward(aK,z)local b9=e(1,aK.job
+and aK.job.t or 1)aK.total=(aK.total or 0)+z;aK.rr,aK.rt=aK.rr*0.97+z*0.03,aK.rt*0.97+b9*0.03;
+aK.pend={aK.phi,aK.act,m.clamp(z-aK.rr/aK.rt*b9,-2.5,3)}aK.cnt[aK.act]=aK.cnt[aK.act]+1 end;
+function aW.absorb(aK)local b4=aK.pend;if not b4 then return end;aK.pend=nil;if not aW.learn
+then return end;b4[4],b4[5]=aK.phi,aK.act;aW.update(aK,b4[1],b4[2],b4[3]+aW.GAMMA*aW.q(aK,
+b4[5],b4[4]))aK.xp[#aK.xp+1]=b4;if#aK.xp>30 then k(aK.xp,1)end end;function aW.dream(aK)if
+not aW.learn or#aK.xp==0 then return end;local Z=m.pick(aK.xp)aW.update(aK,Z[1],Z[2],Z[3]+aW.GAMMA*aW.q(
+aK,Z[5],Z[4]),0.5)end;function aW.imitate(aK,J,ba)local bb,bc;for s,o in ipairs(aZ)do local
+X=J.cnt[o]-aK.cnt[o]*1.3;if X>2 and(not bc or X>bc)then bb,bc=o,X end end;if not bb then return
+end;local t=(0.1+0.3*ba)*(0.7+0.6*J.skill.speech)for a2=1,aY do aK.w[bb][a2]=m.lerp(aK.w[bb][a2],
+J.w[bb][a2],t)end;return bb end;function aW.remember(aK,a4,bd,be,bf)local bg=aK.mem;bg[#bg+1]={
+k=a4,s=bd,w=be,t=at.t,who=bf}if#bg>22 then local bh,bi;for a2,bj in ipairs(bg)do local n=bj.w/(
+1+(at.t-bj.t)/400)if not bi or n<bi then bh,bi=a2,n end end;k(bg,bh)end end;function aW.feel(
+aK,a0,G)aK.bond[a0]=m.clamp((aK.bond[a0]or 0)+G,-1,1)end;function aW.practice(aK,bk,G)aK.skill[bk]=d(
+1,aK.skill[bk]+G*(1-aK.skill[bk]))end;function aW.iq(aK)local r=0;for s,o in ipairs(aZ)do r=r+d(
+1,aK.cnt[o]/12)end;local y=0;for s,n in pairs(aK.skill)do y=y+n end;aK.iq=e(aK.iq or 0,b(80+35*r/#aZ+6*y+2.5*m.count(
+aK.know)))return aK.iq end;function aW.community(aK,bl)local r=0;local bk,bm,bn={},{},{}for
+s,J in ipairs(at.npcs)do if J~=aK and not J.dead then r=r+1;for t,n in pairs(J.skill)do bk[t]=(
+bk[t]or 0)+n end;for t,n in pairs(J.cnt)do bm[t]=(bm[t]or 0)+n end;for q in pairs(J.know)do
+bn[q]=(bn[q]or 0)+1 end end end;if r==0 then return end;for t,n in pairs(bk)do aK.skill[t]=e(
+aK.skill[t],n/r)end;for t,n in pairs(bm)do aK.cnt[t]=e(aK.cnt[t],math.ceil(n/r))end;local a9,
+bo={},0;for q,n in pairs(bn)do a9[#a9+1]={q,n}bo=bo+n end;table.sort(a9,function(o,p)if o[2]~=p[2]then
+return o[2]>p[2]end;return o[1]<p[1]end)for a2=1,#a9 do if m.count(aK.know)*r<bo then aK.know[a9[a2][1]]=true
+end end;for q in pairs(bl and bl.know or{})do aK.know[q]=true end end;function aW.inherit(
+G)for s,J in ipairs(at.npcs)do if J~=G and not J.dead and(G.home and J.home==G.home or(J.bond[G.id]or
+0)>0.3)then for t,n in pairs(G.skill)do J.skill[t]=e(J.skill[t],m.lerp(J.skill[t],n,0.6))end;
+for t,n in pairs(G.cnt)do J.cnt[t]=e(J.cnt[t],b(m.lerp(J.cnt[t],n,0.6)))end;for q in pairs(
+G.know)do J.know[q]=true end end end end;local function bp(bq,br)return m.clamp(1-bq/br,0,
+1)end;function aW.stock(aK,t)return(aK.inv[t]or 0)+(aK.home and aK.home.stock[t]or 0)end;function
+aW.sense(aK)local y=aK.home;local bs=y and y.pop or 1;local W,G=aW.enemy(aK,14)local bt=aW.untried(
+aK)and 1 or 0;local bu=y and y.nat and at.atWar(y.nat)and 1 or 0;local bv=y and y.project and
+y.project.mat;local function af(t,br)return e(bp(aW.stock(aK,t),br),bv==t and 0.9 or 0)end;
+return{1,aK.hunger,1-aK.energy,W and m.clamp(1.2-G/14,0,1)or 0,1-aK.hp/100,aK.lonely,af("wood",
+7),af("stone",7),af("food",3+1.5*bs),af("ore",aK.know.fire and 5 or 1.5),af("fiber",4),aK.tools.fight
+and 1 or 0,y and 1 or 0,bu,bt*aK.tr.curious*1.5,y and y.project and y.ready and 1 or 0}end;
+function aW.enemy(aK,z)local bb,bw;for s,J in ipairs(at.npcs)do if J~=aK and not J.dead then
+local G=c(J.x-aK.x)if G<z and(not bw or G<bw)and at.hostile(aK,J)then bb,bw=J,G end end end;
+return bb,bw end;local bx={"wood","stone","ore","fiber","food"}local by={"fire","blade","rope",
+"gear","brick","metal"}local bz={["wood+wood"]="fire",["stone+stone"]="blade",["blade+wood"]="axe",
+["stone+wood"]="hammer",["fiber+fiber"]="rope",["blade+rope"]="spear",["rope+wood"]="bow",
+["fire+stone"]="brick",["fire+ore"]="metal",["metal+wood"]="pickaxe",["blade+metal"]="sword",
+["fiber+food"]="seed",["metal+metal"]="gear",["brick+fire"]="forge",["brick+brick"]="arch",
+["fire+gear"]="cannon",["gear+metal"]="engine",["fiber+rope"]="flag"}local bA={brick=0.12,
+metal=0.18,seed=0.08,forge=0.25,pickaxe=0.28,sword=0.32,arch=0.35,gear=0.42,flag=0.2,cannon=0.6,
+engine=0.66}local bB={}for t,n in pairs(bz)do local o,p=t:match("(%w+)%+(%w+)")bB[n]={o,p}end;
+local bC={axe={use="gather",p=1.7,c={wood=1,stone=1}},pickaxe={use="gather",p=2.4,c={metal=1,
+wood=1}},hammer={use="build",p=1.8,c={wood=1,stone=1}},engine={use="build",p=3.0,c={metal=3}},
+spear={use="fight",p=1.5,c={stone=1,wood=1,fiber=1}},bow={use="fight",p=1.8,c={wood=1,fiber=2},
+far=7},sword={use="fight",p=2.5,c={metal=1,stone=1}},cannon={use="fight",p=3.6,c={metal=3},
+far=9}}function aW.can(aK,Z)if aN[Z]and Z~="brick"and Z~="metal"then return aW.stock(aK,Z)>=1
+end;return aK.know[Z]end;function aW.untried(aK)local r={}local function bD(q)for s,Z in ipairs(
+q)do if aW.can(aK,Z)then r[#r+1]=Z end end end;bD(bx)bD(by)if#r==0 then return nil end;local
+bE=h(#r)for a2=1,#r do for bF=1,#r do local o,p=r[(a2+bE)%#r+1],r[bF]local t=m.pair(o,p)if
+not aK.tried[t]and not(aK.home and aK.home.tried[t])and not(bz[t]and aK.know[bz[t]])then return
+o,p,t end end end end;function aW.afford(aK,r)for t,b5 in pairs(r)do if aW.stock(aK,t)<b5 then
+return false end end;return true end;function aW.learnTech(aK,q,bG)if aK.know[q]then return
+false end;aK.know[q]=true;aW.remember(aK,"tech",bG and"I learned "..aP[q].." from "..bG or"I discovered "..aP[q],
+2)return true end;local bH={gather={0.62,0.35,0.8,0.5},build={0.4,0.75,0.2,0.7},fight={0.8,
+0.45,0.95,0.3}}function aW.power(bI,bJ,X)local G=0;for a2=1,4 do G=G+(X[a2]-bH[bJ][a2])^2 end;
+return bI*(0.9+0.9*e(0,1-G*1.6))end;local bK={wheel={"rope","stone",0.15,"the wheel"},cart={
+"wheel","wood",0.18,"the cart"},paper={"fiber","stone",0.15,"paper"},glass={"ore","stone",
+0.30,"glass"},cooking={"fire","food",0.05,"cooking"},paint={"food","stone",0.08,"paint"},steel={
+"fire","metal",0.45,"steel"},concrete={"brick","stone",0.40,"concrete"},music={"fiber","metal",
+0.30,"music"},clock={"gear","glass",0.50,"clocks"},lens={"glass","glass",0.45,"the telescope"},
+printing={"gear","paper",0.50,"printing"},medicine={"food","glass",0.45,"medicine"},greenhouse={
+"glass","wood",0.40,"greenhouses"},aqueduct={"arch","stone",0.42,"aqueducts"},bike={"metal",
+"wheel",0.45,"the bicycle"},balloon={"fire","flag",0.40,"the hot air balloon"},car={"engine",
+"wheel",0.72,"the car"},drill={"engine","steel",0.72,"the drill"},skyscraper={"concrete","steel",
+0.70,"skyscrapers"},power={"engine","ore",0.74,"electricity"},light={"glass","power",0.76,
+"electric light"},elevator={"power","rope",0.78,"the elevator"},tank={"cannon","engine",0.78,
+"the tank"},plane={"engine","flag",0.80,"the airplane"},radio={"metal","power",0.80,"the radio"},
+computer={"paper","power",0.84,"the computer"},laser={"lens","power",0.86,"the laser"},robot={
+"computer","engine",0.88,"robots"},rocket={"computer","steel",0.92,"the rocket"}}for q,G in
+pairs(bK)do bz[m.pair(G[1],G[2])]=q;bB[q]={G[1],G[2]}bA[q],aP[q]=G[3],G[4]end;local bL={"wheel",
+"glass","paper","steel","concrete","arch","flag","engine","cannon","power","lens","computer"}local
+bM={}for s,Z in ipairs(bL)do by[#by+1]=Z end;for s,Z in ipairs(by)do bM[Z]=true end;for t,
+n in pairs({wheel="wheels",glass="glass",paper="paper",steel="steel",concrete="concrete",arch="arches",
+flag="cloth",engine="engines",cannon="cannons",power="electricity",lens="lenses",computer="computers"})do
+aQ[t]=n end;bC.drill={use="gather",p=3.4,c={metal=3}}bC.laser={use="fight",p=4.6,c={metal=3,
+ore=1},far=10}aO.drill,aO.laser="drill","laser"local bN,bO,bP=aW.learnTech,aW.untried,aW.practice;
+function aW.learnTech(aK,q,bG)local F=bN(aK,q,bG)if F and bM[q]then aK.lead=q end;return F
+end;function aW.untried(aK)local af=aK.lead;if af and aW.can(aK,af)and h()<0.75 then local
+r={}for s,q in ipairs({bx,by})do for s,Z in ipairs(q)do if aW.can(aK,Z)then local t=m.pair(
+af,Z)if not aK.tried[t]and not(aK.home and aK.home.tried[t])and not(bz[t]and aK.know[bz[t]])then
+r[#r+1]={af,Z,t}end end end end;if#r>0 then local b4=m.pick(r)return b4[1],b4[2],b4[3]end;
+aK.lead=nil end;return bO(aK)end;function aW.practice(aK,bk,G)return bP(aK,bk,aK.know.printing
+and G*1.4 or G)end;function aW.iq(aK)local r=0;for s,o in ipairs(aZ)do r=r+d(1,aK.cnt[o]/12)end;
+local y=0;for s,n in pairs(aK.skill)do y=y+n end;local t=m.count(aK.know)aK.iq=e(aK.iq or 0,
+b(80+35*r/#aZ+6*y+2.5*d(t,18)+1.3*e(0,t-18)))return aK.iq end;aS[7],aS[8]="Electric Age","Space Age"function
+at.era()local q=at.tech;if q.rocket then return 8 elseif q.power then return 7 elseif q.engine
+then return 6 elseif q.metal and#at.nations>0 and m.count(q)>=12 then return 5 elseif q.metal
+then return 4 elseif q.fire then return 3 elseif next(q)then return 2 end;return 1 end;local
+bQ={"Hawk","Crown","Sky","Comet","Lion","Aurora","Titan","Lotus","Phoenix","Summit","Harbor",
+"Zenith","Raven","Jade"}local bR={"Tower","Heights","Spire","Plaza","Building","Center"}function
+aB.tower()return m.pick(bQ).." "..m.pick(bR)end;local bS,bT={},{}bS.wood={oak={c={0.60,0.41,
+0.22},bark={0.36,0.25,0.15},leaf={0.28,0.52,0.20},tree="round",roof="gable",wall="frame",q=1.05},
+pine={c={0.74,0.55,0.33},bark={0.40,0.26,0.17},leaf={0.13,0.38,0.26},tree="cone",roof="steep",
+wall="log",q=0.98},birch={c={0.86,0.79,0.64},bark={0.90,0.88,0.83},leaf={0.60,0.72,0.28},tree="tall",
+roof="hip",wall="plank",q=0.97},cherry={c={0.60,0.27,0.20},bark={0.33,0.19,0.17},leaf={0.96,
+0.66,0.76},tree="blossom",roof="pagoda",wall="panel",q=1.00},ebony={c={0.30,0.21,0.19},bark={
+0.18,0.14,0.14},leaf={0.30,0.42,0.33},tree="twisted",roof="gothic",wall="plank",q=1.10},maple={
+c={0.70,0.45,0.26},bark={0.42,0.33,0.27},leaf={0.86,0.42,0.14},tree="round",roof="barn",wall="plank",
+q=1.02}}bS.stone={granite={c={0.60,0.57,0.57},b={0.66,0.31,0.24},q=1.02},sandstone={c={0.84,
+0.71,0.48},b={0.80,0.55,0.32},q=0.95,roof="flat"},slate={c={0.40,0.46,0.54},b={0.42,0.33,0.36},
+q=1.04},marble={c={0.90,0.89,0.87},b={0.86,0.74,0.68},q=0.98,roof="dome"},basalt={c={0.29,
+0.29,0.33},b={0.38,0.22,0.22},q=1.08},limestone={c={0.80,0.78,0.68},b={0.75,0.48,0.36},q=0.96}}bS.ore={
+copper={c={0.80,0.45,0.24},m={0.86,0.52,0.30},q=0.94},iron={c={0.56,0.38,0.32},m={0.62,0.66,
+0.71},q=1.04},gold={c={0.93,0.74,0.22},m={0.97,0.80,0.30},q=0.90},silver={c={0.78,0.81,0.87},
+m={0.87,0.90,0.95},q=0.98},cobalt={c={0.25,0.40,0.76},m={0.40,0.54,0.84},q=1.10},tin={c={0.66,
+0.69,0.62},m={0.75,0.77,0.71},q=0.96}}bS.fiber={straw={c={0.86,0.72,0.34},tip={0.95,0.85,0.50}},
+reed={c={0.62,0.62,0.34},tip={0.46,0.30,0.18}},flax={c={0.84,0.80,0.68},tip={0.45,0.55,0.92}},
+moss={c={0.42,0.56,0.28},tip={0.58,0.72,0.36}},lavender={c={0.58,0.52,0.62},tip={0.68,0.45,
+0.88}}}bS.food={berries={c={0.80,0.16,0.26},leaf={0.24,0.46,0.22},form="bush",crop={0.36,0.60,
+0.24}},apples={c={0.88,0.22,0.18},leaf={0.34,0.58,0.24},form="tree",crop={0.52,0.66,0.26}},
+pumpkins={c={0.94,0.52,0.14},leaf={0.28,0.48,0.20},form="ground",crop={0.90,0.50,0.15}},melons={
+c={0.36,0.66,0.26},leaf={0.26,0.50,0.22},form="ground",crop={0.40,0.70,0.30}},mushrooms={c={
+0.80,0.34,0.26},leaf={0.92,0.88,0.78},form="shroom",crop={0.76,0.58,0.44}},wheat={c={0.90,
+0.76,0.36},leaf={0.70,0.66,0.30},form="bush",crop={0.92,0.78,0.36}}}bS.brick,bS.metal=bS.stone,
+bS.ore;local bU={wood="oak",stone="granite",ore="iron",fiber="straw",food="berries",brick="granite",
+metal="iron"}local bV={{name="the Oakwood",wood="oak",stone="granite",ore="iron",fiber="moss",
+food="berries"},{name="the Golden Coast",wood="maple",stone="sandstone",ore="gold",fiber="reed",
+food="melons"},{name="the Pine North",wood="pine",stone="slate",ore="silver",fiber="straw",
+food="mushrooms"},{name="the Blossom Valley",wood="cherry",stone="marble",ore="copper",fiber="flax",
+food="apples"},{name="the Dark Hollow",wood="ebony",stone="basalt",ore="cobalt",fiber="lavender",
+food="pumpkins"},{name="the White Plains",wood="birch",stone="limestone",ore="tin",fiber="straw",
+food="wheat"}}function bS.seedLands()local bD={}for a2=1,#bV do bD[a2]=a2 end;at.lands={}for
+a2=1,4 do at.lands[a2]=k(bD,h(#bD))end end;function bS.land(Z)if not at.lands then bS.seedLands(
+)end;local a2=b((Z-at.cx+a.WORLD_R)/(a.WORLD_R*2)*4)+1;return bV[at.lands[m.clamp(a2,1,4)]]end;
+function bS.color(a4,n)local G=bS[a4]and(bS[a4][n]or bS[a4][bU[a4]])if not G then return{0.6,
+0.6,0.6}end;return a4=="brick"and G.b or a4=="metal"and G.m or G.c end;function bS.q(a4,n)local
+G=bS[a4]and bS[a4][n]return G and G.q or 1 end;local bW={wood=" wood",ore=" ore",brick=" bricks"}function
+bS.name(a4,n)if not n or not(bS[a4]and bS[a4][n])then return aN[a4]end;return n..(bW[a4]or"")end;
+function bS.add(J,a4,n,b5)if not n then return end;J.mix=J.mix or{}local bj=J.mix[a4]if not
+bj then bj={}J.mix[a4]=bj end;bj[n]=d(60,(bj[n]or 0)+b5)end;function bS.main(J,a4)local bj=J
+and J.mix and J.mix[a4]local p,bX;if bj then for n,b5 in pairs(bj)do if b5>0 and(not bX or
+b5>bX or b5==bX and n<p)then p,bX=n,b5 end end end;return p end;function bS.local_(J,a4)local
+p=bS.main(J,a4)if p then return p end;local bI=a4=="brick"and"stone"or a4=="metal"and"ore"or
+a4;return bS.main(J,bI)or bS.land(J and J.x or at.cx)[bI]or bU[a4]end;function bS.use(J,a4,
+b5,bY)local bj=J.mix and J.mix[a4]local n=bY and bj and(bj[bY]or 0)>=1 and bY or bS.local_(
+J,a4)if bj and bj[n]then bj[n]=bj[n]-b5;if bj[n]<=0 then bj[n]=nil end end;return n end;function
+bS.move(o,p,a4,b5)if b5<=0 then return end;local n=bS.use(o,a4,b5)bS.add(p,a4,n,b5)end;function
+aW.spend(aK,t,b5)local a2=aK.inv[t]or 0;local bZ=d(a2,b5)local n;aK.inv[t]=a2-bZ;if bZ>0 then
+n=bS.use(aK,t,bZ)end;if b5>bZ and aK.home then aK.home.stock[t]=aK.home.stock[t]-(b5-bZ)n=bS.use(
+aK.home,t,b5-bZ)or n end;return n end;local b_,c0={},{}local c1={base={mats={"stone","wood"},
+tone=0.78},stone={mats={"stone"},tone=1.0},wallS={mats={"brick","stone"},tone=1.0},plank={
+mats={"wood"},tone=1.0},beam={mats={"wood"},tone=0.62},door={mats={"wood"},tone=0.45,tint=0.12},
+thatch={mats={"fiber","wood"},tone=1.0,tint=0.10},shingle={mats={"wood"},tone=0.72,tint=0.38},
+tile={mats={"brick","wood"},tone=0.95,tint=0.42},sheet={mats={"metal","wood"},tone=0.88,tint=0.30},
+roof={mats={"wood"},tone=0.8,tint=0.75},metal={mats={"metal"},tone=0.92},glass={mats={"stone"},
+fix={0.62,0.84,0.94}},crop={mats={"fiber"},tone=1.0},flag={mats={"fiber","wood"},tint=1},cloth={
+mats={"fiber","wood"},tint=0.85},gem={mats={"ore","stone"},fix={0.62,0.25,0.95}},soil={mats={
+"fiber","wood"},fix={0.36,0.25,0.16}},goods={mats={"food","wood"}},coin={mats={"ore","stone"}},
+fire={mats={"wood"},fix={1.0,0.62,0.18}}}b_.ROLE=c1;local function c2(x,ar)local t={parts={
+},r=m.dice(x),look=ar,detail=ar.detail or a.DETAIL}function t.put(Z,_,an,av,c3,J)local b4={
+x=Z+an/2,y=_+av/2,w=an,h=av,role=c3}if J then for o,p in pairs(J)do b4[o]=p end end;if b4.deco
+and t.detail<b4.deco then return b4 end;t.parts[#t.parts+1]=b4;return b4 end;function t.beam(
+c4,c5,c6,c7,q,c3,J)local c8=f((c6-c4)^2+(c7-c5)^2)local b4=t.put((c4+c6)/2-c8/2,(c5+c7)/2-q/2,
+c8,q,c3,J)b4.rot=m.deg(c6-c4,c7-c5)return b4 end;function t.wall(c9,ca,an,av,cb,c3,cc,J)local
+cd={0,av}for s,b5 in ipairs(cb)do cd[#cd+1]=b5.y;cd[#cd+1]=d(av,b5.y+b5.h)end;table.sort(cd)table.sort(
+cb,function(o,p)return o.x<p.x end)local ce=0;for a2=1,#cd-1 do local o,p=cd[a2],cd[a2+1]if
+p-o>0.02 then local aK=e(1,b((p-o)/cc+0.5))for r=0,aK-1 do local c5,cf=o+(p-o)*r/aK,(p-o)/aK;
+local bt=0;ce=ce+1;local cg=0;local function ch(c4,c6)if c6-c4<0.04 then return end;cg=cg+1;
+local b4={tone=b_.pattern(ar,ce,cg)+t.r(-0.03,0.03),wall=true}if J then for b5,n in pairs(
+J)do b4[b5]=n end end;t.put(c9+c4,ca+c5,c6-c4,cf,c3,b4)end;for s,b5 in ipairs(cb)do if b5.y<=c5+0.01
+and b5.y+b5.h>=c5+cf-0.01 then ch(bt,b5.x)bt=b5.x+b5.w end end;ch(bt,an)end end end;if ar.facade=="pilaster"and
+an>2 then t.put(c9-0.04,ca,0.2,av,"stone",{deco=2,z=2,tone=1.08})t.put(c9+an-0.16,ca,0.2,av,
+"stone",{deco=2,z=2,tone=1.08})end;for s,b5 in ipairs(cb)do if b5.kind=="door"then t.door(
+c9+b5.x,ca+b5.y,b5.w,b5.h)elseif b5.kind=="window"then t.window(c9+b5.x,ca+b5.y,b5.w,b5.h)end
+end end;function t.door(Z,_,an,av)t.put(Z,_,an,av,"door",{z=2})t.put(Z+an*0.74,_+av*0.46,0.09,
+0.09,"coin",{deco=2,z=3})t.put(Z-0.07,_+av,an+0.14,0.1,"beam",{deco=3,z=3})end;function t.window(
+Z,_,an,av)t.put(Z,_,an,av,"glass",{glow=true,z=1})t.put(Z+an/2-0.03,_,0.06,av,"beam",{deco=2,
+z=2})if t.look.flowers then t.put(Z-0.04,_-0.07,an+0.08,0.14,"goods",{deco=2,z=3,tone=1.05})else
+t.put(Z-0.06,_-0.09,an+0.12,0.09,"beam",{deco=3,z=3})end end;function t.gable(ci,_,cj,ck,c3,
+cl)for a2=0,cl-1 do local cm=cj*(1-(a2+0.56)/cl)if cm>0.06 then t.put(ci-cm,_+ck*a2/cl,cm*2,
+ck/cl,c3,{tone=a2%2==0 and 0.9 or 1.0})end end end;function t.roof(c9,c4,_,cn,ck,c3)local co,
+q=0.3,0.22;local ci,cj=(c9+c4)/2,(c4-c9)/2;local cp=t.look.gable;if not at.turn and cn~="flat"then
+local aK=4;for a2=0,aK-1 do local cm=(cj+co)*(1-a2/aK)t.put(ci-cm,_+ck*a2/aK,cm*2,ck/aK,c3,
+{tone=1-0.05*(a2%2)})end;return _+ck end;if cn=="flat"then t.put(c9-0.12,_,c4-c9+0.24,0.24,
+c3)local aK=e(3,b((c4-c9)/0.8))for a2=0,aK-1 do t.put(c9-0.12+a2*(c4-c9+0.24-0.34)/(aK-1),
+_+0.24,0.34,0.24,cp,{deco=a2%2==0 and 1 or 2})end;return _+0.48 elseif cn=="dome"then local
+o,aK=cj+0.1,6;t.put(c9-0.15,_,c4-c9+0.3,0.16,"stone",{deco=1})for a2=0,2 do local cq=a2/3;
+local cm=o*f(e(0,1-((a2+0.55)/3)^2))-0.1;if cm>0.1 then t.put(ci-cm,_+0.16+ck*cq,cm*2,ck/3,
+c3,{tone=0.86+0.06*a2})end end;for a2=0,aK-1 do local b4,b5=math.pi*a2/aK,math.pi*(a2+1)/aK;
+t.beam(ci+o*math.cos(b4),_+0.16+ck*g(b4),ci+o*math.cos(b5),_+0.16+ck*g(b5),0.18,c3,{tone=a2<aK/2
+and 1.02 or 0.94,z=2})end;t.put(ci-0.06,_+ck+0.2,0.12,0.4,"coin",{deco=1})return _+ck+0.2 elseif
+cn=="pagoda"then local cr=ck*0.5;t.put(c9+cj*0.3,_,cj*1.4,cr,cp,{tone=0.92})t.beam(c9-co-0.1,
+_+0.05,c9+cj*0.5,_+cr+0.05,0.2,c3,{z=2})t.beam(c4-cj*0.5,_+cr+0.05,c4+co+0.1,_+0.05,0.2,c3,
+{z=2,tone=0.92})t.put(c9+cj*0.42,_+cr-0.02,cj*1.16,0.18,c3,{z=2})t.beam(c9-co-0.42,_+0.2,c9-co+0.02,
+_+0.04,0.13,c3,{deco=1,z=2,tone=1.1})t.beam(c4+co-0.02,_+0.04,c4+co+0.42,_+0.2,0.13,c3,{deco=1,
+z=2,tone=1.1})local c7,cs=_+cr+0.16,cj*0.5;t.put(ci-cs,c7,cs*2,0.45,cp,{tone=1.02})t.put(ci-0.18,
+c7+0.1,0.36,0.26,"glass",{glow=true,deco=2,z=2})local ct=c7+0.45;t.beam(ci-cs-0.4,ct,ci,ct+ck*0.5,
+0.2,c3,{z=2})t.beam(ci,ct+ck*0.5,ci+cs+0.4,ct,0.2,c3,{z=2,tone=0.92})t.gable(ci,ct,cs,ck*0.42,
+cp,2)return ct+ck*0.55 elseif cn=="hip"then local o=cj*0.45;t.put(c9+0.05,_,c4-c9-0.1,ck*0.33,
+c3,{tone=0.9})t.put(c9+cj*0.32,_+ck*0.33,(cj-cj*0.32)*2,ck*0.33,c3,{tone=1.0})t.beam(c9-co,
+_,c9+cj-o,_+ck*0.76,q,c3,{z=2})t.beam(c4-cj+o,_+ck*0.76,c4+co,_,q,c3,{z=2,tone=0.92})t.put(
+ci-o-0.05,_+ck*0.66,o*2+0.1,0.2,c3,{z=2,tone=1.08})return _+ck*0.86 elseif cn=="barn"then local
+o,p=cj*0.62,ck*0.62;t.put(c9+0.12,_,c4-c9-0.24,p*0.5,cp,{tone=0.94})t.put(ci-o-0.08,_+p*0.5,
+o*2+0.16,p*0.5,cp,{tone=1.02})t.gable(ci,_+p,o,ck-p,cp,1)t.beam(c9-0.2,_-0.06,ci-o,_+p,q,c3,
+{z=2})t.beam(ci+o,_+p,c4+0.2,_-0.06,q,c3,{z=2,tone=0.92})t.beam(ci-o-0.06,_+p-0.02,ci,_+ck,
+q,c3,{z=3,tone=1.06})t.beam(ci,_+ck,ci+o+0.06,_+p-0.02,q,c3,{z=3,tone=0.97})t.put(ci-0.2,_+p*0.55,
+0.4,0.36,"glass",{glow=true,deco=2,z=2})return _+ck elseif cn=="shed"then t.put(c9,_,c4-c9,
+ck*0.4,cp,{tone=0.95})t.beam(c9-co,_+ck*0.28,c4+co,_+ck*0.72,q,c3,{z=2})return _+ck*0.8 end;
+local cl=t.detail==1 and 2 or ck>1.5 and c4-c9>2.5 and 4 or 3;t.gable(ci,_,cj+0.05,ck,cp,cl)t.beam(
+c9-co,_-co*ck/(cj+co)*0.6,ci,_+ck,q,c3,{z=2})t.beam(ci,_+ck,c4+co,_-co*ck/(cj+co)*0.6,q,c3,
+{z=2,tone=0.92})t.put(ci-0.14,_+ck-0.03,0.28,0.2,c3,{deco=1,z=3,tone=1.12})if cn=="gothic"then
+t.put(ci-0.05,_+ck+0.15,0.1,0.5,"metal",{deco=1,tone=0.8})end;return _+ck end;function t.chimney(
+Z,_,av)t.put(Z,_,0.42,av,"wallS",{deco=1,z=-1,tone=0.85})t.put(Z-0.06,_+av,0.54,0.14,"stone",
+{deco=1,z=-1,tone=0.8})t.smoke=t.smoke or{}t.smoke[#t.smoke+1]={Z+0.21,_+av+0.2}end;function
+t.lamp(Z,_)t.put(Z,_,0.08,1.5,"beam",{deco=2})t.put(Z-0.09,_+1.5,0.26,0.3,"glass",{deco=2,
+lamp=true,z=2})t.put(Z-0.13,_+1.8,0.34,0.08,"metal",{deco=2,tone=0.6})end;function t.flagpole(
+Z,_,av)t.put(Z,_,0.08,av,"beam",{tone=0.8})t.put(Z+0.08,_+av-0.55,0.85,0.5,"flag",{anim="wave",
+z=2})end;function t.crenels(c9,c4,_,c3)local aK=e(2,b((c4-c9)/0.62))for a2=0,aK-1 do t.put(
+c9+a2*(c4-c9-0.34)/(aK-1),_,0.34,0.32,c3,{tone=1.05,deco=a2%2==0 and 1 or 2})end end;return
+t end;local function cu(t,cv)local aT=t.look;local cp=({plank="plank",log="plank",panel="plank",
+frame="plank"})[aT.wall]or"wallS"if aT.tier>=3 or aT.tier==2 and cv then cp="wallS"end;aT.gable=aT.tier>=3
+and"wallS"or"plank"aT.cover=({"thatch","shingle","tile","sheet"})[d(4,aT.tier)]return cp,(
+aT.wall=="log"and 0.42 or 0.62)*(t.detail>=3 and 0.6 or t.detail==1 and 2.2 or 1)end;local
+cw={hut=7,house=14,farm=4,workshop=9,wall=3,tower=8,townhall=14,castle=16,factory=12,monument=3,
+campfire=2,well=4,market=6,windmill=10,school=10,statue=4}local cx={hut=3,house=4,farm=4.4,
+workshop=3.4,wall=1.2,tower=2.4,townhall=5.4,castle=6,factory=5,monument=1.8,campfire=1.6,
+well=1.6,market=3.4,windmill=2.6,school=4.4,statue=1.4}function b_.hut(t,aT,an)local cp,cf=cu(
+t)local o,p,av=0.25,an-0.25,1.55+t.r(0,0.25)local v=t.r()<0.5 and 0.35 or p-o-1.1;local cy=v<1
+and p-o-0.9 or 0.35;t.wall(o,0,p-o,av,{{x=v,y=0,w=0.75,h=1.3,kind="door"},{x=cy,y=0.7,w=0.55,
+h=0.5,kind="window"}},cp,cf)if aT.wall=="log"or aT.wall=="frame"then t.put(o-0.1,0,0.14,av,

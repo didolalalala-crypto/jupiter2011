@@ -10,13 +10,25 @@ starts to think. They learn, remember, talk, invent, build villages that grow in
 
 ## Setup
 
-The whole script (`CubeOfKnowledge.min.lua`, about 215 KB) crashed the game when it was put into a chip. So there are two small
-versions of exactly the same mod. Nothing is left out, it is only compressed.
+The whole script (`CubeOfKnowledge.min.lua`, 4722 lines) crashed the game when it was pasted at once. Pasted in pieces it goes in,
+so use this:
 
-**First:** paste `chips/test.lua` (1 KB) into a **Lua Chip** and run it. The console and the output `string.info` must show
-`load: YES`. If it shows `NO`, the small versions can't work in this game version.
+### One chip, four plain pieces (1919 lines)
 
-### One chip, four pieces (75 KB)
+1. Open a **Lua Chip** and delete the sample code. Paste `pieces/piece1.txt`, put the cursor at the very end, paste `piece2.txt`,
+   then `piece3.txt` and `piece4.txt`. Nothing belongs between them. Together they have 1919 lines.
+2. Wire **a square brick or box** to `block`. Buildings are made from copies of it (important, see below). Wire the object that
+   should be the cube to `cube`, or let the chip make its own.
+3. Run the game, wait a second or two, then activate the chip, or grab and move the chip's own cube.
+
+It is the complete mod with shorter names inside. The first line holds careful settings
+(`CUBE_CFG={DETAIL=1,MAX_BLOCKS=450,MAX_NPCS=14}`); raise them once it runs well.
+
+### If that is still too long: compressed versions
+
+These need a chip that can load code. Check with `chips/test.lua` (1 KB) first: it must show `load: YES`.
+
+**One chip, four compressed pieces (868 lines, 75 KB)**
 
 1. Paste `one_chip/piece1.txt` into a Lua Chip. Put the cursor at the very end and paste `piece2.txt`, then `piece3.txt` and
    `piece4.txt`. Nothing belongs between them; an extra line break does no harm.
@@ -25,12 +37,12 @@ versions of exactly the same mod. Nothing is left out, it is only compressed.
 3. Run the game. The output `status` shows the unpacking progress and then `The Cube of Knowledge is waiting`. Activate the chip,
    or grab and move the chip's own cube.
 
-### Several chips, if one chip still crashes (12 KB each)
+**Several chips (12 KB each)**
 
 Paste `chips/part1.lua` to `chips/part6.lua` into six Lua Chips and `chips/main.lua` into a seventh. Wire the output `part` of
 chip 1 to `p1` of the main chip, of chip 2 to `p2`, and so on. Then continue with step 2 above.
 
-Both start with careful settings (`DETAIL=1,MAX_BLOCKS=450,MAX_NPCS=14`). Raise them in the first lines once it runs well.
+Both start with the same careful settings.
 
 ### Optional wires (normal chips, buttons, levers, any object)
 
@@ -180,6 +192,8 @@ python3 tools/build.py        # src/*.lua -> CubeOfKnowledge.lua and .min.lua
 sh test/all.sh                # all tests in parallel, on LuaJIT, Lua 5.1 and 5.4
 luajit test/milestones.lua    # measures the starting brain by what it achieves
 luajit test/learning.lua 40   # learning on/off comparison
+python3 tools/pieces.py       # makes pieces/ (needs node and luamin)
+luajit test/pieces.lua        # pastes the pieces together in the test scene and plays
 python3 tools/chips.py        # makes one_chip/ and chips/ (needs node and luamin)
 luajit test/chips.lua         # joins the chips in the test scene and plays
 python3 tools/train.py        # evolves the starting brain again
