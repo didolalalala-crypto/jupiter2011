@@ -1,5 +1,5 @@
--- Baştan akıllılar mı, zamanla daha da artıyor mu? Eğitimde hiç görülmemiş dünyalarda ölçer.
--- çalıştır: luajit test/learning.lua [tohum sayısı] [1-5: yalnızca o grup]
+-- Does learning add to the starting mind? Measured in worlds never seen in training.
+-- run: luajit test/learning.lua [number of seeds] [1-5: only that group]
 package.path = "./test/?.lua;" .. package.path
 local Mock = require("mock")
 local N = tonumber(arg[1]) or 12
@@ -9,9 +9,9 @@ local function world(seed, cfg)
   m.env.CUBE_TEST = function(a, b, c) W, M, CFG = a, b, c end
   m.load("CubeOfKnowledge.lua")
   CFG.WARS, M.learn = false, cfg.learn
-  if cfg.brain ~= "evrim" then M.brain = nil end
+  if cfg.brain ~= "evolved" then M.brain = nil end
   m.run(3) m.env.OnActivated() m.run(9)
-  if cfg.brain == "boş" then for _, n in ipairs(W.npcs) do for _, w in pairs(n.w) do for i = 1, #w do w[i] = 0 end end end end
+  if cfg.brain == "blank" then for _, n in ipairs(W.npcs) do for _, w in pairs(n.w) do for i = 1, #w do w[i] = 0 end end end end
   m.env.inputs.num.speed = 20
   local out, last = {}, {}
   for k = 1, 5 do
@@ -20,16 +20,16 @@ local function world(seed, cfg)
     for _, n in ipairs(W.npcs) do
       if not n.dead and not n.child then s = s + (n.total or 0) - (last[n.id] or 0) c = c + 1 last[n.id] = n.total or 0 end
     end
-    out[k] = c > 0 and s / c / 5 or 0          -- kişi başı, simülasyon dakikası başı ödül
+    out[k] = c > 0 and s / c / 5 or 0          -- reward per person per simulated minute
   end
   return out
 end
 local GROUPS = {
-  {name = "evrim beyni + öğrenme (mod)", brain = "evrim", learn = true},
-  {name = "evrim beyni, öğrenme yok", brain = "evrim", learn = false},
-  {name = "eski içgüdü + öğrenme", brain = "içgüdü", learn = true},
-  {name = "boş zihin + öğrenme", brain = "boş", learn = true},
-  {name = "boş zihin, öğrenme yok", brain = "boş", learn = false},
+  {name = "evolved + learning (mod)", brain = "evolved", learn = true},
+  {name = "evolved, no learning", brain = "evolved", learn = false},
+  {name = "hand-written + learning", brain = "instinct", learn = true},
+  {name = "blank + learning", brain = "blank", learn = true},
+  {name = "blank, no learning", brain = "blank", learn = false},
 }
 for ci, cfg in ipairs(GROUPS) do if not arg[2] or tonumber(arg[2]) == ci then
   local sum, tot, sq = {0, 0, 0, 0, 0}, 0, 0
@@ -40,5 +40,5 @@ for ci, cfg in ipairs(GROUPS) do if not arg[2] or tonumber(arg[2]) == ci then
   end
   local avg = tot / N
   local se = math.sqrt(math.max(0, sq / N - avg * avg) / math.max(1, N - 1))
-  print(("%-28s ödül/dk:  0-5dk %.2f | 5-10dk %.2f | 10-15dk %.2f | 15-20dk %.2f | 20-25dk %.2f | ortalama %.2f ± %.2f"):format(cfg.name, sum[1], sum[2], sum[3], sum[4], sum[5], avg, se))
+  print(("%-26s reward/min:  0-5 %.2f | 5-10 %.2f | 10-15 %.2f | 15-20 %.2f | 20-25 %.2f | mean %.2f +- %.2f"):format(cfg.name, sum[1], sum[2], sum[3], sum[4], sum[5], avg, se))
 end end

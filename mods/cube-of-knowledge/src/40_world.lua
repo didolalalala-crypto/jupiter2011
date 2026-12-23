@@ -1,4 +1,4 @@
----------------------------------------------------------------- olay günlüğü
+---------------------------------------------------------------- event log
 function W.tell(s, big)
   W.event = s
   A.log("* " .. s)
@@ -11,7 +11,7 @@ function W.day() return floor(W.t / 120) + 1 end
 function W.say(n, key, v, force)
   v = v or {}
   v.n = n.name
-  v.s = v.s or (n.home and n.home.name) or "yurdumuz"
+  v.s = v.s or (n.home and n.home.name) or "our home"
   local s = U.fill(U.pick(L[key]), v)
   M.practice(n, "speech", 0.02)
   if force or A.now - (W.lastSay or -9) > 0.7 then
@@ -21,7 +21,7 @@ function W.say(n, key, v, force)
   end
 end
 
----------------------------------------------------------------- gövde
+---------------------------------------------------------------- body
 local B = {}
 function B.attach(n, e)
   local root = A.wrap(A.e(e, "root")) or e
@@ -57,7 +57,7 @@ function B.push(n, vx, vy)
     else A.setVel(p, vx, vy) end
   end
 end
--- her tick bir kez: gövdeyi oku, dışarıdan gelen etkileri (oyuncunun eli, hasar) fark et
+-- once per tick: read the body and notice outside effects (the player's hand, damage)
 function B.read(n)
   if not A.valid(n.root) then return false end
   local x, y = A.pos(n.root)
@@ -68,12 +68,12 @@ function B.read(n)
     if A.now - (n.handT or -99) > 12 then
       n.handT = A.now
       W.creator = U.clamp(W.creator - 0.02, -1, 1)
-      M.remember(n, "hand", "görünmez bir el beni savurdu", 2.5)
+      M.remember(n, "hand", "an invisible hand threw me", 2.5)
       n.god = U.clamp(n.god - 0.08 + n.tr.kind * 0.06, -1, 1)
       W.say(n, "hand")
     end
   end
-  n.vy = U.clamp((y - n.y) / A.step, -12, 6)      -- hız okunamıyorsa düşüşü konumdan çıkar
+  n.vy = U.clamp((y - n.y) / A.step, -12, 6)      -- if velocity can't be read, get the fall from positions
   n.x, n.y, n.bx = x, y, x
   if n.nh then
     local h = A.e(n.root, "hp")
@@ -85,7 +85,7 @@ function B.read(n)
         local by = n.hitT and W.t - n.hitT < 1.5
         if not by then
           n.god = U.clamp(n.god - drop / 80, -1, 1)
-          M.remember(n, "hurt", "gökten gelen bir acı hissettim", 2)
+          M.remember(n, "hurt", "I felt a pain that came from the sky", 2)
           W.say(n, "hurt")
         end
       end
@@ -96,14 +96,14 @@ function B.read(n)
   local b = floor(x / 3)
   local g = y - n.foot
   local old = W.ground[b]
-  n.still = abs(g - (n.lastG or 1e9)) < 0.03 and (n.still or 0) + 1 or 0     -- havadayken ölçme
+  n.still = abs(g - (n.lastG or 1e9)) < 0.03 and (n.still or 0) + 1 or 0     -- don't measure in the air
   if n.still >= 5 then W.ground[b] = old and U.lerp(old, g, g < old and 0.5 or 0.05) or g end
   n.lastG = g
   if not W.gy then W.gy = g end
   if y < W.groundAt(x) - 25 then B.shift(n, W.cx - x, W.groundAt(W.cx) + n.foot + 1 - y) n.moved = true end
   return true
 end
--- hedefe yürüt. Yavaş hızlarda fizik, hızlı sarmada kaydırma kullanılır
+-- walk to the goal: physics at low speeds, sliding when fast-forwarding
 function B.drive(n, dt)
   local S = W.speed
   if n.goal and n.hp > 0 then
@@ -113,7 +113,7 @@ function B.drive(n, dt)
       local v = CFG.WALK * (1 - 0.35 * (1 - n.energy)) * S * U.sign(dx) * min(1, abs(dx) * 2)
       n.gait = (n.gait or 0) + dt * 9 * S
       B.push(n, v, sin(n.gait) > 0.93 and 1.3 or nil)
-      -- takıldıysa zıpla, engelin yerini öğren
+      -- stuck: jump, and learn where the obstacle is
       local b = floor(n.x / 2)
       if abs(n.x - (n.sx or 1e9)) < 0.03 * S then n.stuck = (n.stuck or 0) + dt else n.stuck = 0 end
       n.sx = n.x
@@ -127,12 +127,12 @@ function B.drive(n, dt)
       end
     end
   end
-  if abs(n.x - n.bx) > 1e-6 then             -- hızlı sarma: gövdeyi zihnin yerine taşı
+  if abs(n.x - n.bx) > 1e-6 then             -- fast-forward: move the body to where the mind is
     local dy = W.groundAt(n.x) - W.groundAt(n.bx)
     B.shift(n, n.x - n.bx, dy)
     n.y, n.bx, n.moved = n.y + dy, n.x, true
   end
-  -- eldeki alet
+  -- the tool in hand
   local t = n.toolEnt
   if t then
     if A.valid(t) then
@@ -142,7 +142,7 @@ function B.drive(n, dt)
     else n.toolEnt = nil end
   end
 end
-function B.walk(n, x, tol)                    -- vardıysa true
+function B.walk(n, x, tol)                    -- true on arrival
   tol = tol or 0.7
   x = U.clamp(x, W.cx - CFG.WORLD_R, W.cx + CFG.WORLD_R)
   local dx = x - n.x
@@ -154,7 +154,7 @@ function B.walk(n, x, tol)                    -- vardıysa true
   end
   return false
 end
--- eldeki aleti görünür yap
+-- show the tool in hand
 function B.hold(n, tool)
   if n.holding == tool then return end
   n.holding = tool
@@ -177,7 +177,7 @@ function B.hold(n, tool)
 end
 function U.shade(c, k) return {U.lerp(c[1], 1, k), U.lerp(c[2], 1, k), U.lerp(c[3], 1, k)} end
 
----------------------------------------------------------------- kaynaklar
+---------------------------------------------------------------- resources
 local NODE = {
   wood  = {c = {0.36, 0.23, 0.12}, top = {0.18, 0.5, 0.2}, max = 14, grow = 0.10},
   stone = {c = {0.5, 0.5, 0.53}, max = 16, grow = 0.07},
@@ -221,9 +221,9 @@ function W.growNodes(dt)
 end
 function W.node(id) for _, nd in ipairs(W.nodes) do if nd.id == id then return nd end end end
 
----------------------------------------------------------------- yerleşimler
+---------------------------------------------------------------- towns
 local S = {}
--- üstten alta satırlar: w odun r çatı d kapı s taş/tuğla g pencere m metal f ekin F bayrak k küp
+-- rows from top to bottom: w wood r roof d door s stone/brick g window m metal f crop F flag k cube
 local PLAN = {
   hut      = {rows = {" r ", "www", "wdw"}, house = 4},
   house    = {rows = {" rr ", "rrrr", "sgsg", "sdss"}, house = 6, need = "brick"},
@@ -254,8 +254,8 @@ function S.found(n, x, nat)
     col = COLORS[W.uid % #COLORS + 1], nat = nat, level = 1}
   W.towns[#W.towns + 1] = s
   S.join(n, s)
-  W.tell(n.name .. ", " .. T.acc(s.name) .. " kurdu.", true)
-  M.remember(n, "found", T.acc(s.name) .. " ben kurdum", 5)
+  W.tell(n.name .. " founded " .. s.name .. ".", true)
+  M.remember(n, "found", "I founded " .. s.name, 5)
   return s
 end
 function S.join(n, s)
@@ -271,7 +271,7 @@ function S.near(x, r)
 end
 function S.has(s, bp) local c = 0 for _, b in ipairs(s.blds) do if b.bp == bp then c = c + 1 end end return c end
 function S.sum(s, f) local v = 0 for _, b in ipairs(s.blds) do v = v + (PLAN[b.bp][f] or 0) end return v end
-function S.plot(s, w)                          -- boş arsa bul
+function S.plot(s, w)                          -- find an empty plot
   for i, r in ipairs(s.ruins) do if r.w >= w then remove(s.ruins, i) return r.x end end
   local function free(a, b)
     if a < W.cx - CFG.WORLD_R or b > W.cx + CFG.WORLD_R then return false end
@@ -287,7 +287,7 @@ function S.plot(s, w)                          -- boş arsa bul
     left = not left
   end
 end
-function S.plan(s)                             -- sıradaki projeye karar ver
+function S.plan(s)                             -- decide the next project
   if s.project then return end
   local war = s.nat and W.atWar(s.nat)
   local want = {}
@@ -315,8 +315,8 @@ function S.plan(s)                             -- sıradaki projeye karar ver
         if ch ~= " " then todo[#todo + 1] = {c - 0.5, #rows - r + 0.5, ch} end
       end
     end
-    local spare = (bp ~= "townhall" and S.has(s, "townhall") == 0) and 17 or 0   -- meclise yer ayır
-    local mine = 0                                -- her şehrin payı var, ilk kuran hepsini yemesin
+    local spare = (bp ~= "townhall" and S.has(s, "townhall") == 0) and 17 or 0   -- keep room for the town hall
+    local mine = 0                                -- every town has a share, so the first one can't take it all
     for _, b in ipairs(s.blds) do mine = mine + #b.blocks end
     if P.n - #P.free + #todo + spare <= CFG.MAX_BLOCKS and mine + #todo <= (CFG.MAX_BLOCKS - 30) / max(3, #W.towns) + 6 then
       local x = S.plot(s, #rows[1] * W.bs)
@@ -329,7 +329,7 @@ function S.plan(s)                             -- sıradaki projeye karar ver
   end
   S.renew(s)
 end
-function S.renew(s)                            -- yer kalmadıysa eski kulübeyi yık, malzemesini geri al
+function S.renew(s)                            -- no room left: take down an old hut and get its materials back
   if W.t - (s.renewed or s.born) < 120 or #s.blds < 4 then return end
   local huts = S.has(s, "hut")
   for i, b in ipairs(s.blds) do
@@ -339,12 +339,12 @@ function S.renew(s)                            -- yer kalmadıysa eski kulübeyi
       s.stock.wood = s.stock.wood + 3
       remove(s.blds, i)
       s.ruins[#s.ruins + 1] = {x = b.x, w = b.w}
-      W.tell(T.at(s.name) .. " eski " .. BUILD[b.bp] .. " yenisine yer açmak için söküldü.")
+      W.tell("An old " .. BUILD[b.bp] .. " in " .. s.name .. " was taken down to make room for a new building.")
       return
     end
   end
 end
-function S.ready(s)                            -- sıradaki blok için malzeme var mı
+function S.ready(s)                            -- is there material for the next block
   local p = s.project
   if not p then s.ready = false return end
   local d = p.todo[p.i]
@@ -354,7 +354,7 @@ function S.ready(s)                            -- sıradaki blok için malzeme v
   p.mat = MATS[d[3]][#MATS[d[3]]]
   if p.mat == "metal" then p.mat = "ore" end
 end
-function S.lay(s, n)                           -- bir blok koy
+function S.lay(s, n)                           -- place one block
   local p = s.project
   local m = p and S.ready(s)
   if not m then return false end
@@ -373,14 +373,14 @@ function S.lay(s, n)                           -- bir blok koy
       a.e = e
       if e then
         A.setPos(e, a.x, a.y)
-        if a.ch == "F" or a.ch == "r" then A.color(e, S.paint(s, a.ch)) end   -- blok gelene kadar ülke değişmiş olabilir
+        if a.ch == "F" or a.ch == "r" then A.color(e, S.paint(s, a.ch)) end   -- the country may have changed while the block was spawning
       end
     end
   end, slot)
   if p.i > #p.todo then
     s.blds[#s.blds + 1] = {bp = p.bp, x = p.x, w = p.w, blocks = p.blocks, g = p.g}
     s.project, s.ready = nil, false
-    W.tell(T.at(s.name) .. " yeni yapı: " .. BUILD[p.bp] .. " (usta: " .. n.name .. ").")
+    W.tell("New building in " .. s.name .. ": " .. BUILD[p.bp] .. " (builder: " .. n.name .. ").")
     if p.bp == "townhall" then W.nationFrom(s) end
     S.level(s)
     return true, p.bp
@@ -392,11 +392,11 @@ function S.level(s)
   local v = #s.blds
   local lv = v >= 10 and 4 or v >= 6 and 3 or v >= 3 and 2 or 1
   if lv > s.level then
-    W.tell(s.name .. " artık bir " .. ({"kamp", "köy", "kasaba", "şehir"})[lv] .. "!", true)
+    W.tell(s.name .. " is now a " .. ({"camp", "village", "town", "city"})[lv] .. "!", true)
   end
   s.level = lv
 end
-function S.raze(s, dir)                        -- düşman bir blok kırar
+function S.raze(s, dir)                        -- an enemy breaks a block
   local b = s.blds[#s.blds]
   if not b then return false end
   local i = #b.blocks
@@ -405,7 +405,7 @@ function S.raze(s, dir)                        -- düşman bir blok kırar
   if #b.blocks == 0 then
     remove(s.blds)
     s.ruins[#s.ruins + 1] = {x = b.x, w = b.w}
-    W.tell(T.at(s.name) .. " bir yapı yıkıldı: " .. BUILD[b.bp] .. ".")
+    W.tell("A building was destroyed in " .. s.name .. ": " .. BUILD[b.bp] .. ".")
     S.level(s)
   end
   return true
@@ -436,7 +436,7 @@ function S.tick(s, dt)
   end
   s.pop = #ps
   if not s.nat and #ps >= 3 and #s.blds >= 4 and W.t - s.born > 240 then W.nationFrom(s) end
-  -- tek başına kalan komşu şehre taşınır
+  -- someone left alone moves to the next town
   if #ps == 1 and W.t - s.born > 150 and not ps[1].trek then
     local best, bd
     for _, o in ipairs(W.towns) do
@@ -445,11 +445,11 @@ function S.tick(s, dt)
     end
     if best then
       S.join(ps[1], best)
-      W.tell(ps[1].name .. " yalnız kalınca " .. T.to(best.name) .. " taşındı.")
+      W.tell(ps[1].name .. " was left alone and moved to " .. best.name .. ".")
       return
     end
   end
-  -- doğum
+  -- birth
   if #ps >= 2 and all + (W.births or 0) < CFG.MAX_NPCS and s.stock.food >= 6 and S.sum(s, "house") > #ps
      and W.t - (s.birth or s.born) > 110 then
     s.birth = W.t
@@ -460,10 +460,10 @@ function S.tick(s, dt)
       W.births = W.births - 1
       if not l then return end
       local c = W.awaken(l[1], a, b)
-      if c then S.join(c, s) W.tell(T.at(s.name) .. " bir çocuk doğdu: " .. c.name .. " (" .. a.name .. " ailesi).") end
+      if c then S.join(c, s) W.tell("A child was born in " .. s.name .. ": " .. c.name .. " (family of " .. a.name .. ").") end
     end)
   end
-  -- kalabalık şehirden terk edilmiş şehre yeniden yerleşim
+  -- a crowded town resettles an abandoned one
   if #ps >= 5 and W.t - (s.resettle or s.born) > 60 then
     local best, bd
     for _, o in ipairs(W.towns) do
@@ -476,11 +476,11 @@ function S.tick(s, dt)
       local g = {ps[1], ps[2], #ps >= 7 and ps[3] or nil}
       if s.nat and s.nat.leader == ps[1] then g[1] = ps[4] end
       for _, n in ipairs(g) do n.trek = {x = best.x} end
-      W.tell(g[1].name .. " ve arkadaşları terk edilmiş " .. T.to(best.name) .. " yeniden yerleşmeye gidiyor.")
+      W.tell(g[1].name .. " and friends are going to resettle abandoned " .. best.name .. ".")
       return
     end
   end
-  -- göç: iddialı biri yeni şehir kurmaya gider
+  -- migration: someone ambitious leaves to found a new town
   if #ps >= 5 and W.t - (s.colony or s.born) > 150 and #W.towns < 5 then
     s.colony = W.t
     table.sort(ps, function(a, b) return a.tr.lead + a.tr.curious > b.tr.lead + b.tr.curious end)
@@ -490,7 +490,7 @@ function S.tick(s, dt)
       local loyal = s.nat and s.nat.leader and (n.bond[s.nat.leader.id] or 0) + rnd() > 0.7
       n.trek = {x = x, nat = loyal and s.nat or nil}
       f.trek = {x = x, follow = n}
-      W.tell(n.name .. " ve " .. f.name .. " yeni bir yurt aramak için " .. T.from(s.name) .. " ayrıldı.", true)
+      W.tell(n.name .. " and " .. f.name .. " left " .. s.name .. " to look for a new home.", true)
     end
   end
 end
@@ -505,7 +505,7 @@ function W.freeLand(from)
   return best
 end
 
----------------------------------------------------------------- ülkeler ve diplomasi
+---------------------------------------------------------------- countries and diplomacy
 function W.nationFrom(s)
   if s.nat then return end
   local lead
@@ -515,11 +515,11 @@ function W.nationFrom(s)
   for _, c in ipairs(COLORS) do if not used[c] then col = c break end end
   s.nat = {id = W.id(), name = T.land(), col = col or U.pick(COLORS), leader = lead, pol = {war = 0, trade = 0.15}, born = W.t, tired = 0}
   W.nations[#W.nations + 1] = s.nat
-  W.tell(s.nat.name .. " ülkesi kuruldu! Başkent " .. s.name .. ", lider " .. (lead and lead.name or "yok") .. ".", true)
+  W.tell("The country of " .. s.nat.name .. " was founded! Capital: " .. s.name .. ", leader: " .. (lead and lead.name or "none") .. ".", true)
   S.recolor(s)
 end
 function W.clout(n)
-  local v = n.tr.lead
+  local v = n.tr.lead - (n.age < 150 and 9 or 0)       -- children only lead if nobody else is left
   for _, k in pairs(n.skill) do v = v + k * 0.4 end
   return v
 end
@@ -546,18 +546,18 @@ local function census(nat)
   end
   return pop, bl, arms
 end
-local function lead(nat) return nat.leader and nat.leader.name or "halk meclisi" end
+local function lead(nat) return nat.leader and nat.leader.name or "the council" end
 function W.declare(r, a, b, why)
   r.pa, r.pb = census(r.a), census(r.b)
   r.st, r.since, r.k, r.raz = "war", W.t, {[a.id] = 0, [b.id] = 0}, {[a.id] = 0, [b.id] = 0}
   W.warsEver = W.warsEver + 1
-  W.tell("SAVAŞ! " .. a.name .. ", " .. T.to(b.name) .. " savaş açtı (" .. why .. ").", true)
+  W.tell("WAR! " .. a.name .. " declared war on " .. b.name .. " (" .. why .. ").", true)
   for _, n in ipairs(W.npcs) do
     local h = n.home and n.home.nat
-    if h == a or h == b then M.remember(n, "war", a.name .. " ile " .. b.name .. " savaşa girdi", 4) end
+    if h == a or h == b then M.remember(n, "war", a.name .. " went to war with " .. b.name, 4) end
   end
 end
-function W.draft(nat, pop)                      -- seferberlik: en cesur ve silahlı olanlar cepheye çağrılır
+function W.draft(nat, pop)                      -- draft: the bravest and best armed are called to the front
   local l = {}
   for _, n in ipairs(W.npcs) do
     if not n.dead and n.home and n.home.nat == nat and n.hp > 60 and n.hunger < 0.8 and n.age > 40 then
@@ -571,7 +571,7 @@ function W.endWar(r, winner, how)
   local loser = winner and (winner == r.a and r.b or r.a)
   r.st, r.since, r.cool = "peace", W.t, W.t + 300
   r.op = U.clamp(r.op + 0.25, -0.6, 1)
-  -- liderler savaşın sonucundan ders çıkarır
+  -- leaders learn from how the war ended
   for _, p in ipairs({r.a, r.b}) do
     local lost = r.k[p == r.a and r.b.id or r.a.id] or 0
     local out = (p == winner and 0.5 or p == loser and -0.7 or -0.2) - 0.12 * lost
@@ -589,11 +589,11 @@ function W.endWar(r, winner, how)
       end
     end
     if taken then
-      W.tell(winner.name .. ", " .. T.acc(taken.name) .. " fethetti. " .. loser.name .. " tarihe karıştı.", true)
+      W.tell(winner.name .. " conquered " .. taken.name .. ". " .. loser.name .. " is history.", true)
       for i, x in ipairs(W.nations) do if x == loser then remove(W.nations, i) break end end
       for k, q in pairs(W.rel) do if q.a == loser or q.b == loser then W.rel[k] = nil end end
-    else W.tell("Savaş bitti: " .. winner.name .. " galip, " .. loser.name .. " tazminat ödedi.", true) end
-  else W.tell(r.a.name .. " ile " .. r.b.name .. " barış imzaladı.", true) end
+    else W.tell("The war is over: " .. winner.name .. " won, " .. loser.name .. " paid reparations.", true) end
+  else W.tell(r.a.name .. " and " .. r.b.name .. " signed a peace treaty.", true) end
 end
 function W.diplomacy()
   for i = #W.nations, 1, -1 do
@@ -602,7 +602,7 @@ function W.diplomacy()
       local best
       for _, n in ipairs(W.npcs) do if not n.dead and n.home and n.home.nat == a and (not best or W.clout(n) > W.clout(best)) then best = n end end
       a.leader = best
-      if best then W.tell(T.of(a.name) .. " yeni lideri: " .. best.name .. ".", true) end
+      if best then W.tell("The new leader of " .. a.name .. " is " .. best.name .. ".", true) end
     end
     a.tired = max(0, a.tired - 0.03)
   end
@@ -614,12 +614,12 @@ function W.diplomacy()
       local r = W.relOf(a, b)
       local pa, _, sa = census(a)
       local pb, _, sb = census(b)
-      if r.st ~= "war" and (pa == 0 or pb == 0) then     -- halkı kalmayan ülke dağılır
+      if r.st ~= "war" and (pa == 0 or pb == 0) then     -- a country without people falls apart
         local x = pa == 0 and a or b
         for _, s in ipairs(W.towns) do if s.nat == x then s.nat = nil S.recolor(s) end end
         remove(W.nations, pa == 0 and i or j)
         for k, q in pairs(W.rel) do if q.a == x or q.b == x then W.rel[k] = nil end end
-        W.tell(x.name .. " ülkesi dağıldı.", true)
+        W.tell("The country of " .. x.name .. " fell apart.", true)
         return
       end
       if r.st == "war" then
@@ -628,10 +628,10 @@ function W.diplomacy()
         local gb = (r.k[b.id] or 0) * 2 + (r.raz[b.id] or 0) * 0.25
         if d < 130 then W.draft(a, pa) W.draft(b, pb) end
         if pa == 0 or pb == 0 then W.endWar(r, pa > 0 and a or pb > 0 and b or nil, "conquest") return
-        elseif pa <= (r.a == a and r.pa or r.pb) * 0.55 or pb <= (r.a == a and r.pb or r.pa) * 0.55 then     -- ağır kayıp: teslim
+        elseif pa <= (r.a == a and r.pa or r.pb) * 0.55 or pb <= (r.a == a and r.pb or r.pa) * 0.55 then     -- heavy losses: surrender
           local w, l = a, b
           if pa < pb then w, l = b, a end
-          W.tell(l.name .. " teslim oldu.", true)
+          W.tell(l.name .. " surrendered.", true)
           W.endWar(r, w, "conquest") return
         elseif d > 90 and abs(ga - gb) >= 4 then W.endWar(r, ga > gb and a or b, "win")
         elseif d > 240 then W.endWar(r) end
@@ -641,15 +641,15 @@ function W.diplomacy()
           if not n.dead and n.home and (n.home.nat == a or n.home.nat == b) then mood = mood + (n.tr.kind - n.tr.brave) end
         end
         mood = mood / max(1, pa + pb)
-        local near = 99                          -- yakın sınırlar ve kıtlık gerilim yaratır
+        local near = 99                          -- close borders and scarcity create tension
         for _, s in ipairs(W.towns) do for _, q in ipairs(W.towns) do
           if s.nat == a and q.nat == b then near = min(near, max(q.l - s.r, s.l - q.r)) end
         end end
         r.op = U.clamp(r.op * 0.985 + mood * 0.05 + (rnd() - 0.52) * 0.14 - U.clamp((14 - near) / 14, 0, 1) * 0.03, -1, 0.8)
         if rnd() < 0.055 then
           r.op = max(-1, r.op - 0.35)
-          W.tell(a.name .. " ile " .. b.name .. " arasında gerginlik: " .. U.pick({"sınır taşları yerinden oynatılmış", "bir ambar soyulmuş",
-            "iki avcı kavga etmiş", "maden yatağı paylaşılamıyor", "liderler birbirine hakaret etmiş"}) .. ".")
+          W.tell("Tension between " .. a.name .. " and " .. b.name .. ": " .. U.pick({"border stones were moved", "a storehouse was robbed",
+            "two hunters got into a fight", "both want the same ore field", "the leaders insulted each other"}) .. ".")
         end
         local x, y, sx, sy = a, b, sa, sb
         if rnd() < 0.5 then x, y, sx, sy = b, a, sb, sa end
@@ -657,7 +657,7 @@ function W.diplomacy()
         local war = x.pol.war + (ld and ld.tr.brave - ld.tr.kind * 0.7 or 0) * 0.5 - r.op * 0.9 + U.clamp((sx - sy) / (sx + sy + 1), -0.5, 0.5) * 0.6 - x.tired * 0.8
         local trade = x.pol.trade + 0.25 + r.op * 0.6
         if CFG.WARS and W.t > r.cool and war > trade and pa >= 2 and pb >= 2 and not W.atWar(a) and not W.atWar(b) then
-          W.declare(r, x, y, r.op < -0.3 and "eski kin" or sx > sy and "fetih hırsı" or "sınır anlaşmazlığı")
+          W.declare(r, x, y, r.op < -0.3 and "an old grudge" or sx > sy and "hunger for conquest" or "a border dispute")
         elseif trade > 0.3 and rnd() < 0.5 then
           W.trade(r, a, b)
         end
@@ -665,7 +665,7 @@ function W.diplomacy()
     end
   end
 end
-function W.revolt()                              -- uzak ya da fethedilmiş şehirler bağımsızlık ister
+function W.revolt()                              -- distant or conquered towns want independence
   for _, s in ipairs(W.towns) do
     local old = s.nat
     if old and s.pop >= 3 and old.leader and old.leader.home ~= s and W.t - (s.reb or s.born) > 240 and rnd() < (s.conq and 0.09 or 0.035) then
@@ -673,8 +673,8 @@ function W.revolt()                              -- uzak ya da fethedilmiş şeh
       W.nationFrom(s)
       local r = W.relOf(old, s.nat)
       r.op, r.cool = -0.5, W.t + 40
-      W.tell("İSYAN! " .. s.name .. ", " .. T.from(old.name) .. " ayrıldı.", true)
-      for _, n in ipairs(W.npcs) do if n.home == s and not n.dead then M.remember(n, "revolt", T.from(old.name) .. " bağımsızlığımızı kazandık", 4) end end
+      W.tell("REVOLT! " .. s.name .. " broke away from " .. old.name .. ".", true)
+      for _, n in ipairs(W.npcs) do if n.home == s and not n.dead then M.remember(n, "revolt", "we won our independence from " .. old.name, 4) end end
       return
     end
   end
@@ -692,6 +692,6 @@ function W.trade(r, a, b)
   q.stock[k2], s.stock[k2] = q.stock[k2] - 2, s.stock[k2] + 2
   r.op = U.clamp(r.op + 0.035, -1, 0.8)
   a.pol.trade, b.pol.trade = min(0.6, a.pol.trade + 0.02), min(0.6, b.pol.trade + 0.02)
-  if rnd() < 0.3 then W.tell(a.name .. " ile " .. b.name .. " takas yaptı: " .. KIND[k1] .. " / " .. KIND[k2] .. ".") end
+  if rnd() < 0.3 then W.tell(a.name .. " and " .. b.name .. " traded " .. KIND[k1] .. " for " .. KIND[k2] .. ".") end
   if rnd() < 0.15 then for t in pairs(s.know) do if not q.know[t] then q.know[t] = true break end end end
 end

@@ -1,4 +1,4 @@
--- tools/train.py ile üretildi: 6 + 22 nesil, yaklaşık 26880 zihin. Elle değiştirme.
+-- made by tools/train.py: 6 + 22 generations, about 26880 minds. Do not edit by hand.
 local BRAIN = {
   eat = {-0.43, 2.89, -0.00, -0.05, 0.61, -0.05, 0.08, 0.32, -0.13, 0.01, -0.19, -0.19, 0.08, -0.52, -0.29, 0.17},
   rest = {-0.11, 0.02, 2.08, -0.78, 0.38, -0.04, 0.40, 0.03, 0.29, -0.40, 0.08, -0.32, -0.08, 0.02, 0.53, -0.19},

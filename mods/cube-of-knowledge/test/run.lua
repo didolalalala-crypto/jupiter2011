@@ -1,13 +1,13 @@
--- çalıştır: luajit test/run.lua   (klasörün içinden)
+-- run: luajit test/run.lua   (from inside this folder)
 package.path = "./test/?.lua;" .. package.path
 local Mock = require("mock")
 local FILE = arg[1] or "CubeOfKnowledge.lua"
 local fails = 0
-local function check(ok, what) if not ok then fails = fails + 1 end print((ok and "  geçti  " or "  KALDI  ") .. what) end
+local function check(ok, what) if not ok then fails = fails + 1 end print((ok and "  pass  " or "  FAIL  ") .. what) end
 local function has(m, pat) for _, l in ipairs(m.log) do if l[2]:find(pat, 1, true) then return l[1], l[2] end end end
-local function noErr(m) check(#m.errs == 0, "betik hatası yok" .. (m.errs[1] and (": " .. m.errs[1]) or "")) end
+local function noErr(m) check(#m.errs == 0, "no script errors" .. (m.errs[1] and (": " .. m.errs[1]) or "")) end
 
-print("1) Tam API: küp animasyonu ve uyanış")
+print("1) Full API: cube animation and awakening")
 do
   math.randomseed(1)
   local m = Mock.new({profile = "full"})
@@ -15,7 +15,7 @@ do
   m.env.inputs.entity.cube = cube
   m.load(FILE)
   m.run(3)
-  check(m.env.outputs.num.population == 0, "etkileşimden önce kimse uyanık değil")
+  check(m.env.outputs.num.population == 0, "nobody is awake before the interaction")
   local y0 = m.ents[cube].y
   m.env.OnActivated()
   local top, lastA, mono = y0, 1, true
@@ -27,22 +27,22 @@ do
     top = math.max(top, e.y)
     if m.time > 3 + 2.3 then if e.c[4] > lastA + 1e-9 then mono = false end lastA = e.c[4] end
   end
-  check(math.abs(top - y0 - 1) < 0.06, ("küp 1 metre yükseldi (%.2f)"):format(top - y0))
-  check(mono and lastA < 0.05, "saydamlık yavaşça sıfıra indi")
-  check(m.ents[cube] == nil, "küp yok oldu")
-  check(m.env.outputs.num.population >= 8, "bütün NPC'ler uyandı: " .. tostring(m.env.outputs.num.population))
+  check(math.abs(top - y0 - 1) < 0.06, ("the cube rose 1 meter (%.2f)"):format(top - y0))
+  check(mono and lastA < 0.05, "it slowly faded to nothing")
+  check(m.ents[cube] == nil, "the cube is gone")
+  check(m.env.outputs.num.population >= 8, "every NPC woke up: " .. tostring(m.env.outputs.num.population))
   m.run(10)
-  -- hız çubuğu: düğmeyi parmakla sağa sürükle
+  -- speed bar: drag the knob to the right with a finger
   local knob
   for _, e in pairs(m.ents) do if e.sx == 0.45 then knob = e end end
-  check(knob ~= nil and knob.y > 10, "hız çubuğu kameranın üstünde")
+  check(knob ~= nil and knob.y > 10, "the speed bar is at the top of the camera")
   local s0 = m.env.outputs.num.speed_now
   for _ = 1, 12 do knob.x = knob.x + 0.15 m.tick() end
-  check(m.env.outputs.num.speed_now > s0, "düğme sürüklenince hız arttı: x" .. s0 .. " -> x" .. m.env.outputs.num.speed_now)
+  check(m.env.outputs.num.speed_now > s0, "dragging the knob raised the speed: x" .. s0 .. " -> x" .. m.env.outputs.num.speed_now)
   m.env.inputs.num.speed = 10 m.tick()
-  check(m.env.outputs.num.speed_now == 10, "num.speed girişi (normal chip) hızı ayarlıyor")
+  check(m.env.outputs.num.speed_now == 10, "the num.speed input (normal chip) sets the speed")
   m.env.inputs.num.faster = 1 m.tick() m.tick()
-  check(m.env.outputs.num.speed_now == 20, "num.faster butonu bir kademe artırıyor")
+  check(m.env.outputs.num.speed_now == 20, "the num.faster button goes one step up")
   noErr(m)
 end
 
@@ -58,7 +58,7 @@ local function long(opt, seed, sec, speed, prep)
   return m
 end
 
-print("2) Uygarlık (5 farklı tohum, 25 dk simülasyon)")
+print("2) Civilization (5 different seeds, 25 simulated minutes)")
 local agg = {tech = 0, wars = 0, nations = 0, inv = 0, towns = 0}
 for seed = 1, 5 do
   local W
@@ -66,68 +66,66 @@ for seed = 1, 5 do
   local o = m.env.outputs
   local b, i, w, n, r = 0, 0, 0, 0, 0
   for _, l in ipairs(m.log) do
-    if l[2]:find("BULUŞ", 1, true) then b = b + 1 end
-    if l[2]:find("İCAT", 1, true) then i = i + 1 end
-    if l[2]:find("SAVAŞ!", 1, true) then w = w + 1 end
-    if l[2]:find("ülkesi kuruldu", 1, true) then n = n + 1 end
+    if l[2]:find("DISCOVERY", 1, true) then b = b + 1 end
+    if l[2]:find("INVENTION", 1, true) then i = i + 1 end
+    if l[2]:find("WAR!", 1, true) then w = w + 1 end
+    if l[2]:find("The country of", 1, true) then n = n + 1 end
     if l[2]:sub(1, 1) == "[" then r = r + 1 end
   end
-  print(("   tohum %d: buluş %d, icat %d, savaş %d, ülke %d, konuşma %d | %s"):format(seed, b, i, w, n, r, o.string.status))
-  check(r >= 150, "bol bol sohbet ediyorlar: " .. r)
+  print(("   seed %d: discoveries %d, inventions %d, wars %d, countries %d, lines spoken %d | %s"):format(seed, b, i, w, n, r, o.string.status))
+  check(r >= 150, "they talk a lot: " .. r)
   agg.tech, agg.inv, agg.wars, agg.nations = agg.tech + b, agg.inv + i, agg.wars + w, agg.nations + n
   local wrong = 0
   for _, s in ipairs(W.towns) do for _, b in ipairs(s.blds) do for _, sl in ipairs(b.blocks) do
     if sl.ch == "F" and sl.e and math.abs(m.ents[sl.e.__id].c[1] - W.colorOf(s)[1]) > 0.01 then wrong = wrong + 1 end
   end end end
-  check(wrong == 0, "bayraklar ülkenin renginde")
+  check(wrong == 0, "flags have the country's color")
   noErr(m)
-  check(m.count() < 420, "nesne sayısı sınırda: " .. m.count())
+  check(m.count() < 420, "object count stays limited: " .. m.count())
 end
-check(agg.tech >= 25, "buluşlar yapılıyor: " .. agg.tech)
-check(agg.inv >= 5, "kendi aletlerini tasarlıyorlar: " .. agg.inv)
-check(agg.nations >= 6, "ülkeler kuruluyor: " .. agg.nations)
-check(agg.wars >= 3, "savaşlar çıkıyor: " .. agg.wars)
+check(agg.tech >= 25, "discoveries happen: " .. agg.tech)
+check(agg.inv >= 5, "they design their own tools: " .. agg.inv)
+check(agg.nations >= 6, "countries are founded: " .. agg.nations)
+check(agg.wars >= 3, "wars break out: " .. agg.wars)
 
-print("3) En az API (yalnızca doğrulanmış fonksiyonlar + bağlanmış bir tuğla)")
+print("3) Minimal API (only confirmed functions + one wired block)")
 do
   local W
-  local m = long({profile = "min", hills = true}, 7, 60, 10, function(m) m.env.CUBE_TEST = function(w) W = w end m.env.inputs.entity.block = m.make("Kutu", 3, 0.5) end)
+  local m = long({profile = "min", hills = true}, 7, 60, 10, function(m) m.env.CUBE_TEST = function(w) W = w end m.env.inputs.entity.block = m.make("SomeBox", 3, 0.5) end)
   noErr(m)
-  check(m.env.outputs.num.population >= 8, "nüfus: " .. m.env.outputs.num.population)
+  check(m.env.outputs.num.population >= 8, "population: " .. m.env.outputs.num.population)
   local gap, c = 0, 0
   for _, t in ipairs(W.towns) do for _, b in ipairs(t.blds) do
     gap = math.max(gap, math.abs(b.blocks[1].y - 0.5 - m.ground(b.x + b.w / 2))) c = c + 1
   end end
-  check(c > 0 and gap < 0.9, ("binalar engebeli zemine oturuyor (en büyük fark %.2f m)"):format(gap))
-  check(has(m, "yeni yapı"), "bina yapabildiler")
+  check(c > 0 and gap < 0.9, ("buildings sit on hilly ground (largest gap %.2f m)"):format(gap))
+  check(has(m, "New building"), "they could build")
 end
 
-print("4) Hiç blok üretilemezse çökme olmamalı")
+print("4) No crash when no block can be spawned")
 do
   local m = long({profile = "min"}, 8, 60, 10)
   noErr(m)
-  check(m.env.outputs.num.population >= 8 and m.env.outputs.num.iq > 70, "zihinler yine de çalışıyor")
+  check(m.env.outputs.num.population >= 8 and m.env.outputs.num.iq > 70, "the minds still work")
 end
 
-print("5) Hafıza: kaydet, sahneyi yeniden aç, hatırlasınlar")
+print("5) Memory: save, reopen the scene, they remember")
 do
   local vars = {}
   local m = long({profile = "full", vars = vars}, 3, 60, 20)
   m.env.OnDestroy()
   local save = vars.cube_of_knowledge
-  check(type(save) == "string" and #save > 1000, "kayıt boyu " .. #(save or ""))
-  local names = {}
-  for _, l in ipairs(m.log) do local t = l[2]:match("^%* (%S+), .+ kurdu") if t then names[#names + 1] = l[2] end end
+  check(type(save) == "string" and #save > 1000, "save size " .. #(save or ""))
   local m2 = long({profile = "full", vars = vars}, 99, 1, 1)
   noErr(m2)
-  check(has(m2, "Hepsi geçmişi hatırlıyor"), "eski zihinler geri geldi")
-  check(m2.env.outputs.num.iq >= m.env.outputs.num.iq - 12, "zekâ korundu: " .. m.env.outputs.num.iq .. " -> " .. m2.env.outputs.num.iq)
-  local m3 = long({profile = "full", vars = {cube_of_knowledge = "COK1tn1;"}}, 5, 5, 1)
+  check(has(m2, "Everyone remembers the past"), "the old minds came back")
+  check(m2.env.outputs.num.iq >= m.env.outputs.num.iq - 12, "IQ was kept: " .. m.env.outputs.num.iq .. " -> " .. m2.env.outputs.num.iq)
+  local m3 = long({profile = "full", vars = {cube_of_knowledge = "COK2tn1;"}}, 5, 5, 1)
   noErr(m3)
-  check(m3.env.outputs.num.population >= 8, "bozuk kayıt oyunu bozmuyor")
+  check(m3.env.outputs.num.population >= 8, "a damaged save does not break the game")
 end
 
-print("6) Oyuncunun eşyaları, sesi ve eli")
+print("6) The player's items, voice and hand")
 do
   math.randomseed(11)
   local m = Mock.new({profile = "full"})
@@ -140,20 +138,24 @@ do
   for _, e in pairs(m.ents) do if e.human then x = e.x break end end
   m.make("steel_sword", x, 0.5) m.make("wood_log", x + 1, 0.5)
   m.run(60)
-  check(has(m, "kullanmayı öğreniyor"), "yere bırakılan silahı buldular")
-  m.env.inputs.string.say = "şehir kurun" m.run(2)
-  check(has(m, "Yaratıcı: "), "oyuncunun sözünü duyuyorlar")
+  check(has(m, "is learning to use it"), "they found the weapon left on the ground")
+  for s, a in pairs({["Build a city!"] = "build", ["stop the war"] = "peace", ["Attack them"] = "war", ["peace"] = "peace", ["it is warm here"] = "none",
+    ["find food"] = "food", ["Don't fight"] = "peace", ["invent new tools"] = "invent", ["go to sleep"] = "rest"}) do
+    check((W.order(s) or "none") == a, "order \"" .. s .. "\" means " .. a)
+  end
+  m.env.inputs.string.say = "Build a city" m.run(2)
+  check(has(m, "The Creator: "), "they hear the player")
   local h
   for _, e in pairs(m.ents) do if e.human then h = e end end
   for _, e in pairs(m.ents) do if e == h or e.root == h.id then e.x, e.y = e.x + 6, e.y + 4 end end
   m.run(1)
   local felt
   for _, n in ipairs(W.npcs) do for _, x in ipairs(n.mem) do if x.k == "hand" then felt = n.name end end end
-  check(felt, "havaya kaldırılan NPC bunu hatırlıyor: " .. tostring(felt))
-  check(has(m, "[köprü] VAR:"), "teşhis raporu yazıldı")
+  check(felt, "the lifted NPC remembers it: " .. tostring(felt))
+  check(has(m, "[bridge] FOUND:"), "the diagnostic report was written")
   noErr(m)
 end
-print("7) Baştan akıllılar ve zekâ yalnızca artıyor")
+print("7) Smart from the start, and IQ only goes up")
 do
   local low, down, worst, newLow, broken = 999, 0, 0, 0, 0
   for seed = 21, 23 do
@@ -163,7 +165,7 @@ do
     m.load(FILE) m.run(3) m.env.OnActivated() m.run(8)
     for _, n in ipairs(W.npcs) do low = math.min(low, M.iq(n)) end
     m.run(40)
-    for _, l in ipairs(m.log) do if l[2]:sub(1, 1) == "[" and l[2]:find("%.%.%. ") and not l[2]:find("Hatırlıyorum", 1, true) then broken = broken + 1 end end
+    for _, l in ipairs(m.log) do if l[2]:sub(1, 1) == "[" and l[2]:find("%.%.%. ") and not l[2]:find("I remember", 1, true) then broken = broken + 1 end end
     m.env.inputs.num.speed = 20
     local iq, avg = {}, 0
     for _ = 1, 20 * 60 do
@@ -179,11 +181,43 @@ do
     end
     noErr(m)
   end
-  check(low >= 110, "küp yok olur olmaz en düşük zekâ: " .. low)
-  check(broken == 0, "ilk cümleden itibaren düzgün konuşuyorlar")
-  check(down == 0, "hiç kimsenin zekâsı düşmedi")
-  check(newLow <= 5, ("yeni gelenler halkın seviyesinden başlıyor (en büyük fark %.1f)"):format(newLow))
-  check(worst <= 6, ("ortalama da gerilemiyor (ölümlerle en büyük oynama %.1f)"):format(worst))
+  check(low >= 110, "lowest IQ right after the cube is gone: " .. low)
+  check(broken == 0, "clear speech from the first sentence")
+  check(down == 0, "nobody's IQ ever dropped")
+  check(newLow <= 5, ("newcomers start at the community's level (largest gap %.1f)"):format(newLow))
+  check(worst <= 6, ("the average holds too (largest dip after deaths %.1f)"):format(worst))
 end
-print(fails == 0 and "\nHEPSİ GEÇTİ" or ("\n" .. fails .. " TEST KALDI"))
+print("8) Everything in the game is in English")
+do
+  local bad, seen, lines = nil, {}, 0
+  local function look(s)
+    lines = lines + 1
+    local low = " " .. s:lower():gsub("[^%w]", " ") .. " "
+    for _, w in ipairs({"ve", "ile", "bir", "bu", "yeni", "icin", "kurdu", "oldu", "sehir", "ulke", "savas", "gun", "odun", "kule", "ev"}) do
+      if low:find(" " .. w .. " ", 1, true) then bad = s end
+    end
+    if s:find("[\128-\255]") or s:find("{%w+}") or s:find("nil", 1, true) or s:find("?", 1, true) and s:find("{", 1, true) then bad = s end
+  end
+  for seed = 31, 34 do
+    local W
+    local m = Mock.new({profile = "full", seed = seed})
+    m.env.CUBE_TEST = function(w) W = w end
+    m.load(FILE) m.run(3) look(m.env.outputs.string.status) m.env.OnActivated() m.run(20)
+    m.env.inputs.string.say = "stop the war" m.env.inputs.num.speed = 20 m.run(80)
+    for _, l in ipairs(m.log) do look(l[2]) end
+    for _, k in ipairs({"chat", "event", "status", "debug"}) do look(m.env.outputs.string[k]) end
+    for _, n in ipairs(W.npcs) do
+      look(n.name)
+      for _, x in ipairs(n.mem) do look(x.s) end
+      for _, t in pairs(n.tools) do look(t.name) end
+    end
+    local names = {}
+    for _, t in ipairs(W.towns) do look(t.name) check(not names[t.name], "town name is unique: " .. t.name) names[t.name] = true end
+    for _, t in ipairs(W.nations) do look(t.name) end
+  end
+  local f = io.open(FILE) local src = f:read("*a") f:close()
+  check(not src:find("[\128-\255]"), "the script has no non-English letters")
+  check(not bad, lines .. " lines checked" .. (bad and (", bad one: " .. bad) or ""))
+end
+print(fails == 0 and "\nALL PASSED" or ("\n" .. fails .. " TESTS FAILED"))
 os.exit(fails == 0 and 0 or 1)

@@ -1,116 +1,119 @@
-# Cube of Knowledge (Bilgi Küpü)
+# Cube of Knowledge
 
-Melon Playground / Melon Sandbox **Lua Chip** modu (oyun sürümü 36.0+).
+A **Lua Chip** mod for Melon Playground / Melon Sandbox (game version 36.0+).
 
-Küple etkileşime girersin, küp 1 metre yükselir, döne döne solup yok olur. O anda sahnedeki
-bütün NPC'ler düşünmeye başlar: öğrenir, hatırlar, konuşur, alet yapar, şehir ve ülke kurar, savaşır, barışır.
+Interact with the cube: it rises 1 meter, spins, and slowly fades away. At that moment every NPC in the scene
+starts to think. They learn, remember, talk, make tools, build towns and countries, go to war and make peace.
 
-> **Durum:** Mod, oyunun kendisinde değil, onu taklit eden bir test sahnesinde denendi.
-> Ayrıntı için aşağıdaki "Neyi bilmiyoruz" bölümüne bak.
+> **Status:** the mod was tested in a scene that imitates the game, not in the game itself.
+> See "What we don't know" below.
 
-## Kurulum
+## Setup
 
-1. Sahneye bir **Lua Chip** koy, `CubeOfKnowledge.min.lua` dosyasının tamamını içine yapıştır.
-2. Çipin `entity.cube` girişine küp olacak objeyi bağla. Bağlamazsan çip kendi küpünü yapar.
-3. `entity.block` girişine **bir tuğla veya kutu** bağla. Binalar bunun kopyalarıyla yapılır (önemli, aşağıya bak).
-4. Çipi etkinleştir ya da küpü tutup oynat. Hepsi bu.
+1. Place a **Lua Chip** and paste the whole `CubeOfKnowledge.min.lua` file into it.
+2. Wire the object that should be the cube to `entity.cube`. If you don't, the chip makes its own cube.
+3. Wire **a brick or box** to `entity.block`. Buildings are made from copies of it (important, see below).
+4. Activate the chip, or grab and move the chip's own cube. That's it.
 
-### İsteğe bağlı bağlantılar (normal chip, buton, kol, herhangi bir obje)
+### Optional wires (normal chips, buttons, levers, any object)
 
-| Giriş | Ne işe yarar |
+| Input | What it does |
 |---|---|
-| `array_entity.items` | Oyundan istediğin eşyalar: silah, balta, çekiç, tahta... NPC'ler bunları örnek alıp çoğaltır ve kullanır |
-| `array_entity.npcs` | Akıllanmasını istediğin NPC'ler (oyun sahne taramasına izin vermezse gerekli) |
-| `num.start` | Butonla küpü başlat |
-| `num.speed` | Hızı doğrudan ayarla (0-40), örneğin normal chip'ten bir sayı |
-| `num.faster` / `num.slower` | Hız butonları |
-| `string.say` | Halka seslen: "barış", "savaş", "şehir kurun", "icat yapın", "yemek bulun"... Sana güvenen dinler, güvenmeyen reddeder |
-| `string.load` | Eski bir hafıza kaydını yükle |
+| `array_entity.items` | Any items from the game: weapons, axes, hammers, planks... NPCs copy them and use them |
+| `array_entity.npcs` | The NPCs that should become smart (needed if the game doesn't allow scene scanning) |
+| `num.start` | Starts the cube from a button |
+| `num.speed` | Sets the speed directly (0-40), for example a number from a normal chip |
+| `num.faster` / `num.slower` | Speed buttons |
+| `string.say` | Speak to the people in English: "peace", "stop the war", "attack", "build a city", "invent tools", "find food"... Those who trust you listen, the others refuse |
+| `string.load` | Loads a saved memory |
 
-| Çıkış | İçerik |
+| Output | Content |
 |---|---|
-| `string.chat`, `string.event`, `string.status` | Son konuşma, son olay, durum satırı (yazı gösteren bir objeye bağla) |
-| `num.population`, `num.iq`, `num.nations`, `num.wars`, `num.speed_now` | Sayılar |
-| `string.save` | Bütün zihinlerin kaydı |
-| `string.debug` | Teşhis raporu |
+| `string.chat`, `string.event`, `string.status` | Last thing said, last event, status line (wire them to anything that shows text) |
+| `num.population`, `num.iq`, `num.nations`, `num.wars`, `num.speed_now` | Numbers |
+| `string.save` | All minds as a save text |
+| `string.debug` | Diagnostic report |
 
-## Hız çubuğu
+## Speed bar
 
-Uyanıştan sonra ekranın üstünde belirir. Beyaz düğmeyi parmağınla sürükle: 0 (dur), 0.5, 1, 2, 3, 5, 10, 20, 40.
-Çipi tekrar etkinleştirmek de hızı bir kademe artırır. x3'e kadar NPC'ler fizikle yürür, üstünde hızlı sarma gibi kayarlar.
+It appears at the top of the screen after the awakening. Drag the white knob: 0 (pause), 0.5, 1, 2, 3, 5, 10, 20, 40.
+Activating the chip again also goes one step up. Up to x3 NPCs walk with physics; above that they slide like a time-lapse.
 
-## NPC'ler ne yapabiliyor
+## What the NPCs can do
 
-- **Baştan akıllılar:** Küp yok olduğu an düzgün konuşur, plan yapar ve işe koyulurlar. Başlangıç beyinleri önceden evrimle
-  eğitildi (`tools/train.py`); el yazısı kurallardan değil, binlerce denenmiş yaşamdan gelir.
-- **Zekâ yalnızca artar:** Hiç kimsenin zekâsı düşmez. Yeni doğan ve sonradan gelen, halkın seviyesinden başlar; ölenin bildikleri
-  yakınlarına kalır. (Zekâ, oyun içi bir puandır: deneyim, beceri ve bilinen buluşlardan hesaplanır, 110 civarında başlar.)
-- **Öğrenme:** Her NPC'nin kendi küçük ağı var (16 girdi, 18 eylem). Yaptığının sonucuna göre kararları değişir,
-  uyurken son yaşadıklarını tekrar oynatır, sohbette ustasından öğrenir. Çocuklar anne babasının zihnini karışık miras alır.
-- **Hafıza:** Kim vurdu, kim yardım etti, kaynak nerede, hangi karışım işe yaramadı, sen onu ne zaman havaya kaldırdın.
-  Önemsiz anılar zamanla silinir. Oyunun kayıt özelliği çalışıyorsa sahne yeniden açılınca hatırlarlar.
-- **Buluş:** 18 buluş var (ateş, balta, tuğla, metal, tarım, top, motor...). Tarifler söylenmez, deneyerek bulurlar.
-- **Kendi aletleri:** Aletin biçimini değiştirip dener, iyi çıkanı saklar ve ona isim verirler ("Zanmi çekici").
-- **Şehir ve ülke:** Kulübe, ev, tarla, atölye, sur, kule, meclis, kale, fabrika, Küp Anıtı. Meclis kurulunca ülke olurlar.
-- **Siyaset:** Lider, takas, gerginlik, savaş, seferberlik, esir, teslim, fetih, barış, isyan, göç, terk edilmiş şehirlere dönüş. Liderler savaşın sonucundan ders çıkarır.
-- **Sohbet:** İlk cümleden itibaren düzgün konuşurlar, konuştukça daha çok şey anlatır ve daha iyi öğretirler.
-  Söyledikleri gerçek anılarından ve bilgilerinden gelir.
-  Cümleler hazır kalıplardan kurulur; bu bir dil modeli değildir.
-- **Sen:** Eşya bırakırsan "gökten hediye" sayar, savurursan sana güvenleri düşer.
+- **Smart from the start:** the moment the cube is gone they speak clearly, make plans and get to work. Their starting brains
+  were evolved beforehand (`tools/train.py`) over thousands of simulated lives.
+- **IQ only goes up:** nobody's IQ ever drops. Newborns and newcomers start at the community's level, and the dead leave their
+  knowledge to those close to them. (IQ is an in-game score made of experience, skills and known discoveries. It starts around 110.)
+- **Learning:** every NPC has its own small network (16 inputs, 18 actions). Results change its decisions, it replays recent
+  experiences while sleeping, and it learns from experts by talking. Children inherit a mix of their parents' minds.
+- **Memory:** who hit them, who helped, where resources are, which mixes failed, when you lifted them into the air. Unimportant
+  memories fade. If the game's save feature works, they remember after the scene is reopened.
+- **Discoveries:** 18 of them (fire, axe, bricks, metal, farming, cannon, engine...). Nobody tells them the recipes.
+- **Their own tools:** they change a tool's shape, test it, keep what works and name it ("the Quickstrike hammer").
+- **Towns and countries:** hut, house, farm, workshop, wall, tower, town hall, castle, factory, Cube Monument.
+- **Politics:** leaders, trade, tension, war, drafts, captives, surrender, conquest, peace, revolts, migration, resettling
+  abandoned towns. Leaders learn from how their wars end.
+- **Conversation:** what they say comes from their real memories and knowledge, and they teach better the more they talk.
+  The sentences are built from templates; this is not a language model.
+- **You:** items you drop count as gifts from the sky. Throw people around and they stop trusting you.
 
-x1 hızda ilk kulübeler 1-3, ilk ülke 2-5, ilk savaş çoğunlukla 5-10, Makine Çağı 13-21 dakikada gelir.
+At x1 the first huts appear after 1-3 minutes, the first country after 2-5, the first war mostly after 5-10, the Machine Age after 13-21.
 
-## Gerçekten baştan akıllılar mı?
+## Are they really smart from the start?
 
-`test/milestones.lua` aynı 40 dünyayı farklı başlangıç zihinleriyle yaşatır (test sahnesinden, eğitimde görülmemiş dünyalar):
+`test/milestones.lua` lives the same 40 worlds with different starting minds (test scene, worlds never seen in training):
 
-| Başlangıç zihni | 3. dk bina | 6. dk bina | 6. dk icat | 10. dk nüfus | 6. dk buluş |
+| Starting mind | Buildings, min 3 | Buildings, min 6 | Inventions, min 6 | Population, min 10 | Discoveries, min 6 |
 |---|---|---|---|---|---|
-| **Evrimle eğitilmiş (mod)** | **6.8** | **11.5** | **10.4** | **15.3** | 8.6 |
-| El yazısı içgüdü (ilk sürüm) | 1.0 | 5.2 | 0.7 | 12.3 | 12.1 |
-| Boş zihin | 3.3 | 8.4 | 2.5 | 13.4 | 12.0 |
+| **Evolved (the mod)** | **6.8** | **11.5** | **10.4** | **15.3** | 8.6 |
+| Hand-written instinct (first version) | 1.0 | 5.2 | 0.7 | 12.3 | 12.1 |
+| Blank mind | 3.3 | 8.4 | 2.5 | 13.4 | 12.0 |
 
-Yeni zihin önce yurt kurup alet geliştirir, bu yüzden buluşları biraz daha sonra tamamlar.
+The evolved mind settles and improves its tools first, so it completes the discoveries a little later.
 
-Öğrenme bunun üstüne ekler. Aynı beyinle, öğrenme açık ve kapalı:
+Learning adds to that. The same brain with learning on and off:
 
-| | 20. dk buluş | 35. dk buluş | 35. dk zekâ | 35. dk nüfus |
+| | Discoveries, min 20 | Discoveries, min 35 | IQ, min 35 | Population, min 35 |
 |---|---|---|---|---|
-| **Öğrenme açık (mod)** | **17.4** | **18.0** (hepsi) | **183** | 11.4 |
-| Öğrenme kapalı | 13.2 | 14.3 | 167 | **17.7** |
+| **Learning on (the mod)** | **17.4** | **18.0** (all) | **183** | 11.4 |
+| Learning off | 13.2 | 14.3 | 167 | **17.7** |
 
-Öğrenen toplumun nüfusu uzun oyunda daha düşüktür: daha iyi silah yaptıkları için savaşları daha serttir.
-Savaşsız, kalabalık bir dünya istersen `CFG.WARS = false` yap.
+In long games the learning society is smaller: it makes better weapons, so its wars are harsher.
+Set `WARS = false` in `CFG` for a crowded world without war.
 
-## Neyi bilmiyoruz
+## What we don't know
 
-Lua Chip'in tam fonksiyon listesine erişilemedi. Şunların var olduğu açık kaynaklardan görüldü: `Entity(id)`, `getPosition`,
+The full function list of the Lua Chip could not be read. Public sources show that these exist: `Entity(id)`, `getPosition`,
 `setPosition`, `setVelocity`, `setColor`, `freeze`, `setCollisionEnabled`, `getRoot`, `getChildren`, `spawn.create`,
-`spawn.clone`, `OnSpawned`. Diğerleri (silme, döndürme, ölçek, can, kamera, sahne tarama, kayıt) tahmini adlarla aranır.
-Bulunamayan özellik atlanır, mod çalışmaya devam eder:
+`spawn.clone`, `OnSpawned`. The others (delete, rotate, scale, health, camera, scene scan, saving) are looked up under likely
+names. A feature that isn't found is skipped and the mod keeps running:
 
-- **Blok adı:** `"brick"` gibi adlar tahmindir. `entity.block` bağlarsan bu sorun kalkar.
-- **Sahne tarama yoksa:** Sadece `array_entity.npcs` ile bağladıkların ve çipin doğurdukları akıllanır.
-- **Kayıt yoksa:** Hafıza sahne kapanınca silinir. `string.save` çıkışını saklayıp `string.load` ile geri verebilirsin.
-- **Kamera yoksa:** Hız çubuğu ekranı takip etmez, küpün 7 metre üstünde durur.
+- **Block name:** names like `"brick"` are guesses. Wiring `entity.block` solves this.
+- **No scene scan:** only NPCs wired to `array_entity.npcs` and those spawned by the chip become smart.
+- **No saving:** memory is lost when the scene closes. Keep the `string.save` output and give it back through `string.load`.
+- **No camera:** the speed bar doesn't follow the screen, it stays 7 meters above the cube.
+- **Script length:** the file is about 100 KB. If the chip has a length limit, it may not fit.
 
-Uyanıştan 15 saniye sonra konsola `[köprü] VAR: ... | YOK: ...` satırı yazılır. Bir şey çalışmazsa bu satır ve çipin
-içindeki örnek API betiği, eksik adları düzeltmek için yeterlidir (`src/10_core.lua`, `ENT_NAMES` ve `MOD_NAMES`).
+15 seconds after the awakening the console shows `[bridge] FOUND: ... | MISSING: ...`. If something doesn't work, that line and
+the sample API script inside the chip are enough to correct the names (`src/10_core.lua`, `ENT_NAMES` and `MOD_NAMES`).
 
-## Ayarlar
+## Settings
 
-Betiğin başındaki `CFG` tablosu: nüfus (`MIN_NPCS`, `MAX_NPCS`), blok sınırı (`MAX_BLOCKS`), alan (`WORLD_R`), savaş (`WARS`),
-yerdeki malzemeleri kullanma (`SALVAGE`). Telefon kasarsa önce `MAX_BLOCKS` ve `MAX_NPCS` değerlerini düşür.
-`SALVAGE` açıkken NPC'ler senin bıraktığın odun, taş ve metal parçalarını toplayıp tüketir.
+The `CFG` table at the top of the script: population (`MIN_NPCS`, `MAX_NPCS`), block limit (`MAX_BLOCKS`), area (`WORLD_R`),
+war (`WARS`), using materials on the ground (`SALVAGE`). If your phone lags, lower `MAX_BLOCKS` and `MAX_NPCS` first.
+With `SALVAGE` on, NPCs collect and use up the wood, stone and metal pieces you leave around.
 
-## Geliştirme
+Saves made with the older Turkish version are not loaded, so no old names come back.
+
+## Development
 
 ```sh
-python3 tools/build.py        # src/*.lua -> CubeOfKnowledge.lua ve .min.lua
-luajit test/run.lua           # testler (Lua 5.1 ve 5.4 ile de geçer)
-luajit test/milestones.lua    # başlangıç beynini somut başarıyla ölçer
-luajit test/learning.lua 40   # öğrenme açık/kapalı karşılaştırması
-python3 tools/train.py        # başlangıç beynini yeniden eğitir
+python3 tools/build.py        # src/*.lua -> CubeOfKnowledge.lua and .min.lua
+luajit test/run.lua           # tests (also pass on Lua 5.1 and 5.4)
+luajit test/milestones.lua    # measures the starting brain by what it achieves
+luajit test/learning.lua 40   # learning on/off comparison
+python3 tools/train.py        # evolves the starting brain again
 ```
 
-`onizleme.png` test sahnesinin çizimidir, oyundan ekran görüntüsü değildir.
+`preview.png` is a drawing of the test scene, not a screenshot of the game.

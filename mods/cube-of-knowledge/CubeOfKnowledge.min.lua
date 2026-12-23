@@ -248,7 +248,7 @@ A.early[id] = l
 end
 end
 local WORDS = {
-{"axe", {"axe", "hatchet", "balta"}, "pickaxe"}, {"pickaxe", {"pickaxe", "pick"}},
+{"axe", {"axe", "hatchet"}, "pickaxe"}, {"pickaxe", {"pickaxe", "pick"}},
 {"hammer", {"hammer", "wrench", "crowbar", "mallet"}},
 {"sword", {"sword", "knife", "katana", "machete", "blade", "dagger", "saber"}},
 {"spear", {"spear", "pike", "lance", "halberd", "trident"}},
@@ -311,7 +311,7 @@ for k, st in pairs(A.alias) do
 if st.ok then yes[#yes + 1] = "spawn:" .. k .. "=" .. (ALIAS[k][st.i] or "?") else no[#no + 1] = "spawn:" .. k end
 end
 table.sort(yes) table.sort(no)
-return "VAR: " .. concat(yes, " ") .. " | YOK: " .. concat(no, " ")
+return "FOUND: " .. concat(yes, " ") .. " | MISSING: " .. concat(no, " ")
 end
 function A.scan(x, y, r)
 local t = A.m("all")
@@ -380,90 +380,91 @@ if A.now > P.rubble[i].t then P.give(P.rubble[i].e) remove(P.rubble, i) end
 end
 end
 local T = {}
-local VOW = {a="a", ["ı"]="a", o="o", u="o", e="e", i="e", ["ö"]="ö", ["ü"]="ö",
-A="a", I="a", O="o", U="o", E="e", ["İ"]="e", ["Ö"]="ö", ["Ü"]="ö"}
-local HARD = {["ç"]=1, f=1, h=1, k=1, p=1, s=1, ["ş"]=1, t=1}
-local function tail(s)
-local v, last, lastV = "e", "", false
-for c in s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
-last = c
-if VOW[c] then v, lastV = VOW[c], true else lastV = false end
-end
-return v, last, lastV
-end
-local ACCV = {a = "ı", o = "u", e = "i", ["ö"] = "ü"}
-function T.to(s)   local v, _, o = tail(s) return s .. "'" .. (o and "y" or "") .. ((v == "a" or v == "o") and "a" or "e") end
-function T.at(s)   local v, l = tail(s) return s .. "'" .. (HARD[l] and "t" or "d") .. ((v == "a" or v == "o") and "a" or "e") end
-function T.from(s) return T.at(s) .. "n" end
-function T.of(s)   local v, _, o = tail(s) return s .. "'" .. (o and "n" or "") .. ACCV[v] .. "n" end
-function T.acc(s)  local v, _, o = tail(s) return s .. "'" .. (o and "y" or "") .. ACCV[v] end
-local NAMES = {"Deniz","Ada","Rüzgar","Güneş","Toprak","Umut","Yağmur","Evren","Derya","Ege","Işık","Kaya",
-"Yıldız","Çınar","Bulut","Doğa","Nehir","Poyraz","Ateş","Bilge","Ilgaz","Tuna","Defne","Bora","Lale","Aras",
-"Mira","Kuzey","Selin","Atlas","Ezgi","Barış","Duru","Alp","Sude","Eren","Naz","Mete","Elif","Kaan"}
-local SY1 = {"Kar","Vel","Tor","Mel","Zan","Bel","Kor","Sel","Dor","Yal","Er","Al","Gün","Tan","Mor","Ur"}
-local SY2 = {"ka","da","ve","mi","ra","lu","no","ta","ya","si","go","ne"}
-local ENDS = {"kent","köy","hisar","burg","pınar","ova","tepe","dağ"}
-local LANDS = {"istan","ya","onya","eli","land","arya"}
+function T.a(s) return (s:find("^[aeiouAEIOU]") and "an " or "a ") .. s end
+local NAMES = {"Adam","Alice","Amber","Archie","Ash","Aurora","Blake","Brooke","Caleb","Charlie","Chloe","Clara","Daisy","Dylan",
+"Edith","Eleanor","Elliot","Emma","Ethan","Finn","Flora","Frank","George","Grace","Hannah","Harry","Hazel","Henry","Iris","Isaac",
+"Ivy","Jack","Jasper","Jude","Leo","Lily","Logan","Lucy","Mason","Max","Milo","Nora","Oliver","Olive","Oscar","Owen","Penny",
+"Quinn","Riley","River","Robin","Rose","Rowan","Ruby","Sam","Scarlett","Theo","Violet","Willow","Zoe"}
+local PLACE = {"Oak","River","Stone","Ash","Raven","Silver","Iron","Wolf","Winter","Amber","High","Green","Black","Bright","Storm","Elm","Fox","Maple"}
+local PLACE2 = {"ford","ton","bury","haven","wick","dale","bridge","field","port","brook","cliff","gate"}
+local LAND = {"Alb","Nor","Val","Mer","Cal","Bram","Est","Dun","Kess","Thal","Wes","Ard","Lor","Cor"}
+local LAND2 = {"oria","land","mark","ovia","avia","enia","gard","mere"}
+local TOOL1 = {"Storm","Night","Sun","Bone","Star","Frost","Thunder","Quick","Grim","Wild","Moon","Ember","Iron","Dawn"}
+local TOOL2 = {"biter","fang","breaker","song","maker","strike","edge","heart","hand","wing","claw","spark"}
 function T.person(used)
-for _ = 1, 40 do local n = U.pick(NAMES) if not used[n] then used[n] = true return n end end
-local n = U.pick(SY1) .. U.pick(SY2) .. U.pick(SY2)
-used[n] = true
+for _ = 1, 60 do local n = U.pick(NAMES) if not used[n] then used[n] = true return n end end
+for i = 2, 99 do
+local n = U.pick(NAMES) .. " " .. (({[2]="II",[3]="III",[4]="IV",[5]="V",[6]="VI",[7]="VII",[8]="VIII",[9]="IX"})[i] or tostring(i))
+if not used[n] then used[n] = true return n end
+end
+return "Nameless"
+end
+local function fresh(list, a, b)
+local n
+for _ = 1, 30 do
+n = U.pick(a) .. U.pick(b)
+local taken = false
+for _, o in ipairs(list) do if o.name == n then taken = true end end
+if not taken then break end
+end
 return n
 end
-function T.town() return U.pick(SY1) .. U.pick(SY2) .. U.pick(ENDS) end
-function T.land() return U.pick(SY1) .. U.pick({"d","v","m","l","r","t"}) .. U.pick(LANDS) end
-function T.word() return U.pick(SY1) .. U.pick(SY2) end
-local KIND = {wood="odun", stone="taş", ore="maden", fiber="lif", food="yiyecek", brick="tuğla", metal="metal"}
-local TOOL = {axe={"balta","baltası"}, hammer={"çekiç","çekici"}, spear={"mızrak","mızrağı"}, bow={"yay","yayı"},
-pickaxe={"kazma","kazması"}, sword={"kılıç","kılıcı"}, cannon={"top","topu"}, engine={"motor","motoru"}}
-local TECH = {fire="ateş", blade="keskin taş", axe="balta", hammer="çekiç", rope="ip", spear="mızrak", bow="yay",
-brick="tuğla", metal="metal dökümü", pickaxe="kazma", sword="kılıç", seed="tarım", gear="dişli", forge="atölye",
-arch="kemer", cannon="top", engine="motor", flag="bayrak"}
-local BUILD = {hut="kulübe", house="ev", farm="tarla", workshop="atölye", tower="kule", wall="sur",
-townhall="meclis", castle="kale", factory="fabrika", monument="Küp Anıtı"}
-local ERAS = {"İlk Çağ","Taş Çağı","Ateş Çağı","Metal Çağı","Krallıklar Çağı","Makine Çağı"}
+function T.town() return fresh(W.towns, PLACE, PLACE2) end
+function T.land() return fresh(W.nations, LAND, LAND2) end
+function T.word() return U.pick(TOOL1) .. U.pick(TOOL2) end
+local KIND = {wood="wood", stone="stone", ore="ore", fiber="fiber", food="food", brick="bricks", metal="metal"}
+local TOOL = {axe="axe", hammer="hammer", spear="spear", bow="bow", pickaxe="pickaxe", sword="sword", cannon="cannon", engine="engine"}
+local TECH = {fire="fire", blade="sharp stone", axe="the axe", hammer="the hammer", rope="rope", spear="the spear", bow="the bow",
+brick="bricks", metal="metal casting", pickaxe="the pickaxe", sword="the sword", seed="farming", gear="gears", forge="the workshop",
+arch="arches", cannon="the cannon", engine="the engine", flag="banners"}
+local PARTNAME = {fire="fire", blade="sharp stone", rope="rope", gear="gears", brick="bricks", metal="metal"}
+local BUILD = {hut="hut", house="house", farm="farm", workshop="workshop", tower="tower", wall="wall",
+townhall="town hall", castle="castle", factory="factory", monument="Cube Monument"}
+local ERAS = {"First Age","Stone Age","Fire Age","Metal Age","Age of Kingdoms","Machine Age"}
 local L = {
-hello = {"Selam {o}, ben {n}.", "Merhaba {o}! Bugün kafam çok açık.", "Hey {o}, seni gördüğüme sevindim.", "{o}, gel biraz konuşalım."},
-hello2 = {"Selam {o}!", "Merhaba {o}, memnun oldum.", "Ben de seni arıyordum {o}.", "Hoş geldin {o}."},
-site = {"{d} tarafta {k} buldum, {m} metre kadar ileride.", "{k} lazımsa {d} tarafa bak, {m} metre.", "Aklında olsun: {d} tarafta {k} var."},
-site2 = {"Bunu aklıma yazdım.", "Sağ ol, oraya bakarım.", "Orayı bilmiyordum!", "Tamam, unutmam."},
-tech = {"Sana bir şey öğreteyim: {t}.", "Denedim ve oldu: {a} ile {b} birleşince {t} çıkıyor.", "{t} yapmayı çözdüm, izle."},
-tech2 = {"İnanılmaz, ben de yapabilirim!", "Demek öyle yapılıyormuş.", "Bunu herkese anlatmalıyız.", "Anladım, bir de ben deneyeyim."},
-skill = {"{w} işinde şunu fark ettim: acele etmeyince oluyor.", "Gel, {w} nasıl yapılır göstereyim.", "Çok hata yaptım ama {w} işini öğrendim."},
-skill2 = {"Gözüm açıldı.", "Ben de öyle yapayım.", "Senden çok şey öğreniyorum."},
-grudge = {"{e} bana vurdu, unutmadım.", "{e} denen kişiye güvenme.", "{e} yanıma gelmesin."},
-grudge2 = {"Bunu aklımda tutarım.", "Belki bir sebebi vardı?", "Ben de {e} için iyi şeyler duymadım."},
-friend = {"{e} iyi biri, bana yardım etti.", "{e} ile çalışmak güzel."},
-friend2 = {"Ben de severim.", "Tanışmak isterim.", "Güvendiğine ben de güvenirim."},
-hungry = {"Karnım çok aç, yiyecek bulmalıyız.", "Açlıktan düşünemiyorum."},
-hungry2 = {"Ben de acıktım.", "Tarla kurmalıyız.", "Biraz sabret, buluruz."},
-war = {"{c} ile savaştayız, dikkatli ol.", "Savaş zor ama {s} düşmeyecek.", "Keşke {c} ile konuşabilsek."},
-war2 = {"Yanındayım.", "Bu savaş bitsin artık.", "Silahım hazır.", "Kayıplarımızı unutmadım."},
-peace = {"{c} ile barış sürüyor, iyi oldu.", "{c} ile ticaret bize yarıyor."},
-peace2 = {"Umarım böyle kalır.", "Barış daha kârlı.", "Yine de surları sağlam tutalım."},
-plan = {"{s} için {b} yapıyoruz, yardım et.", "Sıradaki işimiz {b}.", "{b} bitince {s} büyüyecek."},
-plan2 = {"Malzeme getiririm.", "Hemen başlayalım.", "Ben taşırım, sen koy."},
-invent = {"Yeni aletimin adı {i}. Kendim tasarladım!", "{i} eskisinden çok daha iyi oldu."},
-invent2 = {"Bana da yapsana.", "Bunu nasıl düşündün?", "Dahi misin sen?"},
-cube = {"Küp yükselince birden düşünmeye başladım. Sen de mi?", "Küpten önce ne vardı, hatırlıyor musun?", "Küp gitti ama aklımızda bir şey bıraktı."},
-cube2 = {"Önce karanlıktı, sonra ışık.", "Hatırlamıyorum, sanki hiç yoktum.", "Belki geri gelir.", "Bence bizi sınıyor."},
-hand = {"Görünmez bir el beni kaldırdı, yemin ederim.", "Gökte biri var, bizi izliyor.", "Bazen biri beni çekiyor, göremiyorum."},
-hand2 = {"Bana da oldu!", "Yaratıcı olabilir mi?", "Korkma, belki oyun oynuyordur."},
-past = {"{x} günü hiç unutmuyorum: {y}.", "Hatırlıyor musun? {y}."},
-past2 = {"Nasıl unuturum.", "Sanki dün gibi.", "O gün çok şey değişti."},
-bump = {"Olmak üzereydi, bir daha deneyeceğim.", "Neredeyse çözüyordum!", "Elim henüz yatkın değil."},
-era = {"Artık {z} içindeyiz, ne çabuk oldu.", "Çocuklarımız bizden akıllı olacak."},
-era2 = {"Daha yeni başlıyoruz.", "Ben yarını merak ediyorum."},
-sad = {"{e} öldü. Onu özlüyorum.", "{e} için bir şey yapamadım."},
-sad2 = {"Onu unutmayacağız.", "Başın sağ olsun.", "Adını bir yere kazıyalım."},
-wake = {"Düşünüyorum, demek ki varım.", "Her şey bir anda netleşti.", "Önce yiyecek, sonra barınak. Plan bu.", "Küp bize akıl verdi, boşa harcamayalım.", "Birlikte çalışırsak burada bir şehir kurarız.", "Etrafı inceleyelim: su, taş, odun nerede?", "Bu elleri kullanmayı biliyorum. Hadi başlayalım.", "Demek dünya buymuş. Anlayacak çok şey var."},
-recall = {"Hatırlıyorum... daha önce de yaşadım.", "Bu yeri biliyorum!", "Anılarım geri geldi."},
-fight = {"Bu {s} için!", "Geri çekil!", "Bizi rahat bırakın!"},
-hurt = {"Kim yaptı bunu?", "Ah! Bunu unutmayacağım."},
-yes = {"Yaratıcı konuştu, dinleyelim.", "Duydum seni, {q}.", "Emredersin."},
-no = {"Sana güvenmiyorum, gökteki.", "Hayır. Kendi kararımı kendim veririm.", "Beni savurduğun günü unutmadım."},
+hello = {"Hi {o}, I'm {n}.", "Hello {o}! My mind is so clear today.", "Hey {o}, good to see you.", "{o}, come and talk with me."},
+hello2 = {"Hi {o}!", "Hello {o}, nice to meet you.", "I was looking for you, {o}.", "Welcome, {o}."},
+site = {"I found {k} on the {d}, about {m} meters away.", "If you need {k}, look to the {d}, {m} meters.", "Keep in mind: there is {k} on the {d}."},
+site2 = {"I'll remember that.", "Thanks, I'll check it out.", "I didn't know that place!", "Got it, I won't forget."},
+tech = {"Let me teach you something: {t}.", "I tried it and it worked: {a} plus {b} gives you {t}.", "I figured out {t}, watch me."},
+tech2 = {"Incredible, I can do it too!", "So that's how it's done.", "We should tell everyone.", "I see, let me try it as well."},
+skill = {"One thing I noticed about {w}: it works when you don't rush.", "Come, I'll show you how {w} is done.", "I made many mistakes, but I learned {w}."},
+skill2 = {"That opened my eyes.", "I'll do it that way too.", "I learn so much from you."},
+grudge = {"{e} hit me, and I haven't forgotten.", "Don't trust {e}.", "{e} had better stay away from me."},
+grudge2 = {"I'll keep that in mind.", "Maybe there was a reason?", "I haven't heard good things about {e} either."},
+friend = {"{e} is a good person, they helped me.", "I like working with {e}."},
+friend2 = {"I like them too.", "I'd like to meet them.", "If you trust them, so do I."},
+hungry = {"I'm so hungry, we need to find food.", "Let's get some food before anything else."},
+hungry2 = {"I'm hungry too.", "We should build a farm.", "Hold on a little, we'll find some."},
+war = {"We are at war with {c}, be careful.", "This war is hard, but {s} will not fall.", "I wish we could talk to {c}."},
+war2 = {"I'm with you.", "This war should end.", "My weapon is ready.", "I haven't forgotten the ones we lost."},
+peace = {"The peace with {c} is holding, that's good.", "Trading with {c} helps us."},
+peace2 = {"I hope it stays that way.", "Peace pays better.", "Let's keep the walls strong anyway."},
+plan = {"We're building a {b} for {s}, give us a hand.", "Our next job is the {b}.", "Once the {b} is done, {s} will grow."},
+plan2 = {"I'll bring materials.", "Let's start right away.", "I'll carry, you place."},
+invent = {"I call my new tool the {i}. I designed it myself!", "The {i} works much better than the old one."},
+invent2 = {"Make one for me too.", "How did you come up with that?", "Are you a genius?"},
+cube = {"When the cube rose, I suddenly started to think. You too?", "What was there before the cube, do you remember?", "The cube is gone, but it left something in our minds."},
+cube2 = {"First it was dark, then there was light.", "I don't remember, as if I never was.", "Maybe it will come back.", "I think it is testing us."},
+hand = {"An invisible hand lifted me, I swear.", "Someone is up there, watching us.", "Sometimes something pulls me and I can't see it."},
+hand2 = {"It happened to me too!", "Could it be the Creator?", "Don't be afraid, maybe it's only playing."},
+past = {"I'll never forget day {x}: {y}.", "I still think about it: {y}."},
+past2 = {"How could I forget.", "It feels like yesterday.", "A lot changed that day."},
+era = {"We live in the {z} now, that was quick.", "Our children will be smarter than us."},
+era2 = {"We're only getting started.", "I wonder what tomorrow brings."},
+sad = {"{e} is gone. I miss them.", "I couldn't do anything for {e}."},
+sad2 = {"We won't forget them.", "I'm sorry for your loss.", "Let's carve their name somewhere."},
+bump = {"It almost worked, I'll try again.", "I nearly had it!", "My hands aren't skilled enough yet."},
+wake = {"I think, therefore I am.", "Everything just became clear.", "First food, then shelter. That's the plan.", "The cube gave us minds, let's not waste them.",
+"If we work together, we can build a city here.", "Let's look around: where are the stone, wood and food?", "I know how to use these hands. Let's begin.", "So this is the world. There is so much to understand."},
+recall = {"I remember... I have lived before.", "I know this place!", "My memories are back."},
+fight = {"This is for {s}!", "Stand back!", "Leave us alone!"},
+hurt = {"Who did that?", "Ouch! I won't forget this."},
+gift = {"Something fell from the sky! Is it for us?", "The Creator sent us a gift.", "Look, we can use this!"},
+yes = {"The Creator has spoken, let's listen.", "I heard you: {q}.", "As you wish."},
+no = {"I don't trust you, voice in the sky.", "No. I make my own decisions.", "I haven't forgotten the day you threw me around."},
 }
-local WORK = {gather="toplama", build="inşaat", fight="dövüş", craft="zanaat", speech="konuşma"}
+local WORK = {gather="gathering", build="building", fight="fighting", craft="crafting"}
 local BRAIN = {
 eat = {-0.43, 2.89, -0.00, -0.05, 0.61, -0.05, 0.08, 0.32, -0.13, 0.01, -0.19, -0.19, 0.08, -0.52, -0.29, 0.17},
 rest = {-0.11, 0.02, 2.08, -0.78, 0.38, -0.04, 0.40, 0.03, 0.29, -0.40, 0.08, -0.32, -0.08, 0.02, 0.53, -0.19},
@@ -695,7 +696,7 @@ function M.afford(n, c) for k, q in pairs(c) do if M.stock(n, k) < q then return
 function M.learnTech(n, t, from)
 if n.know[t] then return false end
 n.know[t] = true
-M.remember(n, "tech", (from and (T.from(from) .. " " .. TECH[t] .. " öğrendim") or (TECH[t] .. " buldum")), 2)
+M.remember(n, "tech", (from and ("I learned " .. TECH[t] .. " from " .. from) or ("I discovered " .. TECH[t])), 2)
 return true
 end
 local IDEAL = {gather = {0.62, 0.35, 0.8, 0.5}, build = {0.4, 0.75, 0.2, 0.7}, fight = {0.8, 0.45, 0.95, 0.3}}
@@ -716,7 +717,7 @@ function W.day() return floor(W.t / 120) + 1 end
 function W.say(n, key, v, force)
 v = v or {}
 v.n = n.name
-v.s = v.s or (n.home and n.home.name) or "yurdumuz"
+v.s = v.s or (n.home and n.home.name) or "our home"
 local s = U.fill(U.pick(L[key]), v)
 M.practice(n, "speech", 0.02)
 if force or A.now - (W.lastSay or -9) > 0.7 then
@@ -770,7 +771,7 @@ n.lift = (n.lift or 0) + 1
 if A.now - (n.handT or -99) > 12 then
 n.handT = A.now
 W.creator = U.clamp(W.creator - 0.02, -1, 1)
-M.remember(n, "hand", "görünmez bir el beni savurdu", 2.5)
+M.remember(n, "hand", "an invisible hand threw me", 2.5)
 n.god = U.clamp(n.god - 0.08 + n.tr.kind * 0.06, -1, 1)
 W.say(n, "hand")
 end
@@ -787,7 +788,7 @@ n.hp = n.hp - drop
 local by = n.hitT and W.t - n.hitT < 1.5
 if not by then
 n.god = U.clamp(n.god - drop / 80, -1, 1)
-M.remember(n, "hurt", "gökten gelen bir acı hissettim", 2)
+M.remember(n, "hurt", "I felt a pain that came from the sky", 2)
 W.say(n, "hurt")
 end
 end
@@ -946,8 +947,8 @@ stock = {wood = 0, stone = 0, ore = 0, fiber = 0, food = 3, brick = 0, metal = 0
 col = COLORS[W.uid % #COLORS + 1], nat = nat, level = 1}
 W.towns[#W.towns + 1] = s
 S.join(n, s)
-W.tell(n.name .. ", " .. T.acc(s.name) .. " kurdu.", true)
-M.remember(n, "found", T.acc(s.name) .. " ben kurdum", 5)
+W.tell(n.name .. " founded " .. s.name .. ".", true)
+M.remember(n, "found", "I founded " .. s.name, 5)
 return s
 end
 function S.join(n, s)
@@ -1031,7 +1032,7 @@ for _, sl in ipairs(b.blocks) do sl.gone = true if sl.e then P.give(sl.e) end en
 s.stock.wood = s.stock.wood + 3
 remove(s.blds, i)
 s.ruins[#s.ruins + 1] = {x = b.x, w = b.w}
-W.tell(T.at(s.name) .. " eski " .. BUILD[b.bp] .. " yenisine yer açmak için söküldü.")
+W.tell("An old " .. BUILD[b.bp] .. " in " .. s.name .. " was taken down to make room for a new building.")
 return
 end
 end
@@ -1072,7 +1073,7 @@ end, slot)
 if p.i > #p.todo then
 s.blds[#s.blds + 1] = {bp = p.bp, x = p.x, w = p.w, blocks = p.blocks, g = p.g}
 s.project, s.ready = nil, false
-W.tell(T.at(s.name) .. " yeni yapı: " .. BUILD[p.bp] .. " (usta: " .. n.name .. ").")
+W.tell("New building in " .. s.name .. ": " .. BUILD[p.bp] .. " (builder: " .. n.name .. ").")
 if p.bp == "townhall" then W.nationFrom(s) end
 S.level(s)
 return true, p.bp
@@ -1084,7 +1085,7 @@ function S.level(s)
 local v = #s.blds
 local lv = v >= 10 and 4 or v >= 6 and 3 or v >= 3 and 2 or 1
 if lv > s.level then
-W.tell(s.name .. " artık bir " .. ({"kamp", "köy", "kasaba", "şehir"})[lv] .. "!", true)
+W.tell(s.name .. " is now a " .. ({"camp", "village", "town", "city"})[lv] .. "!", true)
 end
 s.level = lv
 end
@@ -1097,7 +1098,7 @@ if sl then sl.gone = true if sl.e then P.crumble(sl.e, dir) end end
 if #b.blocks == 0 then
 remove(s.blds)
 s.ruins[#s.ruins + 1] = {x = b.x, w = b.w}
-W.tell(T.at(s.name) .. " bir yapı yıkıldı: " .. BUILD[b.bp] .. ".")
+W.tell("A building was destroyed in " .. s.name .. ": " .. BUILD[b.bp] .. ".")
 S.level(s)
 end
 return true
@@ -1136,7 +1137,7 @@ if o ~= s and o.pop >= 1 and o.pop < 8 and not (s.nat and o.nat and s.nat ~= o.n
 end
 if best then
 S.join(ps[1], best)
-W.tell(ps[1].name .. " yalnız kalınca " .. T.to(best.name) .. " taşındı.")
+W.tell(ps[1].name .. " was left alone and moved to " .. best.name .. ".")
 return
 end
 end
@@ -1150,7 +1151,7 @@ A.spawn("human", s.x, W.groundAt(s.x) + 1.6, function(l)
 W.births = W.births - 1
 if not l then return end
 local c = W.awaken(l[1], a, b)
-if c then S.join(c, s) W.tell(T.at(s.name) .. " bir çocuk doğdu: " .. c.name .. " (" .. a.name .. " ailesi).") end
+if c then S.join(c, s) W.tell("A child was born in " .. s.name .. ": " .. c.name .. " (family of " .. a.name .. ").") end
 end)
 end
 if #ps >= 5 and W.t - (s.resettle or s.born) > 60 then
@@ -1165,7 +1166,7 @@ table.sort(ps, function(a, b) return a.tr.lead > b.tr.lead end)
 local g = {ps[1], ps[2], #ps >= 7 and ps[3] or nil}
 if s.nat and s.nat.leader == ps[1] then g[1] = ps[4] end
 for _, n in ipairs(g) do n.trek = {x = best.x} end
-W.tell(g[1].name .. " ve arkadaşları terk edilmiş " .. T.to(best.name) .. " yeniden yerleşmeye gidiyor.")
+W.tell(g[1].name .. " and friends are going to resettle abandoned " .. best.name .. ".")
 return
 end
 end
@@ -1178,7 +1179,7 @@ local n, f = ps[1], ps[#ps]
 local loyal = s.nat and s.nat.leader and (n.bond[s.nat.leader.id] or 0) + rnd() > 0.7
 n.trek = {x = x, nat = loyal and s.nat or nil}
 f.trek = {x = x, follow = n}
-W.tell(n.name .. " ve " .. f.name .. " yeni bir yurt aramak için " .. T.from(s.name) .. " ayrıldı.", true)
+W.tell(n.name .. " and " .. f.name .. " left " .. s.name .. " to look for a new home.", true)
 end
 end
 end
@@ -1201,11 +1202,11 @@ for _, o in ipairs(W.nations) do used[o.col] = true end
 for _, c in ipairs(COLORS) do if not used[c] then col = c break end end
 s.nat = {id = W.id(), name = T.land(), col = col or U.pick(COLORS), leader = lead, pol = {war = 0, trade = 0.15}, born = W.t, tired = 0}
 W.nations[#W.nations + 1] = s.nat
-W.tell(s.nat.name .. " ülkesi kuruldu! Başkent " .. s.name .. ", lider " .. (lead and lead.name or "yok") .. ".", true)
+W.tell("The country of " .. s.nat.name .. " was founded! Capital: " .. s.name .. ", leader: " .. (lead and lead.name or "none") .. ".", true)
 S.recolor(s)
 end
 function W.clout(n)
-local v = n.tr.lead
+local v = n.tr.lead - (n.age < 150 and 9 or 0)
 for _, k in pairs(n.skill) do v = v + k * 0.4 end
 return v
 end
@@ -1232,15 +1233,15 @@ if not n.dead and n.home and n.home.nat == nat then pop = pop + 1 arms = arms + 
 end
 return pop, bl, arms
 end
-local function lead(nat) return nat.leader and nat.leader.name or "halk meclisi" end
+local function lead(nat) return nat.leader and nat.leader.name or "the council" end
 function W.declare(r, a, b, why)
 r.pa, r.pb = census(r.a), census(r.b)
 r.st, r.since, r.k, r.raz = "war", W.t, {[a.id] = 0, [b.id] = 0}, {[a.id] = 0, [b.id] = 0}
 W.warsEver = W.warsEver + 1
-W.tell("SAVAŞ! " .. a.name .. ", " .. T.to(b.name) .. " savaş açtı (" .. why .. ").", true)
+W.tell("WAR! " .. a.name .. " declared war on " .. b.name .. " (" .. why .. ").", true)
 for _, n in ipairs(W.npcs) do
 local h = n.home and n.home.nat
-if h == a or h == b then M.remember(n, "war", a.name .. " ile " .. b.name .. " savaşa girdi", 4) end
+if h == a or h == b then M.remember(n, "war", a.name .. " went to war with " .. b.name, 4) end
 end
 end
 function W.draft(nat, pop)
@@ -1274,11 +1275,11 @@ if how == "conquest" then s.nat = winner S.recolor(s) taken = s end
 end
 end
 if taken then
-W.tell(winner.name .. ", " .. T.acc(taken.name) .. " fethetti. " .. loser.name .. " tarihe karıştı.", true)
+W.tell(winner.name .. " conquered " .. taken.name .. ". " .. loser.name .. " is history.", true)
 for i, x in ipairs(W.nations) do if x == loser then remove(W.nations, i) break end end
 for k, q in pairs(W.rel) do if q.a == loser or q.b == loser then W.rel[k] = nil end end
-else W.tell("Savaş bitti: " .. winner.name .. " galip, " .. loser.name .. " tazminat ödedi.", true) end
-else W.tell(r.a.name .. " ile " .. r.b.name .. " barış imzaladı.", true) end
+else W.tell("The war is over: " .. winner.name .. " won, " .. loser.name .. " paid reparations.", true) end
+else W.tell(r.a.name .. " and " .. r.b.name .. " signed a peace treaty.", true) end
 end
 function W.diplomacy()
 for i = #W.nations, 1, -1 do
@@ -1287,7 +1288,7 @@ if not a.leader or a.leader.dead or (a.leader.home and a.leader.home.nat ~= a) t
 local best
 for _, n in ipairs(W.npcs) do if not n.dead and n.home and n.home.nat == a and (not best or W.clout(n) > W.clout(best)) then best = n end end
 a.leader = best
-if best then W.tell(T.of(a.name) .. " yeni lideri: " .. best.name .. ".", true) end
+if best then W.tell("The new leader of " .. a.name .. " is " .. best.name .. ".", true) end
 end
 a.tired = max(0, a.tired - 0.03)
 end
@@ -1304,7 +1305,7 @@ local x = pa == 0 and a or b
 for _, s in ipairs(W.towns) do if s.nat == x then s.nat = nil S.recolor(s) end end
 remove(W.nations, pa == 0 and i or j)
 for k, q in pairs(W.rel) do if q.a == x or q.b == x then W.rel[k] = nil end end
-W.tell(x.name .. " ülkesi dağıldı.", true)
+W.tell("The country of " .. x.name .. " fell apart.", true)
 return
 end
 if r.st == "war" then
@@ -1316,7 +1317,7 @@ if pa == 0 or pb == 0 then W.endWar(r, pa > 0 and a or pb > 0 and b or nil, "con
 elseif pa <= (r.a == a and r.pa or r.pb) * 0.55 or pb <= (r.a == a and r.pb or r.pa) * 0.55 then
 local w, l = a, b
 if pa < pb then w, l = b, a end
-W.tell(l.name .. " teslim oldu.", true)
+W.tell(l.name .. " surrendered.", true)
 W.endWar(r, w, "conquest") return
 elseif d > 90 and abs(ga - gb) >= 4 then W.endWar(r, ga > gb and a or b, "win")
 elseif d > 240 then W.endWar(r) end
@@ -1333,8 +1334,8 @@ end end
 r.op = U.clamp(r.op * 0.985 + mood * 0.05 + (rnd() - 0.52) * 0.14 - U.clamp((14 - near) / 14, 0, 1) * 0.03, -1, 0.8)
 if rnd() < 0.055 then
 r.op = max(-1, r.op - 0.35)
-W.tell(a.name .. " ile " .. b.name .. " arasında gerginlik: " .. U.pick({"sınır taşları yerinden oynatılmış", "bir ambar soyulmuş",
-"iki avcı kavga etmiş", "maden yatağı paylaşılamıyor", "liderler birbirine hakaret etmiş"}) .. ".")
+W.tell("Tension between " .. a.name .. " and " .. b.name .. ": " .. U.pick({"border stones were moved", "a storehouse was robbed",
+"two hunters got into a fight", "both want the same ore field", "the leaders insulted each other"}) .. ".")
 end
 local x, y, sx, sy = a, b, sa, sb
 if rnd() < 0.5 then x, y, sx, sy = b, a, sb, sa end
@@ -1342,7 +1343,7 @@ local ld = x.leader
 local war = x.pol.war + (ld and ld.tr.brave - ld.tr.kind * 0.7 or 0) * 0.5 - r.op * 0.9 + U.clamp((sx - sy) / (sx + sy + 1), -0.5, 0.5) * 0.6 - x.tired * 0.8
 local trade = x.pol.trade + 0.25 + r.op * 0.6
 if CFG.WARS and W.t > r.cool and war > trade and pa >= 2 and pb >= 2 and not W.atWar(a) and not W.atWar(b) then
-W.declare(r, x, y, r.op < -0.3 and "eski kin" or sx > sy and "fetih hırsı" or "sınır anlaşmazlığı")
+W.declare(r, x, y, r.op < -0.3 and "an old grudge" or sx > sy and "hunger for conquest" or "a border dispute")
 elseif trade > 0.3 and rnd() < 0.5 then
 W.trade(r, a, b)
 end
@@ -1358,8 +1359,8 @@ s.reb, s.conq, s.nat = W.t, nil, nil
 W.nationFrom(s)
 local r = W.relOf(old, s.nat)
 r.op, r.cool = -0.5, W.t + 40
-W.tell("İSYAN! " .. s.name .. ", " .. T.from(old.name) .. " ayrıldı.", true)
-for _, n in ipairs(W.npcs) do if n.home == s and not n.dead then M.remember(n, "revolt", T.from(old.name) .. " bağımsızlığımızı kazandık", 4) end end
+W.tell("REVOLT! " .. s.name .. " broke away from " .. old.name .. ".", true)
+for _, n in ipairs(W.npcs) do if n.home == s and not n.dead then M.remember(n, "revolt", "we won our independence from " .. old.name, 4) end end
 return
 end
 end
@@ -1377,7 +1378,7 @@ s.stock[k1], q.stock[k1] = s.stock[k1] - 2, q.stock[k1] + 2
 q.stock[k2], s.stock[k2] = q.stock[k2] - 2, s.stock[k2] + 2
 r.op = U.clamp(r.op + 0.035, -1, 0.8)
 a.pol.trade, b.pol.trade = min(0.6, a.pol.trade + 0.02), min(0.6, b.pol.trade + 0.02)
-if rnd() < 0.3 then W.tell(a.name .. " ile " .. b.name .. " takas yaptı: " .. KIND[k1] .. " / " .. KIND[k2] .. ".") end
+if rnd() < 0.3 then W.tell(a.name .. " and " .. b.name .. " traded " .. KIND[k1] .. " for " .. KIND[k2] .. ".") end
 if rnd() < 0.15 then for t in pairs(s.know) do if not q.know[t] then q.know[t] = true break end end end
 end
 local F = {}
@@ -1390,22 +1391,22 @@ B.tint(n, {0.35, 0.35, 0.38})
 if A.has("hp") then A.e(n.root, "sethp", 0) end
 A.e(n.root, "kill")
 if n.toolEnt then if n.toolOwn then A.destroy(n.toolEnt) else P.give(n.toolEnt) end n.toolEnt = nil end
-local why = by and (" (" .. by.name .. " tarafından)") or ""
-W.tell(n.name .. " hayatını kaybetti" .. why .. ".")
+local why = by and (" (killed by " .. by.name .. ")") or ""
+W.tell(n.name .. " died" .. why .. ".")
 if n.home then n.home.pop = n.home.pop - 1 end
 for _, o in ipairs(W.npcs) do
 if not o.dead and o ~= n then
 local b = o.bond[n.id] or 0
 if b > 0.3 or (o.home and o.home == n.home) then
-M.remember(o, "loss", T.acc(n.name) .. " kaybettik", 3 + b * 2, n.name)
+M.remember(o, "loss", "we lost " .. n.name, 3 + b * 2, n.name)
 if by then M.feel(o, by.id, -0.5) end
 end
 end
 end
 end
 function F.capture(n, m)
-W.tell(m.name .. " esir düştü ve " .. T.to(n.home.name) .. " götürüldü.")
-M.remember(m, "captive", T.to(n.home.name) .. " esir düştüm", 4, n.name)
+W.tell(m.name .. " was captured and taken to " .. n.home.name .. ".")
+M.remember(m, "captive", "I was taken captive to " .. n.home.name, 4, n.name)
 m.hp, m.order, m.trek, m.job, m.goal = 45, nil, nil, nil, nil
 if m.nh then A.e(m.root, "sethp", m.nh * 0.45) m.nhLast = m.nh * 0.45 end
 S.join(m, n.home)
@@ -1424,7 +1425,7 @@ m.nhLast = v
 end
 end
 if W.speed <= 3 then B.push(m, U.sign(m.x - n.x) * 2.2, 1.8) end
-if not m.grT or W.t - m.grT > 30 then m.grT = W.t M.remember(m, "grudge", n.name .. " bana saldırdı", 3.5, n.name) end
+if not m.grT or W.t - m.grT > 30 then m.grT = W.t M.remember(m, "grudge", n.name .. " attacked me", 3.5, n.name) end
 if m.hp <= 0 then
 local a, b = n.home and n.home.nat, m.home and m.home.nat
 local r = a and b and a ~= b and W.relOf(a, b)
@@ -1435,7 +1436,7 @@ return true
 end
 end
 local C = {}
-local function dirName(n, x) return x < n.x and "sol" or "sağ" end
+local function dirName(n, x) return x < n.x and "left" or "right" end
 function C.exchange(n, o)
 local tr = (n.bond[o.id] or 0)
 local trust = U.clamp(0.4 + (o.bond[n.id] or 0) * 0.6, 0.05, 1)
@@ -1455,7 +1456,7 @@ end
 for t in pairs(n.know) do
 if not o.know[t] and rnd() < 0.7 then
 add(1.9, function() M.learnTech(o, t, n.name) got = got + 0.8
-local h = HOW[t] two("tech", {t = TECH[t], a = TECH[h[1]] or KIND[h[1]], b = TECH[h[2]] or KIND[h[2]]}) end)
+local h = HOW[t] two("tech", {t = TECH[t], a = PARTNAME[h[1]] or KIND[h[1]], b = PARTNAME[h[2]] or KIND[h[2]]}) end)
 break
 end
 end
@@ -1487,7 +1488,7 @@ if #n.mem > 0 then
 local m = U.pick(n.mem)
 if m.k == "born" or m.k == "voice" then add(0, function() two("era", {z = ERAS[W.era()]}) end)
 elseif m.k == "loss" and m.who then add(1.1, function() two("sad", {e = m.who}) end)
-else add(0.8, function() two("past", {x = (floor(m.t / 120) + 1) .. ".", y = m.s}) end) end
+else add(0.8, function() two("past", {x = floor(m.t / 120) + 1, y = m.s}) end) end
 end
 table.sort(opts, function(a, b) return a[1] > b[1] end)
 opts[1][2]()
@@ -1638,8 +1639,8 @@ if t and M.learnTech(n, t) then
 local first = not W.tech[t]
 W.tech[t] = W.tech[t] or n.name
 if n.home then n.home.know[t] = true end
-local A1, B1 = TECH[j.a] or KIND[j.a], TECH[j.b] or KIND[j.b]
-if first then W.tell("BULUŞ: " .. n.name .. ", " .. A1 .. " + " .. B1 .. " deneyip yeni bir şey buldu: " .. TECH[t] .. "!", true) end
+local A1, B1 = PARTNAME[j.a] or KIND[j.a], PARTNAME[j.b] or KIND[j.b]
+if first then W.tell("DISCOVERY: " .. n.name .. " combined " .. A1 .. " and " .. B1 .. " and discovered " .. TECH[t] .. "!", true) end
 W.checkEra()
 return 2.2
 end
@@ -1684,7 +1685,7 @@ end
 local r = j.r
 if not M.afford(n, r.g.c) then return -0.1 end
 for k, q in pairs(r.g.c) do M.spend(n, k, q) end
-n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft), name = r.d and r.d.name or TOOL[r.t][1], far = r.g.far}
+n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft), name = r.d and r.d.name or TOOL[r.t], far = r.g.far}
 B.hold(n, n.tools[r.g.use])
 n.made = (n.made or 0) + 1
 return 0.5 + j.gain * 0.8
@@ -1715,14 +1716,14 @@ local p = M.power(g.p, g.use, gene)
 M.practice(n, "craft", 0.05)
 local old = d and M.power(GEAR[d.base].p, g.use, d.gene) or g.p * 0.95
 if p > old + 0.03 then
-local nm = T.word() .. " " .. TOOL[j.item][2]
+local nm = T.word() .. " " .. TOOL[j.item]
 s.design[g.use] = {gene = gene, base = j.item, p = p, name = nm, by = n.name}
 n.tools[g.use] = {kind = j.item, p = p, name = nm, far = g.far}
 B.hold(n, n.tools[g.use])
 n.brag = nm
 W.inventions = (W.inventions or 0) + 1
-W.tell("İCAT: " .. n.name .. " kendi aletini tasarladı: " .. nm .. " (güç " .. ("%.1f"):format(p) .. ").", (W.inventions % 4) == 1)
-M.remember(n, "invent", nm .. " aletini icat ettim", 4)
+W.tell("INVENTION: " .. n.name .. " designed a new tool: the " .. nm .. " (power " .. ("%.1f"):format(p) .. ").", (W.inventions % 4) == 1)
+M.remember(n, "invent", "I invented the " .. nm, 4)
 return 1.4
 end
 return -0.12
@@ -1765,7 +1766,7 @@ if not ok then return j.r or -0.15 end
 j.r = (j.r or 0) + 0.3
 M.practice(n, "build", 0.03)
 n.blocks = (n.blocks or 0) + 1
-if done then M.remember(n, "build", T.at(s.name) .. " " .. BUILD[done] .. " yaptık", 2.5) return j.r + 1 end
+if done then M.remember(n, "build", "we built " .. T.a(BUILD[done]) .. " in " .. s.name, 2.5) return j.r + 1 end
 if j.r > 1.4 then return j.r end
 end,
 }
@@ -1830,7 +1831,7 @@ M.practice(n, "fight", 0.03)
 j.sum = j.sum + dmg * 0.04
 if F.hit(n, m, dmg) then
 j.sum = j.sum + 0.8
-M.remember(n, "kill", m.name .. " ile dövüştüm ve kazandım", 3)
+M.remember(n, "kill", "I fought " .. m.name .. " and won", 3)
 return out()
 end
 return
@@ -1882,7 +1883,7 @@ local know, tried = n.home and n.home.know, n.home and n.home.tried
 local s = S.found(n, n.x, k.nat)
 for t in pairs(know or {}) do s.know[t] = true end
 for t in pairs(tried or {}) do s.tried[t] = true end
-if k.nat then W.tell(s.name .. ", " .. T.of(k.nat.name) .. " yeni şehri oldu.", true) end
+if k.nat then W.tell(s.name .. " is the newest town of " .. k.nat.name .. ".", true) end
 end
 end
 n.trek = nil
@@ -1960,7 +1961,7 @@ A.e(w.e, "collide", false) A.e(w.e, "freeze", true)
 B.hold(n, n.tools[w.use])
 M.learnTech(n, w.kind)
 W.tech[w.kind] = W.tech[w.kind] or n.name
-W.tell(n.name .. " yerde bir " .. TOOL[w.kind][1] .. " buldu ve kullanmayı öğreniyor.")
+W.tell(n.name .. " found " .. T.a(TOOL[w.kind]) .. " on the ground and is learning to use it.")
 return
 end
 end
@@ -2009,7 +2010,7 @@ elseif c == "t" then
 local t = {}
 i = i + 1
 while s:sub(i, i) ~= "e" do
-if i > #s then error("eksik kayıt") end
+if i > #s then error("save is cut short") end
 local k, v
 k, i = Z.de(s, i)
 v, i = Z.de(s, i)
@@ -2017,7 +2018,7 @@ t[k] = v
 end
 return t, i + 1
 end
-error("bozuk kayıt")
+error("save is damaged")
 end
 local KEEP = {"id","name","tr","w","cnt","skill","know","tried","mem","bond","met","hunger","energy","god","age","x","total","blocks","made","child","iq"}
 function Z.pack()
@@ -2045,7 +2046,7 @@ d.nats[#d.nats + 1] = {id = c.id, name = c.name, col = c.col, pol = c.pol, born 
 end
 d.rel = {}
 for k, r in pairs(W.rel) do d.rel[k] = {op = r.op, st = r.st, since = r.since, cool = r.cool, a = r.a.id, b = r.b.id, pa = r.pa, pb = r.pb, k = r.k, raz = r.raz} end
-return "COK1" .. Z.ser(d)
+return "COK2" .. Z.ser(d)
 end
 function Z.save()
 if not W.awake then return end
@@ -2053,7 +2054,7 @@ local ok, s = pcall(Z.pack)
 if ok then W.save = s A.m("setvar", "cube_of_knowledge", s) end
 end
 function Z.read(s)
-if type(s) ~= "string" or s:sub(1, 4) ~= "COK1" then return end
+if type(s) ~= "string" or s:sub(1, 4) ~= "COK2" then return end
 local ok, d = pcall(Z.de, s, 5)
 if ok and type(d) == "table" and d.v == 1 then return d end
 end
@@ -2098,7 +2099,7 @@ return 1
 end
 function W.checkEra()
 local e = W.era()
-if e > (W.lastEra or 1) then W.lastEra = e W.tell(ERAS[e] .. " başladı!", true) end
+if e > (W.lastEra or 1) then W.lastEra = e W.tell("The " .. ERAS[e] .. " has begun!", true) end
 end
 function W.awaken(e, pa, pb)
 if not A.valid(e) then return end
@@ -2126,11 +2127,11 @@ for _, c in ipairs(W.nations) do if c.leader == n.id then c.leader = n end end
 else
 n.name = T.person(W.names)
 if pa then
-M.remember(n, "born", "dünyaya geldim", 3)
+M.remember(n, "born", "I was born", 3)
 for _, p in ipairs({pa, pb}) do n.bond[p.id], p.bond[n.id] = 0.8, 0.8 n.met[p.id], p.met[n.id] = true, true end
 n.child = true
 for _, p in ipairs({pa, pb}) do for t in pairs(p.know) do n.know[t] = true end end
-else M.remember(n, "cube", "küp yükseldi ve düşünmeye başladım", 6) end
+else M.remember(n, "cube", "the cube rose and I began to think", 6) end
 end
 M.community(n, pa and pa.home or W.towns[1])
 W.names[n.name] = true
@@ -2187,13 +2188,12 @@ W.giftT = A.now
 for _, n in ipairs(W.npcs) do
 if not n.dead and abs(n.x - x) < 14 then
 n.god = min(1, n.god + 0.15)
-M.remember(n, "gift", "gökten bir hediye düştü", 3)
+M.remember(n, "gift", "a gift fell from the sky", 3)
 W.say(n, "gift")
 return
 end
 end
 end
-L.gift = {"Gökten bir şey düştü! Bize mi?", "Yaratıcı hediye göndermiş.", "Bakın, bunu kullanabiliriz!"}
 local Q = {st = "sleep", t = 0, sparks = {}}
 local function hue(t) return {0.62 + 0.3 * sin(t), 0.35 + 0.3 * sin(t + 2.1), 0.85 + 0.15 * sin(t + 4.2)} end
 function Q.set(e, own)
@@ -2204,7 +2204,7 @@ function Q.go()
 if Q.st ~= "ready" then return end
 Q.st, Q.t = "rise", 0
 if Q.e and A.valid(Q.e) then Q.x, Q.y = A.pos(Q.e) A.e(Q.e, "collide", false) A.e(Q.e, "freeze", true) end
-W.tell("Bilgi Küpü uyandı...")
+W.tell("The Cube of Knowledge awakens...")
 for i = 1, 6 do P.take(Q.x, Q.y, {1, 0.9, 0.5}, function(e) if e then A.e(e, "scale", 0.2, 0.2) P.scaled[e] = true Q.sparks[#Q.sparks + 1] = {e = e, a = i * 1.047} end end) end
 end
 function Q.spark(r, a, dt)
@@ -2330,17 +2330,26 @@ end
 H.cx, H.cy = cx, cy
 end
 local ORDERS = {
-{{"barış", "barıs", "baris", "BARIŞ", "Barış", "peace"}, "peace"},
-{{"savaş", "savas", "SAVAŞ", "Savaş", "war"}, "war"},
-{{"inşa", "insa", "İnşa", "yap", "kur", "ev", "şehir", "sehir", "build"}, "build"},
-{{"yemek", "yiyecek", "tarla", "food"}, "food"}, {{"icat", "alet", "tasarla", "invent"}, "invent"},
-{{"dene", "öğren", "ogren", "Öğren", "keşif", "learn"}, "experiment"}, {{"keşfet", "kesfet", "gez", "explore"}, "explore"},
-{{"konuş", "konus", "sohbet", "talk"}, "chat"}, {{"dinlen", "uyu", "sleep"}, "rest"},
+{{"peace"}, "peace"}, {{"war", "attack", "fight", "conquer"}, "war"},
+{{"build", "house", "city", "town", "country", "castle"}, "build"}, {{"food", "eat", "farm", "hungry"}, "food"},
+{{"invent", "tool", "weapon", "design"}, "invent"}, {{"learn", "discover", "research", "try"}, "experiment"},
+{{"explore", "search", "travel"}, "explore"}, {{"talk", "chat", "speak"}, "chat"}, {{"rest", "sleep"}, "rest"},
 }
+local STOP = {stop = true, ["end"] = true, no = true, never = true, dont = true, against = true}
+function W.order(s)
+local a, stop
+for w in s:lower():gsub("'", ""):gmatch("%a+") do
+if STOP[w] then stop = true end
+for _, o in ipairs(ORDERS) do for _, k in ipairs(o[1]) do
+if not a and (w == k or w == k .. "s" or (#k > 3 and w:sub(1, #k) == k)) then a = o[2] end
+end end
+end
+if a == "war" and stop then a = "peace" end
+return a
+end
 function W.hear(s)
-W.tell("Yaratıcı: \"" .. s .. "\"")
-local a
-for _, o in ipairs(ORDERS) do for _, w in ipairs(o[1]) do if not a and s:find(w, 1, true) then a = o[2] end end end
+W.tell("The Creator: \"" .. s .. "\"")
+local a = W.order(s)
 local yes, no = 0, 0
 local y1, n1
 for _, n in ipairs(W.npcs) do
@@ -2348,7 +2357,7 @@ if not n.dead then
 if n.god + rnd() * 0.6 > 0.15 then
 yes = yes + 1 y1 = y1 or n
 if a and X[a] then n.order = {a = a, t = W.t + 120} end
-M.remember(n, "voice", "gökteki ses \"" .. s .. "\" dedi", 2)
+M.remember(n, "voice", "the voice in the sky said \"" .. s .. "\"", 2)
 else no = no + 1 n1 = n1 or n end
 end
 end
@@ -2356,14 +2365,14 @@ if y1 then W.say(y1, "yes", {q = s}, true) elseif n1 then W.say(n1, "no", {q = s
 if yes > no then
 if a == "peace" then for _, r in pairs(W.rel) do r.op = min(1, r.op + 0.4) if r.st == "war" then W.endWar(r) break end end end
 if a == "war" and CFG.WARS then
-for _, r in pairs(W.rel) do r.op = r.op - 0.6 if r.st ~= "war" then W.declare(r, r.a, r.b, "gökten gelen emir") break end end
+for _, r in pairs(W.rel) do r.op = r.op - 0.6 if r.st ~= "war" then W.declare(r, r.a, r.b, "an order from the sky") break end end
 end
 end
 end
 local errs = 0
 local function guard(f, ...)
 local ok, e = pcall(f, ...)
-if not ok then errs = errs + 1 W.err = tostring(e) if errs <= 5 then A.log("[küp hata] " .. W.err) end end
+if not ok then errs = errs + 1 W.err = tostring(e) if errs <= 5 then A.log("[cube error] " .. W.err) end end
 return ok
 end
 function W.wake()
@@ -2373,7 +2382,7 @@ local lows = {}
 for _, e in ipairs(W.sleep) do local t = {} if A.valid(e) then B.attach(t, e) lows[#lows + 1] = t.y - t.foot end end
 table.sort(lows)
 if #lows > 0 then W.gy = lows[floor(#lows / 2) + 1] end
-if d then local ok, err = pcall(Z.world, d) if not ok then A.log("kayıt okunamadı: " .. tostring(err)) end end
+if d then local ok, err = pcall(Z.world, d) if not ok then A.log("could not read the save: " .. tostring(err)) end end
 for _, e in ipairs(W.sleep) do W.awaken(e) end
 W.sleep = {}
 W.discover()
@@ -2381,7 +2390,7 @@ for _, n in ipairs(W.npcs) do for _, m in ipairs(n.mem) do if m.k == "born" then
 W.seedNodes()
 H.build()
 H.setLevel(3)
-W.tell(d and "Zihinler geri döndü. Hepsi geçmişi hatırlıyor." or "Küp yok oldu... ve herkes düşünmeye başladı.", true)
+W.tell(d and "The minds have returned. Everyone remembers the past." or "The cube is gone... and everyone began to think.", true)
 for i, n in ipairs(W.npcs) do
 if W.speed <= 3 then B.push(n, 0, 3) end
 n.reply = {k = d and "recall" or "wake", v = {}, t = A.now + 0.5 + i * 0.9}
@@ -2453,7 +2462,7 @@ W.births = (W.births or 0) + 1
 A.spawn("human", W.cx + (rnd() - 0.5) * 30, W.groundAt(W.cx) + 1.8, function(l)
 W.births = W.births - 1
 local n = l and W.awaken(l[1])
-if n then W.tell("Uzaklardan bir gezgin geldi: " .. n.name .. ".") end
+if n then W.tell("A wanderer arrived from far away: " .. n.name .. ".") end
 end)
 end
 end
@@ -2478,8 +2487,8 @@ n.vanish = (n.vanish or 0) + 1
 if n.vanish > 2 then
 n.dead, n.deadT = true, A.now - 99
 if n.home then n.home.pop = n.home.pop - 1 end
-W.tell(n.name .. " bir anda ortadan kayboldu.")
-for _, o in ipairs(W.npcs) do if not o.dead and abs(o.x - n.x) < 12 then M.remember(o, "loss", n.name .. " gözümün önünde kayboldu", 4, n.name) o.god = o.god - 0.1 end end
+W.tell(n.name .. " suddenly vanished.")
+for _, o in ipairs(W.npcs) do if not o.dead and abs(o.x - n.x) < 12 then M.remember(o, "loss", n.name .. " vanished before my eyes", 4, n.name) o.god = o.god - 0.1 end end
 end
 end
 if n.flash then
@@ -2501,8 +2510,8 @@ if A.now - (W.scanT or -9) > 3 then W.scanT = A.now W.discover() W.fixNodes() W.
 if A.now - (W.saveT or A.now) > CFG.AUTOSAVE then W.saveT = A.now Z.save() end
 W.saveT = W.saveT or A.now
 if not W.debug and W.wokeT and A.now - W.wokeT > 15 then
-W.debug = A.report() .. (W.err and " | HATA: " .. W.err or "")
-A.log("[köprü] " .. W.debug)
+W.debug = A.report() .. (W.err and " | ERROR: " .. W.err or "")
+A.log("[bridge] " .. W.debug)
 end
 local say = str("say")
 if say ~= (W.lastHeard or "") then W.lastHeard = say if #say > 0 then W.hear(say) end end
@@ -2547,9 +2556,9 @@ if W.awake then
 if A.now - (W.statT or -9) > 0.5 then W.statT = A.now W.s1, W.s2 = W.status() end
 c, iq = W.s1, W.s2
 for _, r in pairs(W.rel) do if r.st == "war" then wars = wars + 1 end end
-outputs.string.status = "x" .. W.speed .. " | Gün " .. W.day() .. " | " .. ERAS[W.era()] .. " | Nüfus " .. c ..
-" | Zekâ " .. iq .. " | Şehir " .. #W.towns .. " | Ülke " .. #W.nations .. (wars > 0 and " | SAVAŞ" or "")
-else outputs.string.status = "Bilgi Küpü bekliyor: etkileşime gir" end
+outputs.string.status = "x" .. W.speed .. " | Day " .. W.day() .. " | " .. ERAS[W.era()] .. " | Population " .. c ..
+" | IQ " .. iq .. " | Towns " .. #W.towns .. " | Countries " .. #W.nations .. (wars > 0 and " | WAR" or "")
+else outputs.string.status = "The Cube of Knowledge is waiting: interact with it" end
 outputs.num.speed_now = W.speed
 outputs.num.population = c
 outputs.num.iq = iq

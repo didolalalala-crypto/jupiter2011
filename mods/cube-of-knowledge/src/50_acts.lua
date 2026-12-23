@@ -1,4 +1,4 @@
----------------------------------------------------------------- hasar ve ölüm
+---------------------------------------------------------------- damage and death
 local F = {}
 function F.die(n, by)
   if n.dead then return end
@@ -9,22 +9,22 @@ function F.die(n, by)
   if A.has("hp") then A.e(n.root, "sethp", 0) end
   A.e(n.root, "kill")
   if n.toolEnt then if n.toolOwn then A.destroy(n.toolEnt) else P.give(n.toolEnt) end n.toolEnt = nil end
-  local why = by and (" (" .. by.name .. " tarafından)") or ""
-  W.tell(n.name .. " hayatını kaybetti" .. why .. ".")
+  local why = by and (" (killed by " .. by.name .. ")") or ""
+  W.tell(n.name .. " died" .. why .. ".")
   if n.home then n.home.pop = n.home.pop - 1 end
   for _, o in ipairs(W.npcs) do
     if not o.dead and o ~= n then
       local b = o.bond[n.id] or 0
       if b > 0.3 or (o.home and o.home == n.home) then
-        M.remember(o, "loss", T.acc(n.name) .. " kaybettik", 3 + b * 2, n.name)
+        M.remember(o, "loss", "we lost " .. n.name, 3 + b * 2, n.name)
         if by then M.feel(o, by.id, -0.5) end
       end
     end
   end
 end
-function F.capture(n, m)                        -- yenilen bazen esir düşer, zamanla yeni yurduna alışır
-  W.tell(m.name .. " esir düştü ve " .. T.to(n.home.name) .. " götürüldü.")
-  M.remember(m, "captive", T.to(n.home.name) .. " esir düştüm", 4, n.name)
+function F.capture(n, m)                        -- the defeated are sometimes captured and settle into a new home
+  W.tell(m.name .. " was captured and taken to " .. n.home.name .. ".")
+  M.remember(m, "captive", "I was taken captive to " .. n.home.name, 4, n.name)
   m.hp, m.order, m.trek, m.job, m.goal = 45, nil, nil, nil, nil
   if m.nh then A.e(m.root, "sethp", m.nh * 0.45) m.nhLast = m.nh * 0.45 end
   S.join(m, n.home)
@@ -43,7 +43,7 @@ function F.hit(n, m, dmg)
     end
   end
   if W.speed <= 3 then B.push(m, U.sign(m.x - n.x) * 2.2, 1.8) end
-  if not m.grT or W.t - m.grT > 30 then m.grT = W.t M.remember(m, "grudge", n.name .. " bana saldırdı", 3.5, n.name) end
+  if not m.grT or W.t - m.grT > 30 then m.grT = W.t M.remember(m, "grudge", n.name .. " attacked me", 3.5, n.name) end
   if m.hp <= 0 then
     local a, b = n.home and n.home.nat, m.home and m.home.nat
     local r = a and b and a ~= b and W.relOf(a, b)
@@ -54,9 +54,9 @@ function F.hit(n, m, dmg)
   end
 end
 
----------------------------------------------------------------- sohbet
+---------------------------------------------------------------- conversation
 local C = {}
-local function dirName(n, x) return x < n.x and "sol" or "sağ" end
+local function dirName(n, x) return x < n.x and "left" or "right" end
 function C.exchange(n, o)
   local tr = (n.bond[o.id] or 0)
   local trust = U.clamp(0.4 + (o.bond[n.id] or 0) * 0.6, 0.05, 1)
@@ -65,7 +65,7 @@ function C.exchange(n, o)
   local function add(w, f) opts[#opts + 1] = {w * (0.5 + rnd()), f} end
   local function two(k, v) W.say(n, k, v, true) W.lastSay = A.now o.reply = {k = k .. "2", v = {o = n.name, e = v and v.e}, t = A.now + 0.8, to = n.name} end
   if not n.met[o.id] then add(2.2, function() n.met[o.id], o.met[n.id] = true, true two("hello", {o = o.name}) end) end
-  -- bildiği kaynağı anlatır
+  -- tells about a resource it knows
   for id, v in pairs(n.sites) do
     local nd = W.node(id)
     if nd and not o.sites[id] then
@@ -74,11 +74,11 @@ function C.exchange(n, o)
       break
     end
   end
-  -- buluş öğretir
+  -- teaches a discovery
   for t in pairs(n.know) do
     if not o.know[t] and rnd() < 0.7 then
       add(1.9, function() M.learnTech(o, t, n.name) got = got + 0.8
-        local h = HOW[t] two("tech", {t = TECH[t], a = TECH[h[1]] or KIND[h[1]], b = TECH[h[2]] or KIND[h[2]]}) end)
+        local h = HOW[t] two("tech", {t = TECH[t], a = PARTNAME[h[1]] or KIND[h[1]], b = PARTNAME[h[2]] or KIND[h[2]]}) end)
       break
     end
   end
@@ -110,11 +110,11 @@ function C.exchange(n, o)
     local m = U.pick(n.mem)
     if m.k == "born" or m.k == "voice" then add(0, function() two("era", {z = ERAS[W.era()]}) end)
     elseif m.k == "loss" and m.who then add(1.1, function() two("sad", {e = m.who}) end)
-    else add(0.8, function() two("past", {x = (floor(m.t / 120) + 1) .. ".", y = m.s}) end) end
+    else add(0.8, function() two("past", {x = floor(m.t / 120) + 1, y = m.s}) end) end
   end
   table.sort(opts, function(a, b) return a[1] > b[1] end)
   opts[1][2]()
-  if n.skill.speech > 0.7 and opts[2] and opts[2][1] > 0.6 then opts[2][2]() end   -- konuştukça daha çok şey anlatırlar
+  if n.skill.speech > 0.7 and opts[2] and opts[2][1] > 0.6 then opts[2][2]() end   -- the more they talk, the more they have to say
   M.imitate(o, n, trust) M.imitate(n, o, U.clamp(0.4 + tr * 0.6, 0.05, 1))
   local warm = 0.05 + 0.08 * (n.tr.kind + o.tr.kind) / 2
   M.feel(n, o.id, warm) M.feel(o, n.id, warm + got * 0.08)
@@ -124,8 +124,8 @@ function C.exchange(n, o)
 end
 function W.byId(id) for _, n in ipairs(W.npcs) do if n.id == id and not n.dead then return n end end end
 
----------------------------------------------------------------- eylemler
--- start: yapılabilir mi?  tick: sürerse nil, biterse ödül döner
+---------------------------------------------------------------- actions
+-- start: is it possible?  tick: nil while running, the reward when done
 local X = {}
 local function room(n) return 5 - ((n.inv.wood or 0) + (n.inv.stone or 0) + (n.inv.ore or 0) + (n.inv.fiber or 0) + (n.inv.food or 0)) end
 function X.store(n)
@@ -152,12 +152,12 @@ local function gather(kind)
         local nd = W.node(id)
         if not nd then n.sites[id] = nil
         elseif nd.kind == kind then
-          local q = v - abs(nd.x - n.x) * 0.09          -- beklenen verim - yol
+          local q = v - abs(nd.x - n.x) * 0.09          -- expected yield minus distance
           if not bv or q > bv then best, bv = nd, q end
         end
       end
       if not best then
-        if kind == "food" and n.hunger > 0.4 then j.look = true j.dir = rnd() < 0.5 and -1 or 1 return end  -- aç: aramaya çık
+        if kind == "food" and n.hunger > 0.4 then j.look = true j.dir = rnd() < 0.5 and -1 or 1 return end  -- hungry: go searching
         return false
       end
       j.nd, j.need = best, M.sense(n)
@@ -185,7 +185,7 @@ local function gather(kind)
         j.w = j.w - 1
         local q = min(1, floor(nd.amt))
         if q <= 0 or room(n) <= 0 then
-          n.sites[nd.id] = U.lerp(n.sites[nd.id] or 2, j.got, 0.5)   -- yerin verimini öğren
+          n.sites[nd.id] = U.lerp(n.sites[nd.id] or 2, j.got, 0.5)   -- learn how good this place is
           if nd.loose and nd.amt <= 0 then A.destroy(nd.ent) end
           if j.got == 0 then return -0.35 end
           M.practice(n, "gather", 0.05)
@@ -255,7 +255,7 @@ X.experiment = {
     M.practice(n, "craft", 0.025)
     local t = RECIPES[j.k]
     local h = t and HARDNESS[t]
-    if h and (n.skill.craft < h or rnd() < 0.4) then       -- doğru yolda ama eli yetmedi
+    if h and (n.skill.craft < h or rnd() < 0.4) then       -- on the right track, but not skilled enough
       if rnd() < 0.4 then W.say(n, "bump") end
       return n.skill.craft < h and -0.05 or 0.1
     end
@@ -265,15 +265,15 @@ X.experiment = {
       local first = not W.tech[t]
       W.tech[t] = W.tech[t] or n.name
       if n.home then n.home.know[t] = true end
-      local A1, B1 = TECH[j.a] or KIND[j.a], TECH[j.b] or KIND[j.b]
-      if first then W.tell("BULUŞ: " .. n.name .. ", " .. A1 .. " + " .. B1 .. " deneyip yeni bir şey buldu: " .. TECH[t] .. "!", true) end
+      local A1, B1 = PARTNAME[j.a] or KIND[j.a], PARTNAME[j.b] or KIND[j.b]
+      if first then W.tell("DISCOVERY: " .. n.name .. " combined " .. A1 .. " and " .. B1 .. " and discovered " .. TECH[t] .. "!", true) end
       W.checkEra()
       return 2.2
     end
     return -0.08
   end,
 }
-local function bestTool(n)                      -- yapabileceği en değerli alet
+local function bestTool(n)                      -- the most valuable tool it can make
   local r, gain
   for t, g in pairs(GEAR) do
     if n.know[t] and M.afford(n, g.c) then
@@ -311,13 +311,13 @@ X.craft = {
     local r = j.r
     if not M.afford(n, r.g.c) then return -0.1 end
     for k, q in pairs(r.g.c) do M.spend(n, k, q) end
-    n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft), name = r.d and r.d.name or TOOL[r.t][1], far = r.g.far}
+    n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft), name = r.d and r.d.name or TOOL[r.t], far = r.g.far}
     B.hold(n, n.tools[r.g.use])
     n.made = (n.made or 0) + 1
     return 0.5 + j.gain * 0.8
   end,
 }
-X.invent = {                                    -- kendi aletini tasarla: dene, ölç, iyiyse sakla
+X.invent = {                                    -- design its own tool: try, measure, keep it if it's better
   start = function(n, j)
     local s = n.home
     if not s or n.skill.craft < 0.08 then return false end
@@ -342,14 +342,14 @@ X.invent = {                                    -- kendi aletini tasarla: dene, 
     M.practice(n, "craft", 0.05)
     local old = d and M.power(GEAR[d.base].p, g.use, d.gene) or g.p * 0.95
     if p > old + 0.03 then
-      local nm = T.word() .. " " .. TOOL[j.item][2]
+      local nm = T.word() .. " " .. TOOL[j.item]
       s.design[g.use] = {gene = gene, base = j.item, p = p, name = nm, by = n.name}
       n.tools[g.use] = {kind = j.item, p = p, name = nm, far = g.far}
       B.hold(n, n.tools[g.use])
       n.brag = nm
       W.inventions = (W.inventions or 0) + 1
-      W.tell("İCAT: " .. n.name .. " kendi aletini tasarladı: " .. nm .. " (güç " .. ("%.1f"):format(p) .. ").", (W.inventions % 4) == 1)
-      M.remember(n, "invent", nm .. " aletini icat ettim", 4)
+      W.tell("INVENTION: " .. n.name .. " designed a new tool: the " .. nm .. " (power " .. ("%.1f"):format(p) .. ").", (W.inventions % 4) == 1)
+      M.remember(n, "invent", "I invented the " .. nm, 4)
       return 1.4
     end
     return -0.12
@@ -392,7 +392,7 @@ X.build = {
     j.r = (j.r or 0) + 0.3
     M.practice(n, "build", 0.03)
     n.blocks = (n.blocks or 0) + 1
-    if done then M.remember(n, "build", T.at(s.name) .. " " .. BUILD[done] .. " yaptık", 2.5) return j.r + 1 end
+    if done then M.remember(n, "build", "we built " .. T.a(BUILD[done]) .. " in " .. s.name, 2.5) return j.r + 1 end
     if j.r > 1.4 then return j.r end
   end,
 }
@@ -457,7 +457,7 @@ X.fight = {
       j.sum = j.sum + dmg * 0.04
       if F.hit(n, m, dmg) then
         j.sum = j.sum + 0.8
-        M.remember(n, "kill", m.name .. " ile dövüştüm ve kazandım", 3)
+        M.remember(n, "kill", "I fought " .. m.name .. " and won", 3)
         return out()
       end
       return
@@ -492,7 +492,7 @@ X.guard = {
     if j.w > 6 then return W.atWar(n.home.nat) and 0.12 or -0.15 end
   end,
 }
-X.move = {                                      -- yeni yurda göç
+X.move = {                                      -- moving to a new home
   start = function(n) if not n.trek then return false end end,
   tick = function(n)
     local k = n.trek
@@ -509,7 +509,7 @@ X.move = {                                      -- yeni yurda göç
         local s = S.found(n, n.x, k.nat)
         for t in pairs(know or {}) do s.know[t] = true end
         for t in pairs(tried or {}) do s.tried[t] = true end
-        if k.nat then W.tell(s.name .. ", " .. T.of(k.nat.name) .. " yeni şehri oldu.", true) end
+        if k.nat then W.tell(s.name .. " is the newest town of " .. k.nat.name .. ".", true) end
       end
     end
     n.trek = nil
@@ -518,7 +518,7 @@ X.move = {                                      -- yeni yurda göç
 }
 X.idle = {start = function() end, tick = function(n, j, dt) n.goal = nil j.w = (j.w or 0) + dt if j.w > 1.5 then return -0.1 end end}
 
----- karar verme
+---- decisions
 function X.choose(n)
   n.phi = M.sense(n)
   local list = {}
@@ -526,7 +526,7 @@ function X.choose(n)
   for _, a in ipairs(ACTS) do tot = tot + n.cnt[a] end
   for _, a in ipairs(ACTS) do
     local q = M.q(n, a, n.phi)
-    -- az denediğini merak eder; deneyim arttıkça daha kararlı olur
+    -- curious about what it rarely tried; more decisive with experience
     q = q + (0.25 + 0.35 * n.tr.curious) * sqrt(math.log(tot + 2) / (n.cnt[a] + 4)) + U.gauss() * 0.12
     if a == "move" and n.trek then q = q + 3 end
     if n.order and n.order.a == a and W.t < n.order.t then q = q + (n.order.k or 0.9) end
@@ -548,7 +548,7 @@ function X.step(n, dt)
   if n.hunger >= 1 then n.hp = n.hp - dt * 0.2
   elseif n.hp < 100 and not (n.hitT and W.t - n.hitT < 4) then n.hp = min(100, n.hp + dt * 0.5) end
   if n.hp <= 0 then return F.die(n) end
-  -- çevreyi gör, aklında tut
+  -- look around and remember
   n.eye = (n.eye or 0) + dt
   if n.eye > 0.8 then
     n.eye = 0
@@ -557,7 +557,7 @@ function X.step(n, dt)
     n.seen[b] = (n.seen[b] or 0) + 0.1
     for _, nd in ipairs(W.nodes) do if abs(nd.x - n.x) < 9 and not n.sites[nd.id] then n.sites[nd.id] = 4 end end
     if W.arms then X.pickup(n) end
-    -- iş yaparken de yanındakiyle laflar
+    -- chats with whoever is near while working
     if n.lonely > 0.22 and n.act ~= "chat" and n.act ~= "fight" and n.act ~= "flee" and W.t - (n.talkT or -99) > 14 then
       for _, o in ipairs(W.npcs) do
         if o ~= n and not o.dead and abs(o.x - n.x) < 3 and W.t - (o.talkT or -99) > 7 and not W.hostile(n, o) then
@@ -567,7 +567,7 @@ function X.step(n, dt)
         end
       end
     end
-    local e = M.enemy(n, 6)                  -- tehlike sezerse işini bırakır
+    local e = M.enemy(n, 6)                  -- drops its work when it senses danger
     if e and n.job and n.act ~= "fight" and n.act ~= "flee" and n.act ~= "move" then M.reward(n, 0) X.choose(n) end
   end
   if not n.job then X.choose(n) return end
@@ -576,11 +576,11 @@ function X.step(n, dt)
   local r = X[n.act].tick(n, j, dt)
   if not r and j.t > 75 then
     r = -0.4
-    if j.nd then n.sites[j.nd.id] = 0 end       -- ulaşılamayan yer
+    if j.nd then n.sites[j.nd.id] = 0 end       -- unreachable place
   end
   if r and not n.dead then M.reward(n, r) n.job, n.goal = nil, nil end
 end
-function X.pickup(n)                            -- yerdeki silahı/aleti keşfeder
+function X.pickup(n)                            -- discovers a weapon or tool on the ground
   for i, w in ipairs(W.arms) do
     if not A.valid(w.e) then remove(W.arms, i) return end
     local x = A.pos(w.e)
@@ -592,7 +592,7 @@ function X.pickup(n)                            -- yerdeki silahı/aleti keşfed
       B.hold(n, n.tools[w.use])
       M.learnTech(n, w.kind)
       W.tech[w.kind] = W.tech[w.kind] or n.name
-      W.tell(n.name .. " yerde bir " .. TOOL[w.kind][1] .. " buldu ve kullanmayı öğreniyor.")
+      W.tell(n.name .. " found " .. T.a(TOOL[w.kind]) .. " on the ground and is learning to use it.")
       return
     end
   end

@@ -1,41 +1,41 @@
 --[[ ===================================================================
-  CUBE OF KNOWLEDGE  -  Melon Playground / Melon Sandbox  Lua Chip modu
-  Küple etkileşime gir: 1 metre yükselir, yavaşça yok olur ve sahnedeki
-  bütün NPC'ler öğrenen, hatırlayan, konuşan zihinlere kavuşur.
+  CUBE OF KNOWLEDGE  -  Lua Chip mod for Melon Playground / Melon Sandbox
+  Interact with the cube: it rises 1 meter, slowly fades away, and every
+  NPC in the scene gets a mind that learns, remembers and talks.
 
-  GİRİŞLER                          ÇIKIŞLAR
-   entity.cube        küp (ops.)     string.chat    son konuşma
-   entity.block       örnek blok     string.event   son olay
-   array_entity.items oyundan herhangi eşyalar: silah, alet, malzeme...
-                      (NPC'ler bunları örnek alıp çoğaltır ve kullanır)
-   array_entity.npcs  NPC'ler (ops.) string.status  durum satırı
-   num.start          >0: başlat     string.save    zihin kaydı
-   num.speed          >0: hız        num.speed_now / population / iq
-   num.faster         buton: hızlan  num.nations / wars
-   num.slower         buton: yavaşla
-   string.say         halka seslen (normal chip'ten metin bağla)
-   string.load        kayıt yükle    string.debug   teşhis raporu
+  INPUTS                            OUTPUTS
+   entity.cube        the cube (opt) string.chat    last thing said
+   entity.block       sample block   string.event   last event
+   array_entity.items any items from the game: weapons, tools, materials...
+                      (NPCs copy them and use them)
+   array_entity.npcs  the NPCs (opt) string.status  status line
+   num.start          >0: start      string.save    saved minds
+   num.speed          >0: speed      num.speed_now / population / iq
+   num.faster         button: faster num.nations / wars
+   num.slower         button: slower
+   string.say         speak to the people (wire a text from a normal chip)
+   string.load        load a save    string.debug   diagnostic report
 =================================================================== ]]
 
 local CFG = {
-  MIN_NPCS   = 8,     -- sahnede bundan az NPC varsa çip tamamlar (0 = kapalı)
-  MAX_NPCS   = 18,    -- doğumlarla ulaşılabilecek en yüksek nüfus
-  MAX_BLOCKS = 220,   -- bina + kaynak + çubuk için toplam blok
-  WORLD_R    = 42,    -- merkezden iki yana yaşanabilir alan (metre)
-  RISE       = 1.0,   -- küp kaç metre yükselir
-  RISE_TIME  = 2.2,   -- yükselme süresi (sn)
-  FADE_TIME  = 4.5,   -- yok olma süresi (sn)
-  BLOCK      = 0,     -- blok boyu (metre); 0 = kendisi ölçer, ölçemezse 1
-  WALK       = 2.2,   -- yürüme hızı (m/sn)
-  TPS        = 20,    -- saat okunamazsa varsayılan saniyedeki tick
-  BAR_UP     = 7,     -- kamera okunamazsa çubuğun yerden yüksekliği
-  SALVAGE    = true,  -- yerdeki malzemeleri toplayıp kullanabilsinler mi
-  WARS       = true,  -- savaş çıkabilsin mi
-  AUTOSAVE   = 20,    -- kaç gerçek saniyede bir hafıza kaydı
+  MIN_NPCS   = 8,     -- the chip spawns NPCs up to this number (0 = off)
+  MAX_NPCS   = 18,    -- highest population births can reach
+  MAX_BLOCKS = 220,   -- total blocks for buildings, resources and the bar
+  WORLD_R    = 42,    -- livable area on each side of the center (meters)
+  RISE       = 1.0,   -- how many meters the cube rises
+  RISE_TIME  = 2.2,   -- rise time (seconds)
+  FADE_TIME  = 4.5,   -- fade time (seconds)
+  BLOCK      = 0,     -- block size (meters); 0 = measure it, or 1 if it can't
+  WALK       = 2.2,   -- walking speed (m/s)
+  TPS        = 20,    -- ticks per second if no clock can be read
+  BAR_UP     = 7,     -- height of the bar above ground if the camera can't be read
+  SALVAGE    = true,  -- may they collect and use materials lying around
+  WARS       = true,  -- can wars happen
+  AUTOSAVE   = 20,    -- seconds between automatic memory saves
   SPEEDS     = {0, 0.5, 1, 2, 3, 5, 10, 20, 40},
 }
 
----------------------------------------------------------------- yardımcılar
+---------------------------------------------------------------- helpers
 local floor, abs, min, max, sqrt = math.floor, math.abs, math.min, math.max, math.sqrt
 local sin, rnd, huge = math.sin, math.random, math.huge
 local insert, remove, concat = table.insert, table.remove, table.concat
@@ -51,9 +51,9 @@ function U.keys(t) local k = {} for a in pairs(t) do k[#k + 1] = a end table.sor
 function U.lerp(a, b, k) return a + (b - a) * k end
 function U.fill(s, v) return (s:gsub("{(%w+)}", function(k) return tostring(v[k] or "?") end)) end
 
----------------------------------------------------------------- oyun köprüsü
--- Lua Chip'in bazı fonksiyon adları sürüme göre değişebiliyor. Köprü her iş
--- için olası adları sırayla dener, çalışanı hatırlar, hiçbiri yoksa nil döner.
+---------------------------------------------------------------- game bridge
+-- Some Lua Chip function names may differ between versions. For every job the bridge
+-- tries the possible names in order, remembers the one that works, or returns nil.
 local A = {
   ent = {}, mod = {}, q = {}, wait = {}, early = {}, alias = {}, mine = {},
   ticks = 0, now = 0, step = 1 / CFG.TPS, tpl = {},
@@ -116,7 +116,7 @@ local function callable(f)
   return t == "function" or t == "userdata" or t == "table" or t == "cdata"
 end
 
--- adları sırayla dener; hiç başarmamış bir ad hata verirse sonrakine geçer
+-- tries the names in order; moves on when a name that never worked fails
 local function attempt(store, key, names, obj, how, ...)
   local st = store[key]
   if not st then st = {i = 1, ok = false}; store[key] = st end
@@ -156,7 +156,7 @@ local function xy(a, b)
   end
 end
 
--- sayı/metin kimlikten Entity nesnesi üretir
+-- makes an Entity object from a number or text id
 function A.wrap(v)
   if v == nil then return nil end
   local t = type(v)
@@ -187,7 +187,7 @@ function A.destroy(e)
   if not A.valid(e) then return end
   A.e(e, "destroy")
   if A.valid(e) then A.m("gone", e) end
-  if A.valid(e) then            -- silinemiyorsa gözden kaldır
+  if A.valid(e) then            -- can't be deleted: hide it
     A.e(e, "collide", false) A.e(e, "freeze", true)
     A.color(e, {0, 0, 0}, 0) A.setPos(e, 0, -900)
   end
@@ -201,7 +201,7 @@ function A.list(t)
 end
 function A.log(s) pcall(function() print(s) end) end
 
----- doğurma (spawn): cevap OnSpawned ile gelir, yanlış adlar elenir
+---- spawning: the answer arrives in OnSpawned, wrong names are dropped
 local ALIAS = {
   human = {"human", "Human", "melon", "Melon"},
   block = {"brick", "Brick", "wooden_box", "wood_box", "box", "Box", "crate", "metal_box", "wood", "stone", "concrete"},
@@ -230,11 +230,11 @@ end
 local function issue(rq)
   local st = A.alias[rq.kind]
   if not st then st = {i = 1}; A.alias[rq.kind] = st end
-  if st.busy then return false end           -- ad henüz kanıtlanmadı, sırada bekle
+  if st.busy then return false end           -- name not proven yet, wait in line
   local rid
   local names = ALIAS[rq.kind]
   local tpl = A.tpl[rq.kind]
-  if tpl and not st.noTemplate and A.valid(tpl.e) then   -- oyuncunun bağladığı eşyayı kopyala
+  if tpl and not st.noTemplate and A.valid(tpl.e) then   -- copy the item the player wired
     st.mode = st.mode or 1
     if st.mode > 2 then st.noTemplate = true return issue(rq) end
     rid = A.m("clone", st.mode == 1 and tpl.id or tpl.e, rq.x, rq.y)
@@ -248,7 +248,7 @@ local function issue(rq)
   end
   if rid == nil or rid == false then failed(rq) return true end
   if type(rid) ~= "number" and type(rid) ~= "string" then
-    local e = A.wrap(rid)                      -- bazı sürümler nesneyi hemen verir
+    local e = A.wrap(rid)                      -- some versions return the object at once
     if e then succeeded(rq, {e}) return true end
   end
   if not st.ok then st.busy = true end
@@ -282,9 +282,9 @@ function A.onSpawned(id, ents)
   end
 end
 
----- bağlanan eşyayı adından tanır (oyundaki herhangi bir obje olabilir)
+---- recognizes a wired item by its name (it can be any object in the game)
 local WORDS = {
-  {"axe", {"axe", "hatchet", "balta"}, "pickaxe"}, {"pickaxe", {"pickaxe", "pick"}},
+  {"axe", {"axe", "hatchet"}, "pickaxe"}, {"pickaxe", {"pickaxe", "pick"}},
   {"hammer", {"hammer", "wrench", "crowbar", "mallet"}},
   {"sword", {"sword", "knife", "katana", "machete", "blade", "dagger", "saber"}},
   {"spear", {"spear", "pike", "lance", "halberd", "trident"}},
@@ -297,7 +297,7 @@ local WORDS = {
 }
 local MATERIAL = {wood = true, stone = true, ore = true, food = true}
 local LIVING = {"human", "melon", "npc", "zombie", "person", "skeleton", "soldier", "man", "mutant"}
-local function word(s, w)      -- kısa adlar yalnızca tam kelime olarak sayılır
+local function word(s, w)      -- short names only count as whole words
   if #w > 3 then return s:find(w, 1, true) ~= nil end
   return (" " .. s:gsub("[^%a%d]", " ") .. " "):find(" " .. w .. " ", 1, true) ~= nil
 end
@@ -314,7 +314,7 @@ function A.isLiving(e, s)
   return A.e(e, "alive") == true
 end
 
----- zaman: önce oyunun kendi değeri, yoksa saatle ölçüm, o da yoksa TPS
+---- time: the game's own value, else measured with the clock, else TPS
 function A.clock()
   A.ticks = A.ticks + 1
   local d = A.m("dt")
@@ -337,7 +337,7 @@ function A.clock()
   return A.step
 end
 
----- teşhis: hangi oyun fonksiyonları bulundu, hangileri yok
+---- diagnostics: which game functions were found and which are missing
 function A.report()
   local yes, no = {}, {}
   local function look(store, names, mod)
@@ -351,17 +351,17 @@ function A.report()
     if st.ok then yes[#yes + 1] = "spawn:" .. k .. "=" .. (ALIAS[k][st.i] or "?") else no[#no + 1] = "spawn:" .. k end
   end
   table.sort(yes) table.sort(no)
-  return "VAR: " .. concat(yes, " ") .. " | YOK: " .. concat(no, " ")
+  return "FOUND: " .. concat(yes, " ") .. " | MISSING: " .. concat(no, " ")
 end
 
----- sahne taraması (oyun izin veriyorsa)
+---- scene scan (if the game allows it)
 function A.scan(x, y, r)
   local t = A.m("all")
   if type(t) ~= "table" then t = A.m("near", x, y, r) end
   return A.list(t)
 end
 
----------------------------------------------------------------- dünya
+---------------------------------------------------------------- world
 local W = {
   t = 0, speed = 1, awake = false, cx = 0, gy = nil, bs = 1,
   npcs = {}, nodes = {}, towns = {}, nations = {}, rel = {}, ground = {},
@@ -377,7 +377,7 @@ function W.groundAt(x)
   return W.gy or 0
 end
 
----- blok havuzu: yıkılan bloklar yeniden kullanılır
+---- block pool: destroyed blocks are reused
 local P = {free = {}, n = 0, rubble = {}}
 function P.set(e, x, y, c, a)
   if P.scaled[e] then A.e(e, "scale", 1, 1) P.scaled[e] = nil end

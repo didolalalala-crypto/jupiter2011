@@ -1,6 +1,6 @@
--- Evrimin 2. aşaması: zihinler değil toplumlar yarışır (buluş + bina + nüfus + kendi icatları - açlıktan ölüm).
--- Her tohumda aynı dünya iki kez yaşanır: beyin + fark ve beyin - fark.
--- luajit tools/train_team.lua <ilk tohum> <son tohum> <beyin dosyası> > parça
+-- Stage 2 of the evolution: societies compete, not minds (discoveries + buildings + population + inventions - starvation).
+-- Every seed is lived twice in the same world: brain + change and brain - change.
+-- luajit tools/train_team.lua <first seed> <last seed> <brain file> > part
 package.path = "./test/?.lua;" .. package.path
 local Mock = require("mock")
 local SIG = 0.3
@@ -27,7 +27,7 @@ local function live(seed, eps, sign)
     local bl, tc, st, c = 0, 0, 0, 0
     for _, s in ipairs(W.towns) do bl = bl + #s.blds end
     for _ in pairs(W.tech) do tc = tc + 1 end
-    for _, l in ipairs(m.log) do if l[2]:find("hayatını kaybetti.", 1, true) then st = st + 1 end end
+    for _, l in ipairs(m.log) do if l[2]:find(" died.", 1, true) then st = st + 1 end end
     for _, n in ipairs(W.npcs) do if not n.dead then c = c + 1 end end
     f = f + tc / 18 + bl / 14 + c / 14 + math.min(1, (W.inventions or 0) / (t * 0.8)) - st * 0.3
   end

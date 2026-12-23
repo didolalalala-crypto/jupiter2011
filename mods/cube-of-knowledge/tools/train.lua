@@ -1,6 +1,6 @@
--- Başlangıç beynini evrimleştirir (evrim stratejisi). Aynı dünyada, birbirinden biraz farklı zihinler yaşar;
--- komşularından daha çok ödül toplayanların farkı "iyi yön" sayılır.
--- luajit tools/train.lua <ilk tohum> <son tohum> <beyin dosyası> > parça
+-- Evolves the starting brain (evolution strategy). Slightly different minds live in the same world;
+-- what sets apart those who earn more than their neighbors counts as the "good direction".
+-- luajit tools/train.lua <first seed> <last seed> <brain file> > part
 package.path = "./test/?.lua;" .. package.path
 local Mock = require("mock")
 local SIG = 0.45
@@ -26,7 +26,7 @@ for seed = tonumber(arg[1]), tonumber(arg[2]) do
     pop[#pop + 1] = {c = c, e = e}
   end
   m.env.inputs.num.speed = 20
-  m.run(seed % 3 == 0 and 45 or 24)               -- 8 veya 15 simülasyon dakikası
+  m.run(seed % 3 == 0 and 45 or 24)               -- 8 or 15 simulated minutes
   local mean, var = 0, 0
   for _, p in ipairs(pop) do p.f = (p.c.total or 0) / (W.t / 60) mean = mean + p.f / #pop end
   for _, p in ipairs(pop) do var = var + (p.f - mean) ^ 2 / #pop end

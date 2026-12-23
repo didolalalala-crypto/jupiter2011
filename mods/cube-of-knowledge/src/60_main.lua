@@ -1,4 +1,4 @@
----------------------------------------------------------------- girişler (oyun bu satırları okuyup soket açar)
+---------------------------------------------------------------- inputs (the game reads these lines and opens the sockets)
 local IN = {
   cube   = function() return inputs.entity.cube end,
   block  = function() return inputs.entity.block end,
@@ -14,7 +14,7 @@ local IN = {
 local function num(k) local v = try(IN[k]) return type(v) == "number" and v or 0 end
 local function str(k) local v = try(IN[k]) return type(v) == "string" and v or "" end
 
----------------------------------------------------------------- hafıza kaydı
+---------------------------------------------------------------- saving memory
 local Z = {}
 function Z.ser(v)
   local t = type(v)
@@ -45,7 +45,7 @@ function Z.de(s, i)
     local t = {}
     i = i + 1
     while s:sub(i, i) ~= "e" do
-      if i > #s then error("eksik kayıt") end
+      if i > #s then error("save is cut short") end
       local k, v
       k, i = Z.de(s, i)
       v, i = Z.de(s, i)
@@ -53,7 +53,7 @@ function Z.de(s, i)
     end
     return t, i + 1
   end
-  error("bozuk kayıt")
+  error("save is damaged")
 end
 local KEEP = {"id","name","tr","w","cnt","skill","know","tried","mem","bond","met","hunger","energy","god","age","x","total","blocks","made","child","iq"}
 function Z.pack()
@@ -62,7 +62,7 @@ function Z.pack()
     if not n.dead then
       local o = {home = n.home and n.home.id, tools = {}}
       for _, k in ipairs(KEEP) do o[k] = n[k] end
-      if n.home then                              -- ortak bilgi şehirde durur, kayıt kısalır
+      if n.home then                              -- shared knowledge is stored with the town, so the save stays short
         for k in pairs(n.tried) do n.home.tried[k] = true end
         o.tried = {}
       end
@@ -81,7 +81,7 @@ function Z.pack()
   end
   d.rel = {}
   for k, r in pairs(W.rel) do d.rel[k] = {op = r.op, st = r.st, since = r.since, cool = r.cool, a = r.a.id, b = r.b.id, pa = r.pa, pb = r.pb, k = r.k, raz = r.raz} end
-  return "COK1" .. Z.ser(d)
+  return "COK2" .. Z.ser(d)
 end
 function Z.save()
   if not W.awake then return end
@@ -89,11 +89,11 @@ function Z.save()
   if ok then W.save = s A.m("setvar", "cube_of_knowledge", s) end
 end
 function Z.read(s)
-  if type(s) ~= "string" or s:sub(1, 4) ~= "COK1" then return end
+  if type(s) ~= "string" or s:sub(1, 4) ~= "COK2" then return end
   local ok, d = pcall(Z.de, s, 5)
   if ok and type(d) == "table" and d.v == 1 then return d end
 end
-function Z.world(d)                              -- ülkeleri ve şehirleri geri getir
+function Z.world(d)                              -- bring back countries and towns
   W.t, W.uid, W.tech, W.chron, W.creator, W.warsEver = d.t, d.uid, d.tech, d.chron, d.creator, d.wars
   local nat, town = {}, {}
   for _, c in ipairs(d.nats) do nat[c.id] = c W.nations[#W.nations + 1] = c end
@@ -126,7 +126,7 @@ function Z.world(d)                              -- ülkeleri ve şehirleri geri
   W.savedNpcs, W.savedTowns, W.savedNats = d.npcs, town, nat
 end
 
----------------------------------------------------------------- uyanış
+---------------------------------------------------------------- awakening
 W.tech, W.arms, W.sleep = {}, {}, {}
 function W.era()
   local t = W.tech
@@ -136,7 +136,7 @@ function W.era()
 end
 function W.checkEra()
   local e = W.era()
-  if e > (W.lastEra or 1) then W.lastEra = e W.tell(ERAS[e] .. " başladı!", true) end
+  if e > (W.lastEra or 1) then W.lastEra = e W.tell("The " .. ERAS[e] .. " has begun!", true) end
 end
 function W.awaken(e, pa, pb)
   if not A.valid(e) then return end
@@ -164,11 +164,11 @@ function W.awaken(e, pa, pb)
   else
     n.name = T.person(W.names)
     if pa then
-      M.remember(n, "born", "dünyaya geldim", 3)
+      M.remember(n, "born", "I was born", 3)
       for _, p in ipairs({pa, pb}) do n.bond[p.id], p.bond[n.id] = 0.8, 0.8 n.met[p.id], p.met[n.id] = true, true end
       n.child = true
       for _, p in ipairs({pa, pb}) do for t in pairs(p.know) do n.know[t] = true end end
-    else M.remember(n, "cube", "küp yükseldi ve düşünmeye başladım", 6) end
+    else M.remember(n, "cube", "the cube rose and I began to think", 6) end
   end
   M.community(n, pa and pa.home or W.towns[1])
   W.names[n.name] = true
@@ -179,12 +179,12 @@ function W.awaken(e, pa, pb)
 end
 W.names = {}
 
-function W.closeTo(e)                            -- bu gövde zaten tanıdık mı
+function W.closeTo(e)                            -- is this body already known
   local x, y = A.pos(e)
   if not x then return true end
   for _, n in ipairs(W.npcs) do if abs(n.x - x) < 1.6 and abs(n.y - y) < 2.6 then return true end end
 end
-function W.discover()                            -- sahnedeki NPC'leri, malzemeleri ve silahları bul
+function W.discover()                            -- find the NPCs, materials and weapons in the scene
   local list = A.scan(W.cx, W.gy or 0, CFG.WORLD_R + 15)
   for _, e in ipairs(A.list(try(IN.npcs))) do insert(list, 1, e) A.mine["w" .. A.key(e)] = true end
   local ids = A.has("id")
@@ -220,21 +220,20 @@ function W.discover()                            -- sahnedeki NPC'leri, malzemel
     end
   end
 end
-function W.gift(x)                               -- oyuncu bir şey bıraktıysa: gökten hediye
+function W.gift(x)                               -- the player dropped something: a gift from the sky
   if not W.awake or W.t < 20 or A.now - (W.giftT or -99) < 6 then return end
   W.giftT = A.now
   for _, n in ipairs(W.npcs) do
     if not n.dead and abs(n.x - x) < 14 then
       n.god = min(1, n.god + 0.15)
-      M.remember(n, "gift", "gökten bir hediye düştü", 3)
+      M.remember(n, "gift", "a gift fell from the sky", 3)
       W.say(n, "gift")
       return
     end
   end
 end
-L.gift = {"Gökten bir şey düştü! Bize mi?", "Yaratıcı hediye göndermiş.", "Bakın, bunu kullanabiliriz!"}
 
----------------------------------------------------------------- küp
+---------------------------------------------------------------- the cube
 local Q = {st = "sleep", t = 0, sparks = {}}
 local function hue(t) return {0.62 + 0.3 * sin(t), 0.35 + 0.3 * sin(t + 2.1), 0.85 + 0.15 * sin(t + 4.2)} end
 function Q.set(e, own)
@@ -245,7 +244,7 @@ function Q.go()
   if Q.st ~= "ready" then return end
   Q.st, Q.t = "rise", 0
   if Q.e and A.valid(Q.e) then Q.x, Q.y = A.pos(Q.e) A.e(Q.e, "collide", false) A.e(Q.e, "freeze", true) end
-  W.tell("Bilgi Küpü uyandı...")
+  W.tell("The Cube of Knowledge awakens...")
   for i = 1, 6 do P.take(Q.x, Q.y, {1, 0.9, 0.5}, function(e) if e then A.e(e, "scale", 0.2, 0.2) P.scaled[e] = true Q.sparks[#Q.sparks + 1] = {e = e, a = i * 1.047} end end) end
 end
 function Q.spark(r, a, dt)
@@ -260,7 +259,7 @@ function Q.tick(dt)
   Q.t = Q.t + dt
   local e = Q.e
   if Q.st == "ready" then
-    if e and Q.own and A.valid(e) then           -- çipin kendi küpü: havada asılı bekler, dokununca başlar
+    if e and Q.own and A.valid(e) then           -- the chip's own cube: hovers and starts when touched
       local x = A.pos(e)
       if Q.lx and x and abs(x - Q.lx) > 0.1 then return Q.go() end
       A.setPos(e, Q.x, Q.y + 0.08 * sin(Q.t * 2)) A.setVel(e, 0, 0)
@@ -296,7 +295,7 @@ end
 Q.up = 0
 P.scaled = {}
 
----------------------------------------------------------------- hız çubuğu
+---------------------------------------------------------------- speed bar
 local H = {lv = 3, seg = {}, kx = nil}
 function H.build()
   H.on = true
@@ -310,7 +309,7 @@ function H.build()
   P.take(W.cx, (W.gy or 0) + CFG.BAR_UP, {1, 1, 1}, function(e)
     if not e then return end
     A.e(e, "scale", 0.45, 0.8) P.scaled[e] = true
-    A.e(e, "freeze", false)                      -- parmakla sürüklenebilsin
+    A.e(e, "freeze", false)                      -- so a finger can drag it
     H.knob = e
   end)
 end
@@ -325,7 +324,7 @@ function H.place()
   return W.cx, (W.gy or 0) + CFG.BAR_UP
 end
 function H.tick(dt)
-  -- normal chip / buton / kol girişleri
+  -- inputs from normal chips, buttons and levers
   local v = num("speed")
   if v ~= (H.v or 0) then
     H.v = v
@@ -361,7 +360,7 @@ function H.tick(dt)
   local e = H.knob
   if e and A.valid(e) then
     local x = A.pos(e)
-    if H.kx and x and abs(x - H.kx) > 0.1 then   -- oyuncu düğmeyi sürüklüyor
+    if H.kx and x and abs(x - H.kx) > 0.1 then   -- the player is dragging the knob
       H.drag = A.now
       H.off = U.clamp(x - x0, 0, (n - 1) * gap)
       local i = floor(H.off / gap + 0.5) + 1
@@ -374,19 +373,28 @@ function H.tick(dt)
   H.cx, H.cy = cx, cy
 end
 
----------------------------------------------------------------- oyuncunun sesi
+---------------------------------------------------------------- the player's voice
 local ORDERS = {
-  {{"barış", "barıs", "baris", "BARIŞ", "Barış", "peace"}, "peace"},
-  {{"savaş", "savas", "SAVAŞ", "Savaş", "war"}, "war"},
-  {{"inşa", "insa", "İnşa", "yap", "kur", "ev", "şehir", "sehir", "build"}, "build"},
-  {{"yemek", "yiyecek", "tarla", "food"}, "food"}, {{"icat", "alet", "tasarla", "invent"}, "invent"},
-  {{"dene", "öğren", "ogren", "Öğren", "keşif", "learn"}, "experiment"}, {{"keşfet", "kesfet", "gez", "explore"}, "explore"},
-  {{"konuş", "konus", "sohbet", "talk"}, "chat"}, {{"dinlen", "uyu", "sleep"}, "rest"},
+  {{"peace"}, "peace"}, {{"war", "attack", "fight", "conquer"}, "war"},
+  {{"build", "house", "city", "town", "country", "castle"}, "build"}, {{"food", "eat", "farm", "hungry"}, "food"},
+  {{"invent", "tool", "weapon", "design"}, "invent"}, {{"learn", "discover", "research", "try"}, "experiment"},
+  {{"explore", "search", "travel"}, "explore"}, {{"talk", "chat", "speak"}, "chat"}, {{"rest", "sleep"}, "rest"},
 }
+local STOP = {stop = true, ["end"] = true, no = true, never = true, dont = true, against = true}
+function W.order(s)                              -- "build a city" -> build, "stop the war" -> peace
+  local a, stop
+  for w in s:lower():gsub("'", ""):gmatch("%a+") do
+    if STOP[w] then stop = true end
+    for _, o in ipairs(ORDERS) do for _, k in ipairs(o[1]) do
+      if not a and (w == k or w == k .. "s" or (#k > 3 and w:sub(1, #k) == k)) then a = o[2] end
+    end end
+  end
+  if a == "war" and stop then a = "peace" end
+  return a
+end
 function W.hear(s)
-  W.tell("Yaratıcı: \"" .. s .. "\"")
-  local a
-  for _, o in ipairs(ORDERS) do for _, w in ipairs(o[1]) do if not a and s:find(w, 1, true) then a = o[2] end end end
+  W.tell("The Creator: \"" .. s .. "\"")
+  local a = W.order(s)
   local yes, no = 0, 0
   local y1, n1
   for _, n in ipairs(W.npcs) do
@@ -394,7 +402,7 @@ function W.hear(s)
       if n.god + rnd() * 0.6 > 0.15 then
         yes = yes + 1 y1 = y1 or n
         if a and X[a] then n.order = {a = a, t = W.t + 120} end
-        M.remember(n, "voice", "gökteki ses \"" .. s .. "\" dedi", 2)
+        M.remember(n, "voice", "the voice in the sky said \"" .. s .. "\"", 2)
       else no = no + 1 n1 = n1 or n end
     end
   end
@@ -402,16 +410,16 @@ function W.hear(s)
   if yes > no then
     if a == "peace" then for _, r in pairs(W.rel) do r.op = min(1, r.op + 0.4) if r.st == "war" then W.endWar(r) break end end end
     if a == "war" and CFG.WARS then
-      for _, r in pairs(W.rel) do r.op = r.op - 0.6 if r.st ~= "war" then W.declare(r, r.a, r.b, "gökten gelen emir") break end end
+      for _, r in pairs(W.rel) do r.op = r.op - 0.6 if r.st ~= "war" then W.declare(r, r.a, r.b, "an order from the sky") break end end
     end
   end
 end
 
----------------------------------------------------------------- akış
+---------------------------------------------------------------- main flow
 local errs = 0
 local function guard(f, ...)
   local ok, e = pcall(f, ...)
-  if not ok then errs = errs + 1 W.err = tostring(e) if errs <= 5 then A.log("[küp hata] " .. W.err) end end
+  if not ok then errs = errs + 1 W.err = tostring(e) if errs <= 5 then A.log("[cube error] " .. W.err) end end
   return ok
 end
 function W.wake()
@@ -421,7 +429,7 @@ function W.wake()
   for _, e in ipairs(W.sleep) do local t = {} if A.valid(e) then B.attach(t, e) lows[#lows + 1] = t.y - t.foot end end
   table.sort(lows)
   if #lows > 0 then W.gy = lows[floor(#lows / 2) + 1] end
-  if d then local ok, err = pcall(Z.world, d) if not ok then A.log("kayıt okunamadı: " .. tostring(err)) end end
+  if d then local ok, err = pcall(Z.world, d) if not ok then A.log("could not read the save: " .. tostring(err)) end end
   for _, e in ipairs(W.sleep) do W.awaken(e) end
   W.sleep = {}
   W.discover()
@@ -429,7 +437,7 @@ function W.wake()
   W.seedNodes()
   H.build()
   H.setLevel(3)
-  W.tell(d and "Zihinler geri döndü. Hepsi geçmişi hatırlıyor." or "Küp yok oldu... ve herkes düşünmeye başladı.", true)
+  W.tell(d and "The minds have returned. Everyone remembers the past." or "The cube is gone... and everyone began to think.", true)
   for i, n in ipairs(W.npcs) do
     if W.speed <= 3 then B.push(n, 0, 3) end
     n.reply = {k = d and "recall" or "wake", v = {}, t = A.now + 0.5 + i * 0.9}
@@ -473,7 +481,7 @@ function W.setup()
       Q.x, Q.y, Q.st = W.cx, W.gy + 1.8, "ready"
     end)
   end
-  -- sahnede yeterince NPC yoksa tamamla
+  -- spawn NPCs if there aren't enough in the scene
   local have = 0
   for _, e in ipairs(A.list(try(IN.npcs))) do have = have + 1 end
   for _, e in ipairs(A.scan(W.cx, W.gy, CFG.WORLD_R + 15)) do
@@ -485,7 +493,7 @@ function W.setup()
     A.spawn("human", W.cx + side * (6 + (i % 4) * 2.2 + (i > 4 and 6 or 0)), W.gy + 1.8, function(l) if l then W.sleep[#W.sleep + 1] = l[1] end end)
   end
 end
-function W.settle(dt)                            -- nüfus çok azalırsa yeni gezginler gelir
+function W.settle(dt)                            -- new wanderers arrive when few people are left
   local alive = 0
   for i = #W.npcs, 1, -1 do
     local n = W.npcs[i]
@@ -502,15 +510,15 @@ function W.settle(dt)                            -- nüfus çok azalırsa yeni g
     A.spawn("human", W.cx + (rnd() - 0.5) * 30, W.groundAt(W.cx) + 1.8, function(l)
       W.births = W.births - 1
       local n = l and W.awaken(l[1])
-      if n then W.tell("Uzaklardan bir gezgin geldi: " .. n.name .. ".") end
+      if n then W.tell("A wanderer arrived from far away: " .. n.name .. ".") end
     end)
   end
 end
-function W.step(dt)                              -- simülasyonun bir adımı
+function W.step(dt)                              -- one step of the simulation
   W.t = W.t + dt
   W.sub = dt
   for _, n in ipairs(W.npcs) do
-    if not n.dead and not guard(X.step, n, dt) then n.job, n.goal = nil, nil end   -- biri hata yaparsa diğerleri etkilenmesin
+    if not n.dead and not guard(X.step, n, dt) then n.job, n.goal = nil, nil end   -- one NPC's error must not affect the others
   end
   W.growNodes(dt)
   for i = #W.towns, 1, -1 do S.tick(W.towns[i], dt) end
@@ -527,8 +535,8 @@ function W.tick(dt)
         if n.vanish > 2 then
           n.dead, n.deadT = true, A.now - 99
           if n.home then n.home.pop = n.home.pop - 1 end
-          W.tell(n.name .. " bir anda ortadan kayboldu.")
-          for _, o in ipairs(W.npcs) do if not o.dead and abs(o.x - n.x) < 12 then M.remember(o, "loss", n.name .. " gözümün önünde kayboldu", 4, n.name) o.god = o.god - 0.1 end end
+          W.tell(n.name .. " suddenly vanished.")
+          for _, o in ipairs(W.npcs) do if not o.dead and abs(o.x - n.x) < 12 then M.remember(o, "loss", n.name .. " vanished before my eyes", 4, n.name) o.god = o.god - 0.1 end end
         end
       end
       if n.flash then
@@ -550,13 +558,13 @@ function W.tick(dt)
   if A.now - (W.saveT or A.now) > CFG.AUTOSAVE then W.saveT = A.now Z.save() end
   W.saveT = W.saveT or A.now
   if not W.debug and W.wokeT and A.now - W.wokeT > 15 then
-    W.debug = A.report() .. (W.err and " | HATA: " .. W.err or "")
-    A.log("[köprü] " .. W.debug)
+    W.debug = A.report() .. (W.err and " | ERROR: " .. W.err or "")
+    A.log("[bridge] " .. W.debug)
   end
   local say = str("say")
   if say ~= (W.lastHeard or "") then W.lastHeard = say if #say > 0 then W.hear(say) end end
 end
-function W.fixNodes()                            -- arazi öğrenildikçe kaynakları zemine oturt
+function W.fixNodes()                            -- put resources on the ground as the terrain is learned
   for _, nd in ipairs(W.nodes) do
     local g = W.ground[floor(nd.x / 3)]
     if g and not nd.loose and abs(g - (nd.gy or W.gy or 0)) > 0.25 then
@@ -565,7 +573,7 @@ function W.fixNodes()                            -- arazi öğrenildikçe kaynak
     end
   end
 end
-function W.fixTowns()                            -- binaları da
+function W.fixTowns()                            -- buildings too
   local function fit(b)
     local g = b.g and W.ground[floor((b.x + b.w / 2) / 3)]
     if not g or abs(g - b.g) < 0.2 then return end
@@ -596,9 +604,9 @@ local function emit()
     if A.now - (W.statT or -9) > 0.5 then W.statT = A.now W.s1, W.s2 = W.status() end
     c, iq = W.s1, W.s2
     for _, r in pairs(W.rel) do if r.st == "war" then wars = wars + 1 end end
-    outputs.string.status = "x" .. W.speed .. " | Gün " .. W.day() .. " | " .. ERAS[W.era()] .. " | Nüfus " .. c ..
-      " | Zekâ " .. iq .. " | Şehir " .. #W.towns .. " | Ülke " .. #W.nations .. (wars > 0 and " | SAVAŞ" or "")
-  else outputs.string.status = "Bilgi Küpü bekliyor: etkileşime gir" end
+    outputs.string.status = "x" .. W.speed .. " | Day " .. W.day() .. " | " .. ERAS[W.era()] .. " | Population " .. c ..
+      " | IQ " .. iq .. " | Towns " .. #W.towns .. " | Countries " .. #W.nations .. (wars > 0 and " | WAR" or "")
+  else outputs.string.status = "The Cube of Knowledge is waiting: interact with it" end
   outputs.num.speed_now = W.speed
   outputs.num.population = c
   outputs.num.iq = iq
@@ -606,7 +614,7 @@ local function emit()
   outputs.num.wars = wars
 end
 
----------------------------------------------------------------- oyunun çağırdığı fonksiyonlar
+---------------------------------------------------------------- functions the game calls
 function OnInit()
   pcall(function() math.randomseed(os.time()) end)
   guard(W.setup)
@@ -620,10 +628,10 @@ function OnTick()
   guard(emit)
 end
 function OnActivated()
-  if A.ticks < 10 then return end                -- çip açılırken gelen ilk sinyali yok say
+  if A.ticks < 10 then return end                -- ignore the first signal while the chip starts
   if W.awake then H.setLevel(H.lv % #CFG.SPEEDS + 1) else Q.go() end
 end
 function OnDeactivated() guard(Z.save) end
 function OnSpawned(requestId, entities) guard(A.onSpawned, requestId, entities) end
 function OnDestroy() guard(Z.save) end
-try(function() CUBE_TEST(W, M, CFG, P) end)       -- yalnızca test ortamı için; oyunda etkisiz
+try(function() CUBE_TEST(W, M, CFG, P) end)       -- only for the test scene; does nothing in the game

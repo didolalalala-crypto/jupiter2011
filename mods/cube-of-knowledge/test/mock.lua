@@ -1,5 +1,5 @@
--- Oyunun yerine geçen küçük test sahnesi. Gerçek oyun DEĞİLDİR: yalnızca modun
--- mantığını sınar. Profiller, API'nin ne kadarının var olduğunu taklit eder.
+-- A small test scene that stands in for the game. It is NOT the real game: it only
+-- checks the mod's logic. Profiles imitate how much of the API exists.
 local Mock = {}
 local unpack = unpack or table.unpack
 
@@ -68,7 +68,7 @@ function Mock.new(opt)
   }
   local env = {
     Entity = function(id) return obj(id) end, spawn = spawn,
-    print = function(s) M.log[#M.log + 1] = {M.time, tostring(s)} if tostring(s):find("küp hata", 1, true) then M.errs[#M.errs + 1] = s end if opt.echo then print(("%6.0f "):format(M.time) .. tostring(s)) end end,
+    print = function(s) M.log[#M.log + 1] = {M.time, tostring(s)} if tostring(s):find("cube error", 1, true) then M.errs[#M.errs + 1] = s end if opt.echo then print(("%6.0f "):format(M.time) .. tostring(s)) end end,
     inputs = {num = {}, int = {}, string = {}, vec = {}, color = {}, entity = {}, array_entity = {}},
     outputs = {num = {}, string = {}},
     math = math, string = string, table = table, pairs = pairs, ipairs = ipairs, type = type, tostring = tostring,

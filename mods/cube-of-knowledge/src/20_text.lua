@@ -1,91 +1,90 @@
----------------------------------------------------------------- Türkçe ekler
+---------------------------------------------------------------- names
 local T = {}
-local VOW = {a="a", ["ı"]="a", o="o", u="o", e="e", i="e", ["ö"]="ö", ["ü"]="ö",
-             A="a", I="a", O="o", U="o", E="e", ["İ"]="e", ["Ö"]="ö", ["Ü"]="ö"}
-local HARD = {["ç"]=1, f=1, h=1, k=1, p=1, s=1, ["ş"]=1, t=1}
-local function tail(s)
-  local v, last, lastV = "e", "", false
-  for c in s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
-    last = c
-    if VOW[c] then v, lastV = VOW[c], true else lastV = false end
-  end
-  return v, last, lastV
-end
-local ACCV = {a = "ı", o = "u", e = "i", ["ö"] = "ü"}
-function T.to(s)   local v, _, o = tail(s) return s .. "'" .. (o and "y" or "") .. ((v == "a" or v == "o") and "a" or "e") end
-function T.at(s)   local v, l = tail(s) return s .. "'" .. (HARD[l] and "t" or "d") .. ((v == "a" or v == "o") and "a" or "e") end
-function T.from(s) return T.at(s) .. "n" end
-function T.of(s)   local v, _, o = tail(s) return s .. "'" .. (o and "n" or "") .. ACCV[v] .. "n" end
-function T.acc(s)  local v, _, o = tail(s) return s .. "'" .. (o and "y" or "") .. ACCV[v] end
-
----- isimler
-local NAMES = {"Deniz","Ada","Rüzgar","Güneş","Toprak","Umut","Yağmur","Evren","Derya","Ege","Işık","Kaya",
-  "Yıldız","Çınar","Bulut","Doğa","Nehir","Poyraz","Ateş","Bilge","Ilgaz","Tuna","Defne","Bora","Lale","Aras",
-  "Mira","Kuzey","Selin","Atlas","Ezgi","Barış","Duru","Alp","Sude","Eren","Naz","Mete","Elif","Kaan"}
-local SY1 = {"Kar","Vel","Tor","Mel","Zan","Bel","Kor","Sel","Dor","Yal","Er","Al","Gün","Tan","Mor","Ur"}
-local SY2 = {"ka","da","ve","mi","ra","lu","no","ta","ya","si","go","ne"}
-local ENDS = {"kent","köy","hisar","burg","pınar","ova","tepe","dağ"}
-local LANDS = {"istan","ya","onya","eli","land","arya"}
+function T.a(s) return (s:find("^[aeiouAEIOU]") and "an " or "a ") .. s end
+local NAMES = {"Adam","Alice","Amber","Archie","Ash","Aurora","Blake","Brooke","Caleb","Charlie","Chloe","Clara","Daisy","Dylan",
+  "Edith","Eleanor","Elliot","Emma","Ethan","Finn","Flora","Frank","George","Grace","Hannah","Harry","Hazel","Henry","Iris","Isaac",
+  "Ivy","Jack","Jasper","Jude","Leo","Lily","Logan","Lucy","Mason","Max","Milo","Nora","Oliver","Olive","Oscar","Owen","Penny",
+  "Quinn","Riley","River","Robin","Rose","Rowan","Ruby","Sam","Scarlett","Theo","Violet","Willow","Zoe"}
+local PLACE = {"Oak","River","Stone","Ash","Raven","Silver","Iron","Wolf","Winter","Amber","High","Green","Black","Bright","Storm","Elm","Fox","Maple"}
+local PLACE2 = {"ford","ton","bury","haven","wick","dale","bridge","field","port","brook","cliff","gate"}
+local LAND = {"Alb","Nor","Val","Mer","Cal","Bram","Est","Dun","Kess","Thal","Wes","Ard","Lor","Cor"}
+local LAND2 = {"oria","land","mark","ovia","avia","enia","gard","mere"}
+local TOOL1 = {"Storm","Night","Sun","Bone","Star","Frost","Thunder","Quick","Grim","Wild","Moon","Ember","Iron","Dawn"}
+local TOOL2 = {"biter","fang","breaker","song","maker","strike","edge","heart","hand","wing","claw","spark"}
 function T.person(used)
-  for _ = 1, 40 do local n = U.pick(NAMES) if not used[n] then used[n] = true return n end end
-  local n = U.pick(SY1) .. U.pick(SY2) .. U.pick(SY2)
-  used[n] = true
+  for _ = 1, 60 do local n = U.pick(NAMES) if not used[n] then used[n] = true return n end end
+  for i = 2, 99 do                              -- everyone is taken: "Ruby II", "Leo III" ...
+    local n = U.pick(NAMES) .. " " .. (({[2]="II",[3]="III",[4]="IV",[5]="V",[6]="VI",[7]="VII",[8]="VIII",[9]="IX"})[i] or tostring(i))
+    if not used[n] then used[n] = true return n end
+  end
+  return "Nameless"
+end
+local function fresh(list, a, b)                -- a name no other town or country has
+  local n
+  for _ = 1, 30 do
+    n = U.pick(a) .. U.pick(b)
+    local taken = false
+    for _, o in ipairs(list) do if o.name == n then taken = true end end
+    if not taken then break end
+  end
   return n
 end
-function T.town() return U.pick(SY1) .. U.pick(SY2) .. U.pick(ENDS) end
-function T.land() return U.pick(SY1) .. U.pick({"d","v","m","l","r","t"}) .. U.pick(LANDS) end
-function T.word() return U.pick(SY1) .. U.pick(SY2) end
+function T.town() return fresh(W.towns, PLACE, PLACE2) end
+function T.land() return fresh(W.nations, LAND, LAND2) end
+function T.word() return U.pick(TOOL1) .. U.pick(TOOL2) end
 
-local KIND = {wood="odun", stone="taş", ore="maden", fiber="lif", food="yiyecek", brick="tuğla", metal="metal"}
-local TOOL = {axe={"balta","baltası"}, hammer={"çekiç","çekici"}, spear={"mızrak","mızrağı"}, bow={"yay","yayı"},
-  pickaxe={"kazma","kazması"}, sword={"kılıç","kılıcı"}, cannon={"top","topu"}, engine={"motor","motoru"}}
-local TECH = {fire="ateş", blade="keskin taş", axe="balta", hammer="çekiç", rope="ip", spear="mızrak", bow="yay",
-  brick="tuğla", metal="metal dökümü", pickaxe="kazma", sword="kılıç", seed="tarım", gear="dişli", forge="atölye",
-  arch="kemer", cannon="top", engine="motor", flag="bayrak"}
-local BUILD = {hut="kulübe", house="ev", farm="tarla", workshop="atölye", tower="kule", wall="sur",
-  townhall="meclis", castle="kale", factory="fabrika", monument="Küp Anıtı"}
-local ERAS = {"İlk Çağ","Taş Çağı","Ateş Çağı","Metal Çağı","Krallıklar Çağı","Makine Çağı"}
+local KIND = {wood="wood", stone="stone", ore="ore", fiber="fiber", food="food", brick="bricks", metal="metal"}
+local TOOL = {axe="axe", hammer="hammer", spear="spear", bow="bow", pickaxe="pickaxe", sword="sword", cannon="cannon", engine="engine"}
+local TECH = {fire="fire", blade="sharp stone", axe="the axe", hammer="the hammer", rope="rope", spear="the spear", bow="the bow",
+  brick="bricks", metal="metal casting", pickaxe="the pickaxe", sword="the sword", seed="farming", gear="gears", forge="the workshop",
+  arch="arches", cannon="the cannon", engine="the engine", flag="banners"}
+local PARTNAME = {fire="fire", blade="sharp stone", rope="rope", gear="gears", brick="bricks", metal="metal"}
+local BUILD = {hut="hut", house="house", farm="farm", workshop="workshop", tower="tower", wall="wall",
+  townhall="town hall", castle="castle", factory="factory", monument="Cube Monument"}
+local ERAS = {"First Age","Stone Age","Fire Age","Metal Age","Age of Kingdoms","Machine Age"}
 
----- sohbet kalıpları
+---- conversation templates
 local L = {
-  hello = {"Selam {o}, ben {n}.", "Merhaba {o}! Bugün kafam çok açık.", "Hey {o}, seni gördüğüme sevindim.", "{o}, gel biraz konuşalım."},
-  hello2 = {"Selam {o}!", "Merhaba {o}, memnun oldum.", "Ben de seni arıyordum {o}.", "Hoş geldin {o}."},
-  site = {"{d} tarafta {k} buldum, {m} metre kadar ileride.", "{k} lazımsa {d} tarafa bak, {m} metre.", "Aklında olsun: {d} tarafta {k} var."},
-  site2 = {"Bunu aklıma yazdım.", "Sağ ol, oraya bakarım.", "Orayı bilmiyordum!", "Tamam, unutmam."},
-  tech = {"Sana bir şey öğreteyim: {t}.", "Denedim ve oldu: {a} ile {b} birleşince {t} çıkıyor.", "{t} yapmayı çözdüm, izle."},
-  tech2 = {"İnanılmaz, ben de yapabilirim!", "Demek öyle yapılıyormuş.", "Bunu herkese anlatmalıyız.", "Anladım, bir de ben deneyeyim."},
-  skill = {"{w} işinde şunu fark ettim: acele etmeyince oluyor.", "Gel, {w} nasıl yapılır göstereyim.", "Çok hata yaptım ama {w} işini öğrendim."},
-  skill2 = {"Gözüm açıldı.", "Ben de öyle yapayım.", "Senden çok şey öğreniyorum."},
-  grudge = {"{e} bana vurdu, unutmadım.", "{e} denen kişiye güvenme.", "{e} yanıma gelmesin."},
-  grudge2 = {"Bunu aklımda tutarım.", "Belki bir sebebi vardı?", "Ben de {e} için iyi şeyler duymadım."},
-  friend = {"{e} iyi biri, bana yardım etti.", "{e} ile çalışmak güzel."},
-  friend2 = {"Ben de severim.", "Tanışmak isterim.", "Güvendiğine ben de güvenirim."},
-  hungry = {"Karnım çok aç, yiyecek bulmalıyız.", "Açlıktan düşünemiyorum."},
-  hungry2 = {"Ben de acıktım.", "Tarla kurmalıyız.", "Biraz sabret, buluruz."},
-  war = {"{c} ile savaştayız, dikkatli ol.", "Savaş zor ama {s} düşmeyecek.", "Keşke {c} ile konuşabilsek."},
-  war2 = {"Yanındayım.", "Bu savaş bitsin artık.", "Silahım hazır.", "Kayıplarımızı unutmadım."},
-  peace = {"{c} ile barış sürüyor, iyi oldu.", "{c} ile ticaret bize yarıyor."},
-  peace2 = {"Umarım böyle kalır.", "Barış daha kârlı.", "Yine de surları sağlam tutalım."},
-  plan = {"{s} için {b} yapıyoruz, yardım et.", "Sıradaki işimiz {b}.", "{b} bitince {s} büyüyecek."},
-  plan2 = {"Malzeme getiririm.", "Hemen başlayalım.", "Ben taşırım, sen koy."},
-  invent = {"Yeni aletimin adı {i}. Kendim tasarladım!", "{i} eskisinden çok daha iyi oldu."},
-  invent2 = {"Bana da yapsana.", "Bunu nasıl düşündün?", "Dahi misin sen?"},
-  cube = {"Küp yükselince birden düşünmeye başladım. Sen de mi?", "Küpten önce ne vardı, hatırlıyor musun?", "Küp gitti ama aklımızda bir şey bıraktı."},
-  cube2 = {"Önce karanlıktı, sonra ışık.", "Hatırlamıyorum, sanki hiç yoktum.", "Belki geri gelir.", "Bence bizi sınıyor."},
-  hand = {"Görünmez bir el beni kaldırdı, yemin ederim.", "Gökte biri var, bizi izliyor.", "Bazen biri beni çekiyor, göremiyorum."},
-  hand2 = {"Bana da oldu!", "Yaratıcı olabilir mi?", "Korkma, belki oyun oynuyordur."},
-  past = {"{x} günü hiç unutmuyorum: {y}.", "Hatırlıyor musun? {y}."},
-  past2 = {"Nasıl unuturum.", "Sanki dün gibi.", "O gün çok şey değişti."},
-  bump = {"Olmak üzereydi, bir daha deneyeceğim.", "Neredeyse çözüyordum!", "Elim henüz yatkın değil."},
-  era = {"Artık {z} içindeyiz, ne çabuk oldu.", "Çocuklarımız bizden akıllı olacak."},
-  era2 = {"Daha yeni başlıyoruz.", "Ben yarını merak ediyorum."},
-  sad = {"{e} öldü. Onu özlüyorum.", "{e} için bir şey yapamadım."},
-  sad2 = {"Onu unutmayacağız.", "Başın sağ olsun.", "Adını bir yere kazıyalım."},
-  wake = {"Düşünüyorum, demek ki varım.", "Her şey bir anda netleşti.", "Önce yiyecek, sonra barınak. Plan bu.", "Küp bize akıl verdi, boşa harcamayalım.", "Birlikte çalışırsak burada bir şehir kurarız.", "Etrafı inceleyelim: su, taş, odun nerede?", "Bu elleri kullanmayı biliyorum. Hadi başlayalım.", "Demek dünya buymuş. Anlayacak çok şey var."},
-  recall = {"Hatırlıyorum... daha önce de yaşadım.", "Bu yeri biliyorum!", "Anılarım geri geldi."},
-  fight = {"Bu {s} için!", "Geri çekil!", "Bizi rahat bırakın!"},
-  hurt = {"Kim yaptı bunu?", "Ah! Bunu unutmayacağım."},
-  yes = {"Yaratıcı konuştu, dinleyelim.", "Duydum seni, {q}.", "Emredersin."},
-  no = {"Sana güvenmiyorum, gökteki.", "Hayır. Kendi kararımı kendim veririm.", "Beni savurduğun günü unutmadım."},
+  hello = {"Hi {o}, I'm {n}.", "Hello {o}! My mind is so clear today.", "Hey {o}, good to see you.", "{o}, come and talk with me."},
+  hello2 = {"Hi {o}!", "Hello {o}, nice to meet you.", "I was looking for you, {o}.", "Welcome, {o}."},
+  site = {"I found {k} on the {d}, about {m} meters away.", "If you need {k}, look to the {d}, {m} meters.", "Keep in mind: there is {k} on the {d}."},
+  site2 = {"I'll remember that.", "Thanks, I'll check it out.", "I didn't know that place!", "Got it, I won't forget."},
+  tech = {"Let me teach you something: {t}.", "I tried it and it worked: {a} plus {b} gives you {t}.", "I figured out {t}, watch me."},
+  tech2 = {"Incredible, I can do it too!", "So that's how it's done.", "We should tell everyone.", "I see, let me try it as well."},
+  skill = {"One thing I noticed about {w}: it works when you don't rush.", "Come, I'll show you how {w} is done.", "I made many mistakes, but I learned {w}."},
+  skill2 = {"That opened my eyes.", "I'll do it that way too.", "I learn so much from you."},
+  grudge = {"{e} hit me, and I haven't forgotten.", "Don't trust {e}.", "{e} had better stay away from me."},
+  grudge2 = {"I'll keep that in mind.", "Maybe there was a reason?", "I haven't heard good things about {e} either."},
+  friend = {"{e} is a good person, they helped me.", "I like working with {e}."},
+  friend2 = {"I like them too.", "I'd like to meet them.", "If you trust them, so do I."},
+  hungry = {"I'm so hungry, we need to find food.", "Let's get some food before anything else."},
+  hungry2 = {"I'm hungry too.", "We should build a farm.", "Hold on a little, we'll find some."},
+  war = {"We are at war with {c}, be careful.", "This war is hard, but {s} will not fall.", "I wish we could talk to {c}."},
+  war2 = {"I'm with you.", "This war should end.", "My weapon is ready.", "I haven't forgotten the ones we lost."},
+  peace = {"The peace with {c} is holding, that's good.", "Trading with {c} helps us."},
+  peace2 = {"I hope it stays that way.", "Peace pays better.", "Let's keep the walls strong anyway."},
+  plan = {"We're building a {b} for {s}, give us a hand.", "Our next job is the {b}.", "Once the {b} is done, {s} will grow."},
+  plan2 = {"I'll bring materials.", "Let's start right away.", "I'll carry, you place."},
+  invent = {"I call my new tool the {i}. I designed it myself!", "The {i} works much better than the old one."},
+  invent2 = {"Make one for me too.", "How did you come up with that?", "Are you a genius?"},
+  cube = {"When the cube rose, I suddenly started to think. You too?", "What was there before the cube, do you remember?", "The cube is gone, but it left something in our minds."},
+  cube2 = {"First it was dark, then there was light.", "I don't remember, as if I never was.", "Maybe it will come back.", "I think it is testing us."},
+  hand = {"An invisible hand lifted me, I swear.", "Someone is up there, watching us.", "Sometimes something pulls me and I can't see it."},
+  hand2 = {"It happened to me too!", "Could it be the Creator?", "Don't be afraid, maybe it's only playing."},
+  past = {"I'll never forget day {x}: {y}.", "I still think about it: {y}."},
+  past2 = {"How could I forget.", "It feels like yesterday.", "A lot changed that day."},
+  era = {"We live in the {z} now, that was quick.", "Our children will be smarter than us."},
+  era2 = {"We're only getting started.", "I wonder what tomorrow brings."},
+  sad = {"{e} is gone. I miss them.", "I couldn't do anything for {e}."},
+  sad2 = {"We won't forget them.", "I'm sorry for your loss.", "Let's carve their name somewhere."},
+  bump = {"It almost worked, I'll try again.", "I nearly had it!", "My hands aren't skilled enough yet."},
+  wake = {"I think, therefore I am.", "Everything just became clear.", "First food, then shelter. That's the plan.", "The cube gave us minds, let's not waste them.",
+    "If we work together, we can build a city here.", "Let's look around: where are the stone, wood and food?", "I know how to use these hands. Let's begin.", "So this is the world. There is so much to understand."},
+  recall = {"I remember... I have lived before.", "I know this place!", "My memories are back."},
+  fight = {"This is for {s}!", "Stand back!", "Leave us alone!"},
+  hurt = {"Who did that?", "Ouch! I won't forget this."},
+  gift = {"Something fell from the sky! Is it for us?", "The Creator sent us a gift.", "Look, we can use this!"},
+  yes = {"The Creator has spoken, let's listen.", "I heard you: {q}.", "As you wish."},
+  no = {"I don't trust you, voice in the sky.", "No. I make my own decisions.", "I haven't forgotten the day you threw me around."},
 }
-local WORK = {gather="toplama", build="inşaat", fight="dövüş", craft="zanaat", speech="konuşma"}
+local WORK = {gather="gathering", build="building", fight="fighting", craft="crafting"}
