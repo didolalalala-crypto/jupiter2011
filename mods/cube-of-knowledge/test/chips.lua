@@ -51,6 +51,15 @@ for _, g in ipairs({{"pasted directly", ""}, {"with an extra line between the pi
   m.run(40)
   check(#m.errs == 0 and status(m):find("Towns [1-9]"), status(m) .. tostring(m.errs[1] or ""))
 end
+check(#read("one_chip/all.lua") < 131072 and read("one_chip/all.lua"):gsub("%s", "") == read(joined({1, 2, 3, 4}, "")):gsub("%s", ""), "one_chip/all.lua is the same and fits into one paste: " .. #read("one_chip/all.lua") .. " characters")
+do                                               -- all of it, and nothing missing
+  local m = game({file = "one_chip/all.lua", seed = 5})
+  m.run(10) m.env.OnActivated() m.run(12)
+  check((m.env.outputs.num.population or 0) >= 6 and #m.errs == 0, "one paste: people awake " .. tostring(m.env.outputs.num.population))
+  local x = game({file = "one_chip/all.lua", seed = 5, noload = true})
+  x.run(10)
+  check(status(x):find("no load function", 1, true), "one paste, chip can't load code: " .. status(x))
+end
 for _, o in ipairs({{1, 3, 2, 4}, {1, 2, 4}, {1, 2, 3, 3, 4}}) do
   local m = game({file = joined(o, ""), seed = 5})
   m.run(12)

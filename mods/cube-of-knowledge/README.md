@@ -23,7 +23,9 @@ The whole script crashed the game when it was pasted at once. Pasted in pieces i
 Nothing has to be wired. An object wired to `cube` disappears and the crystal takes its place. An object wired to `block` is
 used for the plain parts if the game doesn't tell the chip which objects exist.
 
-`CubeOfKnowledge_ALL.txt` is the same code in one file. If pasting it at once crashes the game, use the four pieces.
+A tablet pastes at most 131,072 characters at once and cuts off the rest without a warning. `CubeOfKnowledge_ALL.txt` (the same code
+in one file) is longer than that. `two_pieces/part1.txt` and `part2.txt` fit, and so does the packed `one_chip/all.lua` (the whole mod in
+85 KB, needs a chip that can load code).
 
 The first line holds careful settings (`CUBE_CFG={DETAIL=1,MAX_BLOCKS=450,MAX_NPCS=14}`); raise them once it runs well.
 

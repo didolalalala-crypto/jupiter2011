@@ -56,3 +56,21 @@ for k in range(1, PIECES + 1):
     at = c
 print("together", len(lines), "lines")
 (root / "CubeOfKnowledge_ALL.txt").write_text("\n".join(lines) + "\n")        # everything in one file
+
+# a tablet pastes at most 131072 characters at once: the fewest pieces that fit, two_pieces/part1.txt ...
+LIMIT = 126000
+out = root / "two_pieces"
+out.mkdir(exist_ok=True)
+for f in out.glob("*"): f.unlink()
+total = sum(len(l) + 1 for l in lines)
+count = -(-total // LIMIT)
+at = 0
+for k in range(1, count + 1):
+    c, size = at, 0
+    while c < len(lines) and (k == count or size < total / count): size += len(lines[c]) + 1; c += 1
+    while k < count and not (lines[c - 1][-1] in ")}" and re.match(r"(local|function) ", lines[c])): c += 1
+    text = "\n".join(lines[at:c]) + "\n"
+    assert len(text) < 131072, "too long for one paste"
+    (out / f"part{k}.txt").write_text(text)
+    print(f"part{k}.txt", c - at, "lines", len(text), "characters")
+    at = c
