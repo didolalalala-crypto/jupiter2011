@@ -1,7 +1,7 @@
 ---------------------------------------------------------------- materials
 -- Every resource comes in several varieties. They differ in color, quality and style, and each
 -- region of the world has its own, so towns and tools look like the land they come from.
-local K = {}
+local K, S = {}, {}                             -- materials, and the towns that use them
 K.wood = {
   oak    = {c = {0.60, 0.41, 0.22}, bark = {0.36, 0.25, 0.15}, leaf = {0.28, 0.52, 0.20}, tree = "round", roof = "gable", wall = "frame", q = 1.05},
   pine   = {c = {0.74, 0.55, 0.33}, bark = {0.40, 0.26, 0.17}, leaf = {0.13, 0.38, 0.26}, tree = "cone", roof = "steep", wall = "log", q = 0.98},

@@ -19,8 +19,8 @@
 
 local CFG = {
   MIN_NPCS   = 8,     -- the chip spawns NPCs up to this number (0 = off)
-  MAX_NPCS   = 18,    -- highest population births can reach
-  MAX_BLOCKS = 1200,  -- total parts for buildings, tools, resources and the bar
+  MAX_NPCS   = 22,    -- highest population births can reach
+  MAX_BLOCKS = 1500,  -- total parts for buildings, tools, resources and the bar
   DETAIL     = 2,     -- looks: 0 plain blocks, 1 simple, 2 detailed, 3 very detailed
   GAME_TOOLS = false, -- true: use the game's own tool objects when their names are found
   WORLD_R    = 42,    -- livable area on each side of the center (meters)
@@ -228,7 +228,8 @@ local ALIAS = {
   cannon = {"cannon", "Cannon"},
 }
 function A.spawn(kind, x, y, cb, arg)
-  A.q[#A.q + 1] = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0}
+  local rq = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0}
+  if kind == "human" then insert(A.q, 1, rq) else A.q[#A.q + 1] = rq end        -- people before walls
 end
 local function finish(rq, list) rq.cb(list, rq.arg) end
 local function failed(rq)
@@ -279,7 +280,7 @@ local function issue(rq)
 end
 function A.dead(kind) local s = A.alias[kind] return s and s.dead end
 function A.pump()
-  local budget, i, looked = 4, 1, 0
+  local budget, i, looked = 6, 1, 0
   while budget > 0 and A.q[i] and looked < 30 do
     looked = looked + 1
     local rq = remove(A.q, i)

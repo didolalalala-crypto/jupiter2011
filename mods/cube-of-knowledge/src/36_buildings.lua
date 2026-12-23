@@ -1,7 +1,7 @@
 ---------------------------------------------------------------- architecture
 -- A design is a list of parts in building order. x and y are measured from the lower left corner of
 -- the plot. A part says what it is made of (mats, best first); its color comes from the variety used.
-local D = {}
+local D, ST = {}, {}
 local ROLE = {
   base    = {mats = {"stone", "wood"}, tone = 0.78},
   stone   = {mats = {"stone"}, tone = 1.0},
@@ -59,9 +59,11 @@ local function builder(seed, look)
           local y1, ch = a + (b - a) * c / n, (b - a) / n
           local cur = 0
           odd = odd + 1
+          local si = 0
           local function seg(x1, x2)
             if x2 - x1 < 0.04 then return end
-            local p = {tone = (odd % 2 == 0 and 0.93 or 1.03) + k.r(-0.04, 0.04)}
+            si = si + 1
+            local p = {tone = D.pattern(look, odd, si) + k.r(-0.03, 0.03), wall = true}
             if o then for q, v in pairs(o) do p[q] = v end end
             k.put(x0 + x1, y0 + y1, x2 - x1, ch, role, p)
           end
@@ -71,6 +73,9 @@ local function builder(seed, look)
           seg(cur, w)
         end
       end
+    end
+    if look.facade == "pilaster" and w > 2 then
+      k.put(x0 - 0.04, y0, 0.2, h, "stone", {deco = 2, z = 2, tone = 1.08}) k.put(x0 + w - 0.16, y0, 0.2, h, "stone", {deco = 2, z = 2, tone = 1.08})
     end
     for _, q in ipairs(opens) do
       if q.kind == "door" then k.door(x0 + q.x, y0 + q.y, q.w, q.h)
@@ -203,7 +208,7 @@ local function skin(k, wide)
   local wall = ({plank = "plank", log = "plank", panel = "plank", frame = "plank"})[L.wall] or "wallS"
   if L.tier >= 3 or (L.tier == 2 and wide) then wall = "wallS" end
   L.gable = L.tier >= 3 and "wallS" or "plank"
-  L.cover = ({"thatch", "shingle", "tile", "sheet"})[L.tier]
+  L.cover = ({"thatch", "shingle", "tile", "sheet"})[min(4, L.tier)]
   return wall, (L.wall == "log" and 0.42 or 0.62) * (k.detail >= 3 and 0.6 or k.detail == 1 and 2.2 or 1)
 end
 
@@ -252,11 +257,15 @@ function D.house(k, L, w)
     if L.roof == "pagoda" and f < L.floors + 1 then
       k.beam(a - 0.4, y + 0.12, a + 0.05, y - 0.02, 0.12, L.cover, {deco = 2, z = 3}) k.beam(b - 0.05, y - 0.02, b + 0.4, y + 0.12, 0.12, L.cover, {deco = 2, z = 3})
     end
+    if L.balcony and (f % 2 == 0 or L.floors > 3) then k.balcony(k.r() < 0.5 and a + 0.3 or b - 1.4, y - 0.02, 1.1) end
     y = y + 1.25
   end
+  if L.arcade and L.tier >= 2 then k.arcade(a, 0.2, W0, 1.6, 3) end
   k.chimney(k.r() < 0.5 and a + 0.35 or b - 0.8, y, 1.45)
   local rise = ({gothic = 2.1, steep = 1.8, gable = 1.35, barn = 1.5, hip = 1.25, pagoda = 1.2, dome = 1.3})[L.roof] or 1.2
   k.roof(a, b, y, L.roof, rise, L.cover)
+  if L.dormer and (L.roof == "gable" or L.roof == "steep" or L.roof == "gothic") then k.dormer(a + W0 * 0.3, y + rise * 0.2) k.dormer(a + W0 * 0.7, y + rise * 0.2) end
+  if L.tier >= 5 then k.antenna(b - 0.4, y + rise * 0.6, 0.8) end
   k.lamp(w + 0.12, 0)
 end
 function D.farm(k, L, w)
@@ -441,17 +450,23 @@ function D.look(s, bp)
   local t = D.tier(s)
   local roof = t >= 2 and stone.roof and (stone.roof ~= "dome" or bp ~= "hut") and stone.roof or wood.roof
   if stone.roof == "dome" and (bp == "house" or bp == "hut") then roof = wood.roof end
-  return {seed = rnd(100000), detail = CFG.DETAIL, tier = t, roof = roof, wall = wood.wall, floors = 2, flowers = rnd() < 0.45}
+  local y = ST.of(s)
+  if y.roof and (y.roof ~= "dome" or bp ~= "hut" and bp ~= "house") then roof = y.roof end
+  local L = {seed = rnd(100000), detail = CFG.DETAIL, tier = t, roof = roof, wall = wood.wall, floors = bp == "skyscraper" and 6 or 2, flowers = rnd() < 0.45,
+    wood = K.local_(s, "wood"), sv = y.v, win = y.win, facade = y.facade, balcony = y.balcony, arcade = y.arcade, dormer = y.dormer, crown = y.crown, paint = y.paint}
+  if bp == "machine" and s.plan_ then L.use, L.seed = s.plan_.use, s.plan_.seed end
+  return L
 end
-function D.tier(s) return s.know.engine and 4 or (s.know.brick and s.know.arch) and 3 or s.know.brick and 2 or 1 end
+function D.tier(s) return s.know.skyscraper and s.know.power and 5 or s.know.engine and 4 or (s.know.brick and s.know.arch) and 3 or s.know.brick and 2 or 1 end
 function D.parts(bp, look)                      -- returns the groups to build: each has one paid part and its trimmings
   local w = WIDTH[bp]
   local L = {}
   for a, b in pairs(look) do L[a] = b end
   local k = builder(look.seed, L)
+  D.extend(k)
   skin(k)
   D[bp](k, L, w)
-  local n, cost = #k.parts, COST[bp] + (bp == "house" and (L.floors - 2) * 4 or 0)
+  local n, cost = #k.parts, COST[bp] + (bp == "house" and (L.floors - 2) * 4 or bp == "skyscraper" and L.floors or 0)
   cost = min(cost, n)
   local groups = {}
   for i, p in ipairs(k.parts) do
@@ -460,7 +475,7 @@ function D.parts(bp, look)                      -- returns the groups to build: 
     g[#g + 1] = p
   end
   -- ornaments never hold up a building: only factories and statues really need metal
-  if bp ~= "factory" and bp ~= "statue" then
+  if bp ~= "factory" and bp ~= "statue" and bp ~= "skyscraper" then
     for _, g in ipairs(groups) do
       local r = g[1].role
       if r == "metal" or r == "coin" or r == "goods" or r == "gem" and bp ~= "monument" then g.pay = "plank" end

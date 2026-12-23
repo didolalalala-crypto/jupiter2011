@@ -288,3 +288,14 @@ function FX.tick(dt)
     end
   end
 end
+function TL.drill(h)
+  local L, w = 0.55 + 0.3 * h.len, 0.26 + 0.14 * h.fat
+  h.put(L / 2, 0, L, w, h.head) h.put(0.1, -w / 2 - 0.12, 0.14, 0.26, h.wood, {z = 10}) h.put(L * 0.4, 0, 0.1, w + 0.06, h.dark, {z = 12, deco = 2})
+  for i = 0, 3 do h.put(L + 0.08 + i * 0.12, 0, 0.13, w * (0.85 - i * 0.2), i % 2 == 0 and h.shine or h.dark, {z = 12}) end
+end
+function TL.laser(h)
+  local L, w = 0.8 + 0.35 * h.len, 0.13 + 0.09 * h.fat
+  h.put(L / 2, 0, L, w, h.head) h.put(0.12, -0.14, 0.12, 0.24, h.dark, {z = 10}) h.put(L * 0.45, 0, L * 0.4, w * 0.4, {0.35, 0.95, 1}, {z = 13})
+  h.put(L + 0.04, 0, 0.1, w + 0.08, h.dark, {z = 12}) h.put(L + 0.1, 0, 0.07, w * 0.6, {1, 0.35, 0.4}, {z = 13}) h.put(L * 0.5, w / 2 + 0.07, 0.28, 0.08, h.dark, {z = 12, deco = 2})
+end
+TL.POSE.drill, TL.POSE.laser = {-8, 14, 0.12}, {6, 4, -0.08}

@@ -93,6 +93,7 @@ function B.read(n)
     end
   end
   if A.has("alive") and A.e(n.root, "alive") == false then n.hp = 0 end
+  if n.fly then n.still = -1 end
   local b = floor(x / 3)
   local g = y - n.foot
   local old = W.ground[b]
@@ -104,15 +105,40 @@ function B.read(n)
   return true
 end
 -- walk to the goal: physics at low speeds, sliding when fast-forwarding
+function B.fly(n, dt)                            -- balloons and airplanes: climb, cruise, come down near the goal
+  local d = VH.KIND[n.ride.kind]
+  local dist = n.goal and abs(n.goal - n.x) or 0
+  n.t0 = (n.t0 or 0) + dt
+  local want = n.drive and n.goal and min(d.alt, dist * 0.8, 1 + n.t0 * 2.5 * max(1, W.speed)) or 0
+  local gy = W.groundAt(n.x) + n.foot
+  if W.speed <= 3 then
+    local cur = n.y - gy
+    local vy = U.clamp((want - cur) * 3, -6, 5)
+    local v = n.goal and CFG.WALK * W.speed * VH.speed(n) * U.sign(n.goal - n.x) * min(1, dist) or 0
+    n.climb = vy
+    if n.goal then n.dir = U.sign(n.goal - n.x) end
+    B.push(n, U.clamp(v, -15, 15), vy)
+    n.alt = cur
+    if want <= 0.05 and cur < 0.3 then n.fly, n.t0, n.climb = nil, nil, nil end
+  else
+    local a = (n.alt or 0) + U.clamp(want - (n.alt or 0), -1.2, 1.2)
+    if want <= 0.05 and a < 0.3 then a = 0 n.fly, n.t0 = nil, nil end
+    n.lift_ = a - (n.alt or 0)
+    n.alt, n.climb = a, n.lift_ * 4
+  end
+end
 function B.drive(n, dt)
   local S = W.speed
-  if n.goal and n.hp > 0 then
+  if n.drive and not n.goal and not n.fly then n.idleT = (n.idleT or 0) + dt if n.idleT > 0.6 then n.drive, n.idleT = nil, nil end else n.idleT = nil end
+  if n.fly and n.ride then B.fly(n, dt)
+  elseif n.goal and n.hp > 0 then
     local dx = n.goal - n.x
     n.dir = U.sign(dx)
     if S <= 3 and abs(n.x - n.bx) < 1e-6 then
-      local v = CFG.WALK * (1 - 0.35 * (1 - n.energy)) * S * U.sign(dx) * min(1, abs(dx) * 2)
+      local v = CFG.WALK * (1 - 0.35 * (1 - n.energy)) * S * U.sign(dx) * min(1, abs(dx) * 2) * VH.speed(n)
+      v = U.clamp(v, -14, 14)
       n.gait = (n.gait or 0) + dt * 9 * S
-      B.push(n, v, sin(n.gait) > 0.93 and 1.3 or nil)
+      B.push(n, v, not n.drive and sin(n.gait) > 0.93 and 1.3 or nil)
       -- stuck: jump, and learn where the obstacle is
       local b = floor(n.x / 2)
       if abs(n.x - (n.sx or 1e9)) < 0.03 * S then n.stuck = (n.stuck or 0) + dt else n.stuck = 0 end
@@ -127,12 +153,14 @@ function B.drive(n, dt)
       end
     end
   end
-  if abs(n.x - n.bx) > 1e-6 then             -- fast-forward: move the body to where the mind is
-    local dy = W.groundAt(n.x) - W.groundAt(n.bx)
+  if abs(n.x - n.bx) > 1e-6 or n.lift_ and abs(n.lift_) > 1e-4 then             -- fast-forward: move the body to where the mind is
+    local dy = W.groundAt(n.x) - W.groundAt(n.bx) + (n.lift_ or 0)
+    n.lift_ = nil
     B.shift(n, n.x - n.bx, dy)
     n.y, n.bx, n.moved = n.y + dy, n.x, true
   end
   -- the tool in hand
+  if n.ride then VH.move(n, dt) end
   if n.toolParts then TL.move(n, dt) end
   local t = n.toolEnt
   if t then
@@ -147,11 +175,20 @@ function B.walk(n, x, tol)                    -- true on arrival
   tol = tol or 0.7
   x = U.clamp(x, W.cx - CFG.WORLD_R, W.cx + CFG.WORLD_R)
   local dx = x - n.x
-  if abs(dx) <= tol then n.goal = nil return true end
+  if abs(dx) <= tol then
+    n.goal = nil
+    if n.drive and not n.fly then n.drive = nil end
+    return true
+  end
   n.goal = x
+  local r = n.ride
+  if r and not n.drive and abs(dx) > 6 and abs(r.x - n.x) < 7 then     -- far away: take the vehicle
+    n.drive, r.x = true, n.x
+    if VH.KIND[r.kind].alt and abs(dx) > 9 and W.fancy then n.fly, n.t0, n.alt = true, 0, 0 end
+  end
   if W.speed > 3 then
     n.dir = U.sign(dx)
-    n.x = n.x + U.sign(dx) * min(abs(dx), CFG.WALK * (1 - 0.35 * (1 - n.energy)) * W.sub)
+    n.x = n.x + U.sign(dx) * min(abs(dx), CFG.WALK * (1 - 0.35 * (1 - n.energy)) * W.sub * VH.speed(n))
   end
   return false
 end
@@ -239,7 +276,6 @@ end
 function W.node(id) for _, nd in ipairs(W.nodes) do if nd.id == id then return nd end end end
 
 ---------------------------------------------------------------- towns
-local S = {}
 -- what each building does. The looks are in the architecture part; "rows" is only used when the game
 -- can't resize blocks: w wood r roof d door s stone/brick g window m metal f crop F flag k cube
 local PLAN = {
@@ -255,10 +291,13 @@ local PLAN = {
   monument = {rows = {"k", "s", "s"}},
   campfire = {need = "fire"}, well = {}, market = {}, statue = {need = "metal"},
   windmill = {need = "gear", food = 0.24}, school = {need = "arch"},
+  skyscraper = {need = "skyscraper", house = 4}, arch = {need = "arch"}, aqueduct = {need = "aqueduct", food = 0.12}, landmark = {need = "arch"},
+  library = {need = "printing"}, hospital = {need = "medicine"}, greenhouse = {need = "greenhouse", food = 0.22}, powerplant = {need = "power"},
+  observatory = {need = "lens"}, launchpad = {need = "rocket"}, machine = {},
 }
 local LETTER = {w = "plank", r = "roof", d = "door", s = "wallS", g = "glass", m = "metal", f = "crop", F = "flag", k = "gem"}
 local COLORS = {{0.85,0.22,0.2},{0.2,0.45,0.9},{0.95,0.7,0.15},{0.25,0.7,0.35},{0.65,0.3,0.8},{0.95,0.5,0.2},{0.2,0.75,0.75}}
-local UPGRADE = {hut = true, house = true, workshop = true, wall = true, tower = true, townhall = true, castle = true}
+local UPGRADE = {skyscraper = true, school = true, library = true, hut = true, house = true, workshop = true, wall = true, tower = true, townhall = true, castle = true}
 
 function W.colorOf(s) return s.nat and s.nat.col or s.col end
 -- the color of a part: its material, shaded, with a touch of the country's color
@@ -270,8 +309,10 @@ function S.paint(s, sl)
     if sl.role == "crop" then c = (K.food[sl.food] or K.food.wheat).crop else c = K.color(sl.k, sl.v) end
     c = U.mul(c, (role.tone or 1) * (sl.tone or 1))
   elseif sl.lamp then c = {0.75, 0.72, 0.55} end
+  if sl.dye then c = U.mix(c, sl.dye, 0.55) end                      -- painted walls
   local tint = sl.tint or role.tint
   if tint and tint > 0 then c = U.mix(c, W.colorOf(s), tint) end
+  if sl.back and sl.role ~= "flag" then c = U.mix(c, {0.70, 0.78, 0.86}, 0.13 * sl.back) end         -- the back row looks a little farther away
   return c
 end
 function S.blueprint(bp, look)                  -- groups of parts, width, number of parts, chimneys
@@ -288,9 +329,12 @@ function S.blueprint(bp, look)                  -- groups of parts, width, numbe
   return groups, #rows[1] * W.bs, #groups
 end
 function S.slot(s, b, part, kind, v)            -- puts a part of the design at its place in the world
-  local sl = {x = b.x + part.x, y = b.g + part.y, k = kind, v = v, food = K.local_(s, "food"), lit = (part.x * 7.3 + part.y * 3.1) % 1 < 0.7}
-  for _, f in ipairs({"w", "h", "rot", "z", "role", "tone", "tint", "fix", "glow", "lamp", "anim", "phase", "rad", "side", "turn", "cost"}) do sl[f] = part[f] end
+  local sl = {x = b.x + part.x, y = b.g + part.y, k = kind, v = v, food = K.local_(s, "food"), lit = (part.x * 7.31 + part.y * 4.37 + part.x * part.y * 1.7) % 1 < 0.62}
+  for _, f in ipairs({"w", "h", "rot", "z", "role", "tone", "tint", "fix", "glow", "lamp", "anim", "phase", "rad", "side", "turn", "cost", "wall"}) do sl[f] = part[f] end
   sl.a = part.alpha
+  if part.y1 then sl.y0, sl.y1 = sl.y, b.g + part.y1 end
+  if part.wall and b.look and b.look.paint then sl.dye = b.look.paint end
+  if b.back then sl.back, sl.z = b.back, (sl.z or 0) - 40 * b.back end
   if part.px then sl.px, sl.py = b.x + part.px, b.g + part.py end
   sl.paint = function(a) return S.paint(s, a) end
   sl.c = S.paint(s, sl)
@@ -326,12 +370,35 @@ function S.sum(s, f)
   local v = 0
   for _, b in ipairs(s.blds) do
     v = v + (PLAN[b.bp][f] or 0)
-    if f == "house" and b.bp == "house" and b.look then v = v + (b.look.floors - 2) * 2 end    -- every floor has beds
+    if f == "house" and b.look then                             -- every floor has beds
+      if b.bp == "house" then v = v + (b.look.floors - 2) * 2 elseif b.bp == "skyscraper" then v = v + b.look.floors end
+    end
   end
   return v
 end
-function S.plot(s, w)                          -- find an empty plot
-  for i, r in ipairs(s.ruins) do if r.w >= w - 0.01 then remove(s.ruins, i) return r.x end end
+function S.ruin(s, b)                          -- free land; neighboring plots grow together
+  local x, w = b.x, b.w
+  for i = #s.ruins, 1, -1 do
+    local r = s.ruins[i]
+    if (r.back or false) == (b.back or false) and x <= r.x + r.w + 1.0 and r.x <= x + w + 1.0 then
+      local x2 = max(x + w, r.x + r.w)
+      x = min(x, r.x)
+      w = x2 - x
+      remove(s.ruins, i)
+    end
+  end
+  s.ruins[#s.ruins + 1] = {x = x, w = w, back = b.back}
+end
+function S.backRow(bp) return W.fancy and A.has("order") and (bp == "skyscraper" and 2 or D.BACK[bp] and 1) or nil end    -- needs layers to look right
+function S.plot(s, w, back)                    -- find an empty plot
+  local br, bi
+  for i, r in ipairs(s.ruins) do if (r.back or nil) == back and r.w >= w - 0.01 and (not br or r.w < br.w) then br, bi = r, i end end
+  if br then
+    remove(s.ruins, bi)
+    if br.w > w + 1.2 then s.ruins[#s.ruins + 1] = {x = br.x + w + 0.5, w = br.w - w - 0.5, back = back} end
+    return br.x
+  end
+  if back then return S.backPlot(s, w, back) end
   local function free(a, b)
     if a < W.cx - CFG.WORLD_R or b > W.cx + CFG.WORLD_R then return false end
     for _, o in ipairs(W.towns) do if o ~= s and a < o.r + 1 and b > o.l - 1 then return false end end
@@ -346,17 +413,42 @@ function S.plot(s, w)                          -- find an empty plot
     left = not left
   end
 end
+function S.backPlot(s, w, row)                 -- row 1: behind the houses, row 2: the skyline
+  s.ext = s.ext or {}
+  local e = s.ext[row] or {s.x, s.x}
+  s.ext[row] = e
+  local function free(a, b)
+    if a < W.cx - CFG.WORLD_R - 3 or b > W.cx + CFG.WORLD_R + 3 then return false end
+    for _, o in ipairs(W.towns) do
+      local q = o.ext and o.ext[row] or {o.x - 2, o.x + 2}
+      if o ~= s and a < q[2] + 1 and b > q[1] - 1 then return false end
+    end
+    return true
+  end
+  local L1, R1 = e[1] - 0.7 - w, e[2] + 0.7
+  local left = (s.x - e[1]) <= (e[2] - s.x)
+  for _ = 1, 2 do
+    if left and free(L1, L1 + w) then e[1] = L1 return L1 end
+    if not left and free(R1, R1 + w) then e[2] = R1 + w return R1 end
+    left = not left
+  end
+end
 function S.parts(s) local c = 0 for _, b in ipairs(s.blds) do c = c + #b.blocks end return c end
 function S.dated(s)                            -- the building that would gain most from a renovation
   local t, best, bg = D.tier(s), nil, 0
   for _, b in ipairs(s.blds) do
     if b.look and UPGRADE[b.bp] and W.t - (b.born or 0) > 90 then
       local g = t - b.look.tier
-      if b.bp == "house" and t >= 3 and b.look.floors < min(4, t) then g = g + 0.8 end
+      if b.bp == "house" and t >= 3 and b.look.floors < min(5, t) then g = g + 0.8 end
+      if b.bp == "skyscraper" then g = b.look.floors < S.limit(s) and 3.4 or 0 end
+      if s.style and (b.look.sv or 1) < s.style.v then g = g + 0.35 end      -- the new style is in fashion
       if g > bg then best, bg = b, g end
     end
   end
   return best, bg
+end
+function S.limit(s)                            -- how high can they build?
+  return 8 + (s.know.elevator and 5 or 0) + (s.know.light and 3 or 0) + (s.know.computer and 4 or 0) + (s.know.robot and 4 or 0)
 end
 function S.plan(s)                             -- decide the next project
   if s.project then return end
@@ -383,18 +475,34 @@ function S.plan(s)                             -- decide the next project
   if S.has(s, "factory") == 0 then add("factory", 0.8) end
   add("tower", (war and 0.9 or 0.3) - S.has(s, "tower") * 0.35)
   add("wall", (war and 0.7 or 0.1) - S.has(s, "wall") * 0.25)
+  if s.nat then
+    if S.has(s, "landmark") == 0 then add("landmark", 0.8) end
+    if S.has(s, "arch") == 0 then add("arch", 0.4) end
+    if S.has(s, "launchpad") == 0 then add("launchpad", 1.2) end
+  end
+  if S.has(s, "skyscraper") < 1 + floor(#s.blds / 6) then add("skyscraper", 1.7 - S.has(s, "skyscraper") * 0.5) end
+  if S.has(s, "aqueduct") == 0 then add("aqueduct", 0.55) end
+  if S.has(s, "library") == 0 then add("library", 0.7) end
+  if S.has(s, "hospital") == 0 then add("hospital", 0.7) end
+  if S.has(s, "powerplant") == 0 then add("powerplant", 1.0) end
+  if S.has(s, "observatory") == 0 then add("observatory", 0.6) end
+  add("greenhouse", 0.75 - food * 0.4 - S.has(s, "greenhouse") * 0.5)
+  if s.plan_ and S.has(s, "machine") < 3 then add("machine", 1.1) end
   local old, gain = S.dated(s)
   if old then want[#want + 1] = {old.bp, 0.4 + 0.2 * gain, old} end
   table.sort(want, function(a, b) return a[2] > b[2] end)
-  local share = (P.cap() - (W.fancy and 220 or 30)) / max(3, #W.towns) + 6     -- every town gets its share
+  local share = (P.cap() - (W.fancy and min(330, P.cap() * 0.3) or 30)) / max(3, #W.towns) + 6     -- every town gets its share
   local mine = S.parts(s)
+  share = max(share, mine + (P.cap() - (P.n - #P.free) - 200) * 0.4)            -- unused parts are for everyone
   for i = 1, #want do
     if want[i][2] <= 0.15 then break end
     local bp, b = want[i][1], want[i][3]
     local look = W.fancy and D.look(s, bp) or nil
+    if look and bp == "skyscraper" and not b then look.floors = max(6, floor(S.limit(s) * 0.8)) end
     if b then
       look.seed, look.floors = b.look.seed, b.look.floors
-      if bp == "house" and look.tier >= 3 then look.floors = min(4, look.tier, look.floors + 1) end
+      if bp == "house" and look.tier >= 3 then look.floors = min(5, look.tier, look.floors + 1) end
+      if bp == "skyscraper" then look.floors = min(S.limit(s), look.floors + 4) end
     end
     if look and mine > share * 0.5 then look.detail = min(look.detail, mine > share * 0.75 and 1 or 2) end   -- a full town builds simpler
     local todo, w, count, smoke = S.blueprint(bp, look)
@@ -406,9 +514,11 @@ function S.plan(s)                             -- decide the next project
       more = count - (b and #b.blocks or 0)
     end
     if P.n - #P.free + more + spare <= P.cap() and mine + more + spare <= share then
-      local x = b and b.x or S.plot(s, w)
+      local back = b and b.back or S.backRow(bp)
+      local x = b and b.x or S.plot(s, w, back)
+      if not x and want[i][2] > 0.5 and not back then s.cramped = w end
       if x then
-        s.project = {bp = bp, x = x, w = w, todo = todo, i = 1, blocks = {}, look = look, smoke = smoke, old = b, used = {}, pref = {}}
+        s.project = {back = back, name = b and b.name or nil, bp = bp, x = x, w = w, todo = todo, i = 1, blocks = {}, look = look, smoke = smoke, old = b, used = {}, pref = {}}
         if b then W.tell(s.name .. " is renovating its " .. BUILD[bp] .. ".") end
         S.ready(s)
         return
@@ -419,15 +529,18 @@ function S.plan(s)                             -- decide the next project
 end
 function S.renew(s)                            -- no room left: take down an old hut and get its materials back
   if W.t - (s.renewed or s.born) < 120 or #s.blds < 4 then return end
-  local huts = S.has(s, "hut")
+  local huts, homes = S.has(s, "hut"), S.has(s, "house") + S.has(s, "skyscraper")
+  local tight = s.cramped and #s.blds >= 7
   for i, b in ipairs(s.blds) do
-    if b.bp == "hut" and s.know.brick and (huts > 1 or S.has(s, "house") > 0) then
+    if b.bp == "hut" and s.know.brick and (huts > 1 or homes > 0) or tight and (b.bp == "campfire" or b.bp == "wall" and not (s.nat and W.atWar(s.nat))
+       or b.bp == "well" and S.has(s, "aqueduct") > 0 or b.bp == "farm" and s.stock.food > 40) then
+      s.cramped = nil
       s.renewed = W.t
       for _, sl in ipairs(b.blocks) do P.drop(sl) end
       s.stock.wood = s.stock.wood + 3
       K.add(s, "wood", K.local_(s, "wood"), 3)
       remove(s.blds, i)
-      s.ruins[#s.ruins + 1] = {x = b.x, w = b.w}
+      S.ruin(s, b)
       W.tell("An old " .. BUILD[b.bp] .. " in " .. s.name .. " was taken down to make room for a new building.")
       return
     end
@@ -481,12 +594,24 @@ function S.lay(s, n)                           -- place one part and its trimmin
     if i == 1 and n then FX.chips(sl.x, sl.y, sl.c, 0) end
   end
   if p.i > #p.todo then
-    local b = p.old or {bp = p.bp, x = p.x, w = p.w}
+    local b = p.old or {bp = p.bp, x = p.x, w = p.w, back = p.back}
     if p.old then for _, o in ipairs(b.blocks) do P.drop(o) end else s.blds[#s.blds + 1] = b end
     b.blocks, b.g, b.look, b.smoke, b.born = p.blocks, p.g, p.look, p.smoke, W.t
     S.wire(b)
     s.project, s.ready = nil, false
-    if p.old then W.tell("The " .. BUILD[p.bp] .. " in " .. s.name .. " shines again" .. (p.look and p.look.floors > 2 and p.bp == "house" and (", now with " .. p.look.floors .. " floors") or "") .. ".")
+    if p.bp == "machine" then s.plan_ = nil end
+    if p.bp == "landmark" then b.name = D.LMNAME[p.look.wood] or "landmark" end
+    if p.bp == "skyscraper" then
+      b.name = b.name or T.tower()
+      M.remember(n, "tower", "we built the " .. b.name .. " in " .. s.name, 4)
+      if not p.old then W.tell("SKYSCRAPER! " .. s.name .. " opened the " .. b.name .. " with " .. p.look.floors .. " floors (architect: " .. n.name .. ").", true)
+      else W.tell("The " .. b.name .. " in " .. s.name .. " grew to " .. p.look.floors .. " floors.") end
+      if p.look.floors > (W.tallest and W.tallest.f or 0) then
+        if W.tallest and W.tallest.name ~= b.name then W.tell("The " .. b.name .. " in " .. s.name .. " is now the tallest building in the world: " .. p.look.floors .. " floors!", true) end
+        W.tallest = {f = p.look.floors, name = b.name, town = s.name}
+      end
+    elseif p.old then W.tell("The " .. BUILD[p.bp] .. " in " .. s.name .. " shines again" .. (p.look and p.look.floors > 2 and p.bp == "house" and (", now with " .. p.look.floors .. " floors") or "") .. ".")
+    elseif p.bp == "landmark" then W.tell(s.name .. " finished its landmark: the " .. b.name .. "!", true)
     else W.tell("New building in " .. s.name .. ": " .. S.describe(p) .. " (builder: " .. n.name .. ").") end
     if p.bp == "townhall" then W.nationFrom(s) end
     S.level(s)
@@ -536,7 +661,7 @@ function S.raze(s, dir)                        -- an enemy breaks a part, its tr
   b.smoke = nil
   if #b.blocks == 0 then
     remove(s.blds)
-    s.ruins[#s.ruins + 1] = {x = b.x, w = b.w}
+    S.ruin(s, b)
     W.tell("A building was destroyed in " .. s.name .. ": " .. BUILD[b.bp] .. ".")
     S.level(s)
   end
@@ -556,6 +681,7 @@ function S.dye(s, only)                        -- repaint: new country, or only 
 end
 function S.recolor(s)
   S.dye(s)
+  for _, n in ipairs(W.npcs) do if n.home == s and n.ride and n.ride.parts then for _, p in ipairs(n.ride.parts) do P.drop(p) end n.ride.parts = nil end end
   for _, n in ipairs(W.npcs) do if n.home == s and not n.dead then B.tint(n, U.shade(W.colorOf(s), 0.55)) end end
 end
 ---- things that move: flames, mills, gears, flags, crops, smoke, lights at night
@@ -571,6 +697,13 @@ function S.anim(dt)
   dt = dt * 2
   local t = A.now
   for _, s in ipairs(W.towns) do for _, b in ipairs(s.blds) do
+    if b.fly then
+      b.fly = b.fly + dt * U.clamp(W.speed, 0.5, 3)
+      if b.fly < 7 and W.frame % 3 == 0 then
+        FX.add(b.x + 1.75 + (rnd() - 0.5) * 0.6, b.g + 0.6 + 1.1 * b.fly * b.fly, 0.45, 0.45, rnd() < 0.5 and {1, 0.7, 0.25} or {0.85, 0.85, 0.87}, (rnd() - 0.5) * 2, -1.5, 1.4, {a = 0.8, grow = 0.9, turn = 90, z = 15})
+      end
+      if b.fly > 24 then b.fly, b.landed = nil, 2 end
+    elseif b.landed then b.landed = b.landed > 0 and b.landed - 1 or nil end
     for _, sl in ipairs(b.live or {}) do
       local e = sl.e
       if e then
@@ -589,6 +722,18 @@ function S.anim(dt)
           local ca, sa, o = math.cos(r), sin(r), sl.side or 0
           A.setPos(e, sl.px + ca * sl.rad - sa * o, sl.py + sa * sl.rad + ca * o)
           A.e(e, "rot", a - 90)
+        elseif k == "wave2" then A.setPos(e, sl.x + 0.06 * sin(t * 2), sl.y + 0.02 * sin(t * 3.1))
+        elseif k == "blink" then
+          local on = (t * 1.3 + sl.x) % 1 < 0.5
+          if on ~= sl.on then sl.on = on A.color(e, on and (W.night and {1, 0.45, 0.3} or sl.c) or U.mul(sl.c, 0.45), sl.a) end
+        elseif k == "lift" then A.setPos(e, sl.x, sl.y0 + (sl.y1 - sl.y0) * (0.5 - 0.5 * math.cos(t * 0.5 + sl.x)))
+        elseif k == "rocket" then
+          local f = b.fly
+          if f then
+            local up = min(80, 1.1 * f * f)
+            A.setPos(e, sl.x, sl.y + up)
+            if up >= 70 and not sl.hid then sl.hid = true A.color(e, sl.c, 0) end
+          elseif sl.hid or b.landed then sl.hid = nil A.setPos(e, sl.x, sl.y) A.color(e, sl.c, sl.a) end
         elseif k == "crop" and W.frame % 21 == 0 then
           local g = 0.25 + 0.75 * ((W.t / 90 + ph) % 1)
           P.size(e, sl.w * (0.7 + 0.5 * g), sl.h * g)
@@ -606,8 +751,29 @@ function S.anim(dt)
     if b and b.smoke and #b.smoke > 0 and s.pop > 0 then local q = U.pick(b.smoke) FX.smoke(b.x + q[1], b.g + q[2]) end
   end
 end
+function S.modern(s, ps)                       -- radio, robots and rockets
+  if s.know.radio and s.nat and rnd() < 0.25 then
+    for _, o in ipairs(W.towns) do
+      if o ~= s and o.nat == s.nat then for t in pairs(s.know) do if not o.know[t] then o.know[t] = true break end end end
+    end
+  end
+  if s.know.robot and W.fancy and s.stock.metal >= 3 and RB.of(s) < 2 and #RB.list < 6 and #ps >= 2 then RB.build(s) end
+  for _, b in ipairs(s.blds) do
+    if b.bp == "launchpad" and #ps > 0 and W.t - (b.lt or b.born) > (b.lt and 260 or 40) and not b.fly then
+      b.lt, b.fly = W.t, 0
+      local n = U.pick(ps)
+      W.launches = (W.launches or 0) + 1
+      W.tell("LIFTOFF! A rocket with " .. n.name .. " on board leaves " .. s.name .. ".", W.launches <= 2)
+      M.remember(n, "space", "I flew into space", 6)
+      if W.launches == 1 then
+        W.tell(n.name .. " from space: \"I can see all our towns at once. From up here there are no borders.\"", true)
+        for _, r in pairs(W.rel) do r.op = min(0.8, r.op + 0.25) end
+      end
+    end
+  end
+end
 function S.tick(s, dt)
-  s.stock.food = min(60, s.stock.food + S.sum(s, "food") * (S.has(s, "well") > 0 and 1.25 or 1) * dt)
+  s.stock.food = min(60, s.stock.food + S.sum(s, "food") * (S.has(s, "well") > 0 and 1.25 or 1) * GD.boost(s, "food") * dt)
   if S.has(s, "factory") > 0 and s.stock.ore >= 1 then
     s.fac = (s.fac or 0) + dt
     if s.fac > 12 then s.fac = 0 s.stock.ore = s.stock.ore - 1 s.stock.metal = s.stock.metal + 2 K.add(s, "metal", K.use(s, "ore", 1), 2) end
@@ -621,6 +787,7 @@ function S.tick(s, dt)
     if not n.dead then all = all + 1 if n.home == s then ps[#ps + 1] = n end end
   end
   s.pop = #ps
+  S.modern(s, ps)
   if S.has(s, "school") > 0 then                -- everyone learns what the town knows
     for _, n in ipairs(ps) do
       for t in pairs(s.know) do if not n.know[t] then M.learnTech(n, t, "school") break end end
@@ -760,7 +927,7 @@ function W.draft(nat, pop)                      -- draft: the bravest and best a
 end
 function W.endWar(r, winner, how)
   local loser = winner and (winner == r.a and r.b or r.a)
-  r.st, r.since, r.cool = "peace", W.t, W.t + 300
+  r.st, r.since, r.cool = "peace", W.t, W.t + 420
   r.op = U.clamp(r.op + 0.25, -0.6, 1)
   -- leaders learn from how the war ended
   for _, p in ipairs({r.a, r.b}) do

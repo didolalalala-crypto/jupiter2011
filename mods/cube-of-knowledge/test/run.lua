@@ -278,12 +278,17 @@ if part(9, "9) Looks: buildings and tools follow the materials") then
   end
   -- no design may wait for something its builders can't have yet
   local stuck, designs = nil, 0
-  local need = {factory = "metal", statue = "metal"}
+  local need = {factory = "metal", statue = "metal", skyscraper = "metal"}
   for _, roof in ipairs({"gable", "steep", "hip", "pagoda", "gothic", "barn", "flat", "dome"}) do
     for tier = 1, 4 do for _, bp in ipairs({"hut", "house", "farm", "workshop", "wall", "tower", "townhall", "castle", "factory", "monument",
-      "campfire", "well", "market", "windmill", "school", "statue"}) do for d = 1, 3 do
+      "campfire", "well", "market", "windmill", "school", "statue", "skyscraper", "arch", "aqueduct", "landmark", "library", "hospital", "greenhouse",
+      "powerplant", "observatory", "launchpad", "machine"}) do for d = 1, 3 do
       designs = designs + 1
-      local groups = o.X.D.parts(bp, {seed = tier * 17 + d, detail = d, tier = tier, roof = roof, wall = "log", floors = 2, flowers = true})
+      local woods = {"oak", "maple", "pine", "cherry", "ebony", "birch"}
+      local x = o.X.ST
+      local groups = o.X.D.parts(bp, {seed = designs, detail = d, tier = tier, roof = roof, wall = "log", floors = bp == "skyscraper" and 6 + designs % 17 or 2, flowers = true,
+        wood = woods[designs % 6 + 1], win = x.WIN[designs % #x.WIN + 1], facade = x.FACADE[designs % #x.FACADE + 1], crown = x.CROWN[designs % #x.CROWN + 1],
+        balcony = d == 2, arcade = d == 3, dormer = true, use = "learn"})
       for _, g in ipairs(groups) do
         local ok = false
         for _, k in ipairs(o.X.D.ROLE[g.pay or g[1].role].mats) do if k == "wood" or k == "stone" or k == "fiber" or k == need[bp] then ok = true end end
@@ -295,6 +300,81 @@ if part(9, "9) Looks: buildings and tools follow the materials") then
   local mm, oo = world({seed = 61}, 14, function(x) x.CFG.MAX_BLOCKS = 200 end)
   noErr(mm)
   check(oo.P.n <= 200, "a small part limit is respected: " .. oo.P.n)
+end
+if part(10, "10) The modern age: towers, vehicles, machines, rockets") then
+  local function start(opt, prep)
+    local m = Mock.new(opt)
+    local o = {}
+    m.env.CUBE_TEST = function(W, M, CFG, P, X) o.W, o.M, o.CFG, o.P, o.X = W, M, CFG, P, X if prep then prep(o) end end
+    m.load(FILE) m.run(3) m.env.OnActivated() m.run(8)
+    return m, o
+  end
+  local vars = {}
+  local m, o = start({profile = "full", seed = 7, vars = vars})
+  local W, X = o.W, o.X
+  m.env.inputs.num.speed = 20
+  local function anyTower() for _, s in ipairs(W.towns) do for _, b in ipairs(s.blds) do if b.bp == "skyscraper" then return true end end end end
+  while W.t < 42 * 60 or W.t < 75 * 60 and not anyTower() do m.tick() end
+  noErr(m)
+  local tech, towers, floors, rides, styles, gadgets = 0, 0, 0, 0, 0, 0
+  for _ in pairs(W.tech) do tech = tech + 1 end
+  for _, s in ipairs(W.towns) do
+    for _, b in ipairs(s.blds) do if b.bp == "skyscraper" then towers = towers + 1 floors = math.max(floors, b.look.floors) end end
+    if s.style and s.style.v > 1 then styles = styles + 1 end
+    for _ in pairs(s.gadgets or {}) do gadgets = gadgets + 1 end
+  end
+  for _, n in ipairs(W.npcs) do if n.ride and not n.dead then rides = rides + 1 end end
+  check(tech >= 34, "ideas discovered: " .. tech .. " of 48")
+  check(towers >= 1 and floors >= 6, "skyscrapers: " .. towers .. ", the tallest has " .. floors .. " floors")
+  check(rides >= 2, "people with vehicles: " .. rides)
+  check(styles >= 1, "towns with their own invented style: " .. styles)
+  check(gadgets >= 2, "machines invented: " .. gadgets)
+  -- save and load
+  m.env.OnDestroy()
+  local m2, o2 = start({profile = "full", seed = 70, vars = vars})
+  noErr(m2)
+  local ok, names = true, 0
+  for i, s in ipairs(W.towns) do for j, b in ipairs(s.blds) do
+    local b2 = o2.W.towns[i].blds[j]
+    if b.name then names = names + 1 end
+    if not b2 or b2.bp ~= b.bp or b2.name ~= b.name or (b2.look.floors or 0) ~= (b.look.floors or 0) or (b2.back or false) ~= (b.back or false) then ok = false end
+  end end
+  check(ok, "towers and landmarks come back after loading (" .. names .. " with names)")
+  m2.run(4)
+  local r2 = 0
+  for _, n in ipairs(o2.W.npcs) do if n.ride then r2 = r2 + 1 end end
+  check(r2 >= rides, "vehicles come back too: " .. r2)
+  -- driving and flying at normal speed
+  for _, kind in ipairs({"car", "plane", "balloon", "tank", "bike", "cart"}) do
+    local m3, o3 = start({profile = "full", seed = 71, hills = true}, function(x) x.CFG.WARS = false end)
+    local n = o3.W.npcs[1]
+    m3.run(4)
+    o3.X.S.found(n, n.x)
+    for _, k in ipairs({"wood", "metal", "fiber"}) do n.home.stock[k] = 20 end
+    o3.X.VH.build(n, kind)
+    n.ride.x = n.x
+    local x0, goal, high, t = n.x, n.x > 0 and n.x - 24 or n.x + 24, 0, 0
+    o3.X.X.test = {tick = function(q) if o3.X.B.walk(q, goal, 0.7) then q.done = true return 0 end end, start = function() end}
+    n.act, n.job, n.phi = "test", {t = 0}, n.phi or o3.M.sense(n)
+    n.w.test, n.cnt.test = {}, 0
+    for i = 1, 16 do n.w.test[i] = 0 end
+    while not n.done and t < 20 * 30 do
+      if n.act ~= "test" then n.act, n.job = "test", {t = 0} end
+      m3.tick() t = t + 1
+      high = math.max(high, n.y - n.foot - m3.ground(n.x))
+    end
+    for _ = 1, 60 do n.goal, n.job, n.act = nil, {t = -99}, "idle" m3.tick() end
+    local walk = 24 / 2.2
+    local d = o3.X.VH.KIND[kind]
+    check(n.done and t / 20 < walk * 0.95, ("%s: 24 m in %.1f s (walking takes %.1f s)"):format(kind, t / 20, walk))
+    if d.alt then check(high > 3 and n.y - n.foot - m3.ground(n.x) < 0.6, ("%s flew %.1f m high and landed"):format(kind, high)) else check(high < 1.6, kind .. " stays on the ground") end
+    noErr(m3)
+  end
+  -- the late game also works where blocks can't be resized
+  local m4, o4 = start({profile = "min", seed = 72}, function() end)
+  m4.env.inputs.num.speed = 20
+  while o4.W.t < 40 * 60 do m4.tick() end
+  noErr(m4)
 end
 print(fails == 0 and "\nALL PASSED" or ("\n" .. fails .. " TESTS FAILED"))
 os.exit(fails == 0 and 0 or 1)

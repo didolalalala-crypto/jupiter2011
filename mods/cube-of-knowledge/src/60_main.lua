@@ -57,11 +57,12 @@ function Z.de(s, i)
 end
 local KEEP = {"id","name","tr","w","cnt","skill","know","tried","mem","bond","met","hunger","energy","god","age","x","total","blocks","made","child","iq"}
 function Z.pack()
-  local d = {v = 1, t = W.t, uid = W.uid, tech = W.tech, chron = W.chron, creator = W.creator, wars = W.warsEver, lands = W.lands, npcs = {}, towns = {}, nats = {}}
+  local d = {v = 1, t = W.t, uid = W.uid, tech = W.tech, chron = W.chron, creator = W.creator, wars = W.warsEver, lands = W.lands, tallest = W.tallest, launches = W.launches, firsts = W.firsts, npcs = {}, towns = {}, nats = {}}
   for _, n in ipairs(W.npcs) do
     if not n.dead then
       local o = {home = n.home and n.home.id, tools = {}}
       for _, k in ipairs(KEEP) do o[k] = n[k] end
+      if n.ride then o.ride = {kind = n.ride.kind, g = n.ride.g, m = n.ride.m, name = n.ride.name, x = n.ride.x} end
       if n.home then                              -- shared knowledge is stored with the town, so the save stays short
         for k in pairs(n.tried) do n.home.tried[k] = true end
         o.tried = {}
@@ -72,12 +73,12 @@ function Z.pack()
   end
   for _, s in ipairs(W.towns) do
     local o = {id = s.id, name = s.name, x = s.x, l = s.l, r = s.r, stock = s.stock, mix = s.mix, know = s.know, tried = s.tried, design = s.design,
-      col = s.col, nat = s.nat and s.nat.id, born = s.born, renewed = s.renewed, level = s.level, blds = {}, ruins = s.ruins}
+      col = s.col, nat = s.nat and s.nat.id, born = s.born, renewed = s.renewed, style = s.style, gadgets = s.gadgets, plan_ = s.plan_, ext = s.ext, level = s.level, blds = {}, ruins = s.ruins}
     for _, b in ipairs(s.blds) do 
       local m = {}
       for i, sl in ipairs(b.blocks) do m[i] = sl.k .. "." .. (sl.v or "") end
       if s.project and s.project.old == b then m = {} end      -- in the middle of a renovation: comes back whole
-      o.blds[#o.blds + 1] = {bp = b.bp, x = b.x, w = b.w, look = b.look, born = b.born, m = concat(m, ",")}
+      o.blds[#o.blds + 1] = {bp = b.bp, x = b.x, w = b.w, look = b.look, born = b.born, back = b.back, name = b.name, m = concat(m, ",")}
     end
     d.towns[#d.towns + 1] = o
   end
@@ -112,7 +113,7 @@ function Z.world(d)                              -- bring back countries and tow
     for _, b in ipairs(old) do
       if W.fancy and not b.look then b.look = D.look(s, b.bp) end
       if W.fancy or PLAN[b.bp].rows then
-        local nb = {bp = b.bp, x = b.x, w = b.w, look = b.look, born = b.born, blocks = {}, g = W.groundAt(b.x + b.w / 2)}
+        local nb = {bp = b.bp, x = b.x, w = b.w, look = b.look, born = b.born, back = b.back, name = b.name, blocks = {}, g = W.groundAt(b.x + b.w / 2)}
         s.blds[#s.blds + 1] = nb
         local mats = {}
         for q in (b.m or ""):gmatch("[^,]+") do mats[#mats + 1] = q end
@@ -137,17 +138,12 @@ function Z.world(d)                              -- bring back countries and tow
     r.a, r.b = nat[r.a], nat[r.b]
     if r.a and r.b then W.rel[k] = r end
   end
+  W.tallest, W.launches, W.firsts = d.tallest, d.launches, d.firsts
   W.savedNpcs, W.savedTowns, W.savedNats = d.npcs, town, nat
 end
 
 ---------------------------------------------------------------- awakening
 W.tech, W.arms, W.sleep = {}, {}, {}
-function W.era()
-  local t = W.tech
-  if t.engine then return 6 elseif t.metal and #W.nations > 0 and U.count(t) >= 12 then return 5 elseif t.metal then return 4
-  elseif t.fire then return 3 elseif next(t) then return 2 end
-  return 1
-end
 function W.checkEra()
   local e = W.era()
   if e > (W.lastEra or 1) then W.lastEra = e W.tell("The " .. ERAS[e] .. " has begun!", true) end
@@ -172,6 +168,7 @@ function W.awaken(e, pa, pb)
   if old then
     for _, k in ipairs(KEEP) do if k ~= "x" and old[k] ~= nil then n[k] = old[k] end end
     n.tools = old.tools or {}
+    n.ride = old.ride
     local h = old.home and W.savedTowns[old.home]
     if h then n.home = h h.pop = h.pop + 1 end
     for _, c in ipairs(W.nations) do if c.leader == n.id then c.leader = n end end
@@ -390,7 +387,7 @@ end
 local ORDERS = {
   {{"peace"}, "peace"}, {{"war", "attack", "fight", "conquer"}, "war"},
   {{"build", "house", "city", "town", "country", "castle"}, "build"}, {{"food", "eat", "farm", "hungry"}, "food"},
-  {{"invent", "tool", "weapon", "design"}, "invent"}, {{"learn", "discover", "research", "try"}, "experiment"},
+  {{"invent", "tool", "weapon", "design", "machine", "car", "plane", "tower", "skyscraper"}, "invent"}, {{"learn", "discover", "research", "try"}, "experiment"},
   {{"explore", "search", "travel"}, "explore"}, {{"talk", "chat", "speak"}, "chat"}, {{"rest", "sleep"}, "rest"},
 }
 local STOP = {stop = true, ["end"] = true, no = true, never = true, dont = true, against = true}
@@ -446,6 +443,14 @@ function W.wake()
   for _, e in ipairs(W.sleep) do W.awaken(e) end
   W.sleep = {}
   W.discover()
+  for i = 1, W.savedNpcs and #W.savedNpcs or 0 do          -- everyone from the save gets a body
+    W.births = (W.births or 0) + 1
+    local x = W.savedNpcs[i].x or W.cx
+    A.spawn("human", x, W.groundAt(x) + 1.6, function(l)
+      W.births = W.births - 1
+      if l and #W.savedNpcs > 0 then W.awaken(l[1]) end
+    end)
+  end
   for _, n in ipairs(W.npcs) do for _, m in ipairs(n.mem) do if m.k == "born" then n.god = n.god end end end
   W.seedNodes()
   H.build()
@@ -534,6 +539,7 @@ function W.step(dt)                              -- one step of the simulation
     if not n.dead and not guard(X.step, n, dt) then n.job, n.goal = nil, nil end   -- one NPC's error must not affect the others
   end
   W.growNodes(dt)
+  RB.step(dt)
   for i = #W.towns, 1, -1 do S.tick(W.towns[i], dt) end
   W.dipT = (W.dipT or 0) + dt
   if W.dipT > 12 then W.dipT = 0 W.diplomacy() end
@@ -568,6 +574,7 @@ function W.tick(dt)
   for _, n in ipairs(W.npcs) do if not n.dead then B.drive(n, dt) end end
   FX.tick(dt)
   S.anim(dt)
+  RB.draw()
   P.sweep()
   if A.now - (W.scanT or -9) > 3 then W.scanT = A.now W.discover() W.fixNodes() W.fixTowns() end
   if A.now - (W.saveT or A.now) > CFG.AUTOSAVE then W.saveT = A.now Z.save() end
@@ -650,4 +657,4 @@ end
 function OnDeactivated() guard(Z.save) end
 function OnSpawned(requestId, entities) guard(A.onSpawned, requestId, entities) end
 function OnDestroy() guard(Z.save) end
-try(function() CUBE_TEST(W, M, CFG, P, {D = D, TL = TL, NL = NL, K = K, S = S, FX = FX, A = A}) end)       -- only for the test scene; does nothing in the game
+try(function() CUBE_TEST(W, M, CFG, P, {D = D, TL = TL, NL = NL, K = K, S = S, FX = FX, A = A, VH = VH, ST = ST, RB = RB, GD = GD, B = B, X = X}) end)       -- only for the test scene; does nothing in the game

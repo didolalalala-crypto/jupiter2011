@@ -19,8 +19,8 @@
 
 local CFG = {
   MIN_NPCS   = 8,     -- the chip spawns NPCs up to this number (0 = off)
-  MAX_NPCS   = 18,    -- highest population births can reach
-  MAX_BLOCKS = 1200,  -- total parts for buildings, tools, resources and the bar
+  MAX_NPCS   = 22,    -- highest population births can reach
+  MAX_BLOCKS = 1500,  -- total parts for buildings, tools, resources and the bar
   DETAIL     = 2,     -- looks: 0 plain blocks, 1 simple, 2 detailed, 3 very detailed
   GAME_TOOLS = false, -- true: use the game's own tool objects when their names are found
   WORLD_R    = 42,    -- livable area on each side of the center (meters)
@@ -228,7 +228,8 @@ local ALIAS = {
   cannon = {"cannon", "Cannon"},
 }
 function A.spawn(kind, x, y, cb, arg)
-  A.q[#A.q + 1] = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0}
+  local rq = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0}
+  if kind == "human" then insert(A.q, 1, rq) else A.q[#A.q + 1] = rq end        -- people before walls
 end
 local function finish(rq, list) rq.cb(list, rq.arg) end
 local function failed(rq)
@@ -279,7 +280,7 @@ local function issue(rq)
 end
 function A.dead(kind) local s = A.alias[kind] return s and s.dead end
 function A.pump()
-  local budget, i, looked = 4, 1, 0
+  local budget, i, looked = 6, 1, 0
   while budget > 0 and A.q[i] and looked < 30 do
     looked = looked + 1
     local rq = remove(A.q, i)
@@ -560,6 +561,12 @@ local L = {
   plan = {"We're building a {b} for {s}, give us a hand.", "Our next job is the {b}.", "Once the {b} is done, {s} will grow."},
   plan2 = {"I'll bring materials.", "Let's start right away.", "I'll carry, you place."},
   invent = {"I call my new tool the {i}. I designed it myself!", "The {i} works much better than the old one."},
+  proud = {"Have you seen the {i}? I designed it.", "The {i} was my idea.", "Everyone is talking about the {i}. I made it!"},
+  proud2 = {"I want one too.", "How did you come up with that?", "You should show it to everyone."},
+  tower = {"From the top of the {i} you can see the whole world.", "The {i} touches the clouds.", "I helped build the {i}, floor by floor."},
+  tower2 = {"I'm a little afraid of heights.", "Ours should be even taller.", "What a view that must be."},
+  ride = {"I go everywhere with my {i} now.", "My {i} is so much faster than walking.", "Want to see my {i}?"},
+  ride2 = {"Take me with you!", "Looks fast.", "I'm still walking everywhere."},
   invent2 = {"Make one for me too.", "How did you come up with that?", "Are you a genius?"},
   cube = {"When the cube rose, I suddenly started to think. You too?", "What was there before the cube, do you remember?", "The cube is gone, but it left something in our minds."},
   cube2 = {"First it was dark, then there was light.", "I don't remember, as if I never was.", "Maybe it will come back.", "I think it is testing us."},
@@ -836,10 +843,90 @@ function M.power(base, use, g)
   for i = 1, 4 do d = d + (g[i] - IDEAL[use][i]) ^ 2 end
   return base * (0.9 + 0.9 * max(0, 1 - d * 1.6))
 end
+---------------------------------------------------------------- the second tree of ideas
+-- What they know becomes a part of the next idea: rope and stone make a wheel, a wheel and an
+-- engine make a car. As before nobody is told the recipes; they are found by trying.
+local MORE = {
+  -- idea = {part, part, difficulty, name}
+  wheel = {"rope", "stone", 0.15, "the wheel"},        cart = {"wheel", "wood", 0.18, "the cart"},
+  paper = {"fiber", "stone", 0.15, "paper"},           glass = {"ore", "stone", 0.30, "glass"},
+  cooking = {"fire", "food", 0.05, "cooking"},         paint = {"food", "stone", 0.08, "paint"},
+  steel = {"fire", "metal", 0.45, "steel"},            concrete = {"brick", "stone", 0.40, "concrete"},
+  music = {"fiber", "metal", 0.30, "music"},           clock = {"gear", "glass", 0.50, "clocks"},
+  lens = {"glass", "glass", 0.45, "the telescope"},    printing = {"gear", "paper", 0.50, "printing"},
+  medicine = {"food", "glass", 0.45, "medicine"},      greenhouse = {"glass", "wood", 0.40, "greenhouses"},
+  aqueduct = {"arch", "stone", 0.42, "aqueducts"},     bike = {"metal", "wheel", 0.45, "the bicycle"},
+  balloon = {"fire", "flag", 0.40, "the hot air balloon"}, car = {"engine", "wheel", 0.72, "the car"},
+  drill = {"engine", "steel", 0.72, "the drill"},      skyscraper = {"concrete", "steel", 0.70, "skyscrapers"},
+  power = {"engine", "ore", 0.74, "electricity"},      light = {"glass", "power", 0.76, "electric light"},
+  elevator = {"power", "rope", 0.78, "the elevator"},  tank = {"cannon", "engine", 0.78, "the tank"},
+  plane = {"engine", "flag", 0.80, "the airplane"},    radio = {"metal", "power", 0.80, "the radio"},
+  computer = {"paper", "power", 0.84, "the computer"}, laser = {"lens", "power", 0.86, "the laser"},
+  robot = {"computer", "engine", 0.88, "robots"},      rocket = {"computer", "steel", 0.92, "the rocket"},
+}
+for t, d in pairs(MORE) do
+  RECIPES[U.pair(d[1], d[2])] = t
+  HOW[t] = {d[1], d[2]}
+  HARDNESS[t], TECH[t] = d[3], d[4]
+end
+local NEWPART = {"wheel", "glass", "paper", "steel", "concrete", "arch", "flag", "engine", "cannon", "power", "lens", "computer"}
+local ISPART = {}
+for _, x in ipairs(NEWPART) do PART[#PART + 1] = x end
+for _, x in ipairs(PART) do ISPART[x] = true end
+for k, v in pairs({wheel = "wheels", glass = "glass", paper = "paper", steel = "steel", concrete = "concrete", arch = "arches", flag = "cloth",
+  engine = "engines", cannon = "cannons", power = "electricity", lens = "lenses", computer = "computers"}) do PARTNAME[k] = v end
+GEAR.drill = {use = "gather", p = 3.4, c = {metal = 3}}
+GEAR.laser = {use = "fight", p = 4.6, c = {metal = 3, ore = 1}, far = 10}
+TOOL.drill, TOOL.laser = "drill", "laser"
+
+local learnTech, untried, practice = M.learnTech, M.untried, M.practice
+function M.learnTech(n, t, from)
+  local ok = learnTech(n, t, from)
+  if ok and ISPART[t] then n.lead = t end        -- a new part: what else can be made with it?
+  return ok
+end
+function M.untried(n)                            -- follows the newest clue first, then tries anything
+  local l = n.lead
+  if l and M.can(n, l) and rnd() < 0.75 then
+    local c = {}
+    for _, t in ipairs({RAW, PART}) do for _, x in ipairs(t) do
+      if M.can(n, x) then
+        local k = U.pair(l, x)
+        if not n.tried[k] and not (n.home and n.home.tried[k]) and not (RECIPES[k] and n.know[RECIPES[k]]) then c[#c + 1] = {l, x, k} end
+      end
+    end end
+    if #c > 0 then local p = U.pick(c) return p[1], p[2], p[3] end
+    n.lead = nil
+  end
+  return untried(n)
+end
+function M.practice(n, sk, d) return practice(n, sk, n.know.printing and d * 1.4 or d) end   -- books help
+function M.iq(n)
+  local c = 0
+  for _, a in ipairs(ACTS) do c = c + min(1, n.cnt[a] / 12) end
+  local s = 0
+  for _, v in pairs(n.skill) do s = s + v end
+  local k = U.count(n.know)
+  n.iq = max(n.iq or 0, floor(80 + 35 * c / #ACTS + 6 * s + 2.5 * min(k, 18) + 1.3 * max(0, k - 18)))
+  return n.iq
+end
+ERAS[7], ERAS[8] = "Electric Age", "Space Age"
+function W.era()
+  local t = W.tech
+  if t.rocket then return 8 elseif t.power then return 7 elseif t.engine then return 6
+  elseif t.metal and #W.nations > 0 and U.count(t) >= 12 then return 5 elseif t.metal then return 4
+  elseif t.fire then return 3 elseif next(t) then return 2 end
+  return 1
+end
+
+---- towers get a name of their own
+local TOWER1 = {"Hawk", "Crown", "Sky", "Comet", "Lion", "Aurora", "Titan", "Lotus", "Phoenix", "Summit", "Harbor", "Zenith", "Raven", "Jade"}
+local TOWER2 = {"Tower", "Heights", "Spire", "Plaza", "Building", "Center"}
+function T.tower() return U.pick(TOWER1) .. " " .. U.pick(TOWER2) end
 ---------------------------------------------------------------- materials
 -- Every resource comes in several varieties. They differ in color, quality and style, and each
 -- region of the world has its own, so towns and tools look like the land they come from.
-local K = {}
+local K, S = {}, {}                             -- materials, and the towns that use them
 K.wood = {
   oak    = {c = {0.60, 0.41, 0.22}, bark = {0.36, 0.25, 0.15}, leaf = {0.28, 0.52, 0.20}, tree = "round", roof = "gable", wall = "frame", q = 1.05},
   pine   = {c = {0.74, 0.55, 0.33}, bark = {0.40, 0.26, 0.17}, leaf = {0.13, 0.38, 0.26}, tree = "cone", roof = "steep", wall = "log", q = 0.98},
@@ -959,7 +1046,7 @@ end
 ---------------------------------------------------------------- architecture
 -- A design is a list of parts in building order. x and y are measured from the lower left corner of
 -- the plot. A part says what it is made of (mats, best first); its color comes from the variety used.
-local D = {}
+local D, ST = {}, {}
 local ROLE = {
   base    = {mats = {"stone", "wood"}, tone = 0.78},
   stone   = {mats = {"stone"}, tone = 1.0},
@@ -1017,9 +1104,11 @@ local function builder(seed, look)
           local y1, ch = a + (b - a) * c / n, (b - a) / n
           local cur = 0
           odd = odd + 1
+          local si = 0
           local function seg(x1, x2)
             if x2 - x1 < 0.04 then return end
-            local p = {tone = (odd % 2 == 0 and 0.93 or 1.03) + k.r(-0.04, 0.04)}
+            si = si + 1
+            local p = {tone = D.pattern(look, odd, si) + k.r(-0.03, 0.03), wall = true}
             if o then for q, v in pairs(o) do p[q] = v end end
             k.put(x0 + x1, y0 + y1, x2 - x1, ch, role, p)
           end
@@ -1029,6 +1118,9 @@ local function builder(seed, look)
           seg(cur, w)
         end
       end
+    end
+    if look.facade == "pilaster" and w > 2 then
+      k.put(x0 - 0.04, y0, 0.2, h, "stone", {deco = 2, z = 2, tone = 1.08}) k.put(x0 + w - 0.16, y0, 0.2, h, "stone", {deco = 2, z = 2, tone = 1.08})
     end
     for _, q in ipairs(opens) do
       if q.kind == "door" then k.door(x0 + q.x, y0 + q.y, q.w, q.h)
@@ -1161,7 +1253,7 @@ local function skin(k, wide)
   local wall = ({plank = "plank", log = "plank", panel = "plank", frame = "plank"})[L.wall] or "wallS"
   if L.tier >= 3 or (L.tier == 2 and wide) then wall = "wallS" end
   L.gable = L.tier >= 3 and "wallS" or "plank"
-  L.cover = ({"thatch", "shingle", "tile", "sheet"})[L.tier]
+  L.cover = ({"thatch", "shingle", "tile", "sheet"})[min(4, L.tier)]
   return wall, (L.wall == "log" and 0.42 or 0.62) * (k.detail >= 3 and 0.6 or k.detail == 1 and 2.2 or 1)
 end
 
@@ -1210,11 +1302,15 @@ function D.house(k, L, w)
     if L.roof == "pagoda" and f < L.floors + 1 then
       k.beam(a - 0.4, y + 0.12, a + 0.05, y - 0.02, 0.12, L.cover, {deco = 2, z = 3}) k.beam(b - 0.05, y - 0.02, b + 0.4, y + 0.12, 0.12, L.cover, {deco = 2, z = 3})
     end
+    if L.balcony and (f % 2 == 0 or L.floors > 3) then k.balcony(k.r() < 0.5 and a + 0.3 or b - 1.4, y - 0.02, 1.1) end
     y = y + 1.25
   end
+  if L.arcade and L.tier >= 2 then k.arcade(a, 0.2, W0, 1.6, 3) end
   k.chimney(k.r() < 0.5 and a + 0.35 or b - 0.8, y, 1.45)
   local rise = ({gothic = 2.1, steep = 1.8, gable = 1.35, barn = 1.5, hip = 1.25, pagoda = 1.2, dome = 1.3})[L.roof] or 1.2
   k.roof(a, b, y, L.roof, rise, L.cover)
+  if L.dormer and (L.roof == "gable" or L.roof == "steep" or L.roof == "gothic") then k.dormer(a + W0 * 0.3, y + rise * 0.2) k.dormer(a + W0 * 0.7, y + rise * 0.2) end
+  if L.tier >= 5 then k.antenna(b - 0.4, y + rise * 0.6, 0.8) end
   k.lamp(w + 0.12, 0)
 end
 function D.farm(k, L, w)
@@ -1399,17 +1495,23 @@ function D.look(s, bp)
   local t = D.tier(s)
   local roof = t >= 2 and stone.roof and (stone.roof ~= "dome" or bp ~= "hut") and stone.roof or wood.roof
   if stone.roof == "dome" and (bp == "house" or bp == "hut") then roof = wood.roof end
-  return {seed = rnd(100000), detail = CFG.DETAIL, tier = t, roof = roof, wall = wood.wall, floors = 2, flowers = rnd() < 0.45}
+  local y = ST.of(s)
+  if y.roof and (y.roof ~= "dome" or bp ~= "hut" and bp ~= "house") then roof = y.roof end
+  local L = {seed = rnd(100000), detail = CFG.DETAIL, tier = t, roof = roof, wall = wood.wall, floors = bp == "skyscraper" and 6 or 2, flowers = rnd() < 0.45,
+    wood = K.local_(s, "wood"), sv = y.v, win = y.win, facade = y.facade, balcony = y.balcony, arcade = y.arcade, dormer = y.dormer, crown = y.crown, paint = y.paint}
+  if bp == "machine" and s.plan_ then L.use, L.seed = s.plan_.use, s.plan_.seed end
+  return L
 end
-function D.tier(s) return s.know.engine and 4 or (s.know.brick and s.know.arch) and 3 or s.know.brick and 2 or 1 end
+function D.tier(s) return s.know.skyscraper and s.know.power and 5 or s.know.engine and 4 or (s.know.brick and s.know.arch) and 3 or s.know.brick and 2 or 1 end
 function D.parts(bp, look)                      -- returns the groups to build: each has one paid part and its trimmings
   local w = WIDTH[bp]
   local L = {}
   for a, b in pairs(look) do L[a] = b end
   local k = builder(look.seed, L)
+  D.extend(k)
   skin(k)
   D[bp](k, L, w)
-  local n, cost = #k.parts, COST[bp] + (bp == "house" and (L.floors - 2) * 4 or 0)
+  local n, cost = #k.parts, COST[bp] + (bp == "house" and (L.floors - 2) * 4 or bp == "skyscraper" and L.floors or 0)
   cost = min(cost, n)
   local groups = {}
   for i, p in ipairs(k.parts) do
@@ -1418,7 +1520,7 @@ function D.parts(bp, look)                      -- returns the groups to build: 
     g[#g + 1] = p
   end
   -- ornaments never hold up a building: only factories and statues really need metal
-  if bp ~= "factory" and bp ~= "statue" then
+  if bp ~= "factory" and bp ~= "statue" and bp ~= "skyscraper" then
     for _, g in ipairs(groups) do
       local r = g[1].role
       if r == "metal" or r == "coin" or r == "goods" or r == "gem" and bp ~= "monument" then g.pay = "plank" end
@@ -1716,6 +1818,682 @@ function FX.tick(dt)
     end
   end
 end
+function TL.drill(h)
+  local L, w = 0.55 + 0.3 * h.len, 0.26 + 0.14 * h.fat
+  h.put(L / 2, 0, L, w, h.head) h.put(0.1, -w / 2 - 0.12, 0.14, 0.26, h.wood, {z = 10}) h.put(L * 0.4, 0, 0.1, w + 0.06, h.dark, {z = 12, deco = 2})
+  for i = 0, 3 do h.put(L + 0.08 + i * 0.12, 0, 0.13, w * (0.85 - i * 0.2), i % 2 == 0 and h.shine or h.dark, {z = 12}) end
+end
+function TL.laser(h)
+  local L, w = 0.8 + 0.35 * h.len, 0.13 + 0.09 * h.fat
+  h.put(L / 2, 0, L, w, h.head) h.put(0.12, -0.14, 0.12, 0.24, h.dark, {z = 10}) h.put(L * 0.45, 0, L * 0.4, w * 0.4, {0.35, 0.95, 1}, {z = 13})
+  h.put(L + 0.04, 0, 0.1, w + 0.08, h.dark, {z = 12}) h.put(L + 0.1, 0, 0.07, w * 0.6, {1, 0.35, 0.4}, {z = 13}) h.put(L * 0.5, w / 2 + 0.07, 0.28, 0.08, h.dark, {z = 12, deco = 2})
+end
+TL.POSE.drill, TL.POSE.laser = {-8, 14, 0.12}, {6, 4, -0.08}
+---------------------------------------------------------------- vehicles
+-- v speed, load extra cargo, alt flying height, armor and force in war, like which character likes it
+local VH = {}
+VH.KIND = {
+  cart    = {c = {wood = 4}, v = 1.5, load = 5, like = "work", name = "cart"},
+  bike    = {c = {metal = 2}, v = 1.8, load = 1, like = "kind", name = "bicycle"},
+  car     = {c = {metal = 4}, v = 2.4, load = 5, like = "work", name = "car"},
+  tank    = {c = {metal = 6}, v = 1.4, load = 2, armor = 0.55, force = 1.7, like = "brave", name = "tank"},
+  balloon = {c = {fiber = 4, wood = 1}, v = 1.6, load = 2, alt = 7, like = "curious", name = "balloon"},
+  plane   = {c = {metal = 3, fiber = 2, wood = 1}, v = 3.2, load = 2, alt = 9, force = 1.3, like = "curious", name = "airplane"},
+}
+VH.IDEAL = {0.62, 0.38, 0.82, 0.55}              -- hidden best shape: length, bulk, sleekness, flair
+VH.MAX = 9
+function VH.fit(g)
+  local d = 0
+  for i = 1, 4 do d = d + (g[i] - VH.IDEAL[i]) ^ 2 end
+  return 0.82 + 0.4 * max(0, 1 - d * 1.5)
+end
+function VH.count() local c = 0 for _, n in ipairs(W.npcs) do if n.ride and not n.dead then c = c + 1 end end return c end
+function VH.value(n, k, fit)
+  local d = VH.KIND[k]
+  local war = n.home and n.home.nat and W.atWar(n.home.nat)
+  return d.v * fit + d.load * 0.09 + (d.force and (war and 1.6 or 0.2) * d.force or 0) + n.tr[d.like] * 1.2
+end
+function VH.best(n)                              -- a vehicle worth building, or nil
+  if not n.home or not W.fancy or n.child and n.age < 200 then return end
+  if not n.ride and VH.count() >= VH.MAX then return end
+  local b, bv = nil, n.ride and VH.value(n, n.ride.kind, VH.fit(n.ride.g)) + 0.6 or 0.5
+  for k, d in pairs(VH.KIND) do
+    if n.know[k] and M.afford(n, d.c) and (not n.ride or n.ride.kind ~= k) then
+      local ds = n.home.design["v_" .. k]
+      local v = VH.value(n, k, ds and VH.fit(ds.gene) or 0.95)
+      if v > bv then b, bv = k, v end
+    end
+  end
+  return b, bv
+end
+function VH.build(n, k, gene, name)
+  local d, used = VH.KIND[k], {}
+  for m, q in pairs(d.c) do used[m] = M.spend(n, m, q) end
+  VH.drop(n)
+  local ds = n.home.design["v_" .. k]
+  local g = gene or ds and ds.gene
+  if not g then g = {} for i = 1, 4 do g[i] = 0.3 + rnd() * 0.4 end end
+  local h = n.home
+  n.ride = {kind = k, g = g, x = n.x, name = name or ds and ds.name or (used.metal or used.wood or used.fiber) .. " " .. d.name,
+    m = {wood = used.wood or K.local_(h, "wood"), metal = used.metal or K.local_(h, "metal"), fiber = used.fiber or K.local_(h, "fiber")}}
+  return n.ride
+end
+function VH.speed(n) return n.drive and n.ride and VH.KIND[n.ride.kind].v * VH.fit(n.ride.g) or 1 end
+function VH.near(n) return n.ride and (n.drive or abs(n.ride.x - n.x) < 4) and VH.KIND[n.ride.kind] or nil end
+function VH.drop(n, wreck)
+  local r = n.ride
+  if r and r.parts then
+    for i, p in ipairs(r.parts) do
+      if wreck and p.e and i <= 5 then p.gone = true P.crumble(p.e, n.dir or 1) p.e = nil else P.drop(p) end
+    end
+    r.parts = nil
+  end
+  n.ride, n.drive = nil, nil
+end
+
+---- drawing: x forward from the middle, y up from the ground
+local DR = {}
+local function kit(n, r)
+  local h = {parts = {}, g = r.g, wood = K.color("wood", r.m.wood), metal = K.color("metal", r.m.metal), cloth = K.color("fiber", r.m.fiber),
+    nation = n.home and W.colorOf(n.home) or {0.8, 0.3, 0.2}}
+  h.body = U.mix(h.metal, h.nation, 0.55)
+  h.dark = {0.17, 0.17, 0.2}
+  function h.put(x, y, w, ht, c, o)
+    local p = {u = x, v = y + ht / 2, w = w, h = ht, c = c, r = 0, z = 12}
+    if o then for a, b in pairs(o) do p[a] = b end end
+    if not (p.deco and CFG.DETAIL < p.deco) then h.parts[#h.parts + 1] = p end
+    return p
+  end
+  function h.beam(x1, y1, x2, y2, t, c, o)
+    local len = sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
+    local p = h.put((x1 + x2) / 2, (y1 + y2) / 2 - t / 2, len, t, c, o)
+    p.r = U.deg(x2 - x1, y2 - y1)
+    return p
+  end
+  function h.wheel(x, r0, c, spokes)
+    for q = 0, 1 do h.put(x, 0, r0 * 1.72, r0 * 1.72, c or h.dark, {r = q * 45, roll = r0, z = 13, deco = q == 0 and 0 or 1}).v = r0 end
+    h.put(x, 0, r0 * 0.7, r0 * 0.7, spokes or h.metal, {roll = r0, z = 14, deco = 1}).v = r0
+  end
+  return h
+end
+function DR.cart(h)
+  local L = 1.4 + 0.6 * h.g[1]
+  h.put(0, 0.42, L, 0.14, U.mul(h.wood, 0.8)) h.put(0, 0.56, L, 0.3 + 0.2 * h.g[2], h.wood)
+  h.put(-L / 2 + 0.05, 0.5, 0.1, 0.62, U.mul(h.wood, 0.7), {deco = 1}) h.put(L / 2 - 0.05, 0.5, 0.1, 0.62, U.mul(h.wood, 0.7), {deco = 1})
+  h.beam(L / 2, 0.55, L / 2 + 0.75, 0.72, 0.07, U.mul(h.wood, 0.7), {deco = 1})
+  h.put(-0.3, 0.9, 0.4, 0.32, h.cloth, {z = 11, deco = 2}) h.put(0.2, 0.9, 0.34, 0.26, h.nation, {z = 11, deco = 2})
+  if h.g[4] > 0.6 then h.put(0, 1.45, L * 0.9, 0.16, h.nation, {z = 14, deco = 2}) end       -- a roof of cloth
+  h.wheel(-L * 0.3, 0.3 + 0.1 * h.g[3], U.mul(h.wood, 0.6), U.mul(h.wood, 1.2)) h.wheel(L * 0.3, 0.3 + 0.1 * h.g[3], U.mul(h.wood, 0.6), U.mul(h.wood, 1.2))
+end
+function DR.bike(h)
+  local r0, d = 0.3 + 0.08 * h.g[2], 0.5 + 0.2 * h.g[1]
+  h.wheel(-d, r0) h.wheel(d, r0)
+  h.beam(-d, r0, -0.1, 0.75, 0.07, h.body) h.beam(-0.1, 0.75, d * 0.75, 0.8, 0.07, h.body) h.beam(d, r0, d * 0.7, 0.98, 0.07, h.body)
+  h.beam(-0.15, 0.3, d * 0.75, 0.75, 0.06, h.body, {deco = 2}) h.put(-0.15, 0.78, 0.3, 0.09, h.dark, {deco = 1}) h.put(d * 0.68, 0.97, 0.22, 0.07, h.dark, {deco = 1})
+end
+function DR.car(h)
+  local L, H = 1.9 + 0.7 * h.g[1], 0.38 + 0.2 * h.g[2]
+  local sleek = h.g[3]
+  h.put(0, 0.24, L, H, h.body) h.put(0, 0.24, L + 0.1, 0.12, U.mul(h.metal, 0.7), {deco = 1, z = 13})
+  h.put(0, 0.24 + H * 0.55, L, 0.07, U.mix(h.body, {1, 1, 1}, 0.6), {deco = 2, z = 13})
+  if sleek < 0.7 then                            -- closed cabin, otherwise an open sports car
+    local w = L * (0.56 - 0.12 * sleek)
+    h.put(-0.12, 0.24 + H, w, 0.44, {0.62, 0.84, 0.94}, {z = 11, a = 0.75}) h.put(-0.12, 0.66 + H, w + 0.08, 0.1, U.mul(h.body, 0.85), {z = 13})
+    h.put(-0.12, 0.24 + H, 0.08, 0.44, h.body, {z = 13, deco = 2}) h.beam(-0.12 + w / 2, 0.68 + H, w / 2 + 0.12, 0.24 + H, 0.09, U.mul(h.body, 0.9), {z = 13})
+  else h.beam(0.3, 0.24 + H, 0.12, 0.62 + H, 0.06, {0.7, 0.88, 0.95}, {z = 13}) end
+  h.put(L / 2 - 0.05, 0.3 + H * 0.3, 0.12, 0.15, {1, 0.92, 0.55}, {z = 14}) h.put(-L / 2 + 0.04, 0.3 + H * 0.3, 0.09, 0.14, {0.9, 0.15, 0.12}, {z = 14, deco = 2})
+  if h.g[4] > 0.6 then h.put(-L / 2 + 0.1, 0.34 + H, 0.42, 0.07, h.dark, {deco = 2}) h.put(-L / 2 + 0.16, 0.24 + H, 0.07, 0.12, h.dark, {deco = 2}) end
+  h.wheel(-L * 0.3, 0.27 + 0.05 * h.g[2]) h.wheel(L * 0.31, 0.27 + 0.05 * h.g[2])
+end
+function DR.tank(h)
+  local L = 2.1 + 0.6 * h.g[1]
+  local c = U.mul(U.mix(h.metal, h.nation, 0.35), 0.75)
+  h.put(0, 0, L, 0.42, h.dark) h.put(0, 0.42, L * 0.94, 0.4 + 0.12 * h.g[2], c) h.beam(L * 0.47, 0.46, L * 0.36, 0.86, 0.1, U.mul(c, 0.85), {deco = 2})
+  h.put(-0.1, 0.84 + 0.1 * h.g[2], L * 0.46, 0.36, U.mul(c, 1.12)) h.beam(0.25, 1.05 + 0.1 * h.g[2], 1.35 + 0.5 * h.g[3], 1.18 + 0.1 * h.g[2], 0.14, U.mul(c, 0.7))
+  for i = -1, 1 do h.put(i * L * 0.3, 0.05, 0.32, 0.32, h.metal, {roll = 0.2, z = 13, deco = i == 0 and 2 or 1}) end
+  h.put(-L * 0.3, 1.0, 0.05, 0.75, h.metal, {deco = 2, z = 11}) h.put(-L * 0.3 - 0.2, 1.5, 0.38, 0.24, h.nation, {deco = 1, z = 11})
+end
+function DR.balloon(h)
+  local R = 1.15 + 0.35 * h.g[2]
+  local cy = 2.6 + R
+  h.put(0, 0, 0.85, 0.6, U.mul(h.wood, 0.9)) h.put(0, 0.56, 0.95, 0.09, U.mul(h.wood, 0.65), {z = 13, deco = 1})
+  h.beam(-0.38, 0.6, -R * 0.5, cy - R * 0.75, 0.04, h.dark, {z = 7}) h.beam(0.38, 0.6, R * 0.5, cy - R * 0.75, 0.04, h.dark, {z = 7})
+  h.put(0, 1.75, 0.2, 0.34, {1, 0.6, 0.15}, {burn = true, z = 8})
+  for i = 0, 4 do                                -- a round envelope in stripes
+    local y = -0.8 + i * 0.4
+    local w = sqrt(max(0.05, 1 - y * y * 0.92)) * 2 * R * (y < -0.5 and 0.8 or 1)
+    h.put(0, cy + (y - 0.2) * R, w, 0.4 * R, i % 2 == 0 and h.nation or U.mix(h.cloth, {1, 1, 1}, 0.25), {z = 8})
+  end
+  if h.g[4] > 0.5 then h.put(0, cy - 0.28, 0.56, 0.56, {0.62, 0.25, 0.95}, {r = 45, z = 9, deco = 1}) end
+end
+function DR.plane(h)
+  local L = 2.3 + 0.8 * h.g[1]
+  local H = 0.36 + 0.18 * h.g[2]
+  h.put(0, 0.35, L * 0.8, H, h.body) h.beam(-L * 0.36, 0.42 + H * 0.4, -L * 0.62, 0.62 + H * 0.5, H * 0.55, h.body, {z = 11})
+  h.put(L * 0.43, 0.38, 0.24, H * 0.8, h.metal, {z = 13}) h.beam(-L * 0.52, 0.5 + H * 0.5, -L * 0.64, 1.15 + H * 0.4, 0.2, h.nation, {deco = 0})
+  h.put(0.05, 0.42, 0.95 + 0.5 * h.g[3], 0.12, U.mix(h.cloth, h.nation, 0.5), {r = 4, z = 14})
+  if h.g[4] > 0.5 then                           -- a second wing
+    h.put(0.12, 1.25 + H, 1.05 + 0.5 * h.g[3], 0.12, U.mix(h.cloth, h.nation, 0.5), {r = 4, z = 14})
+    h.put(-0.2, 0.5, 0.05, 0.85 + H, h.wood, {z = 13, deco = 2}) h.put(0.42, 0.5, 0.05, 0.85 + H, h.wood, {z = 13, deco = 2})
+  end
+  h.put(0.3, 0.35 + H, 0.34, 0.24, {0.65, 0.87, 0.95}, {z = 11, a = 0.8, deco = 1})
+  h.put(L * 0.43 + 0.16, 0.38 + H * 0.4 - 0.5, 0.07, 1.0, U.mul(h.wood, 0.8), {prop = true, z = 14})
+  h.wheel(0.35, 0.17) h.put(-L * 0.4, 0.18, 0.06, 0.2, h.dark, {deco = 2})
+end
+function VH.make(n)
+  local r = n.ride
+  local h = kit(n, r)
+  DR[r.kind](h)
+  r.parts = h.parts
+  for _, p in ipairs(r.parts) do p.x, p.y, p.rot = r.x, W.groundAt(r.x) + p.v, p.r P.put(p) end
+  r.key = nil
+end
+function VH.move(n, dt)
+  local r = n.ride
+  if not r then return end
+  if not W.fancy then return end
+  if not r.parts then VH.make(n) end
+  if n.drive then r.x = n.x end
+  local y = n.drive and (n.y - n.foot + 0.02) or W.groundAt(r.x)
+  local d = n.drive and n.dir or r.d or 1
+  if n.drive then r.d = d end
+  local moved = r.x - (r.lx or r.x)
+  r.lx = r.x
+  r.roll = (r.roll or 0) - moved * 57.3
+  local flying = n.fly
+  local fresh = false
+  for _, p in ipairs(r.parts) do if p.e and not p.set then fresh = true end end
+  local key = floor(r.x * 50) * 100003 + floor(y * 50) + d
+  if key == r.key and not flying and not fresh then return end
+  r.key = key
+  local tilt = flying and r.kind == "plane" and U.clamp((n.climb or 0) * 4, -18, 18) or 0
+  local ct, st = math.cos(tilt / 57.3), sin(tilt / 57.3)
+  r.t = (r.t or 0) + dt
+  for _, p in ipairs(r.parts) do
+    if p.e then
+      local u, v = p.u * ct - p.v * st, p.u * st + p.v * ct
+      A.setPos(p.e, r.x + d * u, y + v)
+      if p.roll then A.e(p.e, "rot", r.roll / p.roll + p.r) else A.e(p.e, "rot", d * (p.r + tilt)) end
+      if p.prop then P.size(p.e, p.w, p.h * (flying and abs(sin(r.t * 31)) or 1)) end
+      if p.burn then P.size(p.e, p.w, p.h * (flying and 0.8 + 0.4 * sin(r.t * 17) or 0.2)) end
+      p.set = true
+    end
+  end
+  if n.drive and (r.kind == "car" or r.kind == "tank") and rnd() < 0.08 then FX.add(r.x - d * 1.1, y + 0.3, 0.15, 0.15, {0.7, 0.7, 0.7}, -d * 0.6, 0.4, 1, {a = 0.5, grow = 0.2, z = -3}) end
+end
+
+---- robots carry material for their town
+local RB = {list = {}}
+function RB.of(s) local c = 0 for _, r in ipairs(RB.list) do if r.s == s then c = c + 1 end end return c end
+function RB.build(s)
+  local m = K.local_(s, "metal")
+  s.stock.metal = s.stock.metal - 3
+  K.use(s, "metal", 3, m)
+  local r = {s = s, x = s.x, d = 1, load = 0, name = "R" .. rnd(2, 99), g = {rnd(), rnd(), rnd()}, m = m}
+  RB.list[#RB.list + 1] = r
+  W.tell(s.name .. " built a robot: " .. r.name .. ".", true)
+end
+function RB.make(r)
+  local c, n = K.color("metal", r.m), W.colorOf(r.s)
+  local w, h = 0.44 + 0.2 * r.g[1], 0.5 + 0.2 * r.g[2]
+  r.parts = {}
+  local function put(u, v, pw, ph, col, o)
+    local p = {u = u, v = v, w = pw, h = ph, c = col, x = r.x, y = W.groundAt(r.x) + v, z = 9}
+    if o then for a, b in pairs(o) do p[a] = b end end
+    if p.deco and CFG.DETAIL < p.deco then return end
+    r.parts[#r.parts + 1] = p
+    P.put(p)
+  end
+  put(-w * 0.28, 0.2, 0.15, 0.4, U.mul(c, 0.6), {leg = 1}) put(w * 0.28, 0.2, 0.15, 0.4, U.mul(c, 0.6), {leg = -1})
+  put(0, 0.4 + h / 2, w, h, c) put(0, 0.45 + h / 2, w * 0.5, h * 0.35, n, {z = 10, deco = 2})
+  put(0, 0.62 + h, 0.36, 0.32, U.mul(c, 1.15)) put(0.07, 0.65 + h, 0.2, 0.08, r.g[3] < 0.5 and {0.3, 0.95, 1} or {1, 0.4, 0.3}, {z = 10})
+  put(0, 0.88 + h, 0.05, 0.2, U.mul(c, 0.6), {deco = 1}) put(0, 1.0 + h, 0.1, 0.1, {1, 0.3, 0.25}, {deco = 1, z = 10})
+  put(0.05, 0.5 + h * 0.4, 0.42, 0.36, {0.6, 0.42, 0.25}, {z = 11, box = true})
+end
+function RB.step(dt)                             -- the work, in simulated time
+  for i = #RB.list, 1, -1 do
+    local r = RB.list[i]
+    local s = r.s
+    if s.pop <= 0 or not W.fancy then
+      r.idle = (r.idle or 0) + dt
+      if r.idle > 200 then for _, p in ipairs(r.parts or {}) do P.drop(p) end remove(RB.list, i) end
+    else
+      r.idle = 0
+      local goal
+      if r.load == 0 then
+        local nd = r.nd and W.node(r.nd)
+        if not nd or nd.amt < 1 or nd.loose then
+          local best, bv
+          for _, q in ipairs(W.nodes) do
+            if not q.loose and q.amt >= 4 then
+              local v = -abs(q.x - s.x) * 0.15 - (s.stock[q.kind] or 0)
+              if not bv or v > bv then best, bv = q, v end
+            end
+          end
+          nd, r.nd = best, best and best.id
+        end
+        if nd then
+          goal = nd.x
+          if abs(r.x - nd.x) < 0.5 then
+            r.w = (r.w or 0) + dt
+            if r.w > 4 then
+              r.w = 0
+              r.load = min(4, floor(nd.amt))
+              nd.amt = nd.amt - r.load
+              r.kind, r.var = nd.kind, nd.var
+            end
+          end
+        end
+      else
+        goal = s.x + 1
+        if abs(r.x - goal) < 0.6 then
+          s.stock[r.kind] = min(60, s.stock[r.kind] + r.load)
+          K.add(s, r.kind, r.var, r.load)
+          r.load, r.nd = 0, nil
+          S.ready(s)
+        end
+      end
+      if goal and abs(goal - r.x) > 0.05 then
+        r.d = U.sign(goal - r.x)
+        r.x = r.x + r.d * min(abs(goal - r.x), 1.9 * dt)
+      end
+    end
+  end
+end
+function RB.draw()
+  for _, r in ipairs(RB.list) do
+    if W.fancy then
+      if not r.parts then RB.make(r) end
+      local y = W.groundAt(r.x)
+      local walk = abs(r.x - (r.lx or r.x)) > 0.001
+      r.lx = r.x
+      for _, p in ipairs(r.parts) do
+        if p.e then
+          local up = p.leg and walk and 0.08 * max(0, sin(A.now * 12) * p.leg) or 0
+          A.setPos(p.e, r.x + r.d * p.u, y + p.v + up)
+          if p.box then
+            local on = r.load > 0
+            if on ~= p.on then p.on = on A.color(p.e, on and K.color(r.kind, r.var) or p.c, on and 1 or 0) end
+          end
+        end
+      end
+    end
+  end
+end
+---------------------------------------------------------------- styles, towers and the modern city
+for k, v in pairs({skyscraper = "skyscraper", arch = "triumphal arch", aqueduct = "aqueduct", landmark = "landmark", library = "library",
+  hospital = "hospital", greenhouse = "greenhouse", powerplant = "power plant", observatory = "observatory", launchpad = "rocket pad",
+  machine = "machine"}) do BUILD[k] = v end
+for k, v in pairs({skyscraper = 4.4, arch = 3.6, aqueduct = 5.6, landmark = 6, library = 3.8, hospital = 4, greenhouse = 3.6, powerplant = 4.6,
+  observatory = 3.2, launchpad = 3.4, machine = 1.7}) do WIDTH[k] = v end
+for k, v in pairs({skyscraper = 12, arch = 8, aqueduct = 9, landmark = 16, library = 9, hospital = 9, greenhouse = 5, powerplant = 10,
+  observatory = 7, launchpad = 14, machine = 4}) do COST[k] = v end
+D.BACK = {skyscraper = true, landmark = true, aqueduct = true, powerplant = true, observatory = true, factory = true, windmill = true, castle = true, launchpad = true}
+ROLE.concrete = {mats = {"stone", "brick"}, tone = 1.05}
+ROLE.steel    = {mats = {"metal", "stone"}, tone = 0.85}
+ROLE.pane     = {mats = {"stone"}, fix = {0.48, 0.70, 0.86}, tint = 0.08}
+ROLE.garden   = {mats = {"fiber", "wood"}, fix = {0.32, 0.56, 0.26}}
+ROLE.water    = {mats = {"stone"}, fix = {0.36, 0.66, 0.92}}
+ROLE.white    = {mats = {"stone"}, fix = {0.93, 0.93, 0.92}}
+ROLE.lampred  = {mats = {"stone"}, fix = {0.95, 0.2, 0.18}}
+
+---- a town's building style: starts with the land, changes when an architect has an idea
+ST.BASE = {
+  oak    = {win = "cross", facade = "plain", dormer = true, crown = "deco"},
+  maple  = {win = "arched", facade = "bands", arcade = true, crown = "terrace"},
+  pine   = {win = "shutter", facade = "plain", dormer = true, crown = "slant"},
+  cherry = {win = "lattice", facade = "plain", balcony = true, crown = "pagoda"},
+  ebony  = {win = "arched", facade = "pilaster", crown = "gothic"},
+  birch  = {win = "shutter", facade = "checker", balcony = true, crown = "dome"},
+}
+ST.WIN = {"cross", "arched", "shutter", "lattice", "round", "ribbon"}
+ST.FACADE = {"plain", "bands", "checker", "pilaster"}
+ST.CROWN = {"deco", "terrace", "slant", "pagoda", "gothic", "dome", "pyramid", "garden"}
+ST.ROOF = {"gable", "steep", "hip", "pagoda", "gothic", "barn", "flat", "dome"}
+ST.PAINT = {{0.93, 0.90, 0.82}, {0.88, 0.62, 0.45}, {0.62, 0.75, 0.85}, {0.92, 0.80, 0.52}, {0.70, 0.80, 0.62}, {0.88, 0.66, 0.68}, {0.72, 0.64, 0.80}, {0.95, 0.95, 0.95}}
+ST.WORDS = {cross = "cross windows", arched = "arched windows", shutter = "windows with shutters", lattice = "lattice windows", round = "diamond windows", ribbon = "ribbon windows",
+  bands = "striped walls", checker = "checkered walls", pilaster = "tall pillars", plain = "clean walls"}
+function ST.of(s)
+  if not s.style then
+    local b = ST.BASE[K.local_(s, "wood")] or ST.BASE.oak
+    s.style = {v = 1, score = 0}
+    for k, v in pairs(b) do s.style[k] = v end
+  end
+  return s.style
+end
+function ST.invent(s)                            -- a new style: some things change, the taste of the town decides
+  local o, n = ST.of(s), {}
+  for k, v in pairs(o) do n[k] = v end
+  local new = {}
+  local function try_(p, f) if rnd() < p then f() end end
+  try_(0.6, function() n.win = U.pick(ST.WIN) new[#new + 1] = ST.WORDS[n.win] end)
+  try_(0.5, function() n.facade = U.pick(ST.FACADE) new[#new + 1] = ST.WORDS[n.facade] end)
+  try_(0.45, function() n.roof = U.pick(ST.ROOF) new[#new + 1] = n.roof .. " roofs" end)
+  try_(0.5, function() n.crown = U.pick(ST.CROWN) end)
+  try_(0.35, function() n.balcony = not n.balcony if n.balcony then new[#new + 1] = "balconies" end end)
+  if s.know.arch then try_(0.4, function() n.arcade = not n.arcade if n.arcade then new[#new + 1] = "arcades" end end) end
+  try_(0.3, function() n.dormer = not n.dormer end)
+  if s.know.paint then try_(0.6, function() n.paint = U.pick(ST.PAINT) new[#new + 1] = "painted walls" end) end
+  n.score = rnd() + 0.12 * #new
+  if #new == 0 or n.score < o.score * 0.8 then return end
+  n.v, n.name = o.v + 1, T.word()
+  s.style = n
+  return n, new
+end
+
+---- more abilities for the builder
+function D.extend(k)
+  local L = k.look
+  local win = L.win or "cross"
+  function k.arc(xm, y, r, t, role, n, o)        -- a round arch from wedge-shaped stones
+    n = k.detail == 1 and 4 or n or 6
+    for i = 0, n - 1 do
+      local p, q = math.pi * i / n, math.pi * (i + 1) / n
+      local b = k.beam(xm + r * math.cos(p), y + r * sin(p), xm + r * math.cos(q), y + r * sin(q), t, role, o)
+      b.tone = i % 2 == 0 and 1.04 or 0.92
+      b.w = b.w * 1.12
+    end
+  end
+  function k.window(x, y, w, h)
+    if win == "round" and h < 1 then
+      k.put(x, y, w, h, "base", {z = 1, tone = 1.1})
+      local q = min(w, h) * 0.66
+      k.put(x + w / 2 - q / 2, y + h / 2 - q / 2, q, q, "glass", {rot = 45, glow = true, z = 2})
+    elseif win == "shutter" then
+      k.put(x + w * 0.2, y, w * 0.6, h, "glass", {glow = true, z = 1})
+      k.put(x, y, w * 0.2, h, "door", {tone = 0.9, tint = 0.55, z = 2}) k.put(x + w * 0.8, y, w * 0.2, h, "door", {tone = 0.9, tint = 0.55, z = 2})
+    else
+      k.put(x, y, w, h, "glass", {glow = true, z = 1})
+      if win == "cross" or win == "lattice" then k.put(x + w / 2 - 0.03, y, 0.06, h, "beam", {deco = 2, z = 2}) end
+      if win == "lattice" then k.put(x, y + h * 0.5 - 0.03, w, 0.06, "beam", {deco = 2, z = 2}) end
+      if win == "arched" then
+        k.put(x + w * 0.16, y + h, w * 0.68, w * 0.24, "glass", {glow = true, z = 1, deco = 1})
+        k.beam(x - 0.03, y + h, x + w * 0.3, y + h + w * 0.32, 0.09, "stone", {deco = 2, z = 2, tone = 1.1})
+        k.beam(x + w * 0.7, y + h + w * 0.32, x + w + 0.03, y + h, 0.09, "stone", {deco = 2, z = 2, tone = 1.1})
+      end
+    end
+    if L.flowers then k.put(x - 0.04, y - 0.07, w + 0.08, 0.14, "goods", {deco = 2, z = 3, tone = 1.05}) end
+  end
+  function k.balcony(x, y, w)
+    k.put(x, y, w, 0.1, "beam", {deco = 1, z = 5}) k.put(x, y + 0.42, w, 0.07, "beam", {deco = 2, z = 5})
+    for i = 0, 2 do k.put(x + 0.02 + i * (w - 0.1) / 2, y + 0.1, 0.06, 0.32, "beam", {deco = 2, z = 5}) end
+  end
+  function k.arcade(x, y, w, h, n)               -- columns with arches in front of the ground floor
+    local step = w / n
+    for i = 0, n do k.put(x + i * step - 0.09, y, 0.18, h - step * 0.42, "stone", {z = 5, tone = 1.08, deco = 1}) end
+    for i = 0, n - 1 do k.arc(x + (i + 0.5) * step, y + h - step * 0.45, step * 0.42, 0.13, "stone", 4, {z = 5, deco = 2}) end
+    k.put(x - 0.12, y + h, w + 0.24, 0.12, "stone", {z = 5, deco = 1})
+  end
+  function k.dormer(x, y)
+    k.put(x - 0.3, y, 0.6, 0.55, L.gable or "plank", {z = 4, deco = 2}) k.put(x - 0.16, y + 0.1, 0.32, 0.34, "glass", {glow = true, z = 5, deco = 2})
+    k.beam(x - 0.42, y + 0.5, x, y + 0.82, 0.12, L.cover, {z = 5, deco = 2}) k.beam(x, y + 0.82, x + 0.42, y + 0.5, 0.12, L.cover, {z = 5, deco = 2, tone = 0.9})
+  end
+  function k.antenna(x, y, h)
+    k.put(x - 0.04, y, 0.08, h, "steel", {deco = 1}) k.put(x - 0.07, y + h, 0.14, 0.14, "lampred", {anim = "blink", deco = 1, z = 3})
+  end
+  function k.tree(x, y, s)
+    k.put(x - 0.05 * s, y, 0.1 * s, 0.4 * s, "beam", {deco = 2, z = 3}) k.put(x - 0.3 * s, y + 0.35 * s, 0.6 * s, 0.5 * s, "garden", {deco = 1, z = 3, tone = 1})
+  end
+end
+-- colors of a wall piece: the pattern of the style
+function D.pattern(L, course, i)
+  local f = L.facade
+  if f == "bands" then return course % 2 == 0 and 0.80 or 1.07 end
+  if f == "checker" then return (course + i) % 2 == 0 and 0.86 or 1.08 end
+  return course % 2 == 0 and 0.94 or 1.03
+end
+
+---- skyscrapers: a lobby, floors with setbacks, and a crown in the style of the land
+function D.skyscraper(k, L, w)
+  local wall = ({pine = "steel", birch = "concrete", cherry = "plank", oak = "wallS", maple = "concrete", ebony = "stone"})[L.wood] or "concrete"
+  local glassy = wall == "steel"
+  local n = L.floors
+  local crown = L.crown or "deco"
+  local tiers = n >= 12 and 3 or n >= 8 and 2 or 1
+  if crown == "terrace" then tiers = max(2, min(5, floor(n / 3))) elseif crown == "slant" then tiers = 1 end
+  k.put(0, 0, w, 0.18, "base")
+  local a, W0 = 0.2, w - 0.4
+  local doorX = W0 / 2 - 0.55
+  k.wall(a, 0.18, W0, 1.7, {{x = doorX, y = 0, w = 1.1, h = 1.35, kind = "gate"}, {x = 0.3, y = 0.3, w = 0.8, h = 1.0, kind = "shop"}, {x = W0 - 1.1, y = 0.3, w = 0.8, h = 1.0, kind = "shop"}}, wall, 1.7)
+  k.put(a + doorX, 0.18, 1.1, 1.35, "glass", {glow = true, z = 1}) k.put(a + 0.3, 0.48, 0.8, 1.0, "glass", {glow = true, z = 1}) k.put(a + W0 - 1.1, 0.48, 0.8, 1.0, "glass", {glow = true, z = 1})
+  k.put(a + doorX - 0.25, 1.6, 1.6, 0.14, "cloth", {z = 4, deco = 1})
+  local y, f = 1.88, 0
+  local per, panes = n / tiers, k.detail >= 3 and 3 or k.detail == 2 and 2 or 1
+  local top, fw = y, W0
+  for t = 1, tiers do
+    fw = W0 * (1 - (t - 1) * (crown == "terrace" and 0.17 or 0.2))
+    local x0 = w / 2 - fw / 2
+    local count = floor(per * t + 0.5) - floor(per * (t - 1) + 0.5)
+    local y0 = y
+    for i = 1, count do
+      f = f + 1
+      local band = glassy and 0.16 or 0.36
+      k.put(x0, y, fw, band, wall, {tone = L.facade == "bands" and (f % 2 == 0 and 0.82 or 1.05) or 0.96 + 0.05 * (f % 2), wall = true})
+      for q = 0, panes - 1 do k.put(x0 + 0.05 + q * (fw - 0.1) / panes, y + band, (fw - 0.1) / panes - (panes > 1 and 0.05 or 0), 0.98 - band, "pane", {glow = true, tone = 1}) end
+      if crown == "pagoda" and i % 3 == 0 then
+        k.beam(x0 - 0.4, y + 1.12, x0 + 0.1, y + 0.96, 0.12, "tile", {z = 3, deco = 1}) k.beam(x0 + fw - 0.1, y + 0.96, x0 + fw + 0.4, y + 1.12, 0.12, "tile", {z = 3, deco = 1})
+        k.put(x0 - 0.05, y + 0.92, fw + 0.1, 0.1, "tile", {z = 3, deco = 1})
+      end
+      y = y + 0.98
+    end
+    local np = glassy and 0 or L.facade == "pilaster" and 5 or crown == "gothic" and 4 or 3
+    for q = 0, np - 1 do k.put(x0 + q * (fw - 0.14) / (np - 1), y0, 0.14, y - y0, wall, {z = 2, tone = 1.1, deco = 1}) end
+    k.put(x0 - 0.08, y, fw + 0.16, 0.16, glassy and "steel" or "stone", {z = 3, tone = 0.9})
+    y = y + 0.16
+    if (crown == "terrace" or crown == "garden") and t < tiers then k.tree(x0 + 0.2, y, 0.8) k.tree(x0 + fw - 0.2, y, 0.8) end
+    top = y
+  end
+  local m = w / 2
+  if n >= 8 then k.put(w - a - 0.02, 1.9, 0.26, 0.5, "glass", {anim = "lift", y1 = top - 0.7, glow = true, deco = 2, z = 4}) end
+  local h2 = fw / 2
+  if crown == "gothic" then
+    k.beam(m - h2 * 0.8, top, m, top + 2.4, 0.2, "sheet", {z = 3}) k.beam(m, top + 2.4, m + h2 * 0.8, top, 0.2, "sheet", {z = 3, tone = 0.9}) k.gable(m, top, h2 * 0.75, 2.2, wall, 3)
+    for _, x in ipairs({m - h2, m + h2 - 0.2}) do k.put(x, top, 0.2, 0.9, wall, {deco = 1}) k.put(x + 0.03, top + 0.85, 0.14, 0.14, "metal", {rot = 45, deco = 1}) end
+    k.antenna(m, top + 2.4, 0.9)
+  elseif crown == "pagoda" then
+    k.put(m - h2 * 0.55, top, h2 * 1.1, 0.6, "plank") k.roof(m - h2 * 0.75, m + h2 * 0.75, top + 0.6, "pagoda", 1.5, "tile") k.antenna(m, top + 2.2, 0.7)
+  elseif crown == "dome" then k.roof(m - h2 * 0.8, m + h2 * 0.8, top, "dome", 1.3, "sheet") k.antenna(m, top + 1.7, 0.6)
+  elseif crown == "slant" then
+    k.beam(m - h2, top + 0.05, m + h2, top + 1.5, 0.2, "steel", {z = 3})
+    for i = 0, 2 do local x = m - h2 + 0.3 + i * fw / 3 k.put(x, top, fw / 3 - 0.05, 0.35 + i * 0.42, "pane", {glow = true}) end
+    k.antenna(m + h2 - 0.15, top + 1.5, 1.2)
+  elseif crown == "terrace" or crown == "garden" then
+    k.put(m - h2 * 0.6, top, h2 * 1.2, 0.8, "stone") k.put(m - h2 * 0.7, top + 0.8, h2 * 1.4, 0.13, "coin", {deco = 1}) k.tree(m - h2 * 0.8, top, 0.9) k.tree(m + h2 * 0.8, top, 0.9) k.flagpole(m, top + 0.93, 1.3)
+  elseif crown == "pyramid" then
+    for i = 0, 2 do k.put(m - h2 * (0.85 - i * 0.27), top + i * 0.5, h2 * 2 * (0.85 - i * 0.27), 0.5, i % 2 == 0 and "coin" or "pane", {glow = i == 1 or nil}) end
+    k.antenna(m, top + 1.5, 0.8)
+  else                                           -- deco: steps and a needle
+    for i = 0, 2 do k.put(m - h2 * (0.7 - i * 0.2), top + i * 0.42, h2 * 2 * (0.7 - i * 0.2), 0.42, i % 2 == 0 and wall or "metal", {tone = 1.05}) end
+    k.put(m - 0.12, top + 1.26, 0.24, 0.8, "metal", {deco = 1}) k.antenna(m, top + 2.0, 1.1)
+  end
+end
+
+---- arches and water
+function D.arch(k, L, w)
+  k.put(0, 0, w, 0.18, "base")
+  local r = 0.8
+  for _, x in ipairs({0.2, w - 1.1}) do
+    k.wall(x, 0.18, 0.9, 1.75, {}, "stone", 0.6) k.put(x - 0.07, 1.6, 1.04, 0.13, "stone", {deco = 1, z = 2, tone = 0.88})
+    k.put(x + 0.25, 0.5, 0.4, 0.9, "cloth", {deco = 1, z = 2})
+  end
+  k.put(0.2, 1.93, 0.62, 0.95, "stone", {tone = 0.98}) k.put(w - 0.82, 1.93, 0.62, 0.95, "stone", {tone = 0.98})
+  k.arc(w / 2, 1.88, r + 0.12, 0.26, "stone", 7, {z = 2})
+  k.put(0.1, 2.88, w - 0.2, 0.17, "stone", {z = 3, tone = 0.88}) k.put(0.25, 3.05, w - 0.5, 0.6, "stone", {tone = 1.05}) k.put(0.1, 3.65, w - 0.2, 0.13, "stone", {tone = 0.88})
+  for i = 0, 3 do k.put(0.55 + i * 0.68, 3.2, 0.34, 0.28, "coin", {deco = 2, z = 2}) end
+  k.put(w / 2 - 0.45, 3.78, 0.9, 0.3, "metal", {deco = 1}) k.put(w / 2 - 0.3, 4.08, 0.24, 0.5, "metal", {deco = 1}) k.put(w / 2 + 0.05, 4.08, 0.3, 0.36, "metal", {deco = 2}) k.flagpole(w / 2 - 0.04, 4.08, 1.1)
+end
+function D.aqueduct(k, L, w)
+  local n = 3
+  local s = w / n
+  for i = 0, n do k.put(max(0, min(w - 0.4, i * s - 0.2)), 0, 0.4, 2.6, "stone", {tone = i % 2 == 0 and 0.94 or 1.03}) end
+  for i = 0, n - 1 do k.arc((i + 0.5) * s, 2.35, s / 2 - 0.12, 0.24, "stone", 6, {z = 2}) end
+  k.put(-0.1, 3.18, w + 0.2, 0.3, "stone", {tone = 0.9, z = 3}) k.put(0, 3.48, w, 0.14, "water", {anim = "wave2"}) k.put(-0.1, 3.48, 0.14, 0.24, "stone", {deco = 1, z = 3}) k.put(w - 0.04, 3.48, 0.14, 0.24, "stone", {deco = 1, z = 3})
+end
+
+---- one great landmark for every land
+local LM = {}
+D.LMNAME = {oak = "Great Tree Hall", maple = "Golden Ziggurat", pine = "Long Hall", cherry = "Blossom Temple", ebony = "Cathedral", birch = "White Rotunda"}
+function LM.oak(k, L, w)
+  local m = w / 2
+  k.beam(m - 1.6, 0, m - 0.7, 0.9, 0.4, "beam", {tone = 1.1}) k.beam(m + 0.7, 0.9, m + 1.6, 0, 0.4, "beam", {tone = 1.1})
+  for i = 0, 3 do k.put(m - 0.95 + i * 0.06, i * 1.05, 1.9 - i * 0.12, 1.05, "beam", {tone = 1.05 + 0.1 * (i % 2)}) end
+  k.put(m - 0.35, 0, 0.7, 1.3, "door", {z = 2}) k.arc(m, 1.28, 0.36, 0.1, "plank", 4, {z = 3, deco = 1}) k.window(m - 0.7, 2.0, 0.42, 0.5) k.window(m + 0.25, 2.7, 0.42, 0.5)
+  k.beam(m - 0.6, 3.6, m - 2.2, 4.6, 0.3, "beam", {tone = 1.05}) k.beam(m + 0.6, 3.6, m + 2.2, 4.6, 0.3, "beam", {tone = 1.05})
+  k.put(m - 2.9, 4.5, 1.7, 0.12, "plank") k.put(m - 2.7, 4.62, 1.2, 0.9, "plank", {tone = 1.1}) k.window(m - 2.3, 4.85, 0.4, 0.4) k.beam(m - 2.95, 5.5, m - 2.1, 6.0, 0.16, "thatch", {z = 5}) k.beam(m - 2.1, 6.0, m - 1.25, 5.5, 0.16, "thatch", {z = 5})
+  for i, q in ipairs({{-1.2, 4.3, 3.6, 0.9}, {-0.4, 5.1, 3.2, 0.9}, {-1.0, 5.9, 2.8, 0.8}, {-0.3, 6.6, 1.7, 0.6}, {1.3, 4.7, 1.6, 0.8}}) do k.put(m + q[1], q[2], q[3], q[4], "garden", {tone = 0.86 + 0.08 * i, z = 3}) end
+  for i = 0, 2 do k.put(m - 0.9 + i * 1.1, 4.0 - 0.2 * (i % 2), 0.2, 0.26, "glass", {lamp = true, deco = 2, z = 5}) end
+end
+function LM.maple(k, L, w)
+  for i = 0, 4 do
+    local hw = w / 2 - i * 0.58
+    k.put(w / 2 - hw, i * 0.95, hw * 2, 0.95, "stone", {tone = i % 2 == 0 and 0.94 or 1.05}) k.put(w / 2 - hw - 0.05, i * 0.95 + 0.83, hw * 2 + 0.1, 0.12, "coin", {deco = 2, z = 2, tone = 0.9})
+    if i < 3 then k.tree(w / 2 - hw + 0.28, (i + 1) * 0.95, 0.75) k.tree(w / 2 + hw - 0.28, (i + 1) * 0.95, 0.75) end
+  end
+  for i = 0, 5 do k.put(w / 2 - 0.45 + i * 0.03, i * 0.63, 0.9 - i * 0.06, 0.63, "base", {z = 3, tone = 1.1 + 0.08 * (i % 2)}) end
+  k.put(w / 2 - 0.5, 4.75, 1.0, 0.9, "wallS") k.put(w / 2 - 0.2, 4.75, 0.4, 0.65, "door", {z = 2}) k.put(w / 2 - 0.65, 5.65, 1.3, 0.16, "coin", {z = 2}) k.put(w / 2 - 0.3, 5.9, 0.6, 0.6, "coin", {anim = "bob", turn = 16, z = 3})
+end
+function LM.pine(k, L, w)
+  k.put(0, 0, w, 0.2, "base") k.wall(0.4, 0.2, w - 0.8, 1.2, {{x = (w - 0.8) / 2 - 0.5, y = 0, w = 1.0, h = 1.2, kind = "door"}}, "plank", 0.4)
+  for i = 0, 5 do local x = 0.65 + i * 0.85 if abs(x - w / 2) > 0.7 then k.put(x - 0.17, 0.65, 0.34, 0.34, i % 2 == 0 and "cloth" or "metal", {rot = 45, deco = 1, z = 3}) end end
+  local top = 4.6
+  k.gable(w / 2, 1.4, w / 2 - 0.2, top - 1.4, "plank", 5) k.beam(-0.35, 1.0, w / 2 + 0.12, top + 0.1, 0.3, "shingle", {z = 4}) k.beam(w / 2 - 0.12, top + 0.1, w + 0.35, 1.0, 0.3, "shingle", {z = 4, tone = 0.68})
+  k.beam(w / 2, top - 0.1, w / 2 - 0.6, top + 0.75, 0.16, "beam", {z = 5, tone = 1.2}) k.beam(w / 2, top - 0.1, w / 2 + 0.6, top + 0.75, 0.16, "beam", {z = 5, tone = 1.2})
+  k.put(w / 2 - 0.35, 2.3, 0.7, 0.7, "glass", {rot = 45, glow = true, z = 3}) k.put(w / 2 - 0.12, 2.53, 0.24, 0.24, "coin", {rot = 45, z = 4, deco = 1})
+  k.smoke = {{w / 2, top + 0.4}}
+  for i = -1, 1, 2 do k.put(w / 2 + i * 0.95 - 0.05, 0.2, 0.1, 1.5, "beam", {z = 5, deco = 1}) k.put(w / 2 + i * 0.95 - 0.1, 1.7, 0.2, 0.3, "fire", {anim = "flame", phase = i, z = 5, deco = 1}) end
+end
+function LM.cherry(k, L, w)
+  k.put(0.6, 0, w - 1.2, 0.35, "base") k.put(0.9, 0.35, w - 1.8, 0.2, "stone")
+  local y, hw = 0.55, 1.45
+  for i = 0, 4 do
+    local h = i == 0 and 1.15 or 0.62
+    k.put(w / 2 - hw, y, hw * 2, h, "plank", {tone = 1.0 + 0.05 * (i % 2)})
+    if i == 0 then k.put(w / 2 - 0.35, y, 0.7, 1.0, "door", {z = 2}) else k.put(w / 2 - 0.2, y + 0.14, 0.4, 0.34, "glass", {glow = true, z = 2}) end
+    y = y + h
+    k.put(w / 2 - hw - 0.3, y, hw * 2 + 0.6, 0.15, "tile", {z = 3}) k.beam(w / 2 - hw - 0.62, y + 0.24, w / 2 - hw - 0.2, y + 0.06, 0.13, "tile", {z = 3}) k.beam(w / 2 + hw + 0.2, y + 0.06, w / 2 + hw + 0.62, y + 0.24, 0.13, "tile", {z = 3})
+    y = y + 0.15
+    hw = hw - 0.22
+  end
+  k.put(w / 2 - 0.07, y, 0.14, 1.1, "coin", {z = 2}) for i = 0, 2 do k.put(w / 2 - 0.2, y + 0.2 + i * 0.27, 0.4, 0.09, "coin", {deco = 1, z = 3}) end
+  for _, x in ipairs({0.0, 0.95}) do k.put(x, 0, 0.14, 2.0, "door", {tint = 0, tone = 1.1, fix = {0.80, 0.22, 0.16}, z = 4}) end          -- the gate
+  k.put(-0.25, 2.0, 1.6, 0.16, "door", {fix = {0.80, 0.22, 0.16}, tint = 0, z = 4}) k.put(-0.05, 1.6, 1.2, 0.11, "door", {fix = {0.80, 0.22, 0.16}, tint = 0, z = 4, deco = 1})
+  k.put(w - 0.65, 0, 0.12, 0.9, "beam", {z = 3, deco = 1}) k.put(w - 1.2, 0.85, 1.25, 0.6, "goods", {fix = {0.96, 0.68, 0.78}, z = 3, deco = 1})
+end
+function LM.ebony(k, L, w)
+  k.put(0, 0, w, 0.22, "base")
+  k.wall(1.3, 0.22, w - 2.6, 3.0, {{x = (w - 2.6) / 2 - 0.5, y = 0, w = 1.0, h = 1.5, kind = "door"}}, "stone", 1.0)
+  k.arc(w / 2, 1.72, 0.55, 0.16, "stone", 5, {z = 3}) k.put(w / 2 - 0.42, 2.25, 0.84, 0.84, "glass", {glow = true, z = 2, rot = 45, fix = {0.75, 0.45, 0.85}}) k.put(w / 2 - 0.42, 2.25, 0.84, 0.84, "glass", {glow = true, z = 2, fix = {0.5, 0.55, 0.9}, deco = 1})
+  k.gable(w / 2, 3.22, (w - 2.6) / 2, 1.6, "stone", 3) k.beam(1.1, 3.1, w / 2, 4.9, 0.2, "sheet", {z = 4}) k.beam(w / 2, 4.9, w - 1.1, 3.1, 0.2, "sheet", {z = 4, tone = 0.8})
+  for i = 0, 1 do
+    local x = i * (w - 1.3)
+    k.wall(x, 0.22, 1.3, 4.6, {{x = 0.5, y = 1.0, w = 0.3, h = 1.1, kind = "window"}, {x = 0.5, y = 2.9, w = 0.3, h = 1.1, kind = "window"}}, "stone", 1.3)
+    k.put(x - 0.08, 4.82, 1.46, 0.16, "stone", {z = 3, tone = 0.85})
+    k.gable(x + 0.65, 4.98, 0.6, 2.5, "stone", 4) k.beam(x - 0.02, 4.95, x + 0.65, 7.6, 0.17, "sheet", {z = 4}) k.beam(x + 0.65, 7.6, x + 1.32, 4.95, 0.17, "sheet", {z = 4, tone = 0.8}) k.put(x + 0.61, 7.55, 0.08, 0.5, "metal", {deco = 1}) k.put(x + 0.5, 7.75, 0.3, 0.07, "metal", {deco = 1})
+  end
+end
+function LM.birch(k, L, w)
+  for i = 0, 2 do k.put(i * 0.25, i * 0.17, w - i * 0.5, 0.17, "base", {tone = 1.05 + 0.08 * i}) end
+  k.put(1.0, 0.51, w - 2.0, 2.3, "wallS", {tone = 0.8}) k.put(w / 2 - 0.45, 0.51, 0.9, 1.7, "door", {z = 2})
+  for i = 0, 6 do local x = 0.75 + i * (w - 1.7) / 6 k.put(x, 0.51, 0.24, 2.2, "stone", {z = 3, tone = 1.12}) k.put(x - 0.06, 2.62, 0.36, 0.13, "stone", {z = 4, deco = 2}) end
+  k.put(0.5, 2.75, w - 1.0, 0.3, "stone", {z = 4}) k.put(1.0, 3.05, w - 2.0, 0.6, "stone", {tone = 0.94})
+  for i = 0, 4 do k.put(1.3 + i * 0.75, 3.15, 0.36, 0.4, "glass", {glow = true, deco = 2, z = 2}) end
+  k.roof(1.15, w - 1.15, 3.65, "dome", 1.8, "tile") k.put(w / 2 - 0.2, 5.75, 0.4, 0.4, "coin", {anim = "bob", turn = 20, z = 3})
+end
+function D.landmark(k, L, w) (LM[L.wood] or LM.oak)(k, L, w) end
+
+---- the modern town
+function D.library(k, L, w)
+  k.put(0, 0, w, 0.2, "base") k.put(0.15, 0.2, w - 0.3, 0.14, "base", {tone = 0.95})
+  local a, W0 = 0.35, w - 0.7
+  k.wall(a, 0.34, W0, 2.0, {{x = W0 / 2 - 0.4, y = 0, w = 0.8, h = 1.4, kind = "door"}, {x = 0.3, y = 0.5, w = 0.5, h = 0.9, kind = "window"}, {x = W0 - 0.8, y = 0.5, w = 0.5, h = 0.9, kind = "window"}}, "wallS", 0.65)
+  for _, x in ipairs({0.25, 1.15, w - 1.37, w - 0.47}) do k.put(x, 0.34, 0.22, 2.0, "stone", {z = 3, tone = 1.1, deco = 1}) end
+  k.put(0.1, 2.34, w - 0.2, 0.2, "stone", {z = 4, tone = 0.92})
+  local cs = {{0.8, 0.25, 0.2}, {0.2, 0.45, 0.8}, {0.95, 0.75, 0.25}, {0.3, 0.6, 0.35}, {0.6, 0.35, 0.7}, {0.9, 0.55, 0.3}, {0.3, 0.65, 0.7}}
+  for i = 0, 6 do k.put(0.62 + i * 0.37, 2.54, 0.33, 0.75 + 0.18 * ((i * 5) % 3), "cloth", {fix = cs[i + 1], tint = 0, deco = i % 2 == 0 and 0 or 1}) end       -- giant books
+  k.put(0.5, 2.54, 0.1, 1.2, "beam", {deco = 1}) k.put(w - 0.6, 2.54, 0.1, 1.2, "beam", {deco = 1})
+end
+function D.hospital(k, L, w)
+  k.put(0, 0, w, 0.18, "base")
+  local a, W0 = 0.2, w - 0.4
+  for f = 0, 1 do
+    local op = {{x = 0.3, y = 0.55, w = 0.6, h = 0.7, kind = "window"}, {x = W0 - 0.9, y = 0.55, w = 0.6, h = 0.7, kind = "window"}}
+    if f == 0 then op[3] = {x = W0 / 2 - 0.5, y = 0, w = 1.0, h = 1.35, kind = "door"} end
+    k.wall(a, 0.18 + f * 1.62, W0, 1.5, op, "white", 0.8) k.put(a - 0.05, 1.68 + f * 1.62, W0 + 0.1, 0.12, "stone", {z = 2})
+  end
+  k.put(w / 2 - 0.12, 2.0, 0.24, 0.8, "lampred", {z = 4}) k.put(w / 2 - 0.4, 2.28, 0.8, 0.24, "lampred", {z = 4})
+  k.put(a, 3.42, W0, 0.3, "white", {tone = 0.9}) k.antenna(w - 0.7, 3.72, 0.7) k.put(0.5, 3.72, 0.8, 0.3, "steel", {deco = 2})
+end
+function D.greenhouse(k, L, w)
+  k.put(0, 0, w, 0.25, "base") k.put(0.15, 0.25, w - 0.3, 1.1, "glass", {alpha = 0.5, glow = true, z = 5})
+  local m, r = w / 2, w / 2 - 0.15
+  for i = 0, 2 do local hw = r * sqrt(max(0, 1 - ((i + 0.5) / 3) ^ 2)) k.put(m - hw, 1.35 + i * 0.4, hw * 2, 0.4, "glass", {alpha = 0.5, glow = true, z = 5}) end
+  k.arc(m, 1.35, r, 0.1, "beam", 8, {z = 6}) for i = 0, 3 do k.put(0.12 + i * (w - 0.34) / 3, 0.25, 0.1, 1.1, "beam", {z = 6, deco = 1}) end
+  for i = 0, 4 do k.put(0.4 + i * 0.62, 0.25, 0.4, 0.9 + 0.3 * (i % 2), "crop", {anim = "crop", phase = i * 0.17, z = 3}) end
+end
+function D.powerplant(k, L, w)
+  k.put(0, 0, w, 0.2, "base")
+  for i, hw in ipairs({0.95, 0.8, 0.7, 0.68, 0.76}) do k.put(1.05 - hw, 0.2 + (i - 1) * 0.8, hw * 2, 0.8, "concrete", {tone = i % 2 == 0 and 0.95 or 1.03}) end
+  k.put(0.3, 4.2, 1.5, 0.12, "lampred", {z = 2, deco = 1, fix = {0.85, 0.35, 0.3}})
+  k.smoke = {{1.05, 4.5}, {0.8, 4.6}, {1.3, 4.6}}
+  k.wall(2.2, 0.2, 2.3, 1.8, {{x = 0.25, y = 0, w = 0.7, h = 1.3, kind = "door"}, {x = 1.2, y = 0.7, w = 0.85, h = 0.6, kind = "window"}}, "metal", 0.9)
+  k.put(2.1, 2.0, 2.5, 0.16, "steel", {z = 2})
+  for i = 0, 1 do local x = 2.7 + i * 1.1 k.put(x, 2.16, 0.14, 1.3, "steel") for q = 0, 2 do k.put(x - 0.16, 2.4 + q * 0.3, 0.46, 0.1, "coin", {deco = 2, z = 2}) end k.put(x - 0.07, 3.42, 0.28, 0.28, "gem", {fix = {0.55, 0.85, 1.0}, anim = "blink", rot = 45, z = 3}) end
+end
+function D.observatory(k, L, w)
+  k.put(0, 0, w, 0.2, "base") k.wall(0.35, 0.2, w - 0.7, 1.9, {{x = (w - 0.7) / 2 - 0.35, y = 0, w = 0.7, h = 1.3, kind = "door"}}, "wallS", 0.65) k.put(0.22, 2.1, w - 0.44, 0.16, "stone", {z = 2})
+  k.roof(0.4, w - 0.4, 2.26, "dome", 1.35, "sheet") k.put(w / 2 + 0.15, 2.6, 0.3, 1.0, "door", {z = 4, tone = 0.3, rot = -28}) k.beam(w / 2 + 0.1, 2.9, w / 2 + 1.25, 4.1, 0.26, "metal", {z = 5}) k.beam(w / 2 + 1.15, 4.0, w / 2 + 1.33, 4.18, 0.36, "coin", {z = 6, deco = 1})
+end
+function D.launchpad(k, L, w)
+  k.put(0, 0, w, 0.3, "concrete") k.put(0.7, 0.3, 1.6, 0.16, "steel")
+  k.put(0.25, 0.3, 0.14, 5.4, "steel") k.put(0.65, 0.3, 0.1, 5.4, "steel", {deco = 1}) for i = 0, 5 do k.beam(0.3, 0.6 + i * 0.85, 0.7, 1.3 + i * 0.85, 0.07, "steel", {deco = 2}) end
+  k.put(0.35, 4.3, 0.85, 0.12, "steel", {z = 2}) k.antenna(0.32, 5.7, 0.5)
+  local m, r = 1.75, {anim = "rocket", z = 4}
+  local function part(x, y, pw, ph, role, o) local p = {anim = "rocket", z = 4} for a, b in pairs(o or {}) do p[a] = b end k.put(x, y, pw, ph, role, p) end
+  part(m - 0.42, 0.95, 0.84, 1.2, "white") part(m - 0.42, 2.15, 0.84, 0.4, "flag") part(m - 0.42, 2.55, 0.84, 1.3, "white", {tone = 0.96}) part(m - 0.32, 3.85, 0.64, 0.45, "white") part(m - 0.2, 4.3, 0.4, 0.4, "flag") part(m - 0.05, 4.7, 0.1, 0.35, "steel")
+  part(m - 0.15, 3.1, 0.3, 0.3, "glass", {glow = true, z = 5, rot = 45}) part(m - 0.85, 0.55, 0.35, 1.0, "flag", {rot = -16}) part(m + 0.5, 0.55, 0.35, 1.0, "flag", {rot = 16}) part(m - 0.26, 0.68, 0.52, 0.28, "steel", {tone = 0.6})
+end
+
+---- machines nobody has seen before: the shape follows the inventor's dice, the top shows what it is for
+D.USE = {gather = {0.55, 0.42, 0.25}, build = {0.9, 0.6, 0.2}, food = {0.45, 0.75, 0.3}, learn = {0.62, 0.25, 0.95}, heal = {0.95, 0.35, 0.4}, defend = {0.35, 0.5, 0.8}, joy = {1, 0.8, 0.3}}
+function D.machine(k, L, w)
+  local r, c = k.r, {fix = D.USE[L.use] or D.USE.learn}
+  local m = w / 2
+  k.put(0.1, 0, w - 0.2, 0.16, "base")
+  local bw, bh = r(0.8, 1.25), r(0.75, 1.3)
+  local body = ({"metal", "plank", "wallS"})[1 + floor(r() * 2.99)]
+  for i = 0, 1 do k.put(m - bw / 2 + 0.05 + i * (bw - 0.25), 0.16, 0.15, 0.2, "beam", {deco = 1}) end
+  k.put(m - bw / 2, 0.36, bw, bh, body) k.put(m - bw / 2 - 0.05, 0.36 + bh * 0.45, bw + 0.1, 0.1, "coin", {z = 2, deco = 2})
+  local gears = 1 + floor(r() * 1.99)
+  for g = 1, gears do
+    local R, gx, gy = r(0.18, 0.32), m + r(-0.3, 0.3) * bw, 0.36 + r(0.25, 0.7) * bh
+    for q = 0, 1 do k.put(gx - R, gy - R, R * 2, R * 2, "metal", {anim = "spin", phase = q * 45, turn = g % 2 == 0 and -55 or 45, z = 3, tone = 0.7 + 0.15 * g, deco = q}) end
+  end
+  local dial = r(0.2, 0.3)
+  k.put(m + bw * 0.22, 0.42 + bh * 0.1, dial, dial, "white", {z = 3, deco = 1}) k.put(m + bw * 0.22 + dial / 2 - 0.02, 0.44 + bh * 0.1, 0.04, dial * 0.8, "lampred", {z = 4, deco = 2, anim = "spin", turn = 90})
+  local top, y = floor(r() * 4.99), 0.36 + bh
+  if top == 0 then for i = 0, 1 do k.put(m - bw * 0.35 + i * bw * 0.5, y, 0.17, r(0.4, 0.9), "metal", {tone = 0.7}) end k.smoke = {{m - bw * 0.25, y + 0.9}}
+  elseif top == 1 then k.put(m - 0.3, y, 0.6, 0.45, "glass", {glow = true, alpha = 0.8}) k.put(m - 0.13, y + 0.1, 0.26, 0.26, "gem", {anim = "bob", turn = 60, z = 3, fix = c.fix})
+  elseif top == 2 then k.put(m - 0.04, y, 0.08, 0.7, "metal") k.beam(m - 0.4, y + 0.85, m + 0.4, y + 0.6, 0.12, "coin", {z = 2}) k.put(m - 0.09, y + 0.62, 0.18, 0.18, "gem", {z = 3, fix = c.fix, anim = "blink"})
+  elseif top == 3 then k.beam(m - 0.1, y, m + 0.65, y + 0.7, 0.12, "metal") k.put(m + 0.5, y + 0.55, 0.36, 0.36, "coin", {rot = 45})
+  else for i = 0, 2 do k.put(m - bw * 0.4 + i * bw * 0.3, y, 0.2, 0.3 + 0.2 * i, "glass", {fix = U.mix(c.fix, {1, 1, 1}, 0.2 * i), glow = true}) end end
+  k.put(m - bw * 0.36, 0.36 + bh * 0.62, 0.3, 0.3, "gem", {fix = c.fix, z = 3, rot = 45}) k.put(m - bw / 2 - 0.22, 0.5, 0.12, bh * r(0.5, 0.9), "metal", {tone = 0.8, deco = 1})
+end
+
+---- inventions with a purpose
+local GD = {}
+GD.WHAT = {
+  gather = {"ore finder", "wood splitter", "harvesting arm"}, build = {"brick layer", "folding crane", "wall press"},
+  food = {"seed planter", "bread oven", "water pump"}, learn = {"thinking machine", "star map", "teaching globe"},
+  heal = {"healing lamp", "tonic mixer", "warm bath"}, defend = {"alarm horn", "shield engine", "watching eye"},
+  joy = {"music box", "dancing fountain", "light organ"},
+}
+GD.POWER = {{"computer", "computer-controlled"}, {"power", "electric"}, {"engine", "steam-powered"}, {"gear", "clockwork"}, {"fire", "fire-driven"}}
+GD.HELP = {gather = "gathering", build = "building", food = "farming", learn = "learning", heal = "healing", defend = "defense", joy = "friendship"}
+function GD.power(n) for i, p in ipairs(GD.POWER) do if n.know[p[1]] then return p[2], #GD.POWER + 1 - i end end return "hand-made", 0 end
+function GD.boost(s, f)                          -- how much a town's machines help
+  local g = s and s.gadgets and s.gadgets[f]
+  return g and 1 + 0.1 * min(6, g.lv) or 1
+end
 ---------------------------------------------------------------- event log
 function W.tell(s, big)
   W.event = s
@@ -1811,6 +2589,7 @@ function B.read(n)
     end
   end
   if A.has("alive") and A.e(n.root, "alive") == false then n.hp = 0 end
+  if n.fly then n.still = -1 end
   local b = floor(x / 3)
   local g = y - n.foot
   local old = W.ground[b]
@@ -1822,15 +2601,40 @@ function B.read(n)
   return true
 end
 -- walk to the goal: physics at low speeds, sliding when fast-forwarding
+function B.fly(n, dt)                            -- balloons and airplanes: climb, cruise, come down near the goal
+  local d = VH.KIND[n.ride.kind]
+  local dist = n.goal and abs(n.goal - n.x) or 0
+  n.t0 = (n.t0 or 0) + dt
+  local want = n.drive and n.goal and min(d.alt, dist * 0.8, 1 + n.t0 * 2.5 * max(1, W.speed)) or 0
+  local gy = W.groundAt(n.x) + n.foot
+  if W.speed <= 3 then
+    local cur = n.y - gy
+    local vy = U.clamp((want - cur) * 3, -6, 5)
+    local v = n.goal and CFG.WALK * W.speed * VH.speed(n) * U.sign(n.goal - n.x) * min(1, dist) or 0
+    n.climb = vy
+    if n.goal then n.dir = U.sign(n.goal - n.x) end
+    B.push(n, U.clamp(v, -15, 15), vy)
+    n.alt = cur
+    if want <= 0.05 and cur < 0.3 then n.fly, n.t0, n.climb = nil, nil, nil end
+  else
+    local a = (n.alt or 0) + U.clamp(want - (n.alt or 0), -1.2, 1.2)
+    if want <= 0.05 and a < 0.3 then a = 0 n.fly, n.t0 = nil, nil end
+    n.lift_ = a - (n.alt or 0)
+    n.alt, n.climb = a, n.lift_ * 4
+  end
+end
 function B.drive(n, dt)
   local S = W.speed
-  if n.goal and n.hp > 0 then
+  if n.drive and not n.goal and not n.fly then n.idleT = (n.idleT or 0) + dt if n.idleT > 0.6 then n.drive, n.idleT = nil, nil end else n.idleT = nil end
+  if n.fly and n.ride then B.fly(n, dt)
+  elseif n.goal and n.hp > 0 then
     local dx = n.goal - n.x
     n.dir = U.sign(dx)
     if S <= 3 and abs(n.x - n.bx) < 1e-6 then
-      local v = CFG.WALK * (1 - 0.35 * (1 - n.energy)) * S * U.sign(dx) * min(1, abs(dx) * 2)
+      local v = CFG.WALK * (1 - 0.35 * (1 - n.energy)) * S * U.sign(dx) * min(1, abs(dx) * 2) * VH.speed(n)
+      v = U.clamp(v, -14, 14)
       n.gait = (n.gait or 0) + dt * 9 * S
-      B.push(n, v, sin(n.gait) > 0.93 and 1.3 or nil)
+      B.push(n, v, not n.drive and sin(n.gait) > 0.93 and 1.3 or nil)
       -- stuck: jump, and learn where the obstacle is
       local b = floor(n.x / 2)
       if abs(n.x - (n.sx or 1e9)) < 0.03 * S then n.stuck = (n.stuck or 0) + dt else n.stuck = 0 end
@@ -1845,12 +2649,14 @@ function B.drive(n, dt)
       end
     end
   end
-  if abs(n.x - n.bx) > 1e-6 then             -- fast-forward: move the body to where the mind is
-    local dy = W.groundAt(n.x) - W.groundAt(n.bx)
+  if abs(n.x - n.bx) > 1e-6 or n.lift_ and abs(n.lift_) > 1e-4 then             -- fast-forward: move the body to where the mind is
+    local dy = W.groundAt(n.x) - W.groundAt(n.bx) + (n.lift_ or 0)
+    n.lift_ = nil
     B.shift(n, n.x - n.bx, dy)
     n.y, n.bx, n.moved = n.y + dy, n.x, true
   end
   -- the tool in hand
+  if n.ride then VH.move(n, dt) end
   if n.toolParts then TL.move(n, dt) end
   local t = n.toolEnt
   if t then
@@ -1865,11 +2671,20 @@ function B.walk(n, x, tol)                    -- true on arrival
   tol = tol or 0.7
   x = U.clamp(x, W.cx - CFG.WORLD_R, W.cx + CFG.WORLD_R)
   local dx = x - n.x
-  if abs(dx) <= tol then n.goal = nil return true end
+  if abs(dx) <= tol then
+    n.goal = nil
+    if n.drive and not n.fly then n.drive = nil end
+    return true
+  end
   n.goal = x
+  local r = n.ride
+  if r and not n.drive and abs(dx) > 6 and abs(r.x - n.x) < 7 then     -- far away: take the vehicle
+    n.drive, r.x = true, n.x
+    if VH.KIND[r.kind].alt and abs(dx) > 9 and W.fancy then n.fly, n.t0, n.alt = true, 0, 0 end
+  end
   if W.speed > 3 then
     n.dir = U.sign(dx)
-    n.x = n.x + U.sign(dx) * min(abs(dx), CFG.WALK * (1 - 0.35 * (1 - n.energy)) * W.sub)
+    n.x = n.x + U.sign(dx) * min(abs(dx), CFG.WALK * (1 - 0.35 * (1 - n.energy)) * W.sub * VH.speed(n))
   end
   return false
 end
@@ -1957,7 +2772,6 @@ end
 function W.node(id) for _, nd in ipairs(W.nodes) do if nd.id == id then return nd end end end
 
 ---------------------------------------------------------------- towns
-local S = {}
 -- what each building does. The looks are in the architecture part; "rows" is only used when the game
 -- can't resize blocks: w wood r roof d door s stone/brick g window m metal f crop F flag k cube
 local PLAN = {
@@ -1973,10 +2787,13 @@ local PLAN = {
   monument = {rows = {"k", "s", "s"}},
   campfire = {need = "fire"}, well = {}, market = {}, statue = {need = "metal"},
   windmill = {need = "gear", food = 0.24}, school = {need = "arch"},
+  skyscraper = {need = "skyscraper", house = 4}, arch = {need = "arch"}, aqueduct = {need = "aqueduct", food = 0.12}, landmark = {need = "arch"},
+  library = {need = "printing"}, hospital = {need = "medicine"}, greenhouse = {need = "greenhouse", food = 0.22}, powerplant = {need = "power"},
+  observatory = {need = "lens"}, launchpad = {need = "rocket"}, machine = {},
 }
 local LETTER = {w = "plank", r = "roof", d = "door", s = "wallS", g = "glass", m = "metal", f = "crop", F = "flag", k = "gem"}
 local COLORS = {{0.85,0.22,0.2},{0.2,0.45,0.9},{0.95,0.7,0.15},{0.25,0.7,0.35},{0.65,0.3,0.8},{0.95,0.5,0.2},{0.2,0.75,0.75}}
-local UPGRADE = {hut = true, house = true, workshop = true, wall = true, tower = true, townhall = true, castle = true}
+local UPGRADE = {skyscraper = true, school = true, library = true, hut = true, house = true, workshop = true, wall = true, tower = true, townhall = true, castle = true}
 
 function W.colorOf(s) return s.nat and s.nat.col or s.col end
 -- the color of a part: its material, shaded, with a touch of the country's color
@@ -1988,8 +2805,10 @@ function S.paint(s, sl)
     if sl.role == "crop" then c = (K.food[sl.food] or K.food.wheat).crop else c = K.color(sl.k, sl.v) end
     c = U.mul(c, (role.tone or 1) * (sl.tone or 1))
   elseif sl.lamp then c = {0.75, 0.72, 0.55} end
+  if sl.dye then c = U.mix(c, sl.dye, 0.55) end                      -- painted walls
   local tint = sl.tint or role.tint
   if tint and tint > 0 then c = U.mix(c, W.colorOf(s), tint) end
+  if sl.back and sl.role ~= "flag" then c = U.mix(c, {0.70, 0.78, 0.86}, 0.13 * sl.back) end         -- the back row looks a little farther away
   return c
 end
 function S.blueprint(bp, look)                  -- groups of parts, width, number of parts, chimneys
@@ -2006,9 +2825,12 @@ function S.blueprint(bp, look)                  -- groups of parts, width, numbe
   return groups, #rows[1] * W.bs, #groups
 end
 function S.slot(s, b, part, kind, v)            -- puts a part of the design at its place in the world
-  local sl = {x = b.x + part.x, y = b.g + part.y, k = kind, v = v, food = K.local_(s, "food"), lit = (part.x * 7.3 + part.y * 3.1) % 1 < 0.7}
-  for _, f in ipairs({"w", "h", "rot", "z", "role", "tone", "tint", "fix", "glow", "lamp", "anim", "phase", "rad", "side", "turn", "cost"}) do sl[f] = part[f] end
+  local sl = {x = b.x + part.x, y = b.g + part.y, k = kind, v = v, food = K.local_(s, "food"), lit = (part.x * 7.31 + part.y * 4.37 + part.x * part.y * 1.7) % 1 < 0.62}
+  for _, f in ipairs({"w", "h", "rot", "z", "role", "tone", "tint", "fix", "glow", "lamp", "anim", "phase", "rad", "side", "turn", "cost", "wall"}) do sl[f] = part[f] end
   sl.a = part.alpha
+  if part.y1 then sl.y0, sl.y1 = sl.y, b.g + part.y1 end
+  if part.wall and b.look and b.look.paint then sl.dye = b.look.paint end
+  if b.back then sl.back, sl.z = b.back, (sl.z or 0) - 40 * b.back end
   if part.px then sl.px, sl.py = b.x + part.px, b.g + part.py end
   sl.paint = function(a) return S.paint(s, a) end
   sl.c = S.paint(s, sl)
@@ -2044,12 +2866,35 @@ function S.sum(s, f)
   local v = 0
   for _, b in ipairs(s.blds) do
     v = v + (PLAN[b.bp][f] or 0)
-    if f == "house" and b.bp == "house" and b.look then v = v + (b.look.floors - 2) * 2 end    -- every floor has beds
+    if f == "house" and b.look then                             -- every floor has beds
+      if b.bp == "house" then v = v + (b.look.floors - 2) * 2 elseif b.bp == "skyscraper" then v = v + b.look.floors end
+    end
   end
   return v
 end
-function S.plot(s, w)                          -- find an empty plot
-  for i, r in ipairs(s.ruins) do if r.w >= w - 0.01 then remove(s.ruins, i) return r.x end end
+function S.ruin(s, b)                          -- free land; neighboring plots grow together
+  local x, w = b.x, b.w
+  for i = #s.ruins, 1, -1 do
+    local r = s.ruins[i]
+    if (r.back or false) == (b.back or false) and x <= r.x + r.w + 1.0 and r.x <= x + w + 1.0 then
+      local x2 = max(x + w, r.x + r.w)
+      x = min(x, r.x)
+      w = x2 - x
+      remove(s.ruins, i)
+    end
+  end
+  s.ruins[#s.ruins + 1] = {x = x, w = w, back = b.back}
+end
+function S.backRow(bp) return W.fancy and A.has("order") and (bp == "skyscraper" and 2 or D.BACK[bp] and 1) or nil end    -- needs layers to look right
+function S.plot(s, w, back)                    -- find an empty plot
+  local br, bi
+  for i, r in ipairs(s.ruins) do if (r.back or nil) == back and r.w >= w - 0.01 and (not br or r.w < br.w) then br, bi = r, i end end
+  if br then
+    remove(s.ruins, bi)
+    if br.w > w + 1.2 then s.ruins[#s.ruins + 1] = {x = br.x + w + 0.5, w = br.w - w - 0.5, back = back} end
+    return br.x
+  end
+  if back then return S.backPlot(s, w, back) end
   local function free(a, b)
     if a < W.cx - CFG.WORLD_R or b > W.cx + CFG.WORLD_R then return false end
     for _, o in ipairs(W.towns) do if o ~= s and a < o.r + 1 and b > o.l - 1 then return false end end
@@ -2064,17 +2909,42 @@ function S.plot(s, w)                          -- find an empty plot
     left = not left
   end
 end
+function S.backPlot(s, w, row)                 -- row 1: behind the houses, row 2: the skyline
+  s.ext = s.ext or {}
+  local e = s.ext[row] or {s.x, s.x}
+  s.ext[row] = e
+  local function free(a, b)
+    if a < W.cx - CFG.WORLD_R - 3 or b > W.cx + CFG.WORLD_R + 3 then return false end
+    for _, o in ipairs(W.towns) do
+      local q = o.ext and o.ext[row] or {o.x - 2, o.x + 2}
+      if o ~= s and a < q[2] + 1 and b > q[1] - 1 then return false end
+    end
+    return true
+  end
+  local L1, R1 = e[1] - 0.7 - w, e[2] + 0.7
+  local left = (s.x - e[1]) <= (e[2] - s.x)
+  for _ = 1, 2 do
+    if left and free(L1, L1 + w) then e[1] = L1 return L1 end
+    if not left and free(R1, R1 + w) then e[2] = R1 + w return R1 end
+    left = not left
+  end
+end
 function S.parts(s) local c = 0 for _, b in ipairs(s.blds) do c = c + #b.blocks end return c end
 function S.dated(s)                            -- the building that would gain most from a renovation
   local t, best, bg = D.tier(s), nil, 0
   for _, b in ipairs(s.blds) do
     if b.look and UPGRADE[b.bp] and W.t - (b.born or 0) > 90 then
       local g = t - b.look.tier
-      if b.bp == "house" and t >= 3 and b.look.floors < min(4, t) then g = g + 0.8 end
+      if b.bp == "house" and t >= 3 and b.look.floors < min(5, t) then g = g + 0.8 end
+      if b.bp == "skyscraper" then g = b.look.floors < S.limit(s) and 3.4 or 0 end
+      if s.style and (b.look.sv or 1) < s.style.v then g = g + 0.35 end      -- the new style is in fashion
       if g > bg then best, bg = b, g end
     end
   end
   return best, bg
+end
+function S.limit(s)                            -- how high can they build?
+  return 8 + (s.know.elevator and 5 or 0) + (s.know.light and 3 or 0) + (s.know.computer and 4 or 0) + (s.know.robot and 4 or 0)
 end
 function S.plan(s)                             -- decide the next project
   if s.project then return end
@@ -2101,18 +2971,34 @@ function S.plan(s)                             -- decide the next project
   if S.has(s, "factory") == 0 then add("factory", 0.8) end
   add("tower", (war and 0.9 or 0.3) - S.has(s, "tower") * 0.35)
   add("wall", (war and 0.7 or 0.1) - S.has(s, "wall") * 0.25)
+  if s.nat then
+    if S.has(s, "landmark") == 0 then add("landmark", 0.8) end
+    if S.has(s, "arch") == 0 then add("arch", 0.4) end
+    if S.has(s, "launchpad") == 0 then add("launchpad", 1.2) end
+  end
+  if S.has(s, "skyscraper") < 1 + floor(#s.blds / 6) then add("skyscraper", 1.7 - S.has(s, "skyscraper") * 0.5) end
+  if S.has(s, "aqueduct") == 0 then add("aqueduct", 0.55) end
+  if S.has(s, "library") == 0 then add("library", 0.7) end
+  if S.has(s, "hospital") == 0 then add("hospital", 0.7) end
+  if S.has(s, "powerplant") == 0 then add("powerplant", 1.0) end
+  if S.has(s, "observatory") == 0 then add("observatory", 0.6) end
+  add("greenhouse", 0.75 - food * 0.4 - S.has(s, "greenhouse") * 0.5)
+  if s.plan_ and S.has(s, "machine") < 3 then add("machine", 1.1) end
   local old, gain = S.dated(s)
   if old then want[#want + 1] = {old.bp, 0.4 + 0.2 * gain, old} end
   table.sort(want, function(a, b) return a[2] > b[2] end)
-  local share = (P.cap() - (W.fancy and 220 or 30)) / max(3, #W.towns) + 6     -- every town gets its share
+  local share = (P.cap() - (W.fancy and min(330, P.cap() * 0.3) or 30)) / max(3, #W.towns) + 6     -- every town gets its share
   local mine = S.parts(s)
+  share = max(share, mine + (P.cap() - (P.n - #P.free) - 200) * 0.4)            -- unused parts are for everyone
   for i = 1, #want do
     if want[i][2] <= 0.15 then break end
     local bp, b = want[i][1], want[i][3]
     local look = W.fancy and D.look(s, bp) or nil
+    if look and bp == "skyscraper" and not b then look.floors = max(6, floor(S.limit(s) * 0.8)) end
     if b then
       look.seed, look.floors = b.look.seed, b.look.floors
-      if bp == "house" and look.tier >= 3 then look.floors = min(4, look.tier, look.floors + 1) end
+      if bp == "house" and look.tier >= 3 then look.floors = min(5, look.tier, look.floors + 1) end
+      if bp == "skyscraper" then look.floors = min(S.limit(s), look.floors + 4) end
     end
     if look and mine > share * 0.5 then look.detail = min(look.detail, mine > share * 0.75 and 1 or 2) end   -- a full town builds simpler
     local todo, w, count, smoke = S.blueprint(bp, look)
@@ -2124,9 +3010,11 @@ function S.plan(s)                             -- decide the next project
       more = count - (b and #b.blocks or 0)
     end
     if P.n - #P.free + more + spare <= P.cap() and mine + more + spare <= share then
-      local x = b and b.x or S.plot(s, w)
+      local back = b and b.back or S.backRow(bp)
+      local x = b and b.x or S.plot(s, w, back)
+      if not x and want[i][2] > 0.5 and not back then s.cramped = w end
       if x then
-        s.project = {bp = bp, x = x, w = w, todo = todo, i = 1, blocks = {}, look = look, smoke = smoke, old = b, used = {}, pref = {}}
+        s.project = {back = back, name = b and b.name or nil, bp = bp, x = x, w = w, todo = todo, i = 1, blocks = {}, look = look, smoke = smoke, old = b, used = {}, pref = {}}
         if b then W.tell(s.name .. " is renovating its " .. BUILD[bp] .. ".") end
         S.ready(s)
         return
@@ -2137,15 +3025,18 @@ function S.plan(s)                             -- decide the next project
 end
 function S.renew(s)                            -- no room left: take down an old hut and get its materials back
   if W.t - (s.renewed or s.born) < 120 or #s.blds < 4 then return end
-  local huts = S.has(s, "hut")
+  local huts, homes = S.has(s, "hut"), S.has(s, "house") + S.has(s, "skyscraper")
+  local tight = s.cramped and #s.blds >= 7
   for i, b in ipairs(s.blds) do
-    if b.bp == "hut" and s.know.brick and (huts > 1 or S.has(s, "house") > 0) then
+    if b.bp == "hut" and s.know.brick and (huts > 1 or homes > 0) or tight and (b.bp == "campfire" or b.bp == "wall" and not (s.nat and W.atWar(s.nat))
+       or b.bp == "well" and S.has(s, "aqueduct") > 0 or b.bp == "farm" and s.stock.food > 40) then
+      s.cramped = nil
       s.renewed = W.t
       for _, sl in ipairs(b.blocks) do P.drop(sl) end
       s.stock.wood = s.stock.wood + 3
       K.add(s, "wood", K.local_(s, "wood"), 3)
       remove(s.blds, i)
-      s.ruins[#s.ruins + 1] = {x = b.x, w = b.w}
+      S.ruin(s, b)
       W.tell("An old " .. BUILD[b.bp] .. " in " .. s.name .. " was taken down to make room for a new building.")
       return
     end
@@ -2199,12 +3090,24 @@ function S.lay(s, n)                           -- place one part and its trimmin
     if i == 1 and n then FX.chips(sl.x, sl.y, sl.c, 0) end
   end
   if p.i > #p.todo then
-    local b = p.old or {bp = p.bp, x = p.x, w = p.w}
+    local b = p.old or {bp = p.bp, x = p.x, w = p.w, back = p.back}
     if p.old then for _, o in ipairs(b.blocks) do P.drop(o) end else s.blds[#s.blds + 1] = b end
     b.blocks, b.g, b.look, b.smoke, b.born = p.blocks, p.g, p.look, p.smoke, W.t
     S.wire(b)
     s.project, s.ready = nil, false
-    if p.old then W.tell("The " .. BUILD[p.bp] .. " in " .. s.name .. " shines again" .. (p.look and p.look.floors > 2 and p.bp == "house" and (", now with " .. p.look.floors .. " floors") or "") .. ".")
+    if p.bp == "machine" then s.plan_ = nil end
+    if p.bp == "landmark" then b.name = D.LMNAME[p.look.wood] or "landmark" end
+    if p.bp == "skyscraper" then
+      b.name = b.name or T.tower()
+      M.remember(n, "tower", "we built the " .. b.name .. " in " .. s.name, 4)
+      if not p.old then W.tell("SKYSCRAPER! " .. s.name .. " opened the " .. b.name .. " with " .. p.look.floors .. " floors (architect: " .. n.name .. ").", true)
+      else W.tell("The " .. b.name .. " in " .. s.name .. " grew to " .. p.look.floors .. " floors.") end
+      if p.look.floors > (W.tallest and W.tallest.f or 0) then
+        if W.tallest and W.tallest.name ~= b.name then W.tell("The " .. b.name .. " in " .. s.name .. " is now the tallest building in the world: " .. p.look.floors .. " floors!", true) end
+        W.tallest = {f = p.look.floors, name = b.name, town = s.name}
+      end
+    elseif p.old then W.tell("The " .. BUILD[p.bp] .. " in " .. s.name .. " shines again" .. (p.look and p.look.floors > 2 and p.bp == "house" and (", now with " .. p.look.floors .. " floors") or "") .. ".")
+    elseif p.bp == "landmark" then W.tell(s.name .. " finished its landmark: the " .. b.name .. "!", true)
     else W.tell("New building in " .. s.name .. ": " .. S.describe(p) .. " (builder: " .. n.name .. ").") end
     if p.bp == "townhall" then W.nationFrom(s) end
     S.level(s)
@@ -2254,7 +3157,7 @@ function S.raze(s, dir)                        -- an enemy breaks a part, its tr
   b.smoke = nil
   if #b.blocks == 0 then
     remove(s.blds)
-    s.ruins[#s.ruins + 1] = {x = b.x, w = b.w}
+    S.ruin(s, b)
     W.tell("A building was destroyed in " .. s.name .. ": " .. BUILD[b.bp] .. ".")
     S.level(s)
   end
@@ -2274,6 +3177,7 @@ function S.dye(s, only)                        -- repaint: new country, or only 
 end
 function S.recolor(s)
   S.dye(s)
+  for _, n in ipairs(W.npcs) do if n.home == s and n.ride and n.ride.parts then for _, p in ipairs(n.ride.parts) do P.drop(p) end n.ride.parts = nil end end
   for _, n in ipairs(W.npcs) do if n.home == s and not n.dead then B.tint(n, U.shade(W.colorOf(s), 0.55)) end end
 end
 ---- things that move: flames, mills, gears, flags, crops, smoke, lights at night
@@ -2289,6 +3193,13 @@ function S.anim(dt)
   dt = dt * 2
   local t = A.now
   for _, s in ipairs(W.towns) do for _, b in ipairs(s.blds) do
+    if b.fly then
+      b.fly = b.fly + dt * U.clamp(W.speed, 0.5, 3)
+      if b.fly < 7 and W.frame % 3 == 0 then
+        FX.add(b.x + 1.75 + (rnd() - 0.5) * 0.6, b.g + 0.6 + 1.1 * b.fly * b.fly, 0.45, 0.45, rnd() < 0.5 and {1, 0.7, 0.25} or {0.85, 0.85, 0.87}, (rnd() - 0.5) * 2, -1.5, 1.4, {a = 0.8, grow = 0.9, turn = 90, z = 15})
+      end
+      if b.fly > 24 then b.fly, b.landed = nil, 2 end
+    elseif b.landed then b.landed = b.landed > 0 and b.landed - 1 or nil end
     for _, sl in ipairs(b.live or {}) do
       local e = sl.e
       if e then
@@ -2307,6 +3218,18 @@ function S.anim(dt)
           local ca, sa, o = math.cos(r), sin(r), sl.side or 0
           A.setPos(e, sl.px + ca * sl.rad - sa * o, sl.py + sa * sl.rad + ca * o)
           A.e(e, "rot", a - 90)
+        elseif k == "wave2" then A.setPos(e, sl.x + 0.06 * sin(t * 2), sl.y + 0.02 * sin(t * 3.1))
+        elseif k == "blink" then
+          local on = (t * 1.3 + sl.x) % 1 < 0.5
+          if on ~= sl.on then sl.on = on A.color(e, on and (W.night and {1, 0.45, 0.3} or sl.c) or U.mul(sl.c, 0.45), sl.a) end
+        elseif k == "lift" then A.setPos(e, sl.x, sl.y0 + (sl.y1 - sl.y0) * (0.5 - 0.5 * math.cos(t * 0.5 + sl.x)))
+        elseif k == "rocket" then
+          local f = b.fly
+          if f then
+            local up = min(80, 1.1 * f * f)
+            A.setPos(e, sl.x, sl.y + up)
+            if up >= 70 and not sl.hid then sl.hid = true A.color(e, sl.c, 0) end
+          elseif sl.hid or b.landed then sl.hid = nil A.setPos(e, sl.x, sl.y) A.color(e, sl.c, sl.a) end
         elseif k == "crop" and W.frame % 21 == 0 then
           local g = 0.25 + 0.75 * ((W.t / 90 + ph) % 1)
           P.size(e, sl.w * (0.7 + 0.5 * g), sl.h * g)
@@ -2324,8 +3247,29 @@ function S.anim(dt)
     if b and b.smoke and #b.smoke > 0 and s.pop > 0 then local q = U.pick(b.smoke) FX.smoke(b.x + q[1], b.g + q[2]) end
   end
 end
+function S.modern(s, ps)                       -- radio, robots and rockets
+  if s.know.radio and s.nat and rnd() < 0.25 then
+    for _, o in ipairs(W.towns) do
+      if o ~= s and o.nat == s.nat then for t in pairs(s.know) do if not o.know[t] then o.know[t] = true break end end end
+    end
+  end
+  if s.know.robot and W.fancy and s.stock.metal >= 3 and RB.of(s) < 2 and #RB.list < 6 and #ps >= 2 then RB.build(s) end
+  for _, b in ipairs(s.blds) do
+    if b.bp == "launchpad" and #ps > 0 and W.t - (b.lt or b.born) > (b.lt and 260 or 40) and not b.fly then
+      b.lt, b.fly = W.t, 0
+      local n = U.pick(ps)
+      W.launches = (W.launches or 0) + 1
+      W.tell("LIFTOFF! A rocket with " .. n.name .. " on board leaves " .. s.name .. ".", W.launches <= 2)
+      M.remember(n, "space", "I flew into space", 6)
+      if W.launches == 1 then
+        W.tell(n.name .. " from space: \"I can see all our towns at once. From up here there are no borders.\"", true)
+        for _, r in pairs(W.rel) do r.op = min(0.8, r.op + 0.25) end
+      end
+    end
+  end
+end
 function S.tick(s, dt)
-  s.stock.food = min(60, s.stock.food + S.sum(s, "food") * (S.has(s, "well") > 0 and 1.25 or 1) * dt)
+  s.stock.food = min(60, s.stock.food + S.sum(s, "food") * (S.has(s, "well") > 0 and 1.25 or 1) * GD.boost(s, "food") * dt)
   if S.has(s, "factory") > 0 and s.stock.ore >= 1 then
     s.fac = (s.fac or 0) + dt
     if s.fac > 12 then s.fac = 0 s.stock.ore = s.stock.ore - 1 s.stock.metal = s.stock.metal + 2 K.add(s, "metal", K.use(s, "ore", 1), 2) end
@@ -2339,6 +3283,7 @@ function S.tick(s, dt)
     if not n.dead then all = all + 1 if n.home == s then ps[#ps + 1] = n end end
   end
   s.pop = #ps
+  S.modern(s, ps)
   if S.has(s, "school") > 0 then                -- everyone learns what the town knows
     for _, n in ipairs(ps) do
       for t in pairs(s.know) do if not n.know[t] then M.learnTech(n, t, "school") break end end
@@ -2478,7 +3423,7 @@ function W.draft(nat, pop)                      -- draft: the bravest and best a
 end
 function W.endWar(r, winner, how)
   local loser = winner and (winner == r.a and r.b or r.a)
-  r.st, r.since, r.cool = "peace", W.t, W.t + 300
+  r.st, r.since, r.cool = "peace", W.t, W.t + 420
   r.op = U.clamp(r.op + 0.25, -0.6, 1)
   -- leaders learn from how the war ended
   for _, p in ipairs({r.a, r.b}) do
@@ -2618,6 +3563,8 @@ function F.die(n, by)
   if A.has("hp") then A.e(n.root, "sethp", 0) end
   A.e(n.root, "kill")
   B.release(n)
+  VH.drop(n, true)
+  n.fly = nil
   local why = by and (" (killed by " .. by.name .. ")") or ""
   W.tell(n.name .. " died" .. why .. ".")
   if n.home then n.home.pop = n.home.pop - 1 end
@@ -2640,6 +3587,9 @@ function F.capture(n, m)                        -- the defeated are sometimes ca
   m.trek = {x = n.home.x}
 end
 function F.hit(n, m, dmg)
+  local v, o = VH.near(n), VH.near(m)
+  if v and v.force then dmg = dmg * v.force end
+  if o and o.armor then dmg = dmg * (1 - o.armor) end
   m.hp = m.hp - dmg
   m.hitT, m.enemyId = W.t, n.id
   M.feel(m, n.id, -0.25)
@@ -2658,7 +3608,7 @@ function F.hit(n, m, dmg)
     local r = a and b and a ~= b and W.relOf(a, b)
     local war = r and r.st == "war"
     if war then r.k[a.id] = (r.k[a.id] or 0) + 1 end
-    if war and rnd() < 0.55 then F.capture(n, m) else F.die(m, n) end
+    if war and rnd() < 0.65 then F.capture(n, m) else F.die(m, n) end
     return true
   end
 end
@@ -2711,7 +3661,9 @@ function C.exchange(n, o)
   end
   if n.hunger > 0.6 then add(1.3, function() two("hungry") end) end
   if n.home and n.home.project then add(1.0, function() two("plan", {b = BUILD[n.home.project.bp]}) end) end
-  if n.brag then add(1.8, function() local i = n.brag n.brag = nil two("invent", {i = i}) end) end
+  if n.brag then add(1.8, function() local i, k = n.brag, n.bragKey n.brag, n.bragKey = nil, nil two(k or "invent", {i = i}) end) end
+  if n.ride and rnd() < 0.4 then add(0.8, function() two("ride", {i = n.ride.name}) end) end
+  if W.tallest and rnd() < 0.3 then add(0.8, function() two("tower", {i = W.tallest.name}) end) end
   if not n.child then add(0.6, function() two("cube") end) end
   add(0.3, function() two("era", {z = ERAS[W.era()]}) end)
   if n.handT and W.t > 0 and n.god < 0.2 then add(0.7, function() two("hand") end) end
@@ -2736,7 +3688,7 @@ function W.byId(id) for _, n in ipairs(W.npcs) do if n.id == id and not n.dead t
 ---------------------------------------------------------------- actions
 -- start: is it possible?  tick: nil while running, the reward when done
 local X = {}
-local function room(n) return 5 - ((n.inv.wood or 0) + (n.inv.stone or 0) + (n.inv.ore or 0) + (n.inv.fiber or 0) + (n.inv.food or 0)) end
+local function room(n) local v = VH.near(n) return 5 + (v and v.load or 0) - ((n.inv.wood or 0) + (n.inv.stone or 0) + (n.inv.ore or 0) + (n.inv.fiber or 0) + (n.inv.food or 0)) end
 function X.store(n)
   local s = n.home
   if not s then return end
@@ -2788,7 +3740,7 @@ local function gather(kind)
       if not B.walk(n, nd.x + (n.id % 3 - 1) * 0.5, 0.6) then return end
       local tl = n.tools.gather
       if tl then B.hold(n, tl) end
-      j.w = (j.w or 0) + dt * (0.5 + n.skill.gather) * (tl and tl.p or 1) / 1.6
+      j.w = (j.w or 0) + dt * (0.5 + n.skill.gather) * (tl and tl.p or 1) / 1.6 * GD.boost(n.home, "gather")
       n.swing = max(n.swing or 0, (j.w % 1) > 0.7 and 1 or 0)
       while j.w >= 1 do
         j.w = j.w - 1
@@ -2820,7 +3772,7 @@ X.eat = {
     if j.w < 1.2 then return end
     if M.stock(n, "food") < 1 then return -0.3 end
     local h = n.hunger
-    while n.hunger > 0.15 and M.stock(n, "food") >= 1 do M.spend(n, "food", 1) n.hunger = max(0, n.hunger - 0.4) end
+    while n.hunger > 0.15 and M.stock(n, "food") >= 1 do M.spend(n, "food", 1) n.hunger = max(0, n.hunger - (n.know.cooking and 0.6 or 0.4)) end
     return (h - n.hunger) * 2
   end,
 }
@@ -2859,7 +3811,7 @@ X.experiment = {
   end,
   tick = function(n, j, dt)
     if n.home and not B.walk(n, n.home.x + 1.5, 2) then return end
-    j.w = (j.w or 0) + dt * (1 + n.skill.craft)
+    j.w = (j.w or 0) + dt * (1 + n.skill.craft) * GD.boost(n.home, "learn") * (n.home and S.has(n.home, "observatory") > 0 and 1.3 or 1)
     n.swing = max(n.swing or 0, (j.w % 0.8) > 0.6 and 1 or 0)
     if j.w < 7 then return end
     for _, x in ipairs({j.a, j.b}) do if KIND[x] and x ~= "brick" and x ~= "metal" and M.stock(n, x) >= 1 then M.spend(n, x, 1) end end
@@ -2898,8 +3850,12 @@ local function bestTool(n)                      -- the most valuable tool it can
 end
 X.craft = {
   start = function(n, j)
+    local h = n.home
+    if h and n.know.metal and h.stock.ore >= 4 and h.stock.metal < 3 and rnd() < 0.6 then j.mk = {"ore", "metal"} return end   -- the furnace first
     j.r, j.gain = bestTool(n)
     if j.r then return end
+    j.v = VH.best(n)                            -- all tools are fine: build something to drive or fly
+    if j.v then return end
     local s = n.home
     if s and n.know.metal and s.stock.ore >= 2 and s.stock.metal < 6 then j.mk = {"ore", "metal"}
     elseif s and n.know.brick and s.stock.stone >= 4 and s.stock.brick < 8 then j.mk = {"stone", "brick"}
@@ -2908,16 +3864,28 @@ X.craft = {
   tick = function(n, j, dt)
     if n.home and not B.walk(n, n.home.x - 1.5, 2) then return end
     local shop = n.home and S.has(n.home, "workshop") > 0 and 1.8 or 1
+    if n.home and S.has(n.home, "powerplant") > 0 then shop = shop * 1.4 end
     j.w = (j.w or 0) + dt * (0.7 + n.skill.craft) * shop
     n.swing = max(n.swing or 0, (j.w % 0.7) > 0.5 and 1 or 0)
     if j.w < 3.5 then return end
     M.practice(n, "craft", 0.05)
+    if j.v then
+      if not M.afford(n, VH.KIND[j.v].c) then return -0.1 end
+      local r = VH.build(n, j.v)
+      local first = not (W.firsts and W.firsts[j.v])
+      W.firsts = W.firsts or {}
+      W.firsts[j.v] = true
+      W.tell(n.name .. (first and " built the first " .. VH.KIND[j.v].name .. " in the world!" or " built " .. T.a(r.name) .. "."), first)
+      return 1.1
+    end
     if j.mk then
       local s = n.home
       if s.stock[j.mk[1]] < 2 then return -0.1 end
-      s.stock[j.mk[1]] = s.stock[j.mk[1]] - 2
-      s.stock[j.mk[2]] = s.stock[j.mk[2]] + 2
-      K.add(s, j.mk[2], K.use(s, j.mk[1], 2), 2)
+      local q = min(6, floor(s.stock[j.mk[1]] / 2) * 2)        -- bigger loads with a steel furnace
+      if not n.know.steel then q = min(q, 4) end
+      s.stock[j.mk[1]] = s.stock[j.mk[1]] - q
+      s.stock[j.mk[2]] = min(60, s.stock[j.mk[2]] + q)
+      K.add(s, j.mk[2], K.use(s, j.mk[1], q), q)
       return 0.5
     end
     local r = j.r
@@ -2937,10 +3905,23 @@ X.invent = {                                    -- design its own tool: try, mea
   start = function(n, j)
     local s = n.home
     if not s or n.skill.craft < 0.08 then return false end
-    local c = {}
+    local ideas = {}
+    local c, v = {}, {}
     for t, g in pairs(GEAR) do if n.know[t] and M.afford(n, g.c) then c[#c + 1] = t end end
-    if #c == 0 then return false end
-    j.item = U.pick(c)
+    if #c > 0 then ideas[#ideas + 1] = {"tool", 1} end
+    if W.fancy then
+      for t, d in pairs(VH.KIND) do if n.know[t] and M.afford(n, d.c) and (n.ride or VH.count() < VH.MAX) then v[#v + 1] = t end end
+      if #v > 0 then ideas[#ideas + 1] = {"vehicle", 0.8} end
+      if #s.blds >= 4 and W.t - (s.styleT or s.born) > 240 and M.stock(n, "stone") >= 1 then ideas[#ideas + 1] = {"style", 0.7} end
+      if n.know.gear and s.stock.wood + s.stock.stone + s.stock.metal * 2 >= 3 and W.t - (s.gadT or 0) > 60 and not s.plan_ then ideas[#ideas + 1] = {"machine", 1} end
+    end
+    if #ideas == 0 then return false end
+    local sum = 0
+    for _, i in ipairs(ideas) do sum = sum + i[2] end
+    local roll = rnd() * sum
+    for _, i in ipairs(ideas) do roll = roll - i[2] if roll <= 0 then j.what = i[1] break end end
+    j.what = j.what or ideas[1][1]
+    j.item = j.what == "vehicle" and U.pick(v) or #c > 0 and U.pick(c) or nil
   end,
   tick = function(n, j, dt)
     local s = n.home
@@ -2948,6 +3929,7 @@ X.invent = {                                    -- design its own tool: try, mea
     j.w = (j.w or 0) + dt * (0.6 + n.skill.craft)
     n.swing = max(n.swing or 0, (j.w % 0.6) > 0.4 and 1 or 0)
     if j.w < 4 then return end
+    if j.what ~= "tool" then return X.idea(n, s, j) end
     local g = GEAR[j.item]
     if not M.afford(n, g.c) then return -0.1 end
     local used = {}
@@ -2973,6 +3955,61 @@ X.invent = {                                    -- design its own tool: try, mea
     return -0.12
   end,
 }
+function X.credit(n, name, text, big)            -- everyone hears about a good invention
+  n.brag, n.bragKey = name, "proud"
+  W.inventions = (W.inventions or 0) + 1
+  W.tell("INVENTION: " .. text, big)
+  M.remember(n, "invent", "I invented the " .. name, 4)
+  M.practice(n, "craft", 0.05)
+  return 1.4
+end
+function X.idea(n, s, j)                         -- inventions other than tools
+  if j.what == "vehicle" then
+    local d, k = VH.KIND[j.item], "v_" .. j.item
+    if not M.afford(n, d.c) then return -0.1 end
+    local o, g = s.design[k], {}
+    for i = 1, 4 do g[i] = U.clamp((o and o.gene[i] or 0.5) + U.gauss() * 0.32, 0, 1) end
+    local p = VH.fit(g)
+    if p < (o and o.p or 0.95) + 0.01 then
+      for m, q in pairs(d.c) do M.spend(n, m, math.ceil(q / 2)) end
+      M.practice(n, "craft", 0.05)
+      return -0.1                                -- the prototype was no good
+    end
+    local nm = T.word() .. " " .. d.name
+    s.design[k] = {gene = g, p = p, name = nm, by = n.name}
+    local r = VH.build(n, j.item, g, nm)
+    return X.credit(n, nm, n.name .. " designed a new vehicle: the " .. nm .. ", made of " .. (d.c.metal and r.m.metal or r.m.wood) .. " and " .. (d.c.fiber and r.m.fiber or r.m.wood) .. ".", not (W.firsts and W.firsts[j.item]))
+  elseif j.what == "style" then
+    s.styleT = W.t
+    M.spend(n, "stone", 1)
+    local st, new = ST.invent(s)
+    if not st then return -0.05 end
+    return X.credit(n, st.name .. " style", n.name .. " designed a new building style for " .. s.name .. ": the " .. st.name .. " style with " .. concat(new, ", ", 1, min(3, #new)) .. ".", true)
+  end
+  -- a machine with a purpose; a better one replaces the old
+  s.gadT = W.t
+  local fs = {}
+  for f in pairs(GD.WHAT) do fs[#fs + 1] = f end
+  table.sort(fs)
+  local f = U.pick(fs)
+  local power, lv = GD.power(n)
+  s.gadgets = s.gadgets or {}
+  local old = s.gadgets[f]
+  local k = s.stock.metal >= 1 and "metal" or s.stock.wood >= 2 and "wood" or s.stock.stone >= 2 and "stone"
+  if not k or old and old.lv >= 6 then return -0.05 end
+  local q = k == "metal" and 1 or 2
+  s.stock[k] = s.stock[k] - q
+  K.use(s, k, q)
+  if rnd() > 0.45 + 0.5 * n.skill.craft then return -0.08 end
+  if old then
+    old.lv, old.mark = old.lv + 1, (old.mark or 1) + 1
+    return X.credit(n, old.name .. " Mark " .. old.mark, n.name .. " improved the " .. old.name .. ": Mark " .. old.mark .. " makes " .. GD.HELP[f] .. " in " .. s.name .. " even better.")
+  end
+  local nm, what = T.word(), U.pick(GD.WHAT[f])
+  s.gadgets[f] = {lv = 1 + floor(lv / 2), name = nm}
+  s.plan_ = {use = f, seed = rnd(100000)}
+  return X.credit(n, nm, n.name .. " invented the " .. nm .. ", " .. T.a(power) .. " " .. what .. " that helps with " .. GD.HELP[f] .. " in " .. s.name .. ".", true)
+end
 X.build = {
   start = function(n, j)
     local s = n.home
@@ -3001,7 +4038,7 @@ X.build = {
     if not B.walk(n, p.x + p.w / 2, p.w / 2 + 0.6) then return end
     local tl = n.tools.build
     if tl then B.hold(n, tl) end
-    j.w = (j.w or 0) + dt * (0.5 + n.skill.build) * (tl and tl.p or 1) / 1.5
+    j.w = (j.w or 0) + dt * (0.5 + n.skill.build) * (tl and tl.p or 1) / 1.5 * GD.boost(s, "build")
     n.swing = max(n.swing or 0, (j.w % 1) > 0.6 and 1 or 0)
     if j.w < 1 then return end
     j.w = 0
@@ -3069,7 +4106,7 @@ X.fight = {
       if j.w < 1 then return end
       j.w = 0 n.swing = 1
       local def = 0
-      if m.home and abs(m.x - m.home.x) < 12 then def = min(0.6, S.sum(m.home, "def")) end
+      if m.home and abs(m.x - m.home.x) < 12 then def = min(0.65, S.sum(m.home, "def") * GD.boost(m.home, "defend")) end
       local dmg = 2.6 * (tl and tl.p or 1) * (0.5 + n.skill.fight) * (0.6 + 0.8 * rnd()) * (1 - def)
       M.practice(n, "fight", 0.03)
       if reach > 2 then FX.shot(n.x + n.dir * 0.7, n.y + 0.15, m.x, m.y + 0.2, tl.kind, tl.m and K.color("wood", tl.m.wood) or {0.6, 0.45, 0.3}) end
@@ -3087,6 +4124,8 @@ X.fight = {
     if not B.walk(n, b.x + b.w / 2, max(1.2, reach * 0.6)) then return end
     if j.w < 1.6 / (tl and tl.p or 1) + 0.6 then return end
     j.w = 0 n.swing = 1
+    local bomber = n.ride and n.ride.kind == "plane" and abs(n.ride.x - n.x) < 6
+    if bomber then FX.add(b.x + b.w / 2, b.g + 9, 0.2, 0.4, {0.2, 0.2, 0.22}, 0, -9, 0.9, {g = 6}) S.raze(s, n.dir) end
     if S.raze(s, n.dir) then j.sum = j.sum + 0.12 j.r.raz[j.a.id] = (j.r.raz[j.a.id] or 0) + 1 end
   end,
 }
@@ -3163,9 +4202,9 @@ function X.step(n, dt)
   n.age = n.age + dt
   n.hunger = min(1, n.hunger + dt * 0.0055)
   n.energy = max(0, n.energy - dt * 0.004)
-  n.lonely = min(1, n.lonely + dt * 0.006)
+  n.lonely = min(1, n.lonely + dt * 0.006 / GD.boost(n.home, "joy") * (n.know.music and 0.8 or 1))
   if n.hunger >= 1 then n.hp = n.hp - dt * 0.2
-  elseif n.hp < 100 and not (n.hitT and W.t - n.hitT < 4) then n.hp = min(100, n.hp + dt * 0.5) end
+  elseif n.hp < 100 and not (n.hitT and W.t - n.hitT < 4) then n.hp = min(100, n.hp + dt * 0.5 * (n.know.medicine and 1.7 or 1) * GD.boost(n.home, "heal") * (n.home and S.has(n.home, "hospital") > 0 and 1.6 or 1)) end
   if n.hp <= 0 then return F.die(n) end
   -- look around and remember
   n.eye = (n.eye or 0) + dt
@@ -3275,11 +4314,12 @@ function Z.de(s, i)
 end
 local KEEP = {"id","name","tr","w","cnt","skill","know","tried","mem","bond","met","hunger","energy","god","age","x","total","blocks","made","child","iq"}
 function Z.pack()
-  local d = {v = 1, t = W.t, uid = W.uid, tech = W.tech, chron = W.chron, creator = W.creator, wars = W.warsEver, lands = W.lands, npcs = {}, towns = {}, nats = {}}
+  local d = {v = 1, t = W.t, uid = W.uid, tech = W.tech, chron = W.chron, creator = W.creator, wars = W.warsEver, lands = W.lands, tallest = W.tallest, launches = W.launches, firsts = W.firsts, npcs = {}, towns = {}, nats = {}}
   for _, n in ipairs(W.npcs) do
     if not n.dead then
       local o = {home = n.home and n.home.id, tools = {}}
       for _, k in ipairs(KEEP) do o[k] = n[k] end
+      if n.ride then o.ride = {kind = n.ride.kind, g = n.ride.g, m = n.ride.m, name = n.ride.name, x = n.ride.x} end
       if n.home then                              -- shared knowledge is stored with the town, so the save stays short
         for k in pairs(n.tried) do n.home.tried[k] = true end
         o.tried = {}
@@ -3290,12 +4330,12 @@ function Z.pack()
   end
   for _, s in ipairs(W.towns) do
     local o = {id = s.id, name = s.name, x = s.x, l = s.l, r = s.r, stock = s.stock, mix = s.mix, know = s.know, tried = s.tried, design = s.design,
-      col = s.col, nat = s.nat and s.nat.id, born = s.born, renewed = s.renewed, level = s.level, blds = {}, ruins = s.ruins}
+      col = s.col, nat = s.nat and s.nat.id, born = s.born, renewed = s.renewed, style = s.style, gadgets = s.gadgets, plan_ = s.plan_, ext = s.ext, level = s.level, blds = {}, ruins = s.ruins}
     for _, b in ipairs(s.blds) do 
       local m = {}
       for i, sl in ipairs(b.blocks) do m[i] = sl.k .. "." .. (sl.v or "") end
       if s.project and s.project.old == b then m = {} end      -- in the middle of a renovation: comes back whole
-      o.blds[#o.blds + 1] = {bp = b.bp, x = b.x, w = b.w, look = b.look, born = b.born, m = concat(m, ",")}
+      o.blds[#o.blds + 1] = {bp = b.bp, x = b.x, w = b.w, look = b.look, born = b.born, back = b.back, name = b.name, m = concat(m, ",")}
     end
     d.towns[#d.towns + 1] = o
   end
@@ -3330,7 +4370,7 @@ function Z.world(d)                              -- bring back countries and tow
     for _, b in ipairs(old) do
       if W.fancy and not b.look then b.look = D.look(s, b.bp) end
       if W.fancy or PLAN[b.bp].rows then
-        local nb = {bp = b.bp, x = b.x, w = b.w, look = b.look, born = b.born, blocks = {}, g = W.groundAt(b.x + b.w / 2)}
+        local nb = {bp = b.bp, x = b.x, w = b.w, look = b.look, born = b.born, back = b.back, name = b.name, blocks = {}, g = W.groundAt(b.x + b.w / 2)}
         s.blds[#s.blds + 1] = nb
         local mats = {}
         for q in (b.m or ""):gmatch("[^,]+") do mats[#mats + 1] = q end
@@ -3355,17 +4395,12 @@ function Z.world(d)                              -- bring back countries and tow
     r.a, r.b = nat[r.a], nat[r.b]
     if r.a and r.b then W.rel[k] = r end
   end
+  W.tallest, W.launches, W.firsts = d.tallest, d.launches, d.firsts
   W.savedNpcs, W.savedTowns, W.savedNats = d.npcs, town, nat
 end
 
 ---------------------------------------------------------------- awakening
 W.tech, W.arms, W.sleep = {}, {}, {}
-function W.era()
-  local t = W.tech
-  if t.engine then return 6 elseif t.metal and #W.nations > 0 and U.count(t) >= 12 then return 5 elseif t.metal then return 4
-  elseif t.fire then return 3 elseif next(t) then return 2 end
-  return 1
-end
 function W.checkEra()
   local e = W.era()
   if e > (W.lastEra or 1) then W.lastEra = e W.tell("The " .. ERAS[e] .. " has begun!", true) end
@@ -3390,6 +4425,7 @@ function W.awaken(e, pa, pb)
   if old then
     for _, k in ipairs(KEEP) do if k ~= "x" and old[k] ~= nil then n[k] = old[k] end end
     n.tools = old.tools or {}
+    n.ride = old.ride
     local h = old.home and W.savedTowns[old.home]
     if h then n.home = h h.pop = h.pop + 1 end
     for _, c in ipairs(W.nations) do if c.leader == n.id then c.leader = n end end
@@ -3608,7 +4644,7 @@ end
 local ORDERS = {
   {{"peace"}, "peace"}, {{"war", "attack", "fight", "conquer"}, "war"},
   {{"build", "house", "city", "town", "country", "castle"}, "build"}, {{"food", "eat", "farm", "hungry"}, "food"},
-  {{"invent", "tool", "weapon", "design"}, "invent"}, {{"learn", "discover", "research", "try"}, "experiment"},
+  {{"invent", "tool", "weapon", "design", "machine", "car", "plane", "tower", "skyscraper"}, "invent"}, {{"learn", "discover", "research", "try"}, "experiment"},
   {{"explore", "search", "travel"}, "explore"}, {{"talk", "chat", "speak"}, "chat"}, {{"rest", "sleep"}, "rest"},
 }
 local STOP = {stop = true, ["end"] = true, no = true, never = true, dont = true, against = true}
@@ -3664,6 +4700,14 @@ function W.wake()
   for _, e in ipairs(W.sleep) do W.awaken(e) end
   W.sleep = {}
   W.discover()
+  for i = 1, W.savedNpcs and #W.savedNpcs or 0 do          -- everyone from the save gets a body
+    W.births = (W.births or 0) + 1
+    local x = W.savedNpcs[i].x or W.cx
+    A.spawn("human", x, W.groundAt(x) + 1.6, function(l)
+      W.births = W.births - 1
+      if l and #W.savedNpcs > 0 then W.awaken(l[1]) end
+    end)
+  end
   for _, n in ipairs(W.npcs) do for _, m in ipairs(n.mem) do if m.k == "born" then n.god = n.god end end end
   W.seedNodes()
   H.build()
@@ -3752,6 +4796,7 @@ function W.step(dt)                              -- one step of the simulation
     if not n.dead and not guard(X.step, n, dt) then n.job, n.goal = nil, nil end   -- one NPC's error must not affect the others
   end
   W.growNodes(dt)
+  RB.step(dt)
   for i = #W.towns, 1, -1 do S.tick(W.towns[i], dt) end
   W.dipT = (W.dipT or 0) + dt
   if W.dipT > 12 then W.dipT = 0 W.diplomacy() end
@@ -3786,6 +4831,7 @@ function W.tick(dt)
   for _, n in ipairs(W.npcs) do if not n.dead then B.drive(n, dt) end end
   FX.tick(dt)
   S.anim(dt)
+  RB.draw()
   P.sweep()
   if A.now - (W.scanT or -9) > 3 then W.scanT = A.now W.discover() W.fixNodes() W.fixTowns() end
   if A.now - (W.saveT or A.now) > CFG.AUTOSAVE then W.saveT = A.now Z.save() end
@@ -3868,4 +4914,4 @@ end
 function OnDeactivated() guard(Z.save) end
 function OnSpawned(requestId, entities) guard(A.onSpawned, requestId, entities) end
 function OnDestroy() guard(Z.save) end
-try(function() CUBE_TEST(W, M, CFG, P, {D = D, TL = TL, NL = NL, K = K, S = S, FX = FX, A = A}) end)       -- only for the test scene; does nothing in the game
+try(function() CUBE_TEST(W, M, CFG, P, {D = D, TL = TL, NL = NL, K = K, S = S, FX = FX, A = A, VH = VH, ST = ST, RB = RB, GD = GD, B = B, X = X}) end)       -- only for the test scene; does nothing in the game
