@@ -24,6 +24,9 @@ so use this:
 It is the complete mod with shorter names inside. The first line holds careful settings
 (`CUBE_CFG={DETAIL=1,MAX_BLOCKS=450,MAX_NPCS=14}`); raise them once it runs well.
 
+The original long script also comes in four pieces, line by line as it is: `long_pieces/long1.txt` to `long4.txt`, 4723 lines
+together. Use one set or the other, never both.
+
 ### If that is still too long: compressed versions
 
 These need a chip that can load code. Check with `chips/test.lua` (1 KB) first: it must show `load: YES`.

@@ -1,13 +1,15 @@
--- Pastes pieces/ into one chip, as on the phone, and plays. run: luajit test/pieces.lua   (from inside this folder)
+-- Pastes the pieces into one chip, as on the phone, and plays.
+-- run: luajit test/pieces.lua [pieces/piece | long_pieces/long]   (from inside this folder)
 package.path = "./test/?.lua;" .. package.path
 local Mock = require("mock")
 local fails = 0
 local function check(ok, what) if not ok then fails = fails + 1 end print((ok and "  pass  " or "  FAIL  ") .. what) end
 local function read(p) local f = assert(io.open(p)) local s = f:read("*a") f:close() return s end
+local NAME = arg[1] or "pieces/piece"
 local t = {}
-for i = 1, 4 do t[i] = read("pieces/piece" .. i .. ".txt") end
+for i = 1, 4 do t[i] = read(NAME .. i .. ".txt") end
 local _, lines = table.concat(t):gsub("\n", "")
-check(lines < 2700, "together " .. lines .. " lines")
+print("  " .. NAME .. ": together " .. lines .. " lines")
 for _, g in ipairs({{"pasted directly", function(s) return s end, ""}, {"line breaks lost at the ends", function(s) return (s:gsub("%s+$", "")) end, ""}, {"extra empty lines", function(s) return s end, "\n\n"}}) do
   local s = {}
   for i = 1, 4 do s[i] = g[2](t[i]) end

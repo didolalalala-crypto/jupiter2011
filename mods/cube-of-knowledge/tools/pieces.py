@@ -40,3 +40,18 @@ for k, c in enumerate(cuts + [len(lines)]):
     print(f"piece{k + 1}.txt", c - at, "lines", (out / f"piece{k + 1}.txt").stat().st_size, "bytes")
     at = c
 print("together", len(lines), "lines", sum(len(l) + 1 for l in lines), "bytes")
+
+# the same for the long script, line by line as it is: long_pieces/long1.txt ...
+out = root / "long_pieces"
+out.mkdir(exist_ok=True)
+for f in out.glob("*"): f.unlink()
+lines = [head] + (root / "CubeOfKnowledge.min.lua").read_text().rstrip("\n").split("\n")
+at = 0
+for k in range(1, PIECES + 1):
+    c = len(lines) if k == PIECES else round(len(lines) * k / PIECES)
+    # cut after ) or } and before a word, so a lost line break does no harm
+    while k < PIECES and not (lines[c - 1][-1] in ")}," and re.match(r"[A-Za-z_]", lines[c])): c += 1
+    (out / f"long{k}.txt").write_text("\n".join(lines[at:c]) + "\n")
+    print(f"long{k}.txt", c - at, "lines", (out / f"long{k}.txt").stat().st_size, "bytes")
+    at = c
+print("together", len(lines), "lines")

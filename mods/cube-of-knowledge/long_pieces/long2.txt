@@ -1,0 +1,1182 @@
+local a, b = 0.2, w - 0.2
+local W0 = b - a
+k.put(a - 0.08, 0, W0 + 0.16, 0.2, "base")
+local dx = ({0.35, W0 / 2 - 0.4, W0 - 1.2})[1 + floor(k.r() * 2.99)]
+local op = {{x = dx, y = 0, w = 0.8, h = 1.35, kind = "door"}}
+for _, x in ipairs({0.35, W0 / 2 - 0.3, W0 - 0.95}) do
+if abs(x - dx) > 0.9 then op[#op + 1] = {x = x, y = 0.6, w = 0.6, h = 0.6, kind = "window"} end
+end
+k.wall(a, 0.2, W0, 1.6, op, L.tier >= 2 and "wallS" or wall, ch)
+local y = 1.8
+for f = 2, L.floors do
+k.put(a - 0.08, y, W0 + 0.16, 0.13, "beam", {z = 2})
+y = y + 0.13
+local n = k.r() < 0.5 and 2 or 3
+local o2 = {}
+for i = 1, n do o2[i] = {x = W0 * i / (n + 1) - 0.27, y = 0.35, w = 0.54, h = 0.6, kind = "window"} end
+k.wall(a, y, W0, 1.25, o2, L.wall == "frame" and L.tier < 4 and "plank" or wall, ch, {tone2 = true})
+if L.wall == "frame" and L.tier < 4 then
+k.put(a, y, 0.12, 1.25, "beam", {deco = 2, z = 2}) k.put(b - 0.12, y, 0.12, 1.25, "beam", {deco = 2, z = 2})
+k.beam(a + 0.12, y + 0.05, a + 0.5, y + 1.2, 0.09, "beam", {deco = 3, z = 2}) k.beam(b - 0.5, y + 1.2, b - 0.12, y + 0.05, 0.09, "beam", {deco = 3, z = 2})
+end
+if L.roof == "pagoda" and f < L.floors + 1 then
+k.beam(a - 0.4, y + 0.12, a + 0.05, y - 0.02, 0.12, L.cover, {deco = 2, z = 3}) k.beam(b - 0.05, y - 0.02, b + 0.4, y + 0.12, 0.12, L.cover, {deco = 2, z = 3})
+end
+if L.balcony and (f % 2 == 0 or L.floors > 3) then k.balcony(k.r() < 0.5 and a + 0.3 or b - 1.4, y - 0.02, 1.1) end
+y = y + 1.25
+end
+if L.arcade and L.tier >= 2 then k.arcade(a, 0.2, W0, 1.6, 3) end
+k.chimney(k.r() < 0.5 and a + 0.35 or b - 0.8, y, 1.45)
+local rise = ({gothic = 2.1, steep = 1.8, gable = 1.35, barn = 1.5, hip = 1.25, pagoda = 1.2, dome = 1.3})[L.roof] or 1.2
+k.roof(a, b, y, L.roof, rise, L.cover)
+if L.dormer and (L.roof == "gable" or L.roof == "steep" or L.roof == "gothic") then k.dormer(a + W0 * 0.3, y + rise * 0.2) k.dormer(a + W0 * 0.7, y + rise * 0.2) end
+if L.tier >= 5 then k.antenna(b - 0.4, y + rise * 0.6, 0.8) end
+k.lamp(w + 0.12, 0)
+end
+function D.farm(k, L, w)
+k.put(0, 0, w, 0.16, "soil")
+for i = 0, 4 do k.put(i * (w - 0.1) / 4, 0.16, 0.1, 0.55, "beam", {deco = i % 4 == 0 and 1 or 2, z = -1}) end
+k.put(0, 0.42, w, 0.07, "beam", {deco = 1, z = -1})
+local n = k.detail >= 2 and 8 or 5
+for i = 0, n - 1 do
+local x = 0.3 + i * (w - 0.6) / (n - 1)
+k.put(x - 0.09, 0.16, 0.18, 0.7 + k.r(-0.1, 0.1), "crop", {anim = "crop", phase = k.r(0, 0.12), z = 2})
+end
+if k.r() < 0.55 then
+local x = w * k.r(0.35, 0.65)
+k.put(x - 0.05, 0.16, 0.1, 1.5, "beam", {deco = 2}) k.put(x - 0.5, 1.15, 1.0, 0.1, "beam", {deco = 2})
+k.put(x - 0.22, 0.8, 0.44, 0.6, "cloth", {deco = 2, z = 3}) k.put(x - 0.16, 1.45, 0.32, 0.32, "thatch", {deco = 2, z = 3})
+k.put(x - 0.3, 1.77, 0.6, 0.08, "beam", {deco = 2, z = 3}) k.put(x - 0.16, 1.85, 0.32, 0.2, "beam", {deco = 2, z = 3})
+end
+end
+function D.workshop(k, L, w)
+local wall, ch = skin(k, true)
+k.put(0.1, 0, w - 0.2, 0.18, "base")
+k.wall(0.2, 0.18, w - 0.4, 1.9, {{x = 0.25, y = 0, w = 0.75, h = 1.35, kind = "door"}, {x = 1.35, y = 0.35, w = 1.2, h = 0.95, kind = "forge"}}, "wallS", ch)
+k.put(1.55, 0.53, 1.2, 0.95, "fire", {fix = {0.16, 0.1, 0.09}, z = 0})
+for i = 0, 2 do k.put(1.68 + i * 0.32, 0.55, 0.28, 0.5 + 0.12 * (i % 2), "fire", {anim = "flame", phase = i, z = 2, deco = i == 1 and 0 or 1}) end
+k.put(2.95, 0, 0.5, 0.35, "beam", {deco = 2, z = 3}) k.put(2.82, 0.35, 0.72, 0.18, "metal", {deco = 2, z = 3, tone = 0.7})
+k.chimney(w - 0.95, 2.08, 1.5)
+k.roof(0.2, w - 0.2, 2.08, L.roof == "flat" and "flat" or "shed", 1.1, L.cover)
+k.put(0.25, 1.62, 0.85, 0.42, "plank", {deco = 2, z = 3, tone = 0.8})
+k.put(0.4, 1.8, 0.5, 0.08, "metal", {deco = 2, z = 4}) k.put(0.76, 1.7, 0.16, 0.27, "metal", {deco = 2, z = 4})
+end
+function D.wall(k, L, w)
+if L.tier == 1 then
+for i = 0, 3 do
+local h = 2.2 + k.r(-0.15, 0.25)
+k.put(0.02 + i * 0.29, 0, 0.27, h, "plank", {tone = 0.8 + 0.12 * (i % 2)})
+k.put(0.06 + i * 0.29, h - 0.09, 0.19, 0.19, "plank", {rot = 45, deco = 1, tone = 0.85 + 0.12 * (i % 2), z = -1})
+end
+k.put(-0.05, 0.6, w + 0.1, 0.13, "beam", {deco = 1, z = 2}) k.put(-0.05, 1.6, w + 0.1, 0.13, "beam", {deco = 1, z = 2})
+else
+k.wall(0, 0, w, 2.3, {}, "wallS", 0.46)
+k.put(-0.08, 2.3, w + 0.16, 0.16, "stone", {deco = 1, tone = 0.85})
+k.crenels(-0.08, w + 0.08, 2.46, "wallS")
+k.put(w / 2 - 0.05, 1.3, 0.1, 0.35, "beam", {deco = 2, z = 2}) k.put(w / 2 - 0.1, 1.65, 0.2, 0.26, "fire", {anim = "flame", deco = 2, z = 3, phase = 1})
+end
+end
+function D.tower(k, L, w)
+local a, b = 0.35, w - 0.35
+k.put(a - 0.12, 0, b - a + 0.24, 0.3, "base")
+k.wall(a, 0.3, b - a, 3.3, {{x = (b - a) / 2 - 0.35, y = 0, w = 0.7, h = 1.25, kind = "door"}, {x = (b - a) / 2 - 0.13, y = 1.7, w = 0.26, h = 0.6, kind = "window"}}, "wallS", k.detail == 1 and 2 or 0.85)
+k.put(a - 0.3, 3.6, b - a + 0.6, 0.2, "beam", {z = 2})
+k.wall(a - 0.25, 3.8, b - a + 0.5, 0.85, {{x = (b - a + 0.5) / 2 - 0.55, y = 0.2, w = 0.35, h = 0.45, kind = "window"}, {x = (b - a + 0.5) / 2 + 0.2, y = 0.2, w = 0.35, h = 0.45, kind = "window"}}, "wallS", 0.45)
+if L.roof == "flat" or L.roof == "hip" then
+k.crenels(a - 0.3, b + 0.3, 4.65, "wallS") k.flagpole(w / 2, 4.65, 1.7)
+else
+k.flagpole(w / 2 - 0.04, 4.65 + (L.roof == "dome" and 1 or 1.7), 1.1)
+k.roof(a - 0.25, b + 0.25, 4.65, L.roof == "dome" and "dome" or "steep", L.roof == "dome" and 1 or 1.75, L.cover)
+end
+end
+function D.townhall(k, L, w)
+local _, ch = skin(k, true)
+k.put(0, 0, w, 0.18, "base") k.put(0.2, 0.18, w - 0.4, 0.18, "base", {tone = 0.9})
+local a, b = 0.5, w - 0.5
+local W0 = b - a
+k.wall(a, 0.36, W0, 2.1, {{x = W0 / 2 - 0.55, y = 0, w = 1.1, h = 1.6, kind = "door"}, {x = 0.55, y = 0.6, w = 0.55, h = 0.9, kind = "window"}, {x = W0 - 1.1, y = 0.6, w = 0.55, h = 0.9, kind = "window"}}, "wallS", ch * 1.2)
+for _, x in ipairs({0.3, 1.5, w - 1.78, w - 0.58}) do
+k.put(x, 0.36, 0.28, 2.1, "stone", {z = 3, tone = 1.1, deco = 1}) k.put(x - 0.07, 2.32, 0.42, 0.14, "stone", {z = 4, deco = 2, tone = 0.95})
+end
+k.put(0.15, 2.46, w - 0.3, 0.28, "stone", {z = 2, tone = 0.95})
+for _, x in ipairs({0.95, w - 1.35}) do k.put(x, 1.15, 0.4, 1.15, "cloth", {deco = 2, z = 5, anim = "wave"}) end
+k.flagpole(w / 2 - 0.04, 2.74 + 1.2, 1.7)
+k.roof(0.3, w - 0.3, 2.74, (L.roof == "dome" or L.roof == "pagoda") and L.roof or "gable", 1.3, L.cover)
+k.put(w / 2 - 0.27, 3.0, 0.54, 0.54, L.tier >= 3 and "metal" or "coin", {rot = 45, deco = 1, z = 4, tone = 1.1})
+if L.tier >= 3 then k.put(w / 2 - 0.03, 3.25, 0.06, 0.24, "beam", {deco = 2, z = 5, tone = 0.3}) k.put(w / 2, 3.24, 0.18, 0.06, "beam", {deco = 2, z = 5, tone = 0.3}) end
+end
+function D.castle(k, L, w)
+local tw = 1.5
+k.put(0, 0, w, 0.22, "base")
+local cw = w - 2 * tw
+k.wall(tw, 0.22, cw, 2.5, {{x = cw / 2 - 0.6, y = 0, w = 1.2, h = 1.6, kind = "gate"}, {x = 0.3, y = 1.75, w = 0.3, h = 0.45, kind = "window"}, {x = cw - 0.6, y = 1.75, w = 0.3, h = 0.45, kind = "window"}}, "wallS", k.detail == 1 and 2 or 0.9)
+k.put(tw + cw / 2 - 0.6, 0.22, 1.2, 1.6, "door", {z = 0, tone = 0.4})
+for i = 0, 2 do k.put(tw + cw / 2 - 0.42 + i * 0.38, 0.22, 0.08, 1.6, "metal", {deco = 2, z = 2, tone = 0.6}) end
+k.crenels(tw, tw + cw, 2.72, "wallS")
+k.put(tw + cw / 2 - 0.3, 1.95, 0.6, 0.7, "cloth", {deco = 1, z = 3})
+for i = 0, 1 do
+local x = i * (w - tw)
+k.wall(x, 0.22, tw, 4.0, {{x = tw / 2 - 0.16, y = 1.2, w = 0.32, h = 0.6, kind = "window"}, {x = tw / 2 - 0.2, y = 2.8, w = 0.4, h = 0.6, kind = "window"}}, "wallS", k.detail == 1 and 2 or 1.0)
+k.put(x - 0.14, 4.22, tw + 0.28, 0.2, "stone", {z = 2, tone = 0.88})
+if L.roof == "flat" then k.crenels(x - 0.14, x + tw + 0.14, 4.42, "wallS") k.flagpole(x + tw / 2, 4.42, 1.4)
+else
+k.flagpole(x + tw / 2 - 0.04, 4.42 + (L.roof == "dome" and 0.9 or 1.7), 1.0)
+k.roof(x + 0.05, x + tw - 0.05, 4.42, L.roof == "dome" and "dome" or "steep", L.roof == "dome" and 0.9 or 1.75, L.cover)
+end
+end
+end
+function D.factory(k, L, w)
+k.put(0, 0, w, 0.2, "base")
+k.wall(0.1, 0.2, w - 0.2, 2.2, {{x = 0.3, y = 0, w = 1.0, h = 1.5, kind = "door"}, {x = 1.7, y = 0.9, w = 0.8, h = 0.8, kind = "window"}, {x = 2.8, y = 0.9, w = 0.8, h = 0.8, kind = "window"}, {x = 3.9, y = 0.9, w = 0.6, h = 0.8, kind = "window"}}, "metal", 0.75)
+for i = 0, 1 do
+k.put(w - 1.2 + i * 0.62, 2.4, 0.42, 2.0 + i * 0.5, "wallS", {z = -1, tone = 0.8}) k.put(w - 1.25 + i * 0.62, 4.2 + i * 0.5, 0.52, 0.16, "metal", {deco = 1, z = 0, tone = 0.6})
+k.smoke = k.smoke or {} k.smoke[#k.smoke + 1] = {w - 0.99 + i * 0.62, 4.6 + i * 0.5}
+end
+for i = 0, 2 do
+local x = 0.1 + i * 1.2
+k.put(x + 0.06, 2.4, 1.1, 0.35, "metal", {tone = 0.8}) k.beam(x, 2.42, x + 1.12, 3.1, 0.16, "sheet", {z = 2})
+k.put(x + 1.04, 2.42, 0.13, 0.7, "glass", {glow = true, deco = 1, z = 2})
+end
+for i = 0, 1 do
+local x, y, r = 0.95 + i * 0.62, 1.95 - i * 0.1, 0.36 - i * 0.08
+for q = 0, 1 do k.put(x - r, y - r, r * 2, r * 2, "metal", {anim = "spin", phase = q * 45 + i * 22, turn = i == 0 and 40 or -52, deco = q == 0 and 1 or 2, z = 4, tone = 0.72 - 0.1 * i}) end
+k.put(x - 0.08, y - 0.08, 0.16, 0.16, "metal", {deco = 2, z = 5, tone = 1.2})
+end
+end
+function D.monument(k, L, w)
+k.put(0, 0, w, 0.22, "base") k.put(0.25, 0.22, w - 0.5, 0.22, "stone", {tone = 0.92})
+k.put(w / 2 - 0.28, 0.44, 0.56, 1.0, "stone", {tone = 1.05, deco = 1}) k.put(w / 2 - 0.4, 1.44, 0.8, 0.13, "stone", {deco = 1, tone = 0.9})
+k.put(w / 2 - 0.62, 1.88, 1.24, 1.24, "gem", {anim = "bob", glowy = true, deco = 1, alpha = 0.22, z = 2, turn = -14})
+k.put(w / 2 - 0.4, 2.1, 0.8, 0.8, "gem", {anim = "bob", z = 3, turn = 22})
+end
+function D.campfire(k, L, w)
+for i = 0, 3 do k.put(0.2 + i * 0.34, 0, 0.26, 0.2, "base", {deco = i % 3 == 0 and 0 or 1, z = 3, tone = 0.8 + 0.1 * (i % 2)}) end
+k.beam(0.35, 0.1, 1.2, 0.32, 0.14, "beam", {z = 1, deco = 1}) k.beam(0.4, 0.32, 1.25, 0.1, 0.14, "beam", {z = 1, tone = 0.75})
+for i = 0, 2 do k.put(0.5 + i * 0.2, 0.25, 0.24, 0.55 + 0.25 * (i % 2), "fire", {anim = "flame", phase = i * 2, z = 2, deco = 1}) end
+k.put(-0.35, 0, 0.45, 0.3, "beam", {deco = 2, tone = 1.1}) k.put(w - 0.1, 0, 0.45, 0.3, "beam", {deco = 2, tone = 1.1})
+k.smoke = {{0.8, 1.2}}
+end
+function D.well(k, L, w)
+k.wall(0.2, 0, w - 0.4, 0.75, {}, "stone", 0.25) k.put(0.12, 0.75, w - 0.24, 0.12, "stone", {tone = 0.85})
+k.put(0.25, 0.87, 0.12, 1.2, "beam") k.put(w - 0.37, 0.87, 0.12, 1.2, "beam", {deco = 1})
+k.put(0.25, 1.75, w - 0.5, 0.1, "beam", {deco = 1, tone = 1.2}) k.put(w / 2 - 0.02, 1.2, 0.04, 0.55, "thatch", {deco = 2}) k.put(w / 2 - 0.13, 0.98, 0.26, 0.24, "beam", {deco = 2, z = 2})
+k.roof(0.25, w - 0.25, 2.07, "gable", 0.6, L.cover)
+end
+function D.market(k, L, w)
+k.put(0.15, 0, 0.12, 2.0, "beam") k.put(w - 0.27, 0, 0.12, 2.0, "beam")
+k.put(0.3, 0, w - 0.6, 0.8, "plank") k.put(0.2, 0.8, w - 0.4, 0.1, "beam", {z = 2})
+local n = 6
+for i = 0, n - 1 do
+local x = i * w / n
+k.put(x, 2.0, w / n, 0.42, "cloth", {tint = i % 2 == 0 and 0.9 or 0.0, tone = 1.1, deco = 0, z = 3})
+k.put(x + 0.04, 1.86, w / n - 0.08, 0.16, "cloth", {tint = i % 2 == 0 and 0.75 or 0.0, tone = 0.95, deco = 2, z = 3})
+end
+k.put(-0.05, 2.42, w + 0.1, 0.12, "beam", {deco = 1})
+for i = 0, 4 do k.put(0.42 + i * 0.52, 0.9, 0.34, 0.24 + 0.1 * (i % 2), i % 2 == 0 and "goods" or "coin", {deco = i % 2 == 0 and 1 or 2, z = 2}) end
+end
+function D.windmill(k, L, w)
+local m = w / 2
+k.put(m - 1.05, 0, 2.1, 0.25, "base")
+for i = 0, 4 do
+local hw = 0.95 - i * 0.1
+if i == 0 then k.wall(m - hw, 0.25, hw * 2, 1.2, {{x = hw - 0.35, y = 0, w = 0.7, h = 1.2, kind = "door"}}, "wallS", 0.6)
+else k.put(m - hw, 0.65 + i * 0.8, hw * 2, 0.8, "wallS", {tone = i % 2 == 0 and 0.94 or 1.04}) end
+end
+k.put(m - 0.17, 2.4, 0.34, 0.45, "glass", {glow = true, deco = 1, z = 2})
+local y = 4.65
+k.roof(m - 0.62, m + 0.62, y, L.roof == "dome" and "dome" or "gable", 0.8, L.cover)
+for i = 0, 3 do
+k.put(m - 0.05, y - 0.35, 0.1, 1.9, "beam", {anim = "blade", px = m, py = y - 0.25, rad = 0.95, phase = i * 90, z = 5, deco = 0})
+k.put(m - 0.2, y - 0.35, 0.42, 1.35, "cloth", {anim = "blade", px = m, py = y - 0.25, rad = 1.2, side = 0.24, phase = i * 90, z = 4, tint = 0.35, deco = 1})
+end
+k.put(m - 0.14, y - 0.39, 0.28, 0.28, "metal", {z = 6, deco = 1, tone = 0.7})
+end
+function D.school(k, L, w)
+local _, ch = skin(k, true)
+k.put(0, 0, w, 0.2, "base")
+local a, W0 = 0.35, w - 0.7
+k.wall(a, 0.2, W0, 1.9, {{x = W0 / 2 - 0.45, y = 0, w = 0.9, h = 1.45, kind = "door"}, {x = 0.35, y = 0.55, w = 0.55, h = 0.8, kind = "window"}, {x = W0 - 0.9, y = 0.55, w = 0.55, h = 0.8, kind = "window"}}, "wallS", ch)
+k.put(a - 0.15, 2.1, W0 + 0.3, 0.2, "stone", {z = 2, tone = 0.92})
+k.roof(a + 0.2, w - a - 0.2, 2.3, "dome", 1.35, L.cover)
+k.put(w / 2 - 0.28, 1.72, 0.56, 0.32, "gem", {rot = 0, z = 4, deco = 1})
+k.put(w / 2 - 0.25, 4.25, 0.5, 0.5, "gem", {anim = "bob", turn = 30, z = 3})
+end
+function D.statue(k, L, w)
+k.put(0, 0, w, 0.25, "base") k.put(0.2, 0.25, w - 0.4, 0.6, "stone")
+local m, o = w / 2, {tone = 1.0}
+k.put(m - 0.2, 0.85, 0.16, 0.6, "metal", o) k.put(m + 0.04, 0.85, 0.16, 0.6, "metal", {deco = 1})
+k.put(m - 0.24, 1.45, 0.48, 0.65, "metal", {tone = 0.95}) k.put(m - 0.17, 2.12, 0.34, 0.34, "metal", {tone = 1.08, deco = 1})
+k.beam(m + 0.2, 2.0, m + 0.62, 2.45, 0.13, "metal", {deco = 1}) k.put(m + 0.58, 2.2, 0.07, 1.1, "metal", {deco = 1, tone = 0.8}) k.put(m + 0.46, 3.1, 0.32, 0.32, "gem", {deco = 1, rot = 45, z = 2})
+end
+function D.look(s, bp)
+local wood, stone = K.wood[K.local_(s, "wood")] or K.wood.oak, K.stone[K.local_(s, "stone")] or K.stone.granite
+local t = D.tier(s)
+local roof = t >= 2 and stone.roof and (stone.roof ~= "dome" or bp ~= "hut") and stone.roof or wood.roof
+if stone.roof == "dome" and (bp == "house" or bp == "hut") then roof = wood.roof end
+local y = ST.of(s)
+if y.roof and (y.roof ~= "dome" or bp ~= "hut" and bp ~= "house") then roof = y.roof end
+local L = {seed = rnd(100000), detail = CFG.DETAIL, tier = t, roof = roof, wall = wood.wall, floors = bp == "skyscraper" and 6 or 2, flowers = rnd() < 0.45,
+wood = K.local_(s, "wood"), sv = y.v, win = y.win, facade = y.facade, balcony = y.balcony, arcade = y.arcade, dormer = y.dormer, crown = y.crown, paint = y.paint}
+if bp == "machine" and s.plan_ then L.use, L.seed = s.plan_.use, s.plan_.seed end
+return L
+end
+function D.tier(s) return s.know.skyscraper and s.know.power and 5 or s.know.engine and 4 or (s.know.brick and s.know.arch) and 3 or s.know.brick and 2 or 1 end
+function D.parts(bp, look)
+local w = WIDTH[bp]
+local L = {}
+for a, b in pairs(look) do L[a] = b end
+local k = builder(look.seed, L)
+D.extend(k)
+skin(k)
+D[bp](k, L, w)
+local n, cost = #k.parts, COST[bp] + (bp == "house" and (L.floors - 2) * 4 or bp == "skyscraper" and L.floors or 0)
+cost = min(cost, n)
+local groups = {}
+for i, p in ipairs(k.parts) do
+if i == 1 or floor(i * cost / n) > floor((i - 1) * cost / n) and #groups < cost then groups[#groups + 1] = {} p.cost = true end
+local g = groups[#groups]
+g[#g + 1] = p
+end
+if bp ~= "factory" and bp ~= "statue" and bp ~= "skyscraper" then
+for _, g in ipairs(groups) do
+local r = g[1].role
+if r == "metal" or r == "coin" or r == "goods" or r == "gem" and bp ~= "monument" then g.pay = "plank" end
+end
+end
+return groups, w, n, k.smoke
+end
+local TL = {}
+local function toolkit(t)
+local g, m = t.g or {0.5, 0.5, 0.5, 0.5}, t.m or {}
+local head = K.color(m.hk or "stone", m.hv)
+local h = {parts = {}, len = g[1], fat = g[2], edge = g[3], curve = g[4],
+wood = K.color("wood", m.wood), fiber = K.color("fiber", m.fiber), head = head,
+dark = U.mul(head, 0.72), shine = U.mix(head, {1, 1, 1}, 0.3 + 0.45 * g[3])}
+function h.put(u, v, len, wid, c, o)
+local p = {u = u, v = v, w = len, h = wid, c = c, r = 0, z = 11}
+if o then for a, b in pairs(o) do p[a] = b end end
+if not (p.deco and CFG.DETAIL < p.deco) then h.parts[#h.parts + 1] = p end
+return p
+end
+return h
+end
+function TL.axe(h)
+local L, H = 0.75 + 0.4 * h.len, 0.26 + 0.26 * h.fat
+h.put(L / 2, 0, L, 0.09, h.wood) h.put(0.1, 0, 0.2, 0.11, h.fiber, {deco = 2, z = 12})
+h.put(L - 0.14, 0, 0.26, 0.14, h.dark, {z = 12})
+h.put(L - 0.14, 0.06 + H / 2, 0.24 + 0.1 * h.fat, H, h.head)
+h.put(L - 0.14, 0.06 + H, 0.34 + 0.16 * h.fat, 0.05 + 0.05 * h.edge, h.shine, {z = 12})
+if h.curve > 0.62 then
+h.put(L - 0.14, -0.06 - H * 0.35, 0.22, H * 0.7, h.head) h.put(L - 0.14, -0.06 - H * 0.7, 0.3, 0.06, h.shine, {z = 12, deco = 2})
+end
+end
+function TL.pickaxe(h)
+local L, R = 0.8 + 0.35 * h.len, 0.3 + 0.2 * h.fat
+local a = 12 + 26 * h.curve
+h.put(L / 2, 0, L, 0.09, h.wood) h.put(0.1, 0, 0.2, 0.11, h.fiber, {deco = 2, z = 12})
+local ca, sa = math.cos(a / 57.3), sin(a / 57.3)
+for s = -1, 1, 2 do
+h.put(L - 0.05 - sa * R / 2, s * ca * R / 2, 0.12, R + 0.05, h.head, {r = s * a, z = 12})
+h.put(L - 0.05 - sa * R, s * ca * R, 0.07, 0.12 + 0.1 * h.edge, h.shine, {r = s * a, z = 13})
+end
+h.put(L - 0.04, 0, 0.17, 0.16, h.dark, {z = 13, deco = 2})
+end
+function TL.hammer(h)
+local L, H = 0.7 + 0.35 * h.len, 0.36 + 0.34 * h.fat
+h.put(L / 2, 0, L, 0.1, h.wood) h.put(0.1, 0, 0.2, 0.12, h.fiber, {deco = 2, z = 12})
+h.put(L - 0.02, 0, 0.22 + 0.14 * h.fat, H, h.head, {z = 12})
+h.put(L - 0.02, H / 2, 0.27 + 0.14 * h.fat, 0.08, h.shine, {z = 13})
+if h.curve > 0.55 then h.put(L - 0.02, -H / 2 - 0.05, 0.12, 0.16, h.dark, {z = 12}) else h.put(L - 0.02, -H / 2, 0.27 + 0.14 * h.fat, 0.08, h.shine, {z = 13}) end
+h.put(L - 0.02, 0, 0.24 + 0.14 * h.fat, 0.08, h.fiber, {z = 13, deco = 2})
+end
+function TL.sword(h)
+local B, w = 0.7 + 0.55 * h.len, 0.1 + 0.1 * h.fat
+h.put(0.1, 0, 0.22, 0.09, h.fiber) h.put(-0.03, 0, 0.1, 0.13, h.dark, {deco = 2})
+h.put(0.24, 0, 0.07, 0.3 + 0.22 * h.curve, U.mix(h.head, {0.95, 0.75, 0.25}, 0.45), {z = 13})
+h.put(0.27 + B / 2, 0, B, w, h.head, {z = 12})
+h.put(0.27 + B / 2, w / 2 - 0.015, B, 0.03 + 0.03 * h.edge, h.shine, {z = 13})
+h.put(0.27 + B, 0, w * 0.74, w * 0.74, h.shine, {r = 45, z = 11})
+end
+function TL.spear(h)
+local L = 1.4 + 0.6 * h.len
+h.put(L / 2 - 0.35, 0, L, 0.07, h.wood)
+h.put(L - 0.4, 0, 0.12, 0.12, h.fiber, {z = 12})
+h.put(L - 0.2, 0, 0.3 + 0.12 * h.edge, 0.12 + 0.1 * h.fat, h.head, {z = 12})
+h.put(L - 0.02 + 0.08 * h.edge, 0, 0.1 + 0.07 * h.fat, 0.1 + 0.07 * h.fat, h.shine, {r = 45, z = 12})
+h.put(L - 0.46, -0.1, 0.06, 0.2, {1, 1, 1}, {nation = true, deco = 1, z = 11})
+if h.curve > 0.6 then for s = -1, 1, 2 do h.put(L - 0.3, s * 0.12, 0.2, 0.06, h.dark, {r = s * 35, z = 12, deco = 2}) end end
+end
+function TL.bow(h)
+local R, a = 0.45 + 0.25 * h.len, 18 + 22 * h.curve
+local ca, sa = math.cos(a / 57.3), sin(a / 57.3)
+local t = 0.07 + 0.05 * h.fat
+h.put(0.2, 0, t + 0.03, 0.26, h.fiber, {z = 12})
+for s = -1, 1, 2 do
+h.put(0.2 - sa * R / 2, s * (0.1 + ca * R / 2), t, R, h.wood, {r = s * a})
+h.put(0.2 - sa * R, s * (0.1 + ca * R), t + 0.03, 0.09, h.head, {r = s * a, z = 12, deco = 2})
+end
+h.put(0.2 - sa * R, 0, 0.025, 2 * (0.1 + ca * R), {0.94, 0.92, 0.86}, {z = 10})
+h.put(0.22, 0, 0.75, 0.035, h.wood, {z = 13, deco = 1}) h.put(0.62, 0, 0.09, 0.09, h.head, {r = 45, z = 13, deco = 1})
+end
+function TL.cannon(h)
+local L, w = 0.7 + 0.45 * h.len, 0.22 + 0.16 * h.fat
+h.put(L / 2, 0, L, w, h.head)
+h.put(L, 0, 0.14, w + 0.1, h.dark, {z = 12}) h.put(L * 0.35, 0, 0.08, w + 0.06, U.mix(h.head, {0.95, 0.75, 0.25}, 0.5), {z = 12, deco = 2})
+h.put(L + 0.05, 0, 0.06, w * 0.6, {0.08, 0.08, 0.1}, {z = 13})
+h.put(-0.05, 0, 0.16, w * 0.7, h.dark) h.put(0.1, -w / 2 - 0.09, 0.12, 0.2, h.wood, {z = 10})
+h.put(0.12, w / 2 + 0.05, 0.05, 0.12, h.fiber, {deco = 2})
+end
+function TL.engine(h)
+local L, w = 0.65 + 0.3 * h.len, 0.3 + 0.16 * h.fat
+h.put(L / 2, 0, L, 0.13, h.dark) h.put(L * 0.45, 0.04, 0.36, w, h.head, {z = 12})
+for q = 0, 1 do h.put(L * 0.45, 0.04, w * 0.62, w * 0.62, U.mul(h.dark, 0.85 + 0.2 * q), {spin = 1, r = q * 45, z = 13, deco = q == 0 and 1 or 2}) end
+h.put(L + 0.03, 0, 0.2, 0.34 + 0.2 * h.fat, h.head, {z = 12}) h.put(L + 0.13, 0, 0.06, 0.38 + 0.2 * h.fat, h.shine, {z = 13})
+h.put(L * 0.25, w / 2 + 0.1, 0.08, 0.2, {0.3, 0.3, 0.32}, {z = 11, deco = 2})
+end
+TL.POSE = {axe = {62, -115}, pickaxe = {65, -120}, hammer = {60, -115}, sword = {55, -110}, spear = {78, -70, 0.45},
+bow = {0, 0, -0.12}, cannon = {8, 10, -0.28}, engine = {40, -60}}
+function TL.make(n, t)
+local f = TL[t.kind]
+if not f then return end
+local h = toolkit(t)
+f(h)
+local list = {}
+for _, p in ipairs(h.parts) do
+if p.nation then p.c = n.home and W.colorOf(n.home) or {0.8, 0.2, 0.2} end
+p.x, p.y, p.rot = n.x, n.y, p.r
+P.put(p)
+list[#list + 1] = p
+end
+return list
+end
+function TL.move(n, dt)
+local list = n.toolParts
+if not list then return end
+local pose = TL.POSE[n.holding.kind] or TL.POSE.axe
+n.swing = max(0, (n.swing or 0) - dt * 4)
+n.spin = (n.spin or 0) + dt * 200
+local fighting = n.holding.kind == "spear" and n.act == "fight"
+local a = (fighting and 12 or pose[1]) + (fighting and 0 or pose[2] * n.swing)
+local push = (pose[3] or 0) * n.swing
+local key = floor(n.x * 100) * 1000 + floor(n.y * 100) + a * 7 + n.dir * 0.5
+local still = key == n.toolKey
+n.toolKey = key
+local ca, sa = math.cos(a / 57.29578), sin(a / 57.29578)
+if not W.turn then ca, sa, a = 0.5, 0.87, 0 end
+local d = n.dir
+local hx, hy = n.x + d * 0.3, n.y + 0.08
+for _, p in ipairs(list) do
+if p.e and (not still or p.spin or not p.set) then
+local u, v = p.u + push, -p.v
+p.x = hx + d * (u * ca - v * sa)
+p.y = hy + u * sa + v * ca
+p.rot = d * (a + (p.spin and n.spin or -p.r))
+A.setPos(p.e, p.x, p.y)
+A.e(p.e, "rot", p.rot)
+p.set = true
+end
+end
+end
+function TL.drop(n)
+if n.toolParts then for _, p in ipairs(n.toolParts) do P.drop(p) end n.toolParts = nil end
+end
+function TL.materials(n, used)
+local o = n.home or n
+local m = {wood = used.wood or K.local_(o, "wood"), fiber = used.fiber or K.local_(o, "fiber")}
+if used.metal then m.hk, m.hv = "metal", used.metal
+elseif used.stone then m.hk, m.hv = "stone", used.stone
+else m.hk, m.hv = "wood", m.wood end
+return m
+end
+function TL.quality(m) return 0.6 * K.q(m.hk, m.hv) + 0.4 * K.q("wood", m.wood) end
+function TL.title(kind, m) return (kind == "bow" and m.wood or m.hv) .. " " .. TOOL[kind] end
+function TL.recipe(m, kind)
+if kind == "bow" or m.hk == "wood" then return m.wood .. " and " .. m.fiber end
+if kind == "cannon" or kind == "engine" then return m.hv end
+return m.hv .. " and " .. m.wood
+end
+local NL = {}
+local function sprout(seed)
+local k = {parts = {}, r = U.dice(seed)}
+function k.put(x, y, w, h, c, o)
+local p = {dx = x, dy = y + h / 2, w = w, h = h, c = U.mul(c, k.r(0.93, 1.07)), z = -2}
+if o then for a, b in pairs(o) do p[a] = b end end
+if not (p.deco and CFG.DETAIL < p.deco) then k.parts[#k.parts + 1] = p end
+end
+function k.beam(x1, y1, x2, y2, t, c, o)
+local len = sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
+k.put((x1 + x2) / 2, (y1 + y2) / 2 - t / 2, len, t, c, o)
+local p = k.parts[#k.parts]
+if p then p.rot = U.deg(x2 - x1, y2 - y1) end
+end
+return k
+end
+function NL.wood(k, d)
+local b, l, r = d.bark, d.leaf, k.r
+local live = {live = true, z = -1}
+if d.tree == "cone" then
+k.put(0, 0, 0.26, 0.8, b)
+for i = 0, 4 do k.put(0, 0.75 + i * 0.48, 2.0 - i * 0.4, 0.5, U.mul(l, 0.9 + i * 0.07), live) end
+k.put(0, 3.12, 0.2, 0.24, U.mul(l, 1.3), {live = true, rot = 45, deco = 2})
+elseif d.tree == "tall" then
+k.put(0, 0, 0.22, 2.2, b)
+for i = 0, 2 do k.put(0.04 * (i % 2 == 0 and 1 or -1), 0.4 + i * 0.6, 0.14, 0.07, {0.2, 0.18, 0.17}, {deco = 2, z = -1}) end
+k.put(-0.1, 2.1, 1.0, 0.6, l, live) k.put(0.1, 2.7, 0.85, 0.55, U.mul(l, 1.08), live) k.put(0, 3.25, 0.5, 0.4, U.mul(l, 1.15), live)
+elseif d.tree == "blossom" then
+k.beam(0.05, 0, -0.1, 1.1, 0.28, b) k.beam(-0.1, 1.0, -0.65, 1.75, 0.16, b) k.beam(-0.08, 1.0, 0.6, 1.8, 0.16, b)
+k.put(-0.55, 1.65, 1.2, 0.6, l, live) k.put(0.55, 1.75, 1.2, 0.6, U.mul(l, 0.95), live) k.put(0, 2.2, 1.5, 0.55, U.mul(l, 1.06), live)
+k.put(0.1, 2.7, 0.8, 0.35, U.mix(l, {1, 1, 1}, 0.35), live)
+for i = 0, 2 do k.put(-0.8 + i * 0.75, 0, 0.13, 0.05, l, {deco = 2}) end
+elseif d.tree == "twisted" then
+k.beam(0.1, 0, -0.15, 0.9, 0.3, b) k.beam(-0.15, 0.85, 0.2, 1.7, 0.22, b) k.beam(0.15, 1.6, -0.6, 2.3, 0.14, b) k.beam(0.15, 1.6, 0.75, 2.1, 0.13, b)
+k.put(-0.7, 2.15, 0.8, 0.4, l, live) k.put(0.8, 2.0, 0.75, 0.4, U.mul(l, 0.9), live) k.put(0.1, 2.5, 0.9, 0.4, U.mul(l, 1.1), live)
+else
+k.put(0, 0, 0.36, 1.35, b) k.beam(0.05, 0.9, 0.55, 1.4, 0.13, b, {deco = 2})
+k.put(0, 1.3, 2.0, 0.7, U.mul(l, 0.9), live) k.put(-0.15, 2.0, 1.65, 0.65, l, live) k.put(0.1, 2.65, 1.05, 0.5, U.mul(l, 1.12), live)
+k.put(-0.95, 1.55, 0.4, 0.4, U.mul(l, 0.95), {live = true, rot = 45, deco = 2}) k.put(0.95, 1.6, 0.36, 0.36, U.mul(l, 1.05), {live = true, rot = 45, deco = 2})
+end
+end
+function NL.stone(k, d)
+k.put(-0.35, -0.05, 1.0, 0.7, U.mul(d.c, 0.88), {rot = 7}) k.put(0.45, -0.05, 0.8, 0.5, d.c, {rot = -9, live = true})
+k.put(0.0, 0.5, 0.7, 0.5, U.mul(d.c, 1.08), {rot = 14, live = true, z = -1}) k.put(-0.85, -0.03, 0.35, 0.26, U.mul(d.c, 0.95), {deco = 2, rot = 20})
+k.put(-0.4, 0.62, 0.5, 0.08, {0.4, 0.55, 0.28}, {deco = 2, rot = 7, z = 0})
+end
+function NL.ore(k, d)
+local rock = {0.36, 0.33, 0.35}
+k.put(-0.25, -0.05, 1.1, 0.75, rock, {rot = -6}) k.put(0.5, -0.05, 0.7, 0.55, U.mul(rock, 1.15), {rot = 10}) k.put(-0.1, 0.58, 0.6, 0.42, U.mul(rock, 0.9), {rot = 12})
+for i, q in ipairs({{-0.55, 0.3}, {-0.05, 0.2}, {0.2, 0.55}, {0.55, 0.2}, {-0.2, 0.72}}) do
+k.put(q[1], q[2], 0.2 + 0.05 * (i % 2), 0.2 + 0.05 * (i % 2), U.mul(d.c, 1 + 0.08 * (i % 3)), {rot = 45, live = true, z = 0, deco = i > 3 and 2 or nil})
+end
+end
+function NL.fiber(k, d)
+for i = -3, 3 do
+local h = 1.15 - abs(i) * 0.12 + k.r(-0.08, 0.08)
+if abs(i) < 3 or CFG.DETAIL >= 2 then
+k.beam(i * 0.09, 0, i * 0.24, h, 0.09, U.mul(d.c, 0.9 + 0.05 * (i % 3)), {live = true})
+k.put(i * 0.25, h - 0.04, 0.13, 0.2, d.tip, {live = true, z = 0, deco = i % 2 == 0 and 1 or 2})
+end
+end
+end
+function NL.food(k, d)
+if d.form == "tree" then
+k.put(0, 0, 0.26, 1.0, {0.4, 0.28, 0.18}) k.put(0, 0.95, 1.5, 0.6, d.leaf) k.put(0, 1.55, 1.1, 0.5, U.mul(d.leaf, 1.1))
+for i, q in ipairs({{-0.45, 1.1}, {0.05, 1.3}, {0.45, 1.05}, {-0.2, 1.65}, {0.3, 1.7}}) do k.put(q[1], q[2], 0.17, 0.17, d.c, {live = true, z = 0, deco = i > 3 and 2 or nil}) end
+elseif d.form == "ground" then
+k.put(0, 0, 1.9, 0.12, d.leaf)
+for i = -1, 1 do
+k.put(i * 0.6, 0.1, 0.46, 0.38, d.c, {live = true, z = 0}) k.put(i * 0.6, 0.1, 0.12, 0.38, U.mul(d.c, 0.8), {live = true, z = 1, deco = 2})
+k.put(i * 0.6 + 0.04, 0.47, 0.08, 0.13, d.leaf, {z = 1, deco = 2})
+end
+elseif d.form == "shroom" then
+for i, q in ipairs({{-0.5, 0.45, 0.6}, {0.05, 0.7, 0.8}, {0.6, 0.4, 0.5}}) do
+k.put(q[1], 0, 0.16, q[2], d.leaf) k.put(q[1], q[2] - 0.02, q[3], 0.22, d.c, {live = true, z = 0}) k.put(q[1], q[2] + 0.19, q[3] * 0.6, 0.12, U.mul(d.c, 1.1), {live = true, z = 0})
+k.put(q[1] - 0.1, q[2] + 0.06, 0.09, 0.09, {0.97, 0.94, 0.88}, {live = true, z = 1, deco = 2})
+end
+else
+k.put(-0.25, 0, 1.0, 0.6, d.leaf) k.put(0.4, 0, 0.8, 0.45, U.mul(d.leaf, 0.9)) k.put(0, 0.55, 0.8, 0.35, U.mul(d.leaf, 1.1))
+for i, q in ipairs({{-0.5, 0.2}, {-0.1, 0.35}, {0.35, 0.15}, {0.1, 0.65}, {0.6, 0.25}, {-0.35, 0.5}}) do k.put(q[1], q[2], 0.15, 0.15, d.c, {rot = 45, live = true, z = 0, deco = i > 4 and 2 or nil}) end
+end
+end
+function NL.parts(kind, v, seed)
+local d = K[kind][v] or K[kind][DEFAULT[kind]]
+if not W.fancy then
+local l = {{dx = 0, dy = W.bs / 2, w = W.bs, h = W.bs, c = kind == "wood" and d.bark or d.c, live = kind ~= "wood"}}
+if kind == "wood" then l[2] = {dx = 0, dy = W.bs * 1.5, w = W.bs, h = W.bs, c = d.leaf, live = true} end
+return l
+end
+local k = sprout(seed)
+NL[kind](k, d)
+return k.parts
+end
+local FX = {list = {}, max = 16}
+function FX.add(x, y, w, h, c, vx, vy, life, o)
+if not W.fancy or CFG.DETAIL < 2 or W.speed > 5 or #FX.list >= FX.max or P.n - #P.free > P.cap() - 20 then return end
+local p = {x = x, y = y, w = w, h = h, c = c, a = 1, rot = 0, vx = vx, vy = vy, life = life, t = 0, g = 0, grow = 0, turn = 0, z = 20}
+if o then for a, b in pairs(o) do p[a] = b end end
+p.a0 = p.a
+P.put(p)
+FX.list[#FX.list + 1] = p
+end
+function FX.chips(x, y, c, dir)
+for _ = 1, 2 do FX.add(x, y, 0.09, 0.09, U.mul(c, 0.85 + rnd() * 0.4), (rnd() - 0.5) * 3 - dir, 2 + rnd() * 2, 0.6, {g = 9, turn = 400}) end
+end
+function FX.smoke(x, y) FX.add(x, y, 0.22, 0.22, {0.8, 0.8, 0.82}, 0.15 + rnd() * 0.2, 0.55 + rnd() * 0.2, 3.2, {a = 0.55, grow = 0.14, turn = 25, z = -3}) end
+function FX.shot(x1, y1, x2, y2, kind, c)
+local t = max(0.12, abs(x2 - x1) / 16)
+if kind == "cannon" then
+FX.add(x1, y1, 0.2, 0.2, {0.15, 0.15, 0.17}, (x2 - x1) / t, (y2 - y1) / t + 2 * t, t, {g = 4})
+FX.add(x1, y1, 0.42, 0.42, {1, 0.78, 0.3}, 0, 0, 0.12, {turn = 300})
+else FX.add(x1, y1, 0.55, 0.05, c, (x2 - x1) / t, (y2 - y1) / t + 2 * t, t, {g = 4, aim = true}) end
+end
+function FX.tick(dt)
+for i = #FX.list, 1, -1 do
+local p = FX.list[i]
+p.t = p.t + dt
+if p.t >= p.life then P.drop(p) remove(FX.list, i)
+elseif p.e then
+p.vy = p.vy - p.g * dt
+p.x, p.y = p.x + p.vx * dt, p.y + p.vy * dt
+p.rot = p.aim and U.deg(p.vx, p.vy) or p.rot + p.turn * dt
+A.setPos(p.e, p.x, p.y) A.e(p.e, "rot", p.rot)
+if p.grow > 0 then p.w, p.h = p.w + p.grow * dt, p.h + p.grow * dt P.size(p.e, p.w, p.h) end
+A.color(p.e, p.c, p.a0 * (1 - (p.t / p.life) ^ 2))
+end
+end
+end
+function TL.drill(h)
+local L, w = 0.55 + 0.3 * h.len, 0.26 + 0.14 * h.fat
+h.put(L / 2, 0, L, w, h.head) h.put(0.1, -w / 2 - 0.12, 0.14, 0.26, h.wood, {z = 10}) h.put(L * 0.4, 0, 0.1, w + 0.06, h.dark, {z = 12, deco = 2})
+for i = 0, 3 do h.put(L + 0.08 + i * 0.12, 0, 0.13, w * (0.85 - i * 0.2), i % 2 == 0 and h.shine or h.dark, {z = 12}) end
+end
+function TL.laser(h)
+local L, w = 0.8 + 0.35 * h.len, 0.13 + 0.09 * h.fat
+h.put(L / 2, 0, L, w, h.head) h.put(0.12, -0.14, 0.12, 0.24, h.dark, {z = 10}) h.put(L * 0.45, 0, L * 0.4, w * 0.4, {0.35, 0.95, 1}, {z = 13})
+h.put(L + 0.04, 0, 0.1, w + 0.08, h.dark, {z = 12}) h.put(L + 0.1, 0, 0.07, w * 0.6, {1, 0.35, 0.4}, {z = 13}) h.put(L * 0.5, w / 2 + 0.07, 0.28, 0.08, h.dark, {z = 12, deco = 2})
+end
+TL.POSE.drill, TL.POSE.laser = {-8, 14, 0.12}, {6, 4, -0.08}
+local VH = {}
+VH.KIND = {
+cart    = {c = {wood = 4}, v = 1.5, load = 5, like = "work", name = "cart"},
+bike    = {c = {metal = 2}, v = 1.8, load = 1, like = "kind", name = "bicycle"},
+car     = {c = {metal = 4}, v = 2.4, load = 5, like = "work", name = "car"},
+tank    = {c = {metal = 6}, v = 1.4, load = 2, armor = 0.55, force = 1.7, like = "brave", name = "tank"},
+balloon = {c = {fiber = 4, wood = 1}, v = 1.6, load = 2, alt = 7, like = "curious", name = "balloon"},
+plane   = {c = {metal = 3, fiber = 2, wood = 1}, v = 3.2, load = 2, alt = 9, force = 1.3, like = "curious", name = "airplane"},
+}
+VH.IDEAL = {0.62, 0.38, 0.82, 0.55}
+VH.MAX = 9
+function VH.fit(g)
+local d = 0
+for i = 1, 4 do d = d + (g[i] - VH.IDEAL[i]) ^ 2 end
+return 0.82 + 0.4 * max(0, 1 - d * 1.5)
+end
+function VH.count() local c = 0 for _, n in ipairs(W.npcs) do if n.ride and not n.dead then c = c + 1 end end return c end
+function VH.value(n, k, fit)
+local d = VH.KIND[k]
+local war = n.home and n.home.nat and W.atWar(n.home.nat)
+return d.v * fit + d.load * 0.09 + (d.force and (war and 1.6 or 0.2) * d.force or 0) + n.tr[d.like] * 1.2
+end
+function VH.best(n)
+if not n.home or not W.fancy or n.child and n.age < 200 then return end
+if not n.ride and VH.count() >= VH.MAX then return end
+local b, bv = nil, n.ride and VH.value(n, n.ride.kind, VH.fit(n.ride.g)) + 0.6 or 0.5
+for k, d in pairs(VH.KIND) do
+if n.know[k] and M.afford(n, d.c) and (not n.ride or n.ride.kind ~= k) then
+local ds = n.home.design["v_" .. k]
+local v = VH.value(n, k, ds and VH.fit(ds.gene) or 0.95)
+if v > bv then b, bv = k, v end
+end
+end
+return b, bv
+end
+function VH.build(n, k, gene, name)
+local d, used = VH.KIND[k], {}
+for m, q in pairs(d.c) do used[m] = M.spend(n, m, q) end
+VH.drop(n)
+local ds = n.home.design["v_" .. k]
+local g = gene or ds and ds.gene
+if not g then g = {} for i = 1, 4 do g[i] = 0.3 + rnd() * 0.4 end end
+local h = n.home
+n.ride = {kind = k, g = g, x = n.x, name = name or ds and ds.name or (used.metal or used.wood or used.fiber) .. " " .. d.name,
+m = {wood = used.wood or K.local_(h, "wood"), metal = used.metal or K.local_(h, "metal"), fiber = used.fiber or K.local_(h, "fiber")}}
+return n.ride
+end
+function VH.speed(n) return n.drive and n.ride and VH.KIND[n.ride.kind].v * VH.fit(n.ride.g) or 1 end
+function VH.near(n) return n.ride and (n.drive or abs(n.ride.x - n.x) < 4) and VH.KIND[n.ride.kind] or nil end
+function VH.drop(n, wreck)
+local r = n.ride
+if r and r.parts then
+for i, p in ipairs(r.parts) do
+if wreck and p.e and i <= 5 then p.gone = true P.crumble(p.e, n.dir or 1) p.e = nil else P.drop(p) end
+end
+r.parts = nil
+end
+n.ride, n.drive = nil, nil
+end
+local DR = {}
+local function kit(n, r)
+local h = {parts = {}, g = r.g, wood = K.color("wood", r.m.wood), metal = K.color("metal", r.m.metal), cloth = K.color("fiber", r.m.fiber),
+nation = n.home and W.colorOf(n.home) or {0.8, 0.3, 0.2}}
+h.body = U.mix(h.metal, h.nation, 0.55)
+h.dark = {0.17, 0.17, 0.2}
+function h.put(x, y, w, ht, c, o)
+local p = {u = x, v = y + ht / 2, w = w, h = ht, c = c, r = 0, z = 12}
+if o then for a, b in pairs(o) do p[a] = b end end
+if not (p.deco and CFG.DETAIL < p.deco) then h.parts[#h.parts + 1] = p end
+return p
+end
+function h.beam(x1, y1, x2, y2, t, c, o)
+local len = sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
+local p = h.put((x1 + x2) / 2, (y1 + y2) / 2 - t / 2, len, t, c, o)
+p.r = U.deg(x2 - x1, y2 - y1)
+return p
+end
+function h.wheel(x, r0, c, spokes)
+for q = 0, 1 do h.put(x, 0, r0 * 1.72, r0 * 1.72, c or h.dark, {r = q * 45, roll = r0, z = 13, deco = q == 0 and 0 or 1}).v = r0 end
+h.put(x, 0, r0 * 0.7, r0 * 0.7, spokes or h.metal, {roll = r0, z = 14, deco = 1}).v = r0
+end
+return h
+end
+function DR.cart(h)
+local L = 1.4 + 0.6 * h.g[1]
+h.put(0, 0.42, L, 0.14, U.mul(h.wood, 0.8)) h.put(0, 0.56, L, 0.3 + 0.2 * h.g[2], h.wood)
+h.put(-L / 2 + 0.05, 0.5, 0.1, 0.62, U.mul(h.wood, 0.7), {deco = 1}) h.put(L / 2 - 0.05, 0.5, 0.1, 0.62, U.mul(h.wood, 0.7), {deco = 1})
+h.beam(L / 2, 0.55, L / 2 + 0.75, 0.72, 0.07, U.mul(h.wood, 0.7), {deco = 1})
+h.put(-0.3, 0.9, 0.4, 0.32, h.cloth, {z = 11, deco = 2}) h.put(0.2, 0.9, 0.34, 0.26, h.nation, {z = 11, deco = 2})
+if h.g[4] > 0.6 then h.put(0, 1.45, L * 0.9, 0.16, h.nation, {z = 14, deco = 2}) end
+h.wheel(-L * 0.3, 0.3 + 0.1 * h.g[3], U.mul(h.wood, 0.6), U.mul(h.wood, 1.2)) h.wheel(L * 0.3, 0.3 + 0.1 * h.g[3], U.mul(h.wood, 0.6), U.mul(h.wood, 1.2))
+end
+function DR.bike(h)
+local r0, d = 0.3 + 0.08 * h.g[2], 0.5 + 0.2 * h.g[1]
+h.wheel(-d, r0) h.wheel(d, r0)
+h.beam(-d, r0, -0.1, 0.75, 0.07, h.body) h.beam(-0.1, 0.75, d * 0.75, 0.8, 0.07, h.body) h.beam(d, r0, d * 0.7, 0.98, 0.07, h.body)
+h.beam(-0.15, 0.3, d * 0.75, 0.75, 0.06, h.body, {deco = 2}) h.put(-0.15, 0.78, 0.3, 0.09, h.dark, {deco = 1}) h.put(d * 0.68, 0.97, 0.22, 0.07, h.dark, {deco = 1})
+end
+function DR.car(h)
+local L, H = 1.9 + 0.7 * h.g[1], 0.38 + 0.2 * h.g[2]
+local sleek = h.g[3]
+h.put(0, 0.24, L, H, h.body) h.put(0, 0.24, L + 0.1, 0.12, U.mul(h.metal, 0.7), {deco = 1, z = 13})
+h.put(0, 0.24 + H * 0.55, L, 0.07, U.mix(h.body, {1, 1, 1}, 0.6), {deco = 2, z = 13})
+if sleek < 0.7 then
+local w = L * (0.56 - 0.12 * sleek)
+h.put(-0.12, 0.24 + H, w, 0.44, {0.62, 0.84, 0.94}, {z = 11, a = 0.75}) h.put(-0.12, 0.66 + H, w + 0.08, 0.1, U.mul(h.body, 0.85), {z = 13})
+h.put(-0.12, 0.24 + H, 0.08, 0.44, h.body, {z = 13, deco = 2}) h.beam(-0.12 + w / 2, 0.68 + H, w / 2 + 0.12, 0.24 + H, 0.09, U.mul(h.body, 0.9), {z = 13})
+else h.beam(0.3, 0.24 + H, 0.12, 0.62 + H, 0.06, {0.7, 0.88, 0.95}, {z = 13}) end
+h.put(L / 2 - 0.05, 0.3 + H * 0.3, 0.12, 0.15, {1, 0.92, 0.55}, {z = 14}) h.put(-L / 2 + 0.04, 0.3 + H * 0.3, 0.09, 0.14, {0.9, 0.15, 0.12}, {z = 14, deco = 2})
+if h.g[4] > 0.6 then h.put(-L / 2 + 0.1, 0.34 + H, 0.42, 0.07, h.dark, {deco = 2}) h.put(-L / 2 + 0.16, 0.24 + H, 0.07, 0.12, h.dark, {deco = 2}) end
+h.wheel(-L * 0.3, 0.27 + 0.05 * h.g[2]) h.wheel(L * 0.31, 0.27 + 0.05 * h.g[2])
+end
+function DR.tank(h)
+local L = 2.1 + 0.6 * h.g[1]
+local c = U.mul(U.mix(h.metal, h.nation, 0.35), 0.75)
+h.put(0, 0, L, 0.42, h.dark) h.put(0, 0.42, L * 0.94, 0.4 + 0.12 * h.g[2], c) h.beam(L * 0.47, 0.46, L * 0.36, 0.86, 0.1, U.mul(c, 0.85), {deco = 2})
+h.put(-0.1, 0.84 + 0.1 * h.g[2], L * 0.46, 0.36, U.mul(c, 1.12)) h.beam(0.25, 1.05 + 0.1 * h.g[2], 1.35 + 0.5 * h.g[3], 1.18 + 0.1 * h.g[2], 0.14, U.mul(c, 0.7))
+for i = -1, 1 do h.put(i * L * 0.3, 0.05, 0.32, 0.32, h.metal, {roll = 0.2, z = 13, deco = i == 0 and 2 or 1}) end
+h.put(-L * 0.3, 1.0, 0.05, 0.75, h.metal, {deco = 2, z = 11}) h.put(-L * 0.3 - 0.2, 1.5, 0.38, 0.24, h.nation, {deco = 1, z = 11})
+end
+function DR.balloon(h)
+local R = 1.15 + 0.35 * h.g[2]
+local cy = 2.6 + R
+h.put(0, 0, 0.85, 0.6, U.mul(h.wood, 0.9)) h.put(0, 0.56, 0.95, 0.09, U.mul(h.wood, 0.65), {z = 13, deco = 1})
+h.beam(-0.38, 0.6, -R * 0.5, cy - R * 0.75, 0.04, h.dark, {z = 7}) h.beam(0.38, 0.6, R * 0.5, cy - R * 0.75, 0.04, h.dark, {z = 7})
+h.put(0, 1.75, 0.2, 0.34, {1, 0.6, 0.15}, {burn = true, z = 8})
+for i = 0, 4 do
+local y = -0.8 + i * 0.4
+local w = sqrt(max(0.05, 1 - y * y * 0.92)) * 2 * R * (y < -0.5 and 0.8 or 1)
+h.put(0, cy + (y - 0.2) * R, w, 0.4 * R, i % 2 == 0 and h.nation or U.mix(h.cloth, {1, 1, 1}, 0.25), {z = 8})
+end
+if h.g[4] > 0.5 then h.put(0, cy - 0.28, 0.56, 0.56, {0.62, 0.25, 0.95}, {r = 45, z = 9, deco = 1}) end
+end
+function DR.plane(h)
+local L = 2.3 + 0.8 * h.g[1]
+local H = 0.36 + 0.18 * h.g[2]
+h.put(0, 0.35, L * 0.8, H, h.body) h.beam(-L * 0.36, 0.42 + H * 0.4, -L * 0.62, 0.62 + H * 0.5, H * 0.55, h.body, {z = 11})
+h.put(L * 0.43, 0.38, 0.24, H * 0.8, h.metal, {z = 13}) h.beam(-L * 0.52, 0.5 + H * 0.5, -L * 0.64, 1.15 + H * 0.4, 0.2, h.nation, {deco = 0})
+h.put(0.05, 0.42, 0.95 + 0.5 * h.g[3], 0.12, U.mix(h.cloth, h.nation, 0.5), {r = 4, z = 14})
+if h.g[4] > 0.5 then
+h.put(0.12, 1.25 + H, 1.05 + 0.5 * h.g[3], 0.12, U.mix(h.cloth, h.nation, 0.5), {r = 4, z = 14})
+h.put(-0.2, 0.5, 0.05, 0.85 + H, h.wood, {z = 13, deco = 2}) h.put(0.42, 0.5, 0.05, 0.85 + H, h.wood, {z = 13, deco = 2})
+end
+h.put(0.3, 0.35 + H, 0.34, 0.24, {0.65, 0.87, 0.95}, {z = 11, a = 0.8, deco = 1})
+h.put(L * 0.43 + 0.16, 0.38 + H * 0.4 - 0.5, 0.07, 1.0, U.mul(h.wood, 0.8), {prop = true, z = 14})
+h.wheel(0.35, 0.17) h.put(-L * 0.4, 0.18, 0.06, 0.2, h.dark, {deco = 2})
+end
+function VH.make(n)
+local r = n.ride
+local h = kit(n, r)
+DR[r.kind](h)
+r.parts = h.parts
+for _, p in ipairs(r.parts) do p.x, p.y, p.rot = r.x, W.groundAt(r.x) + p.v, p.r P.put(p) end
+r.key = nil
+end
+function VH.move(n, dt)
+local r = n.ride
+if not r then return end
+if not W.fancy then return end
+if not r.parts then VH.make(n) end
+if n.drive then r.x = n.x end
+local y = n.drive and (n.y - n.foot + 0.02) or W.groundAt(r.x)
+local d = n.drive and n.dir or r.d or 1
+if n.drive then r.d = d end
+local moved = r.x - (r.lx or r.x)
+r.lx = r.x
+r.roll = (r.roll or 0) - moved * 57.3
+local flying = n.fly
+local fresh = false
+for _, p in ipairs(r.parts) do if p.e and not p.set then fresh = true end end
+local key = floor(r.x * 50) * 100003 + floor(y * 50) + d
+if key == r.key and not flying and not fresh then return end
+r.key = key
+local tilt = flying and r.kind == "plane" and U.clamp((n.climb or 0) * 4, -18, 18) or 0
+local ct, st = math.cos(tilt / 57.3), sin(tilt / 57.3)
+r.t = (r.t or 0) + dt
+for _, p in ipairs(r.parts) do
+if p.e then
+local u, v = p.u * ct - p.v * st, p.u * st + p.v * ct
+A.setPos(p.e, r.x + d * u, y + v)
+if p.roll then A.e(p.e, "rot", r.roll / p.roll + p.r) else A.e(p.e, "rot", d * (p.r + tilt)) end
+if p.prop then P.size(p.e, p.w, p.h * (flying and abs(sin(r.t * 31)) or 1)) end
+if p.burn then P.size(p.e, p.w, p.h * (flying and 0.8 + 0.4 * sin(r.t * 17) or 0.2)) end
+p.set = true
+end
+end
+if n.drive and (r.kind == "car" or r.kind == "tank") and rnd() < 0.08 then FX.add(r.x - d * 1.1, y + 0.3, 0.15, 0.15, {0.7, 0.7, 0.7}, -d * 0.6, 0.4, 1, {a = 0.5, grow = 0.2, z = -3}) end
+end
+local RB = {list = {}}
+function RB.of(s) local c = 0 for _, r in ipairs(RB.list) do if r.s == s then c = c + 1 end end return c end
+function RB.build(s)
+local m = K.local_(s, "metal")
+s.stock.metal = s.stock.metal - 3
+K.use(s, "metal", 3, m)
+local r = {s = s, x = s.x, d = 1, load = 0, name = "R" .. rnd(2, 99), g = {rnd(), rnd(), rnd()}, m = m}
+RB.list[#RB.list + 1] = r
+W.tell(s.name .. " built a robot: " .. r.name .. ".", true)
+end
+function RB.make(r)
+local c, n = K.color("metal", r.m), W.colorOf(r.s)
+local w, h = 0.44 + 0.2 * r.g[1], 0.5 + 0.2 * r.g[2]
+r.parts = {}
+local function put(u, v, pw, ph, col, o)
+local p = {u = u, v = v, w = pw, h = ph, c = col, x = r.x, y = W.groundAt(r.x) + v, z = 9}
+if o then for a, b in pairs(o) do p[a] = b end end
+if p.deco and CFG.DETAIL < p.deco then return end
+r.parts[#r.parts + 1] = p
+P.put(p)
+end
+put(-w * 0.28, 0.2, 0.15, 0.4, U.mul(c, 0.6), {leg = 1}) put(w * 0.28, 0.2, 0.15, 0.4, U.mul(c, 0.6), {leg = -1})
+put(0, 0.4 + h / 2, w, h, c) put(0, 0.45 + h / 2, w * 0.5, h * 0.35, n, {z = 10, deco = 2})
+put(0, 0.62 + h, 0.36, 0.32, U.mul(c, 1.15)) put(0.07, 0.65 + h, 0.2, 0.08, r.g[3] < 0.5 and {0.3, 0.95, 1} or {1, 0.4, 0.3}, {z = 10})
+put(0, 0.88 + h, 0.05, 0.2, U.mul(c, 0.6), {deco = 1}) put(0, 1.0 + h, 0.1, 0.1, {1, 0.3, 0.25}, {deco = 1, z = 10})
+put(0.05, 0.5 + h * 0.4, 0.42, 0.36, {0.6, 0.42, 0.25}, {z = 11, box = true})
+end
+function RB.step(dt)
+for i = #RB.list, 1, -1 do
+local r = RB.list[i]
+local s = r.s
+if s.pop <= 0 or not W.fancy then
+r.idle = (r.idle or 0) + dt
+if r.idle > 200 then for _, p in ipairs(r.parts or {}) do P.drop(p) end remove(RB.list, i) end
+else
+r.idle = 0
+local goal
+if r.load == 0 then
+local nd = r.nd and W.node(r.nd)
+if not nd or nd.amt < 1 or nd.loose then
+local best, bv
+for _, q in ipairs(W.nodes) do
+if not q.loose and q.amt >= 4 then
+local v = -abs(q.x - s.x) * 0.15 - (s.stock[q.kind] or 0)
+if not bv or v > bv then best, bv = q, v end
+end
+end
+nd, r.nd = best, best and best.id
+end
+if nd then
+goal = nd.x
+if abs(r.x - nd.x) < 0.5 then
+r.w = (r.w or 0) + dt
+if r.w > 4 then
+r.w = 0
+r.load = min(4, floor(nd.amt))
+nd.amt = nd.amt - r.load
+r.kind, r.var = nd.kind, nd.var
+end
+end
+end
+else
+goal = s.x + 1
+if abs(r.x - goal) < 0.6 then
+s.stock[r.kind] = min(60, s.stock[r.kind] + r.load)
+K.add(s, r.kind, r.var, r.load)
+r.load, r.nd = 0, nil
+S.ready(s)
+end
+end
+if goal and abs(goal - r.x) > 0.05 then
+r.d = U.sign(goal - r.x)
+r.x = r.x + r.d * min(abs(goal - r.x), 1.9 * dt)
+end
+end
+end
+end
+function RB.draw()
+for _, r in ipairs(RB.list) do
+if W.fancy then
+if not r.parts then RB.make(r) end
+local y = W.groundAt(r.x)
+local walk = abs(r.x - (r.lx or r.x)) > 0.001
+r.lx = r.x
+for _, p in ipairs(r.parts) do
+if p.e then
+local up = p.leg and walk and 0.08 * max(0, sin(A.now * 12) * p.leg) or 0
+A.setPos(p.e, r.x + r.d * p.u, y + p.v + up)
+if p.box then
+local on = r.load > 0
+if on ~= p.on then p.on = on A.color(p.e, on and K.color(r.kind, r.var) or p.c, on and 1 or 0) end
+end
+end
+end
+end
+end
+end
+for k, v in pairs({skyscraper = "skyscraper", arch = "triumphal arch", aqueduct = "aqueduct", landmark = "landmark", library = "library",
+hospital = "hospital", greenhouse = "greenhouse", powerplant = "power plant", observatory = "observatory", launchpad = "rocket pad",
+machine = "machine"}) do BUILD[k] = v end
+for k, v in pairs({skyscraper = 4.4, arch = 3.6, aqueduct = 5.6, landmark = 6, library = 3.8, hospital = 4, greenhouse = 3.6, powerplant = 4.6,
+observatory = 3.2, launchpad = 3.4, machine = 1.7}) do WIDTH[k] = v end
+for k, v in pairs({skyscraper = 12, arch = 8, aqueduct = 9, landmark = 16, library = 9, hospital = 9, greenhouse = 5, powerplant = 10,
+observatory = 7, launchpad = 14, machine = 4}) do COST[k] = v end
+D.BACK = {skyscraper = true, landmark = true, aqueduct = true, powerplant = true, observatory = true, factory = true, windmill = true, castle = true, launchpad = true}
+ROLE.concrete = {mats = {"stone", "brick"}, tone = 1.05}
+ROLE.steel    = {mats = {"metal", "stone"}, tone = 0.85}
+ROLE.pane     = {mats = {"stone"}, fix = {0.48, 0.70, 0.86}, tint = 0.08}
+ROLE.garden   = {mats = {"fiber", "wood"}, fix = {0.32, 0.56, 0.26}}
+ROLE.water    = {mats = {"stone"}, fix = {0.36, 0.66, 0.92}}
+ROLE.white    = {mats = {"stone"}, fix = {0.93, 0.93, 0.92}}
+ROLE.lampred  = {mats = {"stone"}, fix = {0.95, 0.2, 0.18}}
+ST.BASE = {
+oak    = {win = "cross", facade = "plain", dormer = true, crown = "deco"},
+maple  = {win = "arched", facade = "bands", arcade = true, crown = "terrace"},
+pine   = {win = "shutter", facade = "plain", dormer = true, crown = "slant"},
+cherry = {win = "lattice", facade = "plain", balcony = true, crown = "pagoda"},
+ebony  = {win = "arched", facade = "pilaster", crown = "gothic"},
+birch  = {win = "shutter", facade = "checker", balcony = true, crown = "dome"},
+}
+ST.WIN = {"cross", "arched", "shutter", "lattice", "round", "ribbon"}
+ST.FACADE = {"plain", "bands", "checker", "pilaster"}
+ST.CROWN = {"deco", "terrace", "slant", "pagoda", "gothic", "dome", "pyramid", "garden"}
+ST.ROOF = {"gable", "steep", "hip", "pagoda", "gothic", "barn", "flat", "dome"}
+ST.PAINT = {{0.93, 0.90, 0.82}, {0.88, 0.62, 0.45}, {0.62, 0.75, 0.85}, {0.92, 0.80, 0.52}, {0.70, 0.80, 0.62}, {0.88, 0.66, 0.68}, {0.72, 0.64, 0.80}, {0.95, 0.95, 0.95}}
+ST.WORDS = {cross = "cross windows", arched = "arched windows", shutter = "windows with shutters", lattice = "lattice windows", round = "diamond windows", ribbon = "ribbon windows",
+bands = "striped walls", checker = "checkered walls", pilaster = "tall pillars", plain = "clean walls"}
+function ST.of(s)
+if not s.style then
+local b = ST.BASE[K.local_(s, "wood")] or ST.BASE.oak
+s.style = {v = 1, score = 0}
+for k, v in pairs(b) do s.style[k] = v end
+end
+return s.style
+end
+function ST.invent(s)
+local o, n = ST.of(s), {}
+for k, v in pairs(o) do n[k] = v end
+local new = {}
+local function try_(p, f) if rnd() < p then f() end end
+try_(0.6, function() n.win = U.pick(ST.WIN) new[#new + 1] = ST.WORDS[n.win] end)
+try_(0.5, function() n.facade = U.pick(ST.FACADE) new[#new + 1] = ST.WORDS[n.facade] end)
+try_(0.45, function() n.roof = U.pick(ST.ROOF) new[#new + 1] = n.roof .. " roofs" end)
+try_(0.5, function() n.crown = U.pick(ST.CROWN) end)
+try_(0.35, function() n.balcony = not n.balcony if n.balcony then new[#new + 1] = "balconies" end end)
+if s.know.arch then try_(0.4, function() n.arcade = not n.arcade if n.arcade then new[#new + 1] = "arcades" end end) end
+try_(0.3, function() n.dormer = not n.dormer end)
+if s.know.paint then try_(0.6, function() n.paint = U.pick(ST.PAINT) new[#new + 1] = "painted walls" end) end
+n.score = rnd() + 0.12 * #new
+if #new == 0 or n.score < o.score * 0.8 then return end
+n.v, n.name = o.v + 1, T.word()
+s.style = n
+return n, new
+end
+function D.extend(k)
+local L = k.look
+local win = L.win or "cross"
+function k.arc(xm, y, r, t, role, n, o)
+n = k.detail == 1 and 4 or n or 6
+for i = 0, n - 1 do
+local p, q = math.pi * i / n, math.pi * (i + 1) / n
+local b = k.beam(xm + r * math.cos(p), y + r * sin(p), xm + r * math.cos(q), y + r * sin(q), t, role, o)
+b.tone = i % 2 == 0 and 1.04 or 0.92
+b.w = b.w * 1.12
+end
+end
+function k.window(x, y, w, h)
+if win == "round" and h < 1 then
+k.put(x, y, w, h, "base", {z = 1, tone = 1.1})
+local q = min(w, h) * 0.66
+k.put(x + w / 2 - q / 2, y + h / 2 - q / 2, q, q, "glass", {rot = 45, glow = true, z = 2})
+elseif win == "shutter" then
+k.put(x + w * 0.2, y, w * 0.6, h, "glass", {glow = true, z = 1})
+k.put(x, y, w * 0.2, h, "door", {tone = 0.9, tint = 0.55, z = 2}) k.put(x + w * 0.8, y, w * 0.2, h, "door", {tone = 0.9, tint = 0.55, z = 2})
+else
+k.put(x, y, w, h, "glass", {glow = true, z = 1})
+if win == "cross" or win == "lattice" then k.put(x + w / 2 - 0.03, y, 0.06, h, "beam", {deco = 2, z = 2}) end
+if win == "lattice" then k.put(x, y + h * 0.5 - 0.03, w, 0.06, "beam", {deco = 2, z = 2}) end
+if win == "arched" then
+k.put(x + w * 0.16, y + h, w * 0.68, w * 0.24, "glass", {glow = true, z = 1, deco = 1})
+k.beam(x - 0.03, y + h, x + w * 0.3, y + h + w * 0.32, 0.09, "stone", {deco = 2, z = 2, tone = 1.1})
+k.beam(x + w * 0.7, y + h + w * 0.32, x + w + 0.03, y + h, 0.09, "stone", {deco = 2, z = 2, tone = 1.1})
+end
+end
+if L.flowers then k.put(x - 0.04, y - 0.07, w + 0.08, 0.14, "goods", {deco = 2, z = 3, tone = 1.05}) end
+end
+function k.balcony(x, y, w)
+k.put(x, y, w, 0.1, "beam", {deco = 1, z = 5}) k.put(x, y + 0.42, w, 0.07, "beam", {deco = 2, z = 5})
+for i = 0, 2 do k.put(x + 0.02 + i * (w - 0.1) / 2, y + 0.1, 0.06, 0.32, "beam", {deco = 2, z = 5}) end
+end
+function k.arcade(x, y, w, h, n)
+local step = w / n
+for i = 0, n do k.put(x + i * step - 0.09, y, 0.18, h - step * 0.42, "stone", {z = 5, tone = 1.08, deco = 1}) end
+for i = 0, n - 1 do k.arc(x + (i + 0.5) * step, y + h - step * 0.45, step * 0.42, 0.13, "stone", 4, {z = 5, deco = 2}) end
+k.put(x - 0.12, y + h, w + 0.24, 0.12, "stone", {z = 5, deco = 1})
+end
+function k.dormer(x, y)
+k.put(x - 0.3, y, 0.6, 0.55, L.gable or "plank", {z = 4, deco = 2}) k.put(x - 0.16, y + 0.1, 0.32, 0.34, "glass", {glow = true, z = 5, deco = 2})
+k.beam(x - 0.42, y + 0.5, x, y + 0.82, 0.12, L.cover, {z = 5, deco = 2}) k.beam(x, y + 0.82, x + 0.42, y + 0.5, 0.12, L.cover, {z = 5, deco = 2, tone = 0.9})
+end
+function k.antenna(x, y, h)
+k.put(x - 0.04, y, 0.08, h, "steel", {deco = 1}) k.put(x - 0.07, y + h, 0.14, 0.14, "lampred", {anim = "blink", deco = 1, z = 3})
+end
+function k.tree(x, y, s)
+k.put(x - 0.05 * s, y, 0.1 * s, 0.4 * s, "beam", {deco = 2, z = 3}) k.put(x - 0.3 * s, y + 0.35 * s, 0.6 * s, 0.5 * s, "garden", {deco = 1, z = 3, tone = 1})
+end
+end
+function D.pattern(L, course, i)
+local f = L.facade
+if f == "bands" then return course % 2 == 0 and 0.80 or 1.07 end
+if f == "checker" then return (course + i) % 2 == 0 and 0.86 or 1.08 end
+return course % 2 == 0 and 0.94 or 1.03
+end
+function D.skyscraper(k, L, w)
+local wall = ({pine = "steel", birch = "concrete", cherry = "plank", oak = "wallS", maple = "concrete", ebony = "stone"})[L.wood] or "concrete"
+local glassy = wall == "steel"
+local n = L.floors
+local crown = L.crown or "deco"
+local tiers = n >= 12 and 3 or n >= 8 and 2 or 1
+if crown == "terrace" then tiers = max(2, min(5, floor(n / 3))) elseif crown == "slant" then tiers = 1 end
+k.put(0, 0, w, 0.18, "base")
+local a, W0 = 0.2, w - 0.4
+local doorX = W0 / 2 - 0.55
+k.wall(a, 0.18, W0, 1.7, {{x = doorX, y = 0, w = 1.1, h = 1.35, kind = "gate"}, {x = 0.3, y = 0.3, w = 0.8, h = 1.0, kind = "shop"}, {x = W0 - 1.1, y = 0.3, w = 0.8, h = 1.0, kind = "shop"}}, wall, 1.7)
+k.put(a + doorX, 0.18, 1.1, 1.35, "glass", {glow = true, z = 1}) k.put(a + 0.3, 0.48, 0.8, 1.0, "glass", {glow = true, z = 1}) k.put(a + W0 - 1.1, 0.48, 0.8, 1.0, "glass", {glow = true, z = 1})
+k.put(a + doorX - 0.25, 1.6, 1.6, 0.14, "cloth", {z = 4, deco = 1})
+local y, f = 1.88, 0
+local per, panes = n / tiers, k.detail >= 3 and 3 or k.detail == 2 and 2 or 1
+local top, fw = y, W0
+for t = 1, tiers do
+fw = W0 * (1 - (t - 1) * (crown == "terrace" and 0.17 or 0.2))
+local x0 = w / 2 - fw / 2
+local count = floor(per * t + 0.5) - floor(per * (t - 1) + 0.5)
+local y0 = y
+for i = 1, count do
+f = f + 1
+local band = glassy and 0.16 or 0.36
+k.put(x0, y, fw, band, wall, {tone = L.facade == "bands" and (f % 2 == 0 and 0.82 or 1.05) or 0.96 + 0.05 * (f % 2), wall = true})
+for q = 0, panes - 1 do k.put(x0 + 0.05 + q * (fw - 0.1) / panes, y + band, (fw - 0.1) / panes - (panes > 1 and 0.05 or 0), 0.98 - band, "pane", {glow = true, tone = 1}) end
+if crown == "pagoda" and i % 3 == 0 then
+k.beam(x0 - 0.4, y + 1.12, x0 + 0.1, y + 0.96, 0.12, "tile", {z = 3, deco = 1}) k.beam(x0 + fw - 0.1, y + 0.96, x0 + fw + 0.4, y + 1.12, 0.12, "tile", {z = 3, deco = 1})
+k.put(x0 - 0.05, y + 0.92, fw + 0.1, 0.1, "tile", {z = 3, deco = 1})
+end
+y = y + 0.98
+end
+local np = glassy and 0 or L.facade == "pilaster" and 5 or crown == "gothic" and 4 or 3
+for q = 0, np - 1 do k.put(x0 + q * (fw - 0.14) / (np - 1), y0, 0.14, y - y0, wall, {z = 2, tone = 1.1, deco = 1}) end
+k.put(x0 - 0.08, y, fw + 0.16, 0.16, glassy and "steel" or "stone", {z = 3, tone = 0.9})
+y = y + 0.16
+if (crown == "terrace" or crown == "garden") and t < tiers then k.tree(x0 + 0.2, y, 0.8) k.tree(x0 + fw - 0.2, y, 0.8) end
+top = y
+end
+local m = w / 2
+if n >= 8 then k.put(w - a - 0.02, 1.9, 0.26, 0.5, "glass", {anim = "lift", y1 = top - 0.7, glow = true, deco = 2, z = 4}) end
+local h2 = fw / 2
+if crown == "gothic" then
+k.beam(m - h2 * 0.8, top, m, top + 2.4, 0.2, "sheet", {z = 3}) k.beam(m, top + 2.4, m + h2 * 0.8, top, 0.2, "sheet", {z = 3, tone = 0.9}) k.gable(m, top, h2 * 0.75, 2.2, wall, 3)
+for _, x in ipairs({m - h2, m + h2 - 0.2}) do k.put(x, top, 0.2, 0.9, wall, {deco = 1}) k.put(x + 0.03, top + 0.85, 0.14, 0.14, "metal", {rot = 45, deco = 1}) end
+k.antenna(m, top + 2.4, 0.9)
+elseif crown == "pagoda" then
+k.put(m - h2 * 0.55, top, h2 * 1.1, 0.6, "plank") k.roof(m - h2 * 0.75, m + h2 * 0.75, top + 0.6, "pagoda", 1.5, "tile") k.antenna(m, top + 2.2, 0.7)
+elseif crown == "dome" then k.roof(m - h2 * 0.8, m + h2 * 0.8, top, "dome", 1.3, "sheet") k.antenna(m, top + 1.7, 0.6)
+elseif crown == "slant" then
+k.beam(m - h2, top + 0.05, m + h2, top + 1.5, 0.2, "steel", {z = 3})
+for i = 0, 2 do local x = m - h2 + 0.3 + i * fw / 3 k.put(x, top, fw / 3 - 0.05, 0.35 + i * 0.42, "pane", {glow = true}) end
+k.antenna(m + h2 - 0.15, top + 1.5, 1.2)
+elseif crown == "terrace" or crown == "garden" then
+k.put(m - h2 * 0.6, top, h2 * 1.2, 0.8, "stone") k.put(m - h2 * 0.7, top + 0.8, h2 * 1.4, 0.13, "coin", {deco = 1}) k.tree(m - h2 * 0.8, top, 0.9) k.tree(m + h2 * 0.8, top, 0.9) k.flagpole(m, top + 0.93, 1.3)
+elseif crown == "pyramid" then
+for i = 0, 2 do k.put(m - h2 * (0.85 - i * 0.27), top + i * 0.5, h2 * 2 * (0.85 - i * 0.27), 0.5, i % 2 == 0 and "coin" or "pane", {glow = i == 1 or nil}) end
+k.antenna(m, top + 1.5, 0.8)
+else
+for i = 0, 2 do k.put(m - h2 * (0.7 - i * 0.2), top + i * 0.42, h2 * 2 * (0.7 - i * 0.2), 0.42, i % 2 == 0 and wall or "metal", {tone = 1.05}) end
+k.put(m - 0.12, top + 1.26, 0.24, 0.8, "metal", {deco = 1}) k.antenna(m, top + 2.0, 1.1)
+end
+end
+function D.arch(k, L, w)
+k.put(0, 0, w, 0.18, "base")
+local r = 0.8
+for _, x in ipairs({0.2, w - 1.1}) do
+k.wall(x, 0.18, 0.9, 1.75, {}, "stone", 0.6) k.put(x - 0.07, 1.6, 1.04, 0.13, "stone", {deco = 1, z = 2, tone = 0.88})
+k.put(x + 0.25, 0.5, 0.4, 0.9, "cloth", {deco = 1, z = 2})
+end
+k.put(0.2, 1.93, 0.62, 0.95, "stone", {tone = 0.98}) k.put(w - 0.82, 1.93, 0.62, 0.95, "stone", {tone = 0.98})
+k.arc(w / 2, 1.88, r + 0.12, 0.26, "stone", 7, {z = 2})
+k.put(0.1, 2.88, w - 0.2, 0.17, "stone", {z = 3, tone = 0.88}) k.put(0.25, 3.05, w - 0.5, 0.6, "stone", {tone = 1.05}) k.put(0.1, 3.65, w - 0.2, 0.13, "stone", {tone = 0.88})
+for i = 0, 3 do k.put(0.55 + i * 0.68, 3.2, 0.34, 0.28, "coin", {deco = 2, z = 2}) end
+k.put(w / 2 - 0.45, 3.78, 0.9, 0.3, "metal", {deco = 1}) k.put(w / 2 - 0.3, 4.08, 0.24, 0.5, "metal", {deco = 1}) k.put(w / 2 + 0.05, 4.08, 0.3, 0.36, "metal", {deco = 2}) k.flagpole(w / 2 - 0.04, 4.08, 1.1)
+end
+function D.aqueduct(k, L, w)
+local n = 3
+local s = w / n
+for i = 0, n do k.put(max(0, min(w - 0.4, i * s - 0.2)), 0, 0.4, 2.6, "stone", {tone = i % 2 == 0 and 0.94 or 1.03}) end
+for i = 0, n - 1 do k.arc((i + 0.5) * s, 2.35, s / 2 - 0.12, 0.24, "stone", 6, {z = 2}) end
+k.put(-0.1, 3.18, w + 0.2, 0.3, "stone", {tone = 0.9, z = 3}) k.put(0, 3.48, w, 0.14, "water", {anim = "wave2"}) k.put(-0.1, 3.48, 0.14, 0.24, "stone", {deco = 1, z = 3}) k.put(w - 0.04, 3.48, 0.14, 0.24, "stone", {deco = 1, z = 3})
+end
+local LM = {}
+D.LMNAME = {oak = "Great Tree Hall", maple = "Golden Ziggurat", pine = "Long Hall", cherry = "Blossom Temple", ebony = "Cathedral", birch = "White Rotunda"}
+function LM.oak(k, L, w)
+local m = w / 2
+k.beam(m - 1.6, 0, m - 0.7, 0.9, 0.4, "beam", {tone = 1.1}) k.beam(m + 0.7, 0.9, m + 1.6, 0, 0.4, "beam", {tone = 1.1})
+for i = 0, 3 do k.put(m - 0.95 + i * 0.06, i * 1.05, 1.9 - i * 0.12, 1.05, "beam", {tone = 1.05 + 0.1 * (i % 2)}) end
+k.put(m - 0.35, 0, 0.7, 1.3, "door", {z = 2}) k.arc(m, 1.28, 0.36, 0.1, "plank", 4, {z = 3, deco = 1}) k.window(m - 0.7, 2.0, 0.42, 0.5) k.window(m + 0.25, 2.7, 0.42, 0.5)
+k.beam(m - 0.6, 3.6, m - 2.2, 4.6, 0.3, "beam", {tone = 1.05}) k.beam(m + 0.6, 3.6, m + 2.2, 4.6, 0.3, "beam", {tone = 1.05})
+k.put(m - 2.9, 4.5, 1.7, 0.12, "plank") k.put(m - 2.7, 4.62, 1.2, 0.9, "plank", {tone = 1.1}) k.window(m - 2.3, 4.85, 0.4, 0.4) k.beam(m - 2.95, 5.5, m - 2.1, 6.0, 0.16, "thatch", {z = 5}) k.beam(m - 2.1, 6.0, m - 1.25, 5.5, 0.16, "thatch", {z = 5})
+for i, q in ipairs({{-1.2, 4.3, 3.6, 0.9}, {-0.4, 5.1, 3.2, 0.9}, {-1.0, 5.9, 2.8, 0.8}, {-0.3, 6.6, 1.7, 0.6}, {1.3, 4.7, 1.6, 0.8}}) do k.put(m + q[1], q[2], q[3], q[4], "garden", {tone = 0.86 + 0.08 * i, z = 3}) end
+for i = 0, 2 do k.put(m - 0.9 + i * 1.1, 4.0 - 0.2 * (i % 2), 0.2, 0.26, "glass", {lamp = true, deco = 2, z = 5}) end
+end
+function LM.maple(k, L, w)
+for i = 0, 4 do
+local hw = w / 2 - i * 0.58
+k.put(w / 2 - hw, i * 0.95, hw * 2, 0.95, "stone", {tone = i % 2 == 0 and 0.94 or 1.05}) k.put(w / 2 - hw - 0.05, i * 0.95 + 0.83, hw * 2 + 0.1, 0.12, "coin", {deco = 2, z = 2, tone = 0.9})
+if i < 3 then k.tree(w / 2 - hw + 0.28, (i + 1) * 0.95, 0.75) k.tree(w / 2 + hw - 0.28, (i + 1) * 0.95, 0.75) end
+end
+for i = 0, 5 do k.put(w / 2 - 0.45 + i * 0.03, i * 0.63, 0.9 - i * 0.06, 0.63, "base", {z = 3, tone = 1.1 + 0.08 * (i % 2)}) end
+k.put(w / 2 - 0.5, 4.75, 1.0, 0.9, "wallS") k.put(w / 2 - 0.2, 4.75, 0.4, 0.65, "door", {z = 2}) k.put(w / 2 - 0.65, 5.65, 1.3, 0.16, "coin", {z = 2}) k.put(w / 2 - 0.3, 5.9, 0.6, 0.6, "coin", {anim = "bob", turn = 16, z = 3})
+end
+function LM.pine(k, L, w)
+k.put(0, 0, w, 0.2, "base") k.wall(0.4, 0.2, w - 0.8, 1.2, {{x = (w - 0.8) / 2 - 0.5, y = 0, w = 1.0, h = 1.2, kind = "door"}}, "plank", 0.4)
+for i = 0, 5 do local x = 0.65 + i * 0.85 if abs(x - w / 2) > 0.7 then k.put(x - 0.17, 0.65, 0.34, 0.34, i % 2 == 0 and "cloth" or "metal", {rot = 45, deco = 1, z = 3}) end end
+local top = 4.6
+k.gable(w / 2, 1.4, w / 2 - 0.2, top - 1.4, "plank", 5) k.beam(-0.35, 1.0, w / 2 + 0.12, top + 0.1, 0.3, "shingle", {z = 4}) k.beam(w / 2 - 0.12, top + 0.1, w + 0.35, 1.0, 0.3, "shingle", {z = 4, tone = 0.68})
+k.beam(w / 2, top - 0.1, w / 2 - 0.6, top + 0.75, 0.16, "beam", {z = 5, tone = 1.2}) k.beam(w / 2, top - 0.1, w / 2 + 0.6, top + 0.75, 0.16, "beam", {z = 5, tone = 1.2})
+k.put(w / 2 - 0.35, 2.3, 0.7, 0.7, "glass", {rot = 45, glow = true, z = 3}) k.put(w / 2 - 0.12, 2.53, 0.24, 0.24, "coin", {rot = 45, z = 4, deco = 1})
+k.smoke = {{w / 2, top + 0.4}}
+for i = -1, 1, 2 do k.put(w / 2 + i * 0.95 - 0.05, 0.2, 0.1, 1.5, "beam", {z = 5, deco = 1}) k.put(w / 2 + i * 0.95 - 0.1, 1.7, 0.2, 0.3, "fire", {anim = "flame", phase = i, z = 5, deco = 1}) end
+end
+function LM.cherry(k, L, w)
+k.put(0.6, 0, w - 1.2, 0.35, "base") k.put(0.9, 0.35, w - 1.8, 0.2, "stone")
+local y, hw = 0.55, 1.45
+for i = 0, 4 do
+local h = i == 0 and 1.15 or 0.62
+k.put(w / 2 - hw, y, hw * 2, h, "plank", {tone = 1.0 + 0.05 * (i % 2)})
+if i == 0 then k.put(w / 2 - 0.35, y, 0.7, 1.0, "door", {z = 2}) else k.put(w / 2 - 0.2, y + 0.14, 0.4, 0.34, "glass", {glow = true, z = 2}) end
+y = y + h
+k.put(w / 2 - hw - 0.3, y, hw * 2 + 0.6, 0.15, "tile", {z = 3}) k.beam(w / 2 - hw - 0.62, y + 0.24, w / 2 - hw - 0.2, y + 0.06, 0.13, "tile", {z = 3}) k.beam(w / 2 + hw + 0.2, y + 0.06, w / 2 + hw + 0.62, y + 0.24, 0.13, "tile", {z = 3})
+y = y + 0.15
+hw = hw - 0.22
+end
+k.put(w / 2 - 0.07, y, 0.14, 1.1, "coin", {z = 2}) for i = 0, 2 do k.put(w / 2 - 0.2, y + 0.2 + i * 0.27, 0.4, 0.09, "coin", {deco = 1, z = 3}) end
+for _, x in ipairs({0.0, 0.95}) do k.put(x, 0, 0.14, 2.0, "door", {tint = 0, tone = 1.1, fix = {0.80, 0.22, 0.16}, z = 4}) end
+k.put(-0.25, 2.0, 1.6, 0.16, "door", {fix = {0.80, 0.22, 0.16}, tint = 0, z = 4}) k.put(-0.05, 1.6, 1.2, 0.11, "door", {fix = {0.80, 0.22, 0.16}, tint = 0, z = 4, deco = 1})
+k.put(w - 0.65, 0, 0.12, 0.9, "beam", {z = 3, deco = 1}) k.put(w - 1.2, 0.85, 1.25, 0.6, "goods", {fix = {0.96, 0.68, 0.78}, z = 3, deco = 1})
+end
+function LM.ebony(k, L, w)
+k.put(0, 0, w, 0.22, "base")
+k.wall(1.3, 0.22, w - 2.6, 3.0, {{x = (w - 2.6) / 2 - 0.5, y = 0, w = 1.0, h = 1.5, kind = "door"}}, "stone", 1.0)
+k.arc(w / 2, 1.72, 0.55, 0.16, "stone", 5, {z = 3}) k.put(w / 2 - 0.42, 2.25, 0.84, 0.84, "glass", {glow = true, z = 2, rot = 45, fix = {0.75, 0.45, 0.85}}) k.put(w / 2 - 0.42, 2.25, 0.84, 0.84, "glass", {glow = true, z = 2, fix = {0.5, 0.55, 0.9}, deco = 1})
+k.gable(w / 2, 3.22, (w - 2.6) / 2, 1.6, "stone", 3) k.beam(1.1, 3.1, w / 2, 4.9, 0.2, "sheet", {z = 4}) k.beam(w / 2, 4.9, w - 1.1, 3.1, 0.2, "sheet", {z = 4, tone = 0.8})
+for i = 0, 1 do
+local x = i * (w - 1.3)
+k.wall(x, 0.22, 1.3, 4.6, {{x = 0.5, y = 1.0, w = 0.3, h = 1.1, kind = "window"}, {x = 0.5, y = 2.9, w = 0.3, h = 1.1, kind = "window"}}, "stone", 1.3)
+k.put(x - 0.08, 4.82, 1.46, 0.16, "stone", {z = 3, tone = 0.85})
+k.gable(x + 0.65, 4.98, 0.6, 2.5, "stone", 4) k.beam(x - 0.02, 4.95, x + 0.65, 7.6, 0.17, "sheet", {z = 4}) k.beam(x + 0.65, 7.6, x + 1.32, 4.95, 0.17, "sheet", {z = 4, tone = 0.8}) k.put(x + 0.61, 7.55, 0.08, 0.5, "metal", {deco = 1}) k.put(x + 0.5, 7.75, 0.3, 0.07, "metal", {deco = 1})
+end
+end
+function LM.birch(k, L, w)
+for i = 0, 2 do k.put(i * 0.25, i * 0.17, w - i * 0.5, 0.17, "base", {tone = 1.05 + 0.08 * i}) end
+k.put(1.0, 0.51, w - 2.0, 2.3, "wallS", {tone = 0.8}) k.put(w / 2 - 0.45, 0.51, 0.9, 1.7, "door", {z = 2})
+for i = 0, 6 do local x = 0.75 + i * (w - 1.7) / 6 k.put(x, 0.51, 0.24, 2.2, "stone", {z = 3, tone = 1.12}) k.put(x - 0.06, 2.62, 0.36, 0.13, "stone", {z = 4, deco = 2}) end
+k.put(0.5, 2.75, w - 1.0, 0.3, "stone", {z = 4}) k.put(1.0, 3.05, w - 2.0, 0.6, "stone", {tone = 0.94})
+for i = 0, 4 do k.put(1.3 + i * 0.75, 3.15, 0.36, 0.4, "glass", {glow = true, deco = 2, z = 2}) end
+k.roof(1.15, w - 1.15, 3.65, "dome", 1.8, "tile") k.put(w / 2 - 0.2, 5.75, 0.4, 0.4, "coin", {anim = "bob", turn = 20, z = 3})
+end
+function D.landmark(k, L, w) (LM[L.wood] or LM.oak)(k, L, w) end
+function D.library(k, L, w)
+k.put(0, 0, w, 0.2, "base") k.put(0.15, 0.2, w - 0.3, 0.14, "base", {tone = 0.95})
+local a, W0 = 0.35, w - 0.7
+k.wall(a, 0.34, W0, 2.0, {{x = W0 / 2 - 0.4, y = 0, w = 0.8, h = 1.4, kind = "door"}, {x = 0.3, y = 0.5, w = 0.5, h = 0.9, kind = "window"}, {x = W0 - 0.8, y = 0.5, w = 0.5, h = 0.9, kind = "window"}}, "wallS", 0.65)
+for _, x in ipairs({0.25, 1.15, w - 1.37, w - 0.47}) do k.put(x, 0.34, 0.22, 2.0, "stone", {z = 3, tone = 1.1, deco = 1}) end
+k.put(0.1, 2.34, w - 0.2, 0.2, "stone", {z = 4, tone = 0.92})
+local cs = {{0.8, 0.25, 0.2}, {0.2, 0.45, 0.8}, {0.95, 0.75, 0.25}, {0.3, 0.6, 0.35}, {0.6, 0.35, 0.7}, {0.9, 0.55, 0.3}, {0.3, 0.65, 0.7}}
+for i = 0, 6 do k.put(0.62 + i * 0.37, 2.54, 0.33, 0.75 + 0.18 * ((i * 5) % 3), "cloth", {fix = cs[i + 1], tint = 0, deco = i % 2 == 0 and 0 or 1}) end
+k.put(0.5, 2.54, 0.1, 1.2, "beam", {deco = 1}) k.put(w - 0.6, 2.54, 0.1, 1.2, "beam", {deco = 1})
+end
+function D.hospital(k, L, w)
+k.put(0, 0, w, 0.18, "base")
+local a, W0 = 0.2, w - 0.4
+for f = 0, 1 do
+local op = {{x = 0.3, y = 0.55, w = 0.6, h = 0.7, kind = "window"}, {x = W0 - 0.9, y = 0.55, w = 0.6, h = 0.7, kind = "window"}}
+if f == 0 then op[3] = {x = W0 / 2 - 0.5, y = 0, w = 1.0, h = 1.35, kind = "door"} end
+k.wall(a, 0.18 + f * 1.62, W0, 1.5, op, "white", 0.8) k.put(a - 0.05, 1.68 + f * 1.62, W0 + 0.1, 0.12, "stone", {z = 2})
+end
+k.put(w / 2 - 0.12, 2.0, 0.24, 0.8, "lampred", {z = 4}) k.put(w / 2 - 0.4, 2.28, 0.8, 0.24, "lampred", {z = 4})
+k.put(a, 3.42, W0, 0.3, "white", {tone = 0.9}) k.antenna(w - 0.7, 3.72, 0.7) k.put(0.5, 3.72, 0.8, 0.3, "steel", {deco = 2})
+end
+function D.greenhouse(k, L, w)
+k.put(0, 0, w, 0.25, "base") k.put(0.15, 0.25, w - 0.3, 1.1, "glass", {alpha = 0.5, glow = true, z = 5})
+local m, r = w / 2, w / 2 - 0.15
+for i = 0, 2 do local hw = r * sqrt(max(0, 1 - ((i + 0.5) / 3) ^ 2)) k.put(m - hw, 1.35 + i * 0.4, hw * 2, 0.4, "glass", {alpha = 0.5, glow = true, z = 5}) end
+k.arc(m, 1.35, r, 0.1, "beam", 8, {z = 6}) for i = 0, 3 do k.put(0.12 + i * (w - 0.34) / 3, 0.25, 0.1, 1.1, "beam", {z = 6, deco = 1}) end
+for i = 0, 4 do k.put(0.4 + i * 0.62, 0.25, 0.4, 0.9 + 0.3 * (i % 2), "crop", {anim = "crop", phase = i * 0.17, z = 3}) end
+end
+function D.powerplant(k, L, w)
+k.put(0, 0, w, 0.2, "base")
+for i, hw in ipairs({0.95, 0.8, 0.7, 0.68, 0.76}) do k.put(1.05 - hw, 0.2 + (i - 1) * 0.8, hw * 2, 0.8, "concrete", {tone = i % 2 == 0 and 0.95 or 1.03}) end
+k.put(0.3, 4.2, 1.5, 0.12, "lampred", {z = 2, deco = 1, fix = {0.85, 0.35, 0.3}})
+k.smoke = {{1.05, 4.5}, {0.8, 4.6}, {1.3, 4.6}}
+k.wall(2.2, 0.2, 2.3, 1.8, {{x = 0.25, y = 0, w = 0.7, h = 1.3, kind = "door"}, {x = 1.2, y = 0.7, w = 0.85, h = 0.6, kind = "window"}}, "metal", 0.9)
+k.put(2.1, 2.0, 2.5, 0.16, "steel", {z = 2})
+for i = 0, 1 do local x = 2.7 + i * 1.1 k.put(x, 2.16, 0.14, 1.3, "steel") for q = 0, 2 do k.put(x - 0.16, 2.4 + q * 0.3, 0.46, 0.1, "coin", {deco = 2, z = 2}) end k.put(x - 0.07, 3.42, 0.28, 0.28, "gem", {fix = {0.55, 0.85, 1.0}, anim = "blink", rot = 45, z = 3}) end
+end
+function D.observatory(k, L, w)
+k.put(0, 0, w, 0.2, "base") k.wall(0.35, 0.2, w - 0.7, 1.9, {{x = (w - 0.7) / 2 - 0.35, y = 0, w = 0.7, h = 1.3, kind = "door"}}, "wallS", 0.65) k.put(0.22, 2.1, w - 0.44, 0.16, "stone", {z = 2})
+k.roof(0.4, w - 0.4, 2.26, "dome", 1.35, "sheet") k.put(w / 2 + 0.15, 2.6, 0.3, 1.0, "door", {z = 4, tone = 0.3, rot = -28}) k.beam(w / 2 + 0.1, 2.9, w / 2 + 1.25, 4.1, 0.26, "metal", {z = 5}) k.beam(w / 2 + 1.15, 4.0, w / 2 + 1.33, 4.18, 0.36, "coin", {z = 6, deco = 1})
+end
+function D.launchpad(k, L, w)
+k.put(0, 0, w, 0.3, "concrete") k.put(0.7, 0.3, 1.6, 0.16, "steel")
+k.put(0.25, 0.3, 0.14, 5.4, "steel") k.put(0.65, 0.3, 0.1, 5.4, "steel", {deco = 1}) for i = 0, 5 do k.beam(0.3, 0.6 + i * 0.85, 0.7, 1.3 + i * 0.85, 0.07, "steel", {deco = 2}) end
+k.put(0.35, 4.3, 0.85, 0.12, "steel", {z = 2}) k.antenna(0.32, 5.7, 0.5)
+local m, r = 1.75, {anim = "rocket", z = 4}
+local function part(x, y, pw, ph, role, o) local p = {anim = "rocket", z = 4} for a, b in pairs(o or {}) do p[a] = b end k.put(x, y, pw, ph, role, p) end
+part(m - 0.42, 0.95, 0.84, 1.2, "white") part(m - 0.42, 2.15, 0.84, 0.4, "flag") part(m - 0.42, 2.55, 0.84, 1.3, "white", {tone = 0.96}) part(m - 0.32, 3.85, 0.64, 0.45, "white") part(m - 0.2, 4.3, 0.4, 0.4, "flag") part(m - 0.05, 4.7, 0.1, 0.35, "steel")
+part(m - 0.15, 3.1, 0.3, 0.3, "glass", {glow = true, z = 5, rot = 45}) part(m - 0.85, 0.55, 0.35, 1.0, "flag", {rot = -16}) part(m + 0.5, 0.55, 0.35, 1.0, "flag", {rot = 16}) part(m - 0.26, 0.68, 0.52, 0.28, "steel", {tone = 0.6})
+end
+D.USE = {gather = {0.55, 0.42, 0.25}, build = {0.9, 0.6, 0.2}, food = {0.45, 0.75, 0.3}, learn = {0.62, 0.25, 0.95}, heal = {0.95, 0.35, 0.4}, defend = {0.35, 0.5, 0.8}, joy = {1, 0.8, 0.3}}
+function D.machine(k, L, w)
+local r, c = k.r, {fix = D.USE[L.use] or D.USE.learn}
+local m = w / 2
+k.put(0.1, 0, w - 0.2, 0.16, "base")
+local bw, bh = r(0.8, 1.25), r(0.75, 1.3)
+local body = ({"metal", "plank", "wallS"})[1 + floor(r() * 2.99)]
+for i = 0, 1 do k.put(m - bw / 2 + 0.05 + i * (bw - 0.25), 0.16, 0.15, 0.2, "beam", {deco = 1}) end
+k.put(m - bw / 2, 0.36, bw, bh, body) k.put(m - bw / 2 - 0.05, 0.36 + bh * 0.45, bw + 0.1, 0.1, "coin", {z = 2, deco = 2})
+local gears = 1 + floor(r() * 1.99)
+for g = 1, gears do
+local R, gx, gy = r(0.18, 0.32), m + r(-0.3, 0.3) * bw, 0.36 + r(0.25, 0.7) * bh
+for q = 0, 1 do k.put(gx - R, gy - R, R * 2, R * 2, "metal", {anim = "spin", phase = q * 45, turn = g % 2 == 0 and -55 or 45, z = 3, tone = 0.7 + 0.15 * g, deco = q}) end
+end
+local dial = r(0.2, 0.3)
+k.put(m + bw * 0.22, 0.42 + bh * 0.1, dial, dial, "white", {z = 3, deco = 1}) k.put(m + bw * 0.22 + dial / 2 - 0.02, 0.44 + bh * 0.1, 0.04, dial * 0.8, "lampred", {z = 4, deco = 2, anim = "spin", turn = 90})
+local top, y = floor(r() * 4.99), 0.36 + bh
+if top == 0 then for i = 0, 1 do k.put(m - bw * 0.35 + i * bw * 0.5, y, 0.17, r(0.4, 0.9), "metal", {tone = 0.7}) end k.smoke = {{m - bw * 0.25, y + 0.9}}
+elseif top == 1 then k.put(m - 0.3, y, 0.6, 0.45, "glass", {glow = true, alpha = 0.8}) k.put(m - 0.13, y + 0.1, 0.26, 0.26, "gem", {anim = "bob", turn = 60, z = 3, fix = c.fix})
+elseif top == 2 then k.put(m - 0.04, y, 0.08, 0.7, "metal") k.beam(m - 0.4, y + 0.85, m + 0.4, y + 0.6, 0.12, "coin", {z = 2}) k.put(m - 0.09, y + 0.62, 0.18, 0.18, "gem", {z = 3, fix = c.fix, anim = "blink"})
+elseif top == 3 then k.beam(m - 0.1, y, m + 0.65, y + 0.7, 0.12, "metal") k.put(m + 0.5, y + 0.55, 0.36, 0.36, "coin", {rot = 45})
+else for i = 0, 2 do k.put(m - bw * 0.4 + i * bw * 0.3, y, 0.2, 0.3 + 0.2 * i, "glass", {fix = U.mix(c.fix, {1, 1, 1}, 0.2 * i), glow = true}) end end
+k.put(m - bw * 0.36, 0.36 + bh * 0.62, 0.3, 0.3, "gem", {fix = c.fix, z = 3, rot = 45}) k.put(m - bw / 2 - 0.22, 0.5, 0.12, bh * r(0.5, 0.9), "metal", {tone = 0.8, deco = 1})
+end
+local GD = {}
+GD.WHAT = {
+gather = {"ore finder", "wood splitter", "harvesting arm"}, build = {"brick layer", "folding crane", "wall press"},
+food = {"seed planter", "bread oven", "water pump"}, learn = {"thinking machine", "star map", "teaching globe"},
+heal = {"healing lamp", "tonic mixer", "warm bath"}, defend = {"alarm horn", "shield engine", "watching eye"},
+joy = {"music box", "dancing fountain", "light organ"},
+}
+GD.POWER = {{"computer", "computer-controlled"}, {"power", "electric"}, {"engine", "steam-powered"}, {"gear", "clockwork"}, {"fire", "fire-driven"}}
+GD.HELP = {gather = "gathering", build = "building", food = "farming", learn = "learning", heal = "healing", defend = "defense", joy = "friendship"}
+function GD.power(n) for i, p in ipairs(GD.POWER) do if n.know[p[1]] then return p[2], #GD.POWER + 1 - i end end return "hand-made", 0 end
+function GD.boost(s, f)
+local g = s and s.gadgets and s.gadgets[f]
+return g and 1 + 0.1 * min(6, g.lv) or 1
+end
+function W.tell(s, big)
+W.event = s
+A.log("* " .. s)
+if big then
+W.chron[#W.chron + 1] = {d = W.day(), s = s}
