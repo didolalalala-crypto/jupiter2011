@@ -1,6 +1,14 @@
 'use strict';
 // Turkish text for every English string of the app (see i18n.js)
 const TRD = {
+ "Stop following my voice": "Sesimi takip etmeyi bırak",
+ "Follow my voice": "Sesimi takip et",
+ "No microphone here. Read along with the words instead.": "Burada mikrofon yok. Kelimeleri takip ederek oku.",
+ "Tap the microphone and the words will follow your voice.": "Mikrofona dokun, kelimeler sesini takip etsin.",
+ "I'm listening. Whenever you're ready.": "Dinliyorum. Hazır olunca.",
+ "Listen first.": "Önce dinle.",
+ "Say each line out loud. The words follow your voice, and it never leaves this phone.": "Her cümleyi yüksek sesle söyle. Kelimeler sesini takip eder, sesin bu telefondan çıkmaz.",
+ "Words follow my voice (microphone)": "Kelimeler sesimi takip etsin (mikrofon)",
  "First morning of the week": "Haftanın ilk sabahı",
  "That little house is yours. Every morning you finish adds something beside it.": "O küçük ev senin. Bitirdiğin her sabah yanına bir şey ekler.",
  "Later today": "Günün devamı",
@@ -109,7 +117,6 @@ const TRD = {
  "Turn camera off": "Kamerayı kapat",
  "The camera won't open here. Use your real mirror.": "Kamera burada açılamadı. Gerçek aynanı kullan.",
  "Mirror": "Ayna",
- "Wipe the fog with your finger, or tap the button.": "Buğuyu parmağınla sil ya da düğmeye dokun.",
  "A mouth showing the area to brush": "Fırçalanan bölgeyi gösteren ağız",
  "Upper right": "Sağ üst",
  "Upper left": "Sol üst",
@@ -1129,7 +1136,6 @@ const TRD = {
  "One more, for good measure.": "Bir tane daha, garanti olsun.",
  "Even a whisper counts.": "Fısıltı da sayılır.",
  "Another line": "Başka cümle",
- "Say it out loud": "Yüksek sesle söyle",
  "Go on, copy me. Five seconds.": "Hadi, beni taklit et. Beş saniye.",
  "Let's start": "Başlayalım",
  "Tap a bottle once you have taken it.": "Aldığın şişeye dokun.",

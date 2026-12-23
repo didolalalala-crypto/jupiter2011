@@ -13,6 +13,7 @@ To run it: `python3 -m http.server` in the repository root, then `http://localho
 | `js/sound.js`, `voice/` | Sounds, endless music, and the voices: one MP3 of recorded lines per coach, plus Spanish, Italian and French lessons |
 | `js/figure.js` | The coaches as drawn, jointed figures and their movements (`MOVES`) |
 | `js/sky.js` | The sky, the sun and each day's own sunrise |
+| `js/listen.js` | Follows a voice through a known sentence with the microphone, on the device: loudness only, no words recognised, nothing stored or sent |
 | `js/horizon.js` | Your horizon: what each finished morning adds to the land under the sky |
 | `js/steps.js`, `js/player.js` | The morning steps and breaks, and what plays them |
 | `js/face.js`, `mp/` | Camera and face map (MediaPipe, on the device) |

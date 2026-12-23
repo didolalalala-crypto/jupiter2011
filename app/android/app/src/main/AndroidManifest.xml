@@ -42,5 +42,9 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- only for the mirror and the face scan, asked for when they are opened -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- only to follow the voice while a line or a lesson is said aloud; nothing is recorded or sent -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>
