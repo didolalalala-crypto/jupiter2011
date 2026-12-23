@@ -12,7 +12,7 @@ from kokoro_onnx import Kokoro
 # voice, speed, pitch (below 1 also darkens the voice), language
 CAST = {
     'river': ('af_heart', .88, 1, 'en-us'),       # warm, unhurried
-    'blaze': ('am_puck', 1.12, 1, 'en-us'),       # quick, male
+    'blaze': ('am_puck', .92, 1, 'en-us'),        # lively, male; this voice is quick by nature
     'daphne': ('bf_emma', 1.0, 1, 'en-gb'),       # crisp, British
     'marge': ('af_bella', 1.0, .88, 'en-us'),     # lower and older
     'lesson-es': ('ef_dora', .9, 1, 'es'), 'lesson-it': ('if_sara', .9, 1, 'it'), 'lesson-fr': ('ff_siwis', .9, 1, 'fr-fr'),

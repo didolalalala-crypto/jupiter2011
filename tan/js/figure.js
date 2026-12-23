@@ -65,10 +65,10 @@ class Head {
       ${eye(-1)}${eye(1)}
       <g class="brows" fill="none" stroke="${id === 'mujgan' ? '#7c2a1c' : c.hair}" stroke-width="${id === 'ates' ? 4 : 2.8}" stroke-linecap="round"><path class="bl" d="M-21-9Q-14-13.500-6.500-9.500"/><path class="br" d="M21-9Q14-13.500 6.500-9.500"/></g>
       <path fill="none" stroke="${c.shade}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M1.500 3Q4.500 11 3 13.500Q.5 15.500-2.500 14"/>
-      <g class="mouth" transform="translate(0 25.500)"><clipPath id="${this.mid = 'mo' + ++headNo}"><path class="cp"/></clipPath><path class="m" fill="${c.lip}"/><path class="mi" fill="#571a24"/><g clip-path="url(#${this.mid})"><ellipse class="tg" fill="#e0727a"/><rect class="teeth" x="-16" width="32" rx="2.500" fill="#fffdf8"/></g><path class="ln" fill="none" stroke="${c.line}" stroke-width="1.500" stroke-linecap="round"/><path class="sh" fill="none" stroke="#fff" stroke-opacity="${id === 'ates' ? 0 : .3}" stroke-width="1.100" stroke-linecap="round"/></g></g>
+      <g class="mouth" transform="translate(0 25.500)"><clipPath id="${this.mid = 'mo' + ++headNo}"><path class="cp"/></clipPath><path class="m" fill="${c.lip}"/><path class="mi" fill="#571a24"/><g clip-path="url(#${this.mid})"><ellipse class="tg" fill="#e0727a"/><rect class="dn" x="-16" width="32" rx="2.500" fill="#fffdf8"/></g><path class="ln" fill="none" stroke="${c.line}" stroke-width="1.500" stroke-linecap="round"/><path class="sh" fill="none" stroke="#fff" stroke-opacity="${id === 'ates' ? 0 : .3}" stroke-width="1.100" stroke-linecap="round"/></g></g>
       <g class="hf">${H.front(c)}</g>${H.extra ? `<g class="ex">${H.extra(c)}</g>` : ''}`;
     const q = s => this.front.querySelector(s), qa = s => [...this.front.querySelectorAll(s)];
-    this.el = { feat: q('.feat'), eyes: qa('.eye'), shut: qa('.shut'), iris: qa('.iris'), m: q('.m'), mi: q('.mi'), cp: q('.cp'), tg: q('.tg'), t: q('.teeth'), ln: q('.ln'), sh: q('.sh'), mouth: q('.mouth'), bl: q('.bl'), br: q('.br'), ex: q('.ex'), hf: q('.hf') };
+    this.el = { feat: q('.feat'), eyes: qa('.eye'), shut: qa('.shut'), iris: qa('.iris'), m: q('.m'), mi: q('.mi'), cp: q('.cp'), tg: q('.tg'), t: q('.dn'), ln: q('.ln'), sh: q('.sh'), mouth: q('.mouth'), bl: q('.bl'), br: q('.br'), ex: q('.ex'), hf: q('.hf') };
     this.s = { open: 0, smile: .8, w: 11, turn: 0, up: 0, look: 0, brow: 0, blink: 0, close: 0 };
     this.nextBlink = 1200; this.talk = 0; this.mood = typeof Bond !== 'undefined' ? Bond.of(id).warm * .35 : 0;       // a closer coach smiles a little more
   }

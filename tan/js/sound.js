@@ -84,7 +84,7 @@ const Voice = {
   // what the mouth does right now: the letter being said, opened by how loud the recording is
   shape() {
     const n = this.now; if (!n) { const t = performance.now(); return { ...SOUND.e, o: .2 + .2 * Math.sin(t / 90) }; } const k = (performance.now() - n.t0) / n.dur; if (k < 0 || k >= 1) return SOUND['.']; const L = n.text, i = k * L.length, a = SOUND[L[Math.floor(i)]] || SOUND.l, b = SOUND[L[Math.floor(i) + 1]] || SOUND['.'], f = i % 1, m = { o: lerp(a.o, b.o, f), w: lerp(a.w, b.w, f), r: lerp(a.r, b.r, f), s: lerp(a.s, b.s, f) };
-    if (n.an) { n.an.getFloatTimeDomainData(n.d); let e = 0; for (const x of n.d) e += x * x; e = Math.sqrt(e / n.d.length); m.o = e < .012 ? 0 : Math.max(m.o * .55, .1) * clamp(.45 + e * 6, .45, 1.5); } return m;
+    if (n.an) { n.an.getFloatTimeDomainData(n.d); let e = 0; for (const x of n.d) e += x * x; e = Math.sqrt(e / n.d.length); m.o = e < .012 ? 0 : Math.max(m.o * .85, .1) * clamp(.5 + e * 5, .5, 1.3); } return m;
   },
   mouth(text, ms, an) { this.now = { text: text.toLocaleLowerCase(LOC), t0: performance.now(), dur: ms, an, d: an ? new Float32Array(an.fftSize) : null }; },
   async play(n, parts, id, { volume = 1, rate = 1 } = {}) {
