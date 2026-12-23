@@ -18,15 +18,17 @@
 =================================================================== ]]
 
 local CFG = {
-  MIN_NPCS   = 8,     -- the chip spawns NPCs up to this number (0 = off)
+  MIN_NPCS   = 6,     -- with fewer NPCs in the scene, copies of them are added (0 = off)
   MAX_NPCS   = 22,    -- highest population births can reach
   MAX_BLOCKS = 1500,  -- total parts for buildings, tools, resources and the bar
   DETAIL     = 2,     -- looks: 0 plain blocks, 1 simple, 2 detailed, 3 very detailed
-  GAME_TOOLS = false, -- true: use the game's own tool objects when their names are found
+  GAME_TOOLS = true,  -- use the game's own axes, hammers, swords ... (inventions are always drawn)
+  PROPS      = true,  -- barrels, chairs, lamps and other real objects around the houses
   WORLD_R    = 42,    -- livable area on each side of the center (meters)
-  RISE       = 1.0,   -- how many meters the cube rises
-  RISE_TIME  = 2.2,   -- rise time (seconds)
-  FADE_TIME  = 4.5,   -- fade time (seconds)
+  RISE       = 2.4,   -- how many meters the crystal rises
+  RISE_TIME  = 2.6,   -- seconds until the symbols shoot into it
+  WAVE       = 20,    -- speed of the shock wave (meters per second)
+  SHAKE      = true,  -- the camera trembles during the explosion
   BLOCK      = 0,     -- block size (meters); 0 = measure it, or 1 if it can't
   WALK       = 2.2,   -- walking speed (m/s)
   TPS        = 20,    -- ticks per second if no clock can be read
@@ -93,8 +95,10 @@ local ENT_NAMES = {
   id      = {"getId", "getID", "getEntityId", "getInstanceId"},
   root    = {"getRoot"},
   kids    = {"getChildren"},
-  size    = {"getSize", "getBoundsSize"},
-  bounds  = {"getBounds"},
+  size    = {"getSize", "getBaseSize"},
+  bounds  = {"getBounds", "getFullBounds", "getColliderBounds"},
+  spin    = {"setAngularVelocity"},
+  weight  = {"setGravityScale"},
   hp      = {"getHealth", "getHp"},
   sethp   = {"setHealth", "setHp"},
   kill    = {"kill", "die"},
@@ -109,8 +113,13 @@ local MOD_NAMES = {
   gone   = {"spawn", {"destroy", "remove", "delete", "despawn"}},
   dt     = {"env", {"getDeltaTime", "deltaTime", "getTickDelta", "getFixedDeltaTime"}},
   campos = {"camera", {"getPosition", "getPos", "getCenter"}},
-  camsize= {"camera", {"getOrthographicSize", "getSize", "getZoom"}},
-  all    = {"world", {"getEntities", "getAllEntities", "findEntities", "getAll", "findAll"}},
+  camset = {"camera", {"setPosition"}},
+  camsize= {"camera", {"getZoom", "getOrthographicSize", "getSize"}},
+  all    = {"entity", {"all", "getAll"}},
+  find   = {"entity", {"find"}},
+  items  = {"spawn", {"getItems"}},
+  itemstr= {"spawn", {"getItemsString", "getItemsAsString", "getItemsStr", "getItemString"}},
+  all2   = {"world", {"getEntities", "getAllEntities", "findEntities", "getAll", "findAll"}},
   near   = {"world", {"getEntitiesInRadius", "findEntitiesInRadius", "overlapCircle", "queryCircle", "findInRadius", "getNearbyEntities"}},
   chippos= {"chip", {"getPosition", "getPos"}},
   chipent= {"chip", {"getEntity", "getSelf", "getEntityId", "getId"}},
@@ -123,7 +132,7 @@ local function try(f, ...)
 end
 local GLOBALS = {
   spawn  = try(function() return spawn end),   env   = try(function() return env end),
-  camera = try(function() return camera end),  world = try(function() return world end),
+  camera = try(function() return camera end),  world = try(function() return world end),  entity = try(function() return entity end),
   chip   = try(function() return chip end),    variables = try(function() return variables end),
 }
 local function field(o, k) return o[k] end
@@ -145,6 +154,9 @@ local function attempt(store, key, names, obj, how, ...)
       local ok, a, b, c, d = pcall(how, obj, nm, ...)
       if ok then st.ok = true return true, a, b, c, d end
       if st.ok then return false end
+      st.miss = (st.miss or 0) + 1               -- the function exists, but not every object can do it
+      if st.miss < 8 or not names[st.i + 1] then return false end
+      st.miss = 0
     elseif st.ok then return false end
     st.i = st.i + 1
   end
@@ -175,14 +187,24 @@ local function xy(a, b)
 end
 
 -- makes an Entity object from a number or text id
+A.idOf = {}                                      -- object -> id, so everything is recognized again
+A.byId = {}
 function A.wrap(v)
   if v == nil then return nil end
   local t = type(v)
   if t == "number" or t == "string" then
     if v == 0 or v == "" then return nil end
-    v = try(function() return Entity(v) end)
+    local e = A.byId[v]
+    if e == nil then
+      e = try(function() return Entity(v) end)
+      if e == nil then return nil end
+      A.byId[v], A.idOf[e] = e, v
+    end
+    if A.valid(e) then return e end
+    A.byId[v], A.idOf[e] = nil, nil
+    return nil
   end
-  if v ~= nil and A.valid(v) then return v end
+  if A.valid(v) then return v end
 end
 function A.valid(e)
   if e == nil then return false end
@@ -195,11 +217,21 @@ function A.setPos(e, x, y) A.e(e, "setpos", x, y) end
 function A.setVel(e, x, y) A.e(e, "setvel", x, y) end
 function A.vel(e) return xy(A.e(e, "vel")) end
 function A.color(e, c, a) A.e(e, "color", c[1], c[2], c[3], a or c[4] or 1) end
-function A.key(e)
-  local id = A.e(e, "id")
-  if id ~= nil then return tostring(id) end
-  return tostring(e)
+function A.id(e)                                 -- the number of an object, if the game tells it
+  local id = A.idOf[e]
+  if id ~= nil then return id end
+  id = A.e(e, "id")
+  if id == nil then for _, f in ipairs({"id", "ID", "entityId", "_id"}) do
+    local v = try(field, e, f)
+    if type(v) == "number" or type(v) == "string" then id = v break end
+  end end
+  if id ~= nil then
+    A.idOf[e] = id
+    if A.byId[id] == nil then A.byId[id] = e end
+  end
+  return id
 end
+function A.key(e) local id = A.id(e) return id ~= nil and tostring(id) or tostring(e) end
 function A.name(e) local s = A.e(e, "name") return type(s) == "string" and s:lower() or "" end
 function A.destroy(e)
   if not A.valid(e) then return end
@@ -214,6 +246,10 @@ function A.list(t)
   local out = {}
   if type(t) == "table" then
     for i = 1, #t do local e = A.wrap(t[i]) if e then out[#out + 1] = e end end
+    if #t == 0 then for k, v in pairs(t) do      -- some lists are written as id = object
+      local e = type(v) ~= "boolean" and A.wrap(v) or A.wrap(k)
+      if e then out[#out + 1] = e end
+    end end
   end
   return out
 end
@@ -221,14 +257,14 @@ function A.log(s) pcall(function() print(s) end) end
 
 ---- spawning: the answer arrives in OnSpawned, wrong names are dropped
 local ALIAS = {
-  human = {"human", "Human", "melon", "Melon"},
-  block = {"brick", "Brick", "wooden_box", "wood_box", "box", "Box", "crate", "metal_box", "wood", "stone", "concrete"},
+  human = {"human", "Human", "melon", "Melon", "living_human", "living_melon", "pumpkin", "corn"},
+  block = {"plastic_plate", "block_snow", "snow_block", "plastic_block", "block_plastic", "block_concrete", "brick", "crate_metal", "crate_wood"},
   axe = {"axe", "Axe"}, hammer = {"hammer", "Hammer"}, sword = {"sword", "Sword", "katana"},
   spear = {"spear", "Spear"}, pickaxe = {"pickaxe", "Pickaxe"}, bow = {"bow", "Bow", "crossbow"},
   cannon = {"cannon", "Cannon"},
 }
-function A.spawn(kind, x, y, cb, arg)
-  local rq = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0}
+function A.spawn(kind, x, y, cb, arg, src)
+  local rq = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0, src = not A.noClone and src or nil}
   if kind == "human" then insert(A.q, 1, rq) else A.q[#A.q + 1] = rq end        -- people before walls
 end
 local function finish(rq, list) rq.cb(list, rq.arg) end
@@ -243,7 +279,10 @@ end
 local function succeeded(rq, list)
   local st = A.alias[rq.kind]
   st.ok, st.busy = true, false
-  for _, e in ipairs(list) do A.mine[A.key(e)] = true end
+  for _, e in ipairs(list) do
+    A.mine[A.key(e)] = true
+    if A.id(e) == nil then A.anon = true end     -- own parts can't be told apart from the player's objects
+  end
   finish(rq, list)
 end
 local function issue(rq)
@@ -252,10 +291,13 @@ local function issue(rq)
   if st.busy then return false end           -- name not proven yet, wait in line
   local rid
   local names = ALIAS[rq.kind]
-  local tpl = A.tpl[rq.kind]
+  local tpl = rq.src or A.tpl[rq.kind]
   if tpl and not st.noTemplate and A.valid(tpl.e) then   -- copy the item the player wired
     st.mode = st.mode or 1
-    if st.mode > 2 then st.noTemplate = true return issue(rq) end
+    if st.mode > 2 then
+      if rq.src then rq.src, st.mode = nil, nil A.noClone = true else st.noTemplate = true end
+      return issue(rq)
+    end
     rid = A.m("clone", st.mode == 1 and tpl.id or tpl.e, rq.x, rq.y)
     if rid == nil or rid == false then st.mode = st.mode + 1 return issue(rq) end
     rq.ai, rq.mode = 0, st.mode
@@ -327,12 +369,6 @@ function A.classify(s)
     end
   end
 end
-function A.isLiving(e, s)
-  if A.classify(s) then return false end
-  for _, w in ipairs(LIVING) do if word(s, w) then return true end end
-  return A.e(e, "alive") == true
-end
-
 ---- time: the game's own value, else measured with the clock, else TPS
 function A.clock()
   A.ticks = A.ticks + 1
@@ -382,13 +418,6 @@ function A.report()
   return "FOUND: " .. concat(yes, " ") .. " | MISSING: " .. concat(no, " ")
 end
 
----- scene scan (if the game allows it)
-function A.scan(x, y, r)
-  local t = A.m("all")
-  if type(t) ~= "table" then t = A.m("near", x, y, r) end
-  return A.list(t)
-end
-
 ---------------------------------------------------------------- world
 local W = {
   t = 0, speed = 1, awake = false, cx = 0, gy = nil, bs = 1, bh = 1,
@@ -405,13 +434,17 @@ function W.groundAt(x)
   return W.gy or 0
 end
 
----- block pool: every visible part (wall, roof, blade, leaf...) is a resized, turned and
----- colored copy of one block. Parts that are no longer needed are reused.
-local P = {free = {}, n = 0, rubble = {}, fails = 0}
+---- part pool: every visible part (wall, roof, blade, leaf...) is a resized, turned and tinted copy
+---- of a real object: planks for wood, bricks, metal, glass, wheels ... and a plain block for the rest.
+---- Parts that are no longer needed are reused.
+local P = {free = {}, nfree = 0, n = 0, rubble = {}, fails = 0, nat = {}, kindOf = {}, bad = {}}
 function P.cap() return min(CFG.MAX_BLOCKS, P.limit or 1e9) end
+function P.used() return P.n - P.nfree end
 function P.size(e, w, h)
   if W.fancy == false then return end
-  A.e(e, "scale", (w or W.bs) / W.bs, (h or W.bh) / W.bh)
+  local q = P.nat[P.kindOf[e] or "plain"]
+  local nw, nh = q and q[1] or W.bs, q and q[2] or W.bh
+  A.e(e, "scale", (w or nw) / nw, (h or nh) / nh)
 end
 function P.set(e, x, y, c, a, w, h, rot, z)
   P.size(e, w, h)
@@ -423,54 +456,128 @@ function P.set(e, x, y, c, a, w, h, rot, z)
   if z then A.e(e, "order", z) end
   A.color(e, c, a)
 end
-local function measure(e)                       -- how big is one block, and can it be resized?
-  P.sized = true
+function A.size(e)                              -- real width and height
   local w, h = xy(A.e(e, "size"))
-  if CFG.BLOCK > 0 then W.bs, W.bh = CFG.BLOCK, CFG.BLOCK
-  elseif w and w > 0.1 and w < 6 then W.bs, W.bh = w, (h and h > 0.1 and h < 6) and h or w end
-  A.e(e, "scale", 1, 1) A.e(e, "rot", 0)
-  W.fancy = CFG.DETAIL > 0 and A.has("scale") and true or false
-  W.turn = A.has("rot") and true or false
+  if w and w > 0.02 then return w, (h and h > 0.02) and h or w end
+  local a, b, c, d = A.e(e, "bounds")
+  if type(a) == "table" then
+    local mn, mx = try(field, a, "min"), try(field, a, "max")
+    if mn and mx then
+      local x1, y1 = xy(mn)
+      local x2, y2 = xy(mx)
+      if x1 and x2 then return abs(x2 - x1), abs(y2 - y1) end
+    end
+    w, h = try(field, a, "width") or try(field, a, "w"), try(field, a, "height") or try(field, a, "h")
+    if type(w) == "number" then return w, type(h) == "number" and h or w end
+  elseif type(d) == "number" then
+    local x, y = A.pos(e)
+    if x and a <= x and c >= x and b <= y and d >= y then return c - a, d - b end      -- left, bottom, right, top
+    return c, d                                                                       -- x, y, width, height
+  end
 end
-function P.take(x, y, c, cb, arg)
-  while #P.free > 0 do
-    local e = remove(P.free)
-    if A.valid(e) then P.set(e, x, y, c) cb(e, arg) return true end
+local function measure(e, kind)                 -- how big is the object, and can it be resized?
+  A.e(e, "scale", 1, 1) A.e(e, "rot", 0)
+  local w, h = A.size(e)
+  if w and w > 0.04 and w < 15 and h > 0.04 and h < 15 then P.nat[kind] = {w, h}
+  elseif kind ~= "plain" then return false       -- without its size it can't be used for building
+  end
+  if kind == "plain" then
+    P.sized = true
+    if CFG.BLOCK > 0 then P.nat.plain = {CFG.BLOCK, CFG.BLOCK} end
+    local q = P.nat.plain or {1, 1}
+    P.nat.plain = q
+    W.fancy = CFG.DETAIL > 0 and A.has("scale") and true or false
+    W.turn = A.has("rot") and true or false
+    if W.fancy then W.bs, W.bh = 1, 1 else W.bs, W.bh = q[1], q[2] end
+  end
+  return true
+end
+function P.kind(k)                              -- the pool that is really available for this material
+  if not k or k == "plain" or P.bad[k] or W.fancy == false or not ALIAS["mat_" .. k] then return "plain" end
+  return k
+end
+local function reuse(kind)
+  local l = P.free[kind]
+  while l and #l > 0 do
+    local e = remove(l)
+    P.nfree = P.nfree - 1
+    if A.valid(e) then return e end
     P.n = P.n - 1
   end
-  if P.n >= P.cap() or A.dead("block") then return false end
+end
+function P.take(x, y, c, cb, arg, want)
+  local kind = P.kind(want)
+  local e = reuse(kind)
+  if not e and P.n >= P.cap() and P.nfree > 0 then
+    for k in pairs(P.free) do e = e or reuse(k) end
+    if e then                                    -- the limit is reached: swap an unused part for the material needed now
+      A.destroy(e)
+      if not A.valid(e) then P.kindOf[e] = nil P.n = P.n - 1 e = nil end
+    end
+  end
+  if e then P.set(e, x, y, c) cb(e, arg) return true end
+  if P.n >= P.cap() or kind == "plain" and A.dead("block") then return false end
   P.n = P.n + 1
-  A.spawn("block", x, y, function(l)
+  A.spawn(kind == "plain" and "block" or "mat_" .. kind, x, y, function(l)
     local e = l and l[1]
+    if e and not P.nat[kind] and not measure(e, kind) then A.destroy(e) e = nil end
     if not e then
       P.n = P.n - 1
+      if kind ~= "plain" and not P.nat[kind] then      -- this object doesn't work: build with the plain block instead
+        P.bad[kind] = true
+        if not P.take(x, y, c, cb, arg, "plain") then cb(nil, arg) end
+        return
+      end
       P.fails = P.fails + 1
       if P.sized and P.fails >= 4 then P.limit = max(60, P.n) end    -- the game refuses more objects
       cb(nil, arg)
       return
     end
     P.fails = 0
-    if not P.sized then measure(e) end
+    P.kindOf[e] = kind
     P.set(e, x, y, c) cb(e, arg)
   end)
   return true
 end
 function P.give(e)
-  if not A.valid(e) then P.n = P.n - 1 return end
+  if not A.valid(e) then P.n = P.n - 1 P.kindOf[e] = nil return end
   P.set(e, 0, (W.gy or 0) - 60, {0, 0, 0}, 0)
-  P.free[#P.free + 1] = e
+  local k = P.kindOf[e] or "plain"
+  P.free[k] = P.free[k] or {}
+  insert(P.free[k], e)
+  P.nfree = P.nfree + 1
 end
--- a slot describes one part: x, y, w, h, rot, z, c, a. It gets its block as soon as one is ready.
-function P.fit(sl) P.set(sl.e, sl.x, sl.y, sl.c, sl.a, sl.w, sl.h, sl.rot, sl.z) end
+-- a slot describes one part: x, y, w, h, rot, z, c, a, item. It gets its object as soon as one is ready.
+function P.tint(e, c)                           -- textured objects keep their own look and only get a shade
+  if (P.kindOf[e] or "plain") == "plain" then return c end
+  local l = max(c[1], c[2], c[3], 0.01)
+  return {U.lerp(c[1] / l, 1, 0.45) * U.lerp(l, 1, 0.5), U.lerp(c[2] / l, 1, 0.45) * U.lerp(l, 1, 0.5), U.lerp(c[3] / l, 1, 0.45) * U.lerp(l, 1, 0.5)}
+end
+function P.color(e, c, a) A.color(e, P.tint(e, c), a) end
+function P.fit(sl)
+  if sl.natural then                             -- a real object in its own size, standing on the ground
+    local q = P.nat[P.kindOf[sl.e] or "plain"] or {1, 1}
+    local f = min(1, sl.natural / max(q[1], q[2]))
+    sl.w, sl.h = q[1] * f, q[2] * f
+    sl.y = sl.base + sl.h / 2
+    if sl.dy then sl.dy = sl.h / 2 end
+  end
+  P.set(sl.e, sl.x, sl.y, P.tint(sl.e, sl.c), sl.a, sl.w, sl.h, sl.rot, sl.z)
+end
 function P.put(sl)
   return P.take(sl.x, sl.y, sl.c, function(e, a)
     if a.gone then if e then P.give(e) end return end
+    if e and a.natural and (P.kindOf[e] or "plain") == "plain" then        -- no such object: draw it, or leave it out
+      P.give(e)
+      if a.instead then a.instead(a) end
+      return
+    end
     a.e = e
     if e then
-      if a.paint then a.c = a.paint(a) end       -- colors may have changed while the block was spawning
+      if a.paint then a.c = a.paint(a) end       -- colors may have changed while the part was spawning
       P.fit(a)
     end
-  end, sl)
+  end, sl, sl.item)
 end
 function P.drop(sl)
   sl.gone = true
@@ -491,6 +598,251 @@ function P.sweep()
     P.slow, P.limit = true, P.n
     A.log("[bridge] the game is getting slow, no more parts will be added (" .. P.n .. ")")
   end
+end
+---------------------------------------------------------------- the game's own objects
+-- The game can list everything it can spawn. From that list the mod picks planks, bricks, metal, glass,
+-- wheels, tools, barrels ... by their names, so it never has to guess an exact name.
+local IT = {names = {}, low = {}}
+local PICK = {                                   -- wanted words, best first / words that rule an object out
+  plain  = {{"plastic plate", "plastic block", "block plastic", "snow block", "block snow", "snow", "plastic", "white block", "concrete block", "block concrete", "concrete", "paper", "foam", "block", "cube"}, {"ball", "gun", "bottle", "crate", "melon", "bag", "chip"}},
+  wood   = {{"wood plank", "wooden plank", "plank wood", "plank", "wood board", "wooden board", "board", "wood block", "block wood", "wood wall", "wood beam", "log", "wood"}, {"crate", "chair", "table", "stick", "door", "sword", "gun", "box", "barrel", "bow", "skate", "chip", "circuit", "key"}},
+  brick  = {{"brick wall", "wall brick", "bricks", "brick"}, {"gun"}},
+  stone  = {{"stone block", "block stone", "stone wall", "stone", "rock", "granite", "concrete wall", "concrete"}, {"grind", "sword", "axe", "gem"}},
+  metal  = {{"metal plate", "plate metal", "metal sheet", "metal block", "block metal", "metal wall", "steel plate", "steel", "iron plate", "metal beam", "iron", "metal"}, {"rod", "pipe", "crate", "detector", "ball", "bat", "door", "barrel", "chair", "maiden"}},
+  glass  = {{"glass panel", "panel glass", "glass pane", "glass plate", "glass block", "block glass", "glass wall", "window", "glass"}, {"bottle", "cup", "wine", "jar", "sun", "hour", "magnif", "eye"}},
+  leaf   = {{"leaves", "leaf", "bush", "hedge", "grass", "moss"}, {"cutter", "blower"}},
+  wheel  = {{"wheel", "tire", "tyre"}, {"chair", "steer", "barrow", "saw"}},
+  tree   = {{"tree", "palm", "fir", "oak"}, {"house"}},
+  barrel = {{"wood barrel", "wooden barrel", "barrel"}, {"gun", "explos", "red", "oil", "nuclear", "toxic"}},
+  chair  = {{"chair", "stool", "bench"}, {"electric", "wheel"}},
+  table  = {{"table", "desk"}, {"tennis", "turn"}},
+  lamp   = {{"street lamp", "lamp", "lantern", "torch"}, {"weld", "blow"}},
+  flower = {{"flower", "pot", "cactus pot"}, {"cook", "tea"}},
+  box    = {{"teabox", "cardboard", "box", "chest", "suitcase", "basket", "bucket"}, {"music", "crate", "trash", "ammo", "fuse", "glove"}},
+  anvil  = {{"anvil", "weight"}, {}},
+  bed    = {{"bed", "sofa", "couch"}, {}},
+  axe = {{"axe", "hatchet"}, {"pick", "battle"}}, pickaxe = {{"pickaxe", "pick"}, {"guitar"}}, hammer = {{"hammer", "sledge", "mallet"}, {"war", "jack"}},
+  sword = {{"sword", "katana", "machete", "saber", "knife"}, {"laser"}}, spear = {{"spear", "pike", "lance", "halberd", "trident"}, {}},
+  bow = {{"crossbow", "bow", "pistol", "rifle", "musket"}, {"rain", "tie", "elbow"}}, cannon = {{"cannon", "bazooka", "rocket launcher", "minigun", "launcher"}, {"ball"}},
+  drill = {{"drill"}, {}}, laser = {{"laser gun", "laser rifle", "plasma", "laser"}, {"pointer", "sensor", "wall"}},
+}
+local NATURAL = {tree = 1, barrel = 1, chair = 1, table = 1, lamp = 1, flower = 1, box = 1, anvil = 1, bed = 1}
+local TOOLKIND = {axe = 1, pickaxe = 1, hammer = 1, sword = 1, spear = 1, bow = 1, cannon = 1, drill = 1, laser = 1}
+local GUESS = {                                  -- if the game gives no list: names in the style of "crate_wood"
+  wood = {"plank_wood", "wood_plank", "plank", "board_wood", "wooden_plank"}, brick = {"brick", "brick_wall", "wall_brick"},
+  stone = {"stone", "block_stone", "stone_block"}, metal = {"plate_metal", "metal_plate", "block_metal"}, glass = {"glass", "glass_panel", "panel_glass"},
+  wheel = {"wheel"}, barrel = {"barrel", "barrel_wood"}, chair = {"chair"}, table = {"table"},
+}
+local function norm(s) return " " .. (s:lower():gsub("[^%a%d]+", " ")) .. " " end
+function IT.load()
+  if IT.done then return end
+  IT.done = true
+  IT.names, IT.low = {}, {}
+  local seen = {}
+  local function add(v)
+    if type(v) == "table" then
+      for _, f in ipairs({"id", "name", "key", "internalName", 1}) do local q = try(field, v, f) if type(q) == "string" then v = q break end end
+    end
+    if type(v) == "string" and #v > 1 and #v < 60 and not seen[v] then seen[v] = true IT.names[#IT.names + 1] = v end
+  end
+  local t = A.m("items")
+  if type(t) ~= "table" and type(t) ~= "string" then t = A.m("itemstr") end
+  if type(t) == "table" then for k, v in pairs(t) do if type(k) == "string" and type(v) ~= "string" then add(k) else add(v) end end
+  elseif type(t) == "string" then for v in t:gmatch("[^,;|\n]+") do add((v:gsub("^%s+", ""):gsub("%s+$", ""))) end end
+  table.sort(IT.names, function(a, b) if #a ~= #b then return #a < #b end return a < b end)
+  for i, v in ipairs(IT.names) do IT.low[i] = norm(v) end
+  IT.ok = #IT.names > 0
+  for k, d in pairs(PICK) do
+    local l = IT.match(d[1], d[2])
+    if #l == 0 and not IT.ok then l = GUESS[k] or {} end
+    if TOOLKIND[k] then
+      if #l > 0 then IT[k] = true ALIAS[k] = l elseif IT.ok then ALIAS[k] = nil end
+    elseif k == "plain" then
+      if A.alias.block then l = {} end           -- already in use
+      for i = #l, 1, -1 do insert(ALIAS.block, 1, l[i]) end
+      if IT.ok then A.tpl.block = nil end        -- the list is better than a wired crate
+    elseif #l > 0 and not A.alias["mat_" .. k] then ALIAS["mat_" .. k] = l end
+  end
+  if IT.ok and not A.alias.human then
+    local l = IT.match({"human", "melon", "pumpkin", "corn", "apple", "cactus", "robot"}, {"gun", "slice", "seed", "chip", "helmet", "armor", "arm", "head", "leg", "juice", "pie", "hat"})
+    for i = #l, 1, -1 do insert(ALIAS.human, 1, l[i]) end
+  end
+end
+function IT.match(want, bad)                     -- up to five names: exact words first, then parts of words
+  local out, used = {}, {}
+  local function clean(n) for _, b in ipairs(bad) do if n:find(b, 1, true) then return false end end return true end
+  for pass = 1, 2 do
+    for _, w in ipairs(want) do
+      for i, n in ipairs(IT.low) do
+        if #out < 5 and not used[i] and (pass == 1 and n:find(" " .. w .. " ", 1, true) or pass == 2 and #w > 3 and n:find(w, 1, true)) and clean(n) then
+          used[i] = true
+          out[#out + 1] = IT.names[i]
+        end
+      end
+    end
+  end
+  return out
+end
+function IT.has(k) return ALIAS["mat_" .. k] ~= nil and not P.bad[k] end
+function IT.report()
+  local o = {}
+  for k in pairs(PICK) do
+    local l = TOOLKIND[k] and ALIAS[k] or ALIAS["mat_" .. k]
+    if k == "plain" then l = ALIAS.block end
+    local st = A.alias[(TOOLKIND[k] and "" or "mat_") .. (k == "plain" and "" or k)] or k == "plain" and A.alias.block
+    if l and not P.bad[k] then o[#o + 1] = k .. "=" .. tostring(l[st and st.i or 1] or "-") end
+  end
+  table.sort(o)
+  return #IT.names .. " items, " .. concat(o, " ")
+end
+
+---------------------------------------------------------------- who is alive?
+-- An NPC is a body made of limbs. That is how every kind is recognized: melons, humans, corn, robots,
+-- and NPCs from mods, whatever their name is.
+local LIMB = {"head", "neck", "torso", "body", "chest", "stomach", "hip", "pelvis", "arm", "hand", "leg", "foot", "feet", "thigh", "shin", "calf", "knee", "elbow", "forearm", "spine", "shoulder"}
+local CORE = {"torso", "chest", "body", "stomach", "spine", "pelvis", "hip"}
+local NAMES_ALIVE = {"human", "melon", "pumpkin", "corn", "apple", "avocado", "cactus", "banana", "robot", "android", "zombie", "skeleton", "soldier", "npc", "person", "golem", "mutant", "living", "dummy", "plant"}
+local function anyWord(n, list) for _, w in ipairs(list) do if n:find(w, 1, true) then return true end end return false end
+local NOLIMB = {"chip", "armor", "armour", "ship", "whip", "alarm", "farm", "charm", "hand gun", "handgun", "handle", "handcuff", "football", "warhead", "headlight", "chestnut", "treasure chest", "body armor"}
+local function limbName(e)                       -- "chip" is not a hip and "armor" is not an arm
+  local n = A.name(e)
+  for _, b in ipairs(NOLIMB) do if n:find(b, 1, true) then n = n:gsub(b, " ") end end
+  return n
+end
+A.bodies, A.nobody = {}, {}
+local function family(e, out, seen, depth)       -- all parts below an object
+  for _, c in ipairs(A.list(A.e(e, "kids"))) do
+    local k = A.key(c)
+    if not seen[k] and #out < 45 then
+      seen[k] = true
+      out[#out + 1] = c
+      if depth < 3 then family(c, out, seen, depth + 1) end
+    end
+  end
+end
+function A.body(e)                               -- the whole body an object belongs to, or nil if it is not alive
+  local top = A.wrap(A.e(e, "root")) or e
+  local key = A.key(top)
+  local b = A.bodies[key]
+  if b ~= nil then return b or nil, key end
+  local parts, seen = {top}, {[key] = true}
+  if not seen[A.key(e)] then seen[A.key(e)] = true parts[2] = e end
+  family(top, parts, seen, 1)
+  local limbs, core, coreY = 0, nil, nil
+  for _, p in ipairs(parts) do
+    local n = limbName(p)
+    if p ~= top and anyWord(n, LIMB) then limbs = limbs + 1 end
+    if p ~= top and not core and anyWord(n, CORE) then core = p end
+  end
+  local hp = A.e(top, "hp")
+  if type(hp) ~= "number" and core then hp = A.e(core, "hp") end
+  local alive = limbs >= 2 or #parts >= 6 and type(hp) == "number" and hp > 0 or #parts >= 4 and anyWord(A.name(top), NAMES_ALIVE)
+  if not alive then                              -- look again later: the limbs may still be on their way
+    A.nobody[key] = (A.nobody[key] or 0) + 1
+    if A.nobody[key] >= 3 then A.bodies[key] = false end
+    return nil, key
+  end
+  if not core then                               -- no telling names: the part in the middle
+    local sx, sy, c = 0, 0, 0
+    for _, p in ipairs(parts) do if p ~= top or #parts == 1 then local x, y = A.pos(p) if x then sx, sy, c = sx + x, sy + y, c + 1 end end end
+    local bd
+    for _, p in ipairs(parts) do
+      local x, y = A.pos(p)
+      if x and c > 0 and (p ~= top or #parts == 1) then
+        local d = abs(x - sx / c) + abs(y - sy / c)
+        if not bd or d < bd then core, bd = p, d end
+      end
+    end
+  end
+  b = {top = top, key = key, core = core or top, parts = parts, keys = seen, name = A.name(top)}
+  A.bodies[key] = b
+  A.kinds = A.kinds or {}
+  A.kinds[b.name ~= "" and b.name or "npc"] = true
+  return b, key
+end
+function A.isLiving(e) return A.body(e) ~= nil end
+
+function A.adopt(l)                              -- a body from a list of its parts, when the game shows no hierarchy
+  local b, key = A.body(l[1])
+  if b then return b end
+  b = {top = l[1], key = key, core = l[1], parts = l, keys = {}, name = A.name(l[1])}
+  for _, p in ipairs(l) do
+    b.keys[A.key(p)] = true
+    if b.core == l[1] and anyWord(limbName(p), CORE) then b.core = p end
+  end
+  for k in pairs(b.keys) do A.bodies[k] = b end
+  return b
+end
+function A.gather(list)                          -- loose limbs that belong together
+  local out, used = {}, {}
+  for _, c in ipairs(list) do
+    if not used[c] and not A.mine[A.key(c)] and anyWord(limbName(c), CORE) then
+      local x, y = A.pos(c)
+      local l = {c}
+      for _, p in ipairs(list) do
+        if p ~= c and not used[p] and x and #l < 30 and anyWord(limbName(p), LIMB) then
+          local px, py = A.pos(p)
+          if px and abs(px - x) < 0.9 and abs(py - y) < 1.8 then l[#l + 1] = p end
+        end
+      end
+      if #l >= 4 then
+        for _, p in ipairs(l) do used[p] = true end
+        out[#out + 1] = A.adopt(l)
+      end
+    end
+  end
+  return out
+end
+
+---- everything in the scene
+-- The game may give a list, or only a number. Then the ids are tried out, a few on every tick: first
+-- around 1, then around every id that was seen anywhere.
+A.hunt = {seeds = {}, i = 1, found = {}, n = 0}
+local FIND = {"Human", "Melon", "Pumpkin", "Corn", "Apple", "Cactus", "Robot", "Zombie", "Avocado", "Banana", "human", "melon", "pumpkin", "corn", "robot"}
+function A.seed(id)
+  if type(id) ~= "number" or id ~= floor(id) then return end
+  for _, s in ipairs(A.hunt.seeds) do if abs(id - s.id) <= s.span then return end end
+  if #A.hunt.seeds < 12 then insert(A.hunt.seeds, {id = id, k = 0, span = 150}) end
+end
+function A.look(n)
+  local h = A.hunt
+  if not h.on or #h.seeds == 0 then return end
+  for _ = 1, n do
+    local s = h.seeds[h.i] or h.seeds[1]
+    local off = s.k % 2 == 0 and s.k / 2 or -(s.k + 1) / 2
+    local id = s.id + off
+    s.k = s.k + 1
+    if abs(off) > s.span then s.k = 0 h.i = h.i % #h.seeds + 1
+    elseif id ~= 0 and (id > 0 or s.id < 0) and not h.found[id] then
+      local e = A.wrap(id)
+      if e then
+        h.found[id], h.n = e, h.n + 1
+        if abs(off) + 100 > s.span and s.span < 3000 then s.span = abs(off) + 100 end
+      end
+    end
+  end
+end
+function A.scan()
+  for _, k in ipairs({"all", "all2"}) do
+    local t = A.m(k)
+    if type(t) == "table" and next(t) ~= nil then A.hunt.on = false A.how = "list" return A.list(t) end
+  end
+  local h = A.hunt
+  if not h.on then h.on = true A.seed(1) end
+  for _, nm in ipairs(FIND) do                   -- the first object with this name
+    local id = A.m("find", nm)
+    if type(id) == "table" and id[1] then id = id[1] end
+    local e = A.wrap(id)
+    if e then
+      local k = type(id) == "number" and id or A.key(e)
+      if not h.found[k] then h.found[k], h.n = e, h.n + 1 end
+      A.seed(id)
+    end
+  end
+  A.how = "search"
+  local out = {}
+  for id, e in pairs(h.found) do if A.valid(e) then out[#out + 1] = e else h.found[id] = nil h.n = h.n - 1 end end
+  return out
 end
 ---------------------------------------------------------------- names
 local T = {}
@@ -1071,6 +1423,14 @@ local ROLE = {
   fire    = {mats = {"wood"}, fix = {1.0, 0.62, 0.18}},
 }
 D.ROLE = ROLE
+local GLASSY = {glass = true, pane = true}
+local SOFT = {white = true, cloth = true, flag = true, gem = true, water = true, fire = true, crop = true, soil = true, lampred = true, goods = true, coin = true}
+function D.item(part, kind)                     -- which real material a part is cut from
+  if GLASSY[part.role] then return "glass" end
+  if part.role == "garden" then return "leaf" end
+  if SOFT[part.role] or part.fix then return "plain" end
+  return (kind == "wood" or kind == "brick" or kind == "stone" or kind == "metal") and kind or "plain"
+end
 
 local function builder(seed, look)
   local k = {parts = {}, r = U.dice(seed), look = look, detail = look.detail or CFG.DETAIL}
@@ -1696,6 +2056,13 @@ local function sprout(seed)
     if o then for a, b in pairs(o) do p[a] = b end end
     if not (p.deco and CFG.DETAIL < p.deco) then k.parts[#k.parts + 1] = p end
   end
+  function k.blob(x, y, r, c, o)                 -- a round shape made of turned squares; y is the middle
+    local n = CFG.DETAIL >= 2 and 3 or 2
+    for i = 0, n - 1 do
+      k.put(x, y - r * 0.82, r * 1.64, r * 1.64, U.mul(c, 1 + 0.05 * (i - 1)), o)
+      k.parts[#k.parts].rot = i * 90 / n + 8
+    end
+  end
   function k.beam(x1, y1, x2, y2, t, c, o)
     local len = sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
     k.put((x1 + x2) / 2, (y1 + y2) / 2 - t / 2, len, t, c, o)
@@ -1707,32 +2074,34 @@ end
 function NL.wood(k, d)
   local b, l, r = d.bark, d.leaf, k.r
   local live = {live = true, z = -1}
-  if d.tree == "cone" then
-    k.put(0, 0, 0.26, 0.8, b)
-    for i = 0, 4 do k.put(0, 0.75 + i * 0.48, 2.0 - i * 0.4, 0.5, U.mul(l, 0.9 + i * 0.07), live) end
-    k.put(0, 3.12, 0.2, 0.24, U.mul(l, 1.3), {live = true, rot = 45, deco = 2})
+  if d.tree == "cone" then                       -- a fir: branches that hang down on both sides
+    k.put(0, 0, 0.24, 3.1, b)
+    for i = 0, 4 do
+      local y, w, c = 0.95 + i * 0.5, 1.15 - i * 0.2, U.mul(l, 0.86 + i * 0.08)
+      k.beam(0.05, y + 0.42, -w, y - 0.1, 0.34, c, live) k.beam(-0.05, y + 0.42, w, y - 0.1, 0.34, U.mul(c, 0.92), live)
+    end
+    k.put(0, 3.0, 0.24, 0.24, U.mul(l, 1.3), {live = true, rot = 45, z = -1})
   elseif d.tree == "tall" then
-    k.put(0, 0, 0.22, 2.2, b)
+    k.beam(0, 0, 0.08, 2.6, 0.2, b)
     for i = 0, 2 do k.put(0.04 * (i % 2 == 0 and 1 or -1), 0.4 + i * 0.6, 0.14, 0.07, {0.2, 0.18, 0.17}, {deco = 2, z = -1}) end
-    k.put(-0.1, 2.1, 1.0, 0.6, l, live) k.put(0.1, 2.7, 0.85, 0.55, U.mul(l, 1.08), live) k.put(0, 3.25, 0.5, 0.4, U.mul(l, 1.15), live)
+    k.blob(-0.2, 2.35, 0.55, U.mul(l, 0.92), live) k.blob(0.25, 2.7, 0.5, l, live) k.blob(0.02, 3.2, 0.42, U.mul(l, 1.12), live)
   elseif d.tree == "blossom" then
-    k.beam(0.05, 0, -0.1, 1.1, 0.28, b) k.beam(-0.1, 1.0, -0.65, 1.75, 0.16, b) k.beam(-0.08, 1.0, 0.6, 1.8, 0.16, b)
-    k.put(-0.55, 1.65, 1.2, 0.6, l, live) k.put(0.55, 1.75, 1.2, 0.6, U.mul(l, 0.95), live) k.put(0, 2.2, 1.5, 0.55, U.mul(l, 1.06), live)
-    k.put(0.1, 2.7, 0.8, 0.35, U.mix(l, {1, 1, 1}, 0.35), live)
+    k.beam(0.05, 0, -0.1, 1.1, 0.26, b) k.beam(-0.1, 1.0, -0.65, 1.75, 0.15, b) k.beam(-0.08, 1.0, 0.6, 1.8, 0.15, b)
+    k.blob(-0.75, 1.95, 0.55, U.mul(l, 0.95), live) k.blob(0.7, 2.0, 0.55, l, live) k.blob(0, 2.45, 0.68, U.mul(l, 1.05), live)
     for i = 0, 2 do k.put(-0.8 + i * 0.75, 0, 0.13, 0.05, l, {deco = 2}) end
   elseif d.tree == "twisted" then
     k.beam(0.1, 0, -0.15, 0.9, 0.3, b) k.beam(-0.15, 0.85, 0.2, 1.7, 0.22, b) k.beam(0.15, 1.6, -0.6, 2.3, 0.14, b) k.beam(0.15, 1.6, 0.75, 2.1, 0.13, b)
-    k.put(-0.7, 2.15, 0.8, 0.4, l, live) k.put(0.8, 2.0, 0.75, 0.4, U.mul(l, 0.9), live) k.put(0.1, 2.5, 0.9, 0.4, U.mul(l, 1.1), live)
+    k.blob(-0.75, 2.4, 0.42, l, live) k.blob(0.85, 2.2, 0.4, U.mul(l, 0.9), live) k.blob(0.1, 2.65, 0.48, U.mul(l, 1.1), live)
   else
-    k.put(0, 0, 0.36, 1.35, b) k.beam(0.05, 0.9, 0.55, 1.4, 0.13, b, {deco = 2})
-    k.put(0, 1.3, 2.0, 0.7, U.mul(l, 0.9), live) k.put(-0.15, 2.0, 1.65, 0.65, l, live) k.put(0.1, 2.65, 1.05, 0.5, U.mul(l, 1.12), live)
-    k.put(-0.95, 1.55, 0.4, 0.4, U.mul(l, 0.95), {live = true, rot = 45, deco = 2}) k.put(0.95, 1.6, 0.36, 0.36, U.mul(l, 1.05), {live = true, rot = 45, deco = 2})
+    k.beam(0, 0, 0.03, 1.6, 0.32, b) k.beam(0.05, 0.9, 0.6, 1.5, 0.13, b) k.beam(0, 1.0, -0.55, 1.6, 0.13, b, {deco = 2})
+    k.blob(-0.7, 1.85, 0.58, U.mul(l, 0.88), live) k.blob(0.72, 1.8, 0.55, U.mul(l, 0.94), live) k.blob(0, 2.3, 0.8, l, live)
+    k.put(-0.25, 2.55, 0.3, 0.3, U.mul(l, 1.2), {live = true, rot = 30, deco = 2, z = 0}) k.put(0.3, 2.1, 0.24, 0.24, U.mul(l, 1.15), {live = true, rot = 50, deco = 2, z = 0})
   end
 end
 function NL.stone(k, d)
-  k.put(-0.35, -0.05, 1.0, 0.7, U.mul(d.c, 0.88), {rot = 7}) k.put(0.45, -0.05, 0.8, 0.5, d.c, {rot = -9, live = true})
-  k.put(0.0, 0.5, 0.7, 0.5, U.mul(d.c, 1.08), {rot = 14, live = true, z = -1}) k.put(-0.85, -0.03, 0.35, 0.26, U.mul(d.c, 0.95), {deco = 2, rot = 20})
-  k.put(-0.4, 0.62, 0.5, 0.08, {0.4, 0.55, 0.28}, {deco = 2, rot = 7, z = 0})
+  k.blob(-0.35, 0.22, 0.5, U.mul(d.c, 0.86), {z = -2}) k.blob(0.45, 0.14, 0.38, d.c, {live = true, z = -1})
+  k.put(0.02, 0.45, 0.6, 0.42, U.mul(d.c, 1.08), {rot = 14, live = true, z = -1}) k.put(-0.9, -0.03, 0.35, 0.26, U.mul(d.c, 0.95), {deco = 2, rot = 20})
+  k.put(-0.42, 0.6, 0.44, 0.08, {0.4, 0.55, 0.28}, {deco = 2, rot = 7, z = 0})
 end
 function NL.ore(k, d)
   local rock = {0.36, 0.33, 0.35}
@@ -1752,7 +2121,7 @@ function NL.fiber(k, d)
 end
 function NL.food(k, d)
   if d.form == "tree" then
-    k.put(0, 0, 0.26, 1.0, {0.4, 0.28, 0.18}) k.put(0, 0.95, 1.5, 0.6, d.leaf) k.put(0, 1.55, 1.1, 0.5, U.mul(d.leaf, 1.1))
+    k.put(0, 0, 0.24, 1.1, {0.4, 0.28, 0.18}) k.blob(-0.3, 1.3, 0.55, U.mul(d.leaf, 0.93)) k.blob(0.3, 1.45, 0.55, d.leaf)
     for i, q in ipairs({{-0.45, 1.1}, {0.05, 1.3}, {0.45, 1.05}, {-0.2, 1.65}, {0.3, 1.7}}) do k.put(q[1], q[2], 0.17, 0.17, d.c, {live = true, z = 0, deco = i > 3 and 2 or nil}) end
   elseif d.form == "ground" then
     k.put(0, 0, 1.9, 0.12, d.leaf)
@@ -1766,7 +2135,7 @@ function NL.food(k, d)
       k.put(q[1] - 0.1, q[2] + 0.06, 0.09, 0.09, {0.97, 0.94, 0.88}, {live = true, z = 1, deco = 2})
     end
   else
-    k.put(-0.25, 0, 1.0, 0.6, d.leaf) k.put(0.4, 0, 0.8, 0.45, U.mul(d.leaf, 0.9)) k.put(0, 0.55, 0.8, 0.35, U.mul(d.leaf, 1.1))
+    k.blob(-0.3, 0.32, 0.45, d.leaf) k.blob(0.4, 0.25, 0.38, U.mul(d.leaf, 0.9)) k.blob(0.05, 0.55, 0.4, U.mul(d.leaf, 1.1))
     for i, q in ipairs({{-0.5, 0.2}, {-0.1, 0.35}, {0.35, 0.15}, {0.1, 0.65}, {0.6, 0.25}, {-0.35, 0.5}}) do k.put(q[1], q[2], 0.15, 0.15, d.c, {rot = 45, live = true, z = 0, deco = i > 4 and 2 or nil}) end
   end
 end
@@ -1778,14 +2147,21 @@ function NL.parts(kind, v, seed)
     return l
   end
   local k = sprout(seed)
+  if kind == "wood" and IT.has("tree") then      -- the game has trees of its own
+    return {{dx = 0, dy = 1.5, w = 2, h = 3, base = 0, natural = 4.2, item = "tree", c = U.mix(d.leaf, {1, 1, 1}, 0.35), live = true, z = -2}}
+  end
   NL[kind](k, d)
+  for _, p in ipairs(k.parts) do
+    if kind == "wood" then p.item = p.live and "leaf" or "wood" elseif kind == "stone" then p.item = "stone" elseif kind == "ore" and not p.live then p.item = "stone"
+    elseif kind == "food" and not p.live and d.form ~= "shroom" then p.item = "leaf" end
+  end
   return k.parts
 end
 
 ---------------------------------------------------------------- small effects
 local FX = {list = {}, max = 16}
 function FX.add(x, y, w, h, c, vx, vy, life, o)
-  if not W.fancy or CFG.DETAIL < 2 or W.speed > 5 or #FX.list >= FX.max or P.n - #P.free > P.cap() - 20 then return end
+  if not W.fancy or CFG.DETAIL < 2 or W.speed > 5 or #FX.list >= FX.max or P.used() > P.cap() - 20 then return end
   local p = {x = x, y = y, w = w, h = h, c = c, a = 1, rot = 0, vx = vx, vy = vy, life = life, t = 0, g = 0, grow = 0, turn = 0, z = 20}
   if o then for a, b in pairs(o) do p[a] = b end end
   p.a0 = p.a
@@ -1911,6 +2287,7 @@ local function kit(n, r)
     return p
   end
   function h.wheel(x, r0, c, spokes)
+    if IT.has("wheel") then h.put(x, 0, r0 * 2, r0 * 2, {1, 1, 1}, {roll = r0, z = 13, item = "wheel"}).v = r0 return end
     for q = 0, 1 do h.put(x, 0, r0 * 1.72, r0 * 1.72, c or h.dark, {r = q * 45, roll = r0, z = 13, deco = q == 0 and 0 or 1}).v = r0 end
     h.put(x, 0, r0 * 0.7, r0 * 0.7, spokes or h.metal, {roll = r0, z = 14, deco = 1}).v = r0
   end
@@ -2519,38 +2896,118 @@ end
 
 ---------------------------------------------------------------- body
 local B = {}
+local LEG = {"leg", "foot", "feet", "thigh", "shin", "calf", "knee"}
 function B.attach(n, e)
-  local root = A.wrap(A.e(e, "root")) or e
-  n.root, n.parts = root, {root}
-  local keys = {[A.key(root)] = true}
-  for _, x in ipairs({e}) do local k = A.key(x) if not keys[k] then keys[k] = true n.parts[#n.parts + 1] = x end end
-  for _, c in ipairs(A.list(A.e(root, "kids"))) do
-    local k = A.key(c)
-    if not keys[k] then keys[k] = true n.parts[#n.parts + 1] = c end
-  end
-  for k in pairs(keys) do W.seen[k] = true end
-  local x, y = A.pos(root)
+  local b = A.body(e)
+  if not b then b = {top = e, key = A.key(e), core = e, parts = {e}, keys = {[A.key(e)] = true}, name = A.name(e)} end
+  n.body, n.root, n.parts = b, b.core, b.parts
+  for k in pairs(b.keys) do W.seen[k] = true end
+  local x, y = A.pos(n.root)
   n.x, n.y, n.bx = x or 0, y or 0, x or 0
   local low = n.y
-  for _, p in ipairs(n.parts) do local _, py = A.pos(p) if py and py < low then low = py end end
+  n.legs = {}
+  for _, p in ipairs(n.parts) do
+    local px, py = A.pos(p)
+    if py and py < low and p ~= b.top and abs(px - n.x) < 3 then low = py end
+    local nm = A.name(p)
+    for _, w in ipairs(LEG) do if p ~= b.top and #n.legs < 4 and nm:find(w, 1, true) then n.legs[#n.legs + 1] = p break end end
+  end
   n.foot = max(0.4, n.y - low + 0.25)
-  n.nh = A.e(root, "hp")
+  n.hpOf = n.root
+  n.nh = A.e(n.root, "hp")
+  if type(n.nh) ~= "number" then n.hpOf = b.top n.nh = A.e(b.top, "hp") end
   if type(n.nh) ~= "number" or n.nh <= 0 then n.nh = nil end
   n.nhLast = n.nh
+  n.aliveOf = nil
+  for _, p in ipairs({b.top, n.root}) do if A.e(p, "alive") == true then n.aliveOf = p end end
+  -- how this kind of body stands
+  B.pose = B.pose or {}
+  for _, p in ipairs(n.parts) do if A.name(p):find("head", 1, true) and not n.head then n.head = p end end
+  local _, hy = A.pos(n.head)
+  if hy and hy > n.y + 0.3 then
+    n.pose = {}
+    for i, p in ipairs(n.parts) do local px, py = A.pos(p) if px then n.pose[i] = {px - n.x, py - n.y} end end
+    B.pose[b.name .. #n.parts] = n.pose
+  else n.pose = B.pose[b.name .. #n.parts] end
+end
+function B.standUp(n, dt)                        -- somebody who lies on the ground gets up again
+  if not (n.head and n.pose) then return end
+  local _, hy = A.pos(n.head)
+  if hy and hy < n.y + 0.12 then n.lying = (n.lying or 0) + dt else n.lying = nil end
+  if (n.lying or 0) < 1.5 then return end
+  n.lying = -2
+  local gy = W.groundAt(n.x) + n.foot
+  for i, p in ipairs(n.parts) do
+    local o = n.pose[i]
+    if o then A.e(p, "rot", 0) A.setPos(p, n.x + o[1], gy + 0.1 + o[2]) A.setVel(p, 0, 0) end
+  end
+  n.moved = true
+end
+function B.destroy(n)
+  A.destroy(n.body.top)
+  for _, p in ipairs(n.parts) do if A.valid(p) then A.destroy(p) end end
+end
+function B.copy(n)                               -- what to clone to get another body of this kind
+  local b = n and n.body
+  return b and {id = A.id(b.top) or b.top, e = b.top} or nil
 end
 function B.tint(n, c, a) for _, p in ipairs(n.parts) do A.color(p, c, a) end end
-function B.shift(n, dx, dy)
-  for _, p in ipairs(n.parts) do
-    local x, y = A.pos(p)
-    if x then A.setPos(p, x + dx, y + dy) A.setVel(p, 0, 0) end
+function B.shift(n, dx, dy)                      -- read everything first: moving the top also moves what hangs on it
+  local at = {}
+  for i, p in ipairs(n.parts) do local x, y = A.pos(p) if x then at[i] = {x + dx, y + dy} end end
+  for i, p in ipairs(n.parts) do if at[i] then A.setPos(p, at[i][1], at[i][2]) A.setVel(p, 0, 0) end end
+end
+-- Walking: every game version moves bodies a little differently. Each person starts with the first way
+-- and changes it when they notice that they don't get anywhere.
+B.WAYS = {"velocity", "force", "steps", "pulling the body"}
+function B.push(n, vx, vy)
+  local way = n.way or W.way or 1
+  if way == 1 then
+    for _, p in ipairs(n.parts) do
+      if vy == nil then
+        local _, cy = A.vel(p)
+        A.setVel(p, vx, cy or n.vy or 0)
+      else A.setVel(p, vx, vy) end
+    end
+  elseif way == 2 then
+    local f = n.force or W.force or 40
+    for _, p in ipairs(n.parts) do
+      local cx, cy = A.vel(p)
+      A.e(p, "force", cx and U.clamp((vx - cx) * f, -f * 6, f * 6) or vx * f, vy and (vy - (cy or 0)) * f or 0)
+    end
+  else
+    local dx, dy = vx * A.step, n.fly and (vy or 0) * A.step or vy and vy > 0 and 0.06 or 0
+    if way == 3 then B.shift(n, dx, dy)
+    else local x, y = A.pos(n.body.top) if x then A.setPos(n.body.top, x + dx, y + dy) end end
+    n.moved = true
   end
 end
-function B.push(n, vx, vy)
-  for _, p in ipairs(n.parts) do
-    if vy == nil then
-      local _, cy = A.vel(p)
-      A.setVel(p, vx, cy or n.vy or 0)
-    else A.setVel(p, vx, vy) end
+function B.learnWalk(n, v, dt)                   -- did that really move me?
+  if n.wayDir ~= U.sign(v) then n.wayDir, n.wayX, n.wayWant = U.sign(v), n.x, 0 end
+  n.wayWant = n.wayWant + abs(v) * dt
+  if n.wayWant < (n.wayOk and 6 or 1.6) then return end
+  local got = (n.x - n.wayX) * n.wayDir
+  local way = n.way or W.way or 1
+  if got > n.wayWant * 0.25 then
+    if not W.wayKnown then A.log("[bridge] people walk by " .. B.WAYS[way] .. (way == 2 and " " .. (n.force or W.force or 40) or "")) end
+    n.wayOk, n.wayBad, W.wayKnown, W.way, W.force = true, 0, true, way, n.force or W.force
+  else
+    n.wayBad = (n.wayBad or 0) + 1
+    if not n.wayOk or n.wayBad >= 3 then
+      n.wayOk = nil
+      local f = n.force or W.force or 40
+      if way == 2 and f < 3000 then n.way, n.force = 2, f * 4
+      else n.way, n.force = way % 4 + 1, nil end
+      W.wayTries = (W.wayTries or 0) + 1
+      if W.wayTries <= 12 then A.log("[bridge] " .. n.name .. " did not get anywhere by " .. B.WAYS[way] .. ", now trying " .. B.WAYS[n.way]) end
+      n.wayBad = 0
+    end
+  end
+  n.wayX, n.wayWant = n.x, 0
+end
+function B.swing(n, on)                          -- moving legs
+  if n.legs and #n.legs > 1 and (n.way or W.way or 1) == 1 then
+    for i, p in ipairs(n.legs) do A.e(p, "spin", on and (i % 2 == 0 and 1 or -1) * 95 * math.cos(n.gait or 0) or 0) end
   end
 end
 -- once per tick: read the body and notice outside effects (the player's hand, damage)
@@ -2572,7 +3029,7 @@ function B.read(n)
   n.vy = U.clamp((y - n.y) / A.step, -12, 6)      -- if velocity can't be read, get the fall from positions
   n.x, n.y, n.bx = x, y, x
   if n.nh then
-    local h = A.e(n.root, "hp")
+    local h = A.e(n.hpOf, "hp")
     if type(h) == "number" then
       local drop = (n.nhLast - h) / n.nh * 100
       n.nhLast = h
@@ -2588,7 +3045,7 @@ function B.read(n)
       if h <= 0 then n.hp = 0 end
     end
   end
-  if A.has("alive") and A.e(n.root, "alive") == false then n.hp = 0 end
+  if n.aliveOf and A.e(n.aliveOf, "alive") == false then n.hp = 0 end
   if n.fly then n.still = -1 end
   local b = floor(x / 3)
   local g = y - n.foot
@@ -2601,6 +3058,7 @@ function B.read(n)
   return true
 end
 -- walk to the goal: physics at low speeds, sliding when fast-forwarding
+function B.weight(n, g) for _, p in ipairs(n.parts) do A.e(p, "weight", g) end end
 function B.fly(n, dt)                            -- balloons and airplanes: climb, cruise, come down near the goal
   local d = VH.KIND[n.ride.kind]
   local dist = n.goal and abs(n.goal - n.x) or 0
@@ -2615,10 +3073,10 @@ function B.fly(n, dt)                            -- balloons and airplanes: clim
     if n.goal then n.dir = U.sign(n.goal - n.x) end
     B.push(n, U.clamp(v, -15, 15), vy)
     n.alt = cur
-    if want <= 0.05 and cur < 0.3 then n.fly, n.t0, n.climb = nil, nil, nil end
+    if want <= 0.05 and cur < 0.3 then n.fly, n.t0, n.climb = nil, nil, nil B.weight(n, 1) end
   else
     local a = (n.alt or 0) + U.clamp(want - (n.alt or 0), -1.2, 1.2)
-    if want <= 0.05 and a < 0.3 then a = 0 n.fly, n.t0 = nil, nil end
+    if want <= 0.05 and a < 0.3 then a = 0 n.fly, n.t0 = nil, nil B.weight(n, 1) end
     n.lift_ = a - (n.alt or 0)
     n.alt, n.climb = a, n.lift_ * 4
   end
@@ -2626,6 +3084,8 @@ end
 function B.drive(n, dt)
   local S = W.speed
   if n.drive and not n.goal and not n.fly then n.idleT = (n.idleT or 0) + dt if n.idleT > 0.6 then n.drive, n.idleT = nil, nil end else n.idleT = nil end
+  if n.swung and not n.goal then n.swung = nil B.swing(n, false) end
+  if not n.fly and not n.drive then B.standUp(n, dt) end
   if n.fly and n.ride then B.fly(n, dt)
   elseif n.goal and n.hp > 0 then
     local dx = n.goal - n.x
@@ -2634,7 +3094,9 @@ function B.drive(n, dt)
       local v = CFG.WALK * (1 - 0.35 * (1 - n.energy)) * S * U.sign(dx) * min(1, abs(dx) * 2) * VH.speed(n)
       v = U.clamp(v, -14, 14)
       n.gait = (n.gait or 0) + dt * 9 * S
-      B.push(n, v, not n.drive and sin(n.gait) > 0.93 and 1.3 or nil)
+      B.push(n, v, not n.drive and (n.way or W.way or 1) == 1 and sin(n.gait) > 0.93 and 1.3 or nil)
+      if not n.drive then B.swing(n, true) n.swung = true end
+      B.learnWalk(n, v, dt)
       -- stuck: jump, and learn where the obstacle is
       local b = floor(n.x / 2)
       if abs(n.x - (n.sx or 1e9)) < 0.03 * S then n.stuck = (n.stuck or 0) + dt else n.stuck = 0 end
@@ -2680,7 +3142,7 @@ function B.walk(n, x, tol)                    -- true on arrival
   local r = n.ride
   if r and not n.drive and abs(dx) > 6 and abs(r.x - n.x) < 7 then     -- far away: take the vehicle
     n.drive, r.x = true, n.x
-    if VH.KIND[r.kind].alt and abs(dx) > 9 and W.fancy then n.fly, n.t0, n.alt = true, 0, 0 end
+    if VH.KIND[r.kind].alt and abs(dx) > 9 and W.fancy then n.fly, n.t0, n.alt = true, 0, 0 B.weight(n, 0) end
   end
   if W.speed > 3 then
     n.dir = U.sign(dx)
@@ -2701,14 +3163,19 @@ function B.hold(n, tool)
   n.holding = tool
   local kind = tool.kind
   if tool.ent then n.toolEnt, n.toolOwn = tool.ent, true return end
-  if W.fancy and not A.tpl[kind] and not CFG.GAME_TOOLS then n.toolParts, n.toolKey = TL.make(n, tool), nil return end
+  if W.fancy and not A.tpl[kind] and not (CFG.GAME_TOOLS and IT[kind] and not tool.own) then n.toolParts, n.toolKey = TL.make(n, tool), nil return end
   local m = tool.m
   local tone = m and U.shade(K.color(m.hk, m.hv), 0.2) or {0.7, 0.7, 0.75}
   local function got(e, own)
     if not e then return end
     if n.dead or n.holding ~= tool then if own then A.destroy(e) else P.give(e) end return end
     A.e(e, "collide", false) A.e(e, "freeze", true)
-    A.color(e, tone)
+    A.color(e, own and U.shade(tone, 0.5) or tone)
+    if own and W.fancy then                      -- a handy size
+      A.e(e, "scale", 1, 1)
+      local w, h = A.size(e)
+      if w and max(w, h) > 0.05 then local f = U.clamp(1.15 / max(w, h), 0.2, 2) A.e(e, "scale", f, f) end
+    end
     n.toolEnt, n.toolOwn = e, own
   end
   local function block()
@@ -2731,11 +3198,15 @@ function W.addNode(kind, x)
   local nd = {id = W.id(), kind = kind, var = v, x = x, amt = d.max, max = d.max, ents = {}}
   W.nodes[#W.nodes + 1] = nd
   local g = W.groundAt(x)
-  for _, sl in ipairs(NL.parts(kind, v, rnd(100000))) do
-    sl.x, sl.y, sl.a = x + sl.dx, g + sl.dy, 1
-    nd.ents[#nd.ents + 1] = sl
-    P.put(sl)
+  local function grow()
+    for _, sl in ipairs(NL.parts(kind, v, rnd(100000))) do
+      sl.x, sl.y, sl.a = x + sl.dx, g + sl.dy, 1
+      if sl.natural then sl.base, sl.instead = g, grow end
+      nd.ents[#nd.ents + 1] = sl
+      P.put(sl)
+    end
   end
+  grow()
   return nd
 end
 function W.seedNodes()
@@ -2762,7 +3233,7 @@ function W.growNodes(dt)
         for _, sl in ipairs(nd.ents) do
           if sl.live then                       -- leaves, nuggets and fruit get fewer
             sl.a = 0.3 + 0.7 * f
-            if sl.e then A.color(sl.e, sl.c, sl.a) P.size(sl.e, sl.w * (0.65 + 0.35 * f), sl.h * (0.65 + 0.35 * f)) end
+            if sl.e then P.color(sl.e, sl.c, sl.a) P.size(sl.e, sl.w * (0.65 + 0.35 * f), sl.h * (0.65 + 0.35 * f)) end
           end
         end
       end
@@ -2832,6 +3303,7 @@ function S.slot(s, b, part, kind, v)            -- puts a part of the design at 
   if part.wall and b.look and b.look.paint then sl.dye = b.look.paint end
   if b.back then sl.back, sl.z = b.back, (sl.z or 0) - 40 * b.back end
   if part.px then sl.px, sl.py = b.x + part.px, b.g + part.py end
+  sl.item = D.item(part, kind)
   sl.paint = function(a) return S.paint(s, a) end
   sl.c = S.paint(s, sl)
   return sl
@@ -2989,7 +3461,7 @@ function S.plan(s)                             -- decide the next project
   table.sort(want, function(a, b) return a[2] > b[2] end)
   local share = (P.cap() - (W.fancy and min(330, P.cap() * 0.3) or 30)) / max(3, #W.towns) + 6     -- every town gets its share
   local mine = S.parts(s)
-  share = max(share, mine + (P.cap() - (P.n - #P.free) - 200) * 0.4)            -- unused parts are for everyone
+  share = max(share, mine + (P.cap() - (P.used()) - 200) * 0.4)            -- unused parts are for everyone
   for i = 1, #want do
     if want[i][2] <= 0.15 then break end
     local bp, b = want[i][1], want[i][3]
@@ -3009,7 +3481,7 @@ function S.plan(s)                             -- decide the next project
       todo, w, count, smoke = S.blueprint(bp, look)
       more = count - (b and #b.blocks or 0)
     end
-    if P.n - #P.free + more + spare <= P.cap() and mine + more + spare <= share then
+    if P.used() + more + spare <= P.cap() and mine + more + spare <= share then
       local back = b and b.back or S.backRow(bp)
       local x = b and b.x or S.plot(s, w, back)
       if not x and want[i][2] > 0.5 and not back then s.cramped = w end
@@ -3080,11 +3552,11 @@ function S.lay(s, n)                           -- place one part and its trimmin
     local sl = S.slot(s, p, part, kind, var)
     p.blocks[#p.blocks + 1] = sl
     local o = p.old and remove(p.old.blocks, 1)          -- renovation: reshape an old part
-    if o and o.e then
+    if o and o.e and not o.natural and P.kind(sl.item) == (P.kindOf[o.e] or "plain") then
       sl.e, o.e, o.gone = o.e, nil, true
       P.fit(sl)
     else
-      if o then o.gone = true end
+      if o then P.drop(o) end
       P.put(sl)
     end
     if i == 1 and n then FX.chips(sl.x, sl.y, sl.c, 0) end
@@ -3093,6 +3565,7 @@ function S.lay(s, n)                           -- place one part and its trimmin
     local b = p.old or {bp = p.bp, x = p.x, w = p.w, back = p.back}
     if p.old then for _, o in ipairs(b.blocks) do P.drop(o) end else s.blds[#s.blds + 1] = b end
     b.blocks, b.g, b.look, b.smoke, b.born = p.blocks, p.g, p.look, p.smoke, W.t
+    S.props(s, b)
     S.wire(b)
     s.project, s.ready = nil, false
     if p.bp == "machine" then s.plan_ = nil end
@@ -3115,6 +3588,24 @@ function S.lay(s, n)                           -- place one part and its trimmin
   end
   S.ready(s)
   return true
+end
+local PROPS = {hut = {"barrel", "box", "chair"}, house = {"flower", "chair", "barrel"}, workshop = {"anvil", "barrel"}, market = {"box", "barrel", "table"},
+  townhall = {"flower", "lamp"}, farm = {"barrel"}, school = {"table", "chair"}, library = {"chair", "lamp"}, hospital = {"bed"}, factory = {"barrel", "box"},
+  castle = {"barrel"}, well = {"barrel"}, campfire = {"chair", "box"}, skyscraper = {"lamp", "flower"}, windmill = {"barrel"}}
+function S.props(s, b)                          -- real objects from the game stand around the buildings
+  local l = PROPS[b.bp]
+  if not (l and CFG.PROPS and W.fancy) or P.used() > P.cap() - 30 then return end
+  local d = U.dice((b.look and b.look.seed or 1) + 7)
+  local c = 0
+  for i, k in ipairs(l) do
+    if IT.has(k) and c < 2 and d() < 0.75 then
+      c = c + 1
+      local x = b.x + (c == 1 and b.w * d(0.02, 0.2) or b.w * d(0.8, 0.98))
+      local sl = {x = x, y = b.g, base = b.g, natural = k == "lamp" and 2.6 or 1.2, item = k, role = "prop", c = {1, 1, 1}, k = "prop", v = k, z = (b.back and -40 * b.back or 0) + 6, a = 1}
+      b.blocks[#b.blocks + 1] = sl
+      P.put(sl)
+    end
+  end
 end
 function S.describe(p)                         -- "house of granite bricks and oak wood"
   local a, seen = {}, {}
@@ -3166,9 +3657,9 @@ end
 function S.dye(s, only)                        -- repaint: new country, or only the lights
   local function dye(l)
     for _, sl in ipairs(l) do
-      if (only and (sl.glow or sl.lamp)) or (not only and (sl.tint or D.ROLE[sl.role].tint)) then
+      if sl.paint and ((only and (sl.glow or sl.lamp)) or (not only and (sl.tint or D.ROLE[sl.role].tint))) then
         sl.c = S.paint(s, sl)
-        if sl.e then A.color(sl.e, sl.c, sl.a) end
+        if sl.e then P.color(sl.e, sl.c, sl.a) end
       end
     end
   end
@@ -3313,9 +3804,9 @@ function S.tick(s, dt)
     A.spawn("human", s.x, W.groundAt(s.x) + 1.6, function(l)
       W.births = W.births - 1
       if not l then return end
-      local c = W.awaken(l[1], a, b)
+      local c = W.awaken(A.adopt(l).top, a, b)
       if c then S.join(c, s) W.tell("A child was born in " .. s.name .. ": " .. c.name .. " (family of " .. a.name .. ").") end
-    end)
+    end, nil, B.copy(a))
   end
   -- a crowded town resettles an abandoned one
   if #ps >= 5 and W.t - (s.resettle or s.born) > 60 then
@@ -3560,8 +4051,8 @@ function F.die(n, by)
   n.deadT = A.now
   M.inherit(n)
   B.tint(n, {0.35, 0.35, 0.38})
-  if A.has("hp") then A.e(n.root, "sethp", 0) end
-  A.e(n.root, "kill")
+  if A.has("hp") then A.e(n.hpOf, "sethp", 0) end
+  A.e(n.hpOf, "kill")
   B.release(n)
   VH.drop(n, true)
   n.fly = nil
@@ -3582,7 +4073,7 @@ function F.capture(n, m)                        -- the defeated are sometimes ca
   W.tell(m.name .. " was captured and taken to " .. n.home.name .. ".")
   M.remember(m, "captive", "I was taken captive to " .. n.home.name, 4, n.name)
   m.hp, m.order, m.trek, m.job, m.goal = 45, nil, nil, nil, nil
-  if m.nh then A.e(m.root, "sethp", m.nh * 0.45) m.nhLast = m.nh * 0.45 end
+  if m.nh then A.e(m.hpOf, "sethp", m.nh * 0.45) m.nhLast = m.nh * 0.45 end
   S.join(m, n.home)
   m.trek = {x = n.home.x}
 end
@@ -3594,10 +4085,10 @@ function F.hit(n, m, dmg)
   m.hitT, m.enemyId = W.t, n.id
   M.feel(m, n.id, -0.25)
   if A.has("hp") and m.nh then
-    local h = A.e(m.root, "hp")
+    local h = A.e(m.hpOf, "hp")
     if type(h) == "number" then
       local v = max(m.nh * 0.05, h - m.nh * dmg / 100)
-      A.e(m.root, "sethp", v)
+      A.e(m.hpOf, "sethp", v)
       m.nhLast = v
     end
   end
@@ -3895,7 +4386,7 @@ X.craft = {
     local m = TL.materials(n, used)
     local g = r.d and r.d.gene
     if not g then g = {} for i = 1, 4 do g[i] = 0.3 + rnd() * 0.4 end end        -- everyone's tool is a little different
-    n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft) * TL.quality(m), name = r.d and r.d.name or TL.title(r.t, m), far = r.g.far, g = g, m = m}
+    n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft) * TL.quality(m), name = r.d and r.d.name or TL.title(r.t, m), far = r.g.far, g = g, m = m, own = r.d and true or nil}
     B.hold(n, n.tools[r.g.use])
     n.made = (n.made or 0) + 1
     return 0.5 + j.gain * 0.8
@@ -3944,7 +4435,7 @@ X.invent = {                                    -- design its own tool: try, mea
       local nm = T.word() .. " " .. TOOL[j.item]
       s.design[g.use] = {gene = gene, base = j.item, p = p, name = nm, by = n.name}
       local m = TL.materials(n, used)
-      n.tools[g.use] = {kind = j.item, p = p * TL.quality(m), name = nm, far = g.far, g = gene, m = m}
+      n.tools[g.use] = {kind = j.item, p = p * TL.quality(m), name = nm, far = g.far, g = gene, m = m, own = true}
       B.hold(n, n.tools[g.use])
       n.brag = nm
       W.inventions = (W.inventions or 0) + 1
@@ -4255,6 +4746,196 @@ function X.pickup(n)                            -- discovers a weapon or tool on
     end
   end
 end
+---------------------------------------------------------------- the crystal of knowledge
+-- A diamond with a question mark, circled by seven symbols: fire, gear, eye, book, heart, star, bolt.
+local CR = {parts = {}}
+local GLYPH = {
+  {{"..#..", ".##..", ".###.", "#####", ".###."}, {1.0, 0.45, 0.15}},
+  {{".#.#.", "#####", ".#.#.", "#####", ".#.#."}, {0.75, 0.78, 0.85}},
+  {{".....", ".###.", "#.#.#", ".###.", "....."}, {0.35, 0.95, 0.90}},
+  {{"##.##", "#####", "##.##", "#####", "##.##"}, {0.45, 0.62, 1.0}},
+  {{".#.#.", "#####", "#####", ".###.", "..#.."}, {1.0, 0.35, 0.50}},
+  {{"..#..", "#####", ".###.", ".#.#.", "#...#"}, {1.0, 0.85, 0.25}},
+  {{"..##.", ".##..", "####.", "..##.", ".##.."}, {0.75, 0.45, 1.0}},
+}
+local QUESTION = {".###.", "#...#", "....#", "..##.", "..#..", ".....", "..#.."}
+local function runs(rows, cell, f)               -- a small picture made of strips
+  for r, s in ipairs(rows) do
+    local a = 1
+    while a <= #s do
+      if s:sub(a, a) == "#" then
+        local b = a
+        while s:sub(b + 1, b + 1) == "#" do b = b + 1 end
+        f((a + b) / 2 * cell - (#s + 1) / 2 * cell, ((#rows + 1) / 2 - r) * cell, (b - a + 1) * cell, cell)
+        a = b + 1
+      else a = a + 1 end
+    end
+  end
+end
+function CR.build(x, y)
+  CR.x, CR.y, CR.spin, CR.open, CR.size, CR.parts = x, y, 0, 1, 1, {}
+  local function put(p) p.x, p.y, p.a, p.rot = x, y, p.a or 1, p.r CR.parts[#CR.parts + 1] = p P.put(p) end
+  if W.fancy == false then                       -- blocks can't be resized here: a turned block and seven small stars
+    put({u = 0, v = 0, w = 1, h = 1, r = 45, z = 60, c = {0.6, 0.35, 0.98}})
+    for g, d in ipairs(GLYPH) do put({u = 0, v = 0, w = 1, h = 1, r = 45, z = 62, c = d[2], glyph = g}) end
+    return
+  end
+  local W0, H0, n = 0.8, 1.3, CFG.DETAIL >= 2 and 10 or 7
+  for i = 0, n - 1 do                            -- two facets: light on the left, deep on the right
+    local v = -H0 + (i + 0.5) * 2 * H0 / n
+    local hw = W0 * (1 - abs(v) / H0) + 0.02
+    local k = (v + H0) / (2 * H0)
+    put({u = -hw / 2, v = v, w = hw, h = 2 * H0 / n + 0.01, z = 60, c = {0.55 + 0.25 * k, 0.30 + 0.35 * k, 0.98}})
+    put({u = hw / 2, v = v, w = hw, h = 2 * H0 / n + 0.01, z = 60, c = {0.36 + 0.2 * k, 0.12 + 0.25 * k, 0.78}})
+  end
+  local L = sqrt(W0 * W0 + H0 * H0)
+  local a = U.deg(W0, H0)
+  for s = -1, 1, 2 do for t = -1, 1, 2 do put({u = s * W0 / 2, v = t * H0 / 2, w = L + 0.06, h = 0.07, r = -s * t * a, z = 61, c = {0.93, 0.85, 1}}) end end
+  put({u = -0.27, v = 0.42, w = 0.34, h = 0.06, r = a, z = 61, c = {1, 1, 1}, a = 0.8})
+  runs(QUESTION, 0.15, function(u, v, w, h) put({u = u, v = v, w = w + 0.01, h = h + 0.01, z = 63, c = {1, 1, 1}}) end)
+  for g, d in ipairs(GLYPH) do
+    runs(d[1], 0.1, function(u, v, w, h) put({u = u, v = v, w = w + 0.01, h = h + 0.01, z = 62, c = d[2], glyph = g}) end)
+  end
+end
+function CR.draw(dt, speed)                      -- open 1: symbols on their orbit, 0: inside the crystal
+  CR.spin = CR.spin + dt * speed
+  CR.t = (CR.t or 0) + dt
+  local beat = speed > 1 and 1 + 0.03 * sin(CR.t * 5) or 1
+  for _, p in ipairs(CR.parts) do
+    if p.e then
+      local k, x, y, z = CR.size * beat, CR.x, CR.y, p.z
+      if p.glyph then
+        local a = CR.spin + p.glyph * 0.897598      -- a seventh of a circle
+        local deep = sin(a)
+        local R = 2.1 * CR.open
+        x, y = x + R * math.cos(a), y + 0.55 * CR.open * deep + 0.1 * sin(CR.t * 3 + p.glyph)
+        k = (0.95 - 0.25 * deep) * (0.25 + 0.75 * CR.open)
+        z = deep > 0 and 55 or 65
+        if z ~= p.zNow then p.zNow = z A.e(p.e, "order", z) end
+        if CR.open < 0.05 then k = 0.05 end
+      end
+      k = floor(k * 40 + 0.5) / 40               -- resize only when it is visible
+      A.setPos(p.e, x + p.u * k, y + p.v * k)
+      if k ~= p.k then p.k = k P.size(p.e, p.w * k, p.h * k) end
+    end
+  end
+end
+function CR.clear() for _, p in ipairs(CR.parts) do P.drop(p) end CR.parts = {} end
+
+---------------------------------------------------------------- the explosion
+-- Looks like the shock wave of the nuclear bomb: a flash, a ring that races over the whole map, dust on
+-- the ground and a mushroom cloud. It hurts nobody. Whoever it passes through wakes up.
+local BL = {list = {}, r = 0}
+local function piece(o)
+  o.a, o.rot, o.t = o.a or 1, o.rot or 0, 0
+  BL.list[#BL.list + 1] = o
+  P.put(o)
+  return o
+end
+function BL.start(x, y)
+  BL.x, BL.y, BL.g, BL.t, BL.r, BL.on = x, y, W.groundAt(x), 0, 0, true
+  BL.max = CFG.WORLD_R * 2 + 12
+  for i = 0, 2 do piece({kind = "flash", x = x, y = y, w = 1, h = 1, rot = i * 30, z = 80 + i, c = i == 1 and {1, 0.95, 0.75} or {1, 1, 1}}) end
+  local n = W.fancy == false and 16 or CFG.DETAIL >= 2 and 36 or 24
+  for i = 0, n - 1 do piece({kind = "ring", x = x, y = y, w = 0.5, h = 0.5, an = i * 2 * math.pi / n, n = n, late = 0, z = 75, c = {0.92, 0.97, 1}}) end
+  if CFG.DETAIL >= 2 then for i = 0, 23 do piece({kind = "ring", x = x, y = y, w = 0.4, h = 0.4, an = i * 2 * math.pi / 24, n = 24, late = 0.16, z = 74, c = {1, 0.72, 0.35}}) end end
+  local turns = (CFG.DETAIL >= 2 and W.fancy ~= false) and 1 or 0      -- every puff is two squares, one of them turned: that looks round
+  for q = 0, turns do
+    for s = -1, 1, 2 do for i = 0, 4 do piece({kind = "dust", x = x, y = BL.g + 0.3, w = 0.5, h = 0.5, s = s, i = i, q = q, z = 72, c = {0.80, 0.74, 0.64}, a = 0}) end end
+  end
+  for q = 0, W.fancy == false and 0 or 1 do
+    for i = 0, 5 do piece({kind = "stem", x = x, y = BL.g, w = 1, h = 1, i = i, q = q, rot = i * 23 + q * 45, z = 66, c = {1, 0.75, 0.35}, a = 0}) end
+    for i = 0, 11 do piece({kind = "cap", x = x, y = BL.g, w = 1, h = 1, i = i, q = q, rot = i * 37 + q * 45, z = 67 + i % 3, c = {1, 0.70, 0.30}, a = 0}) end
+    for s = -1, 1, 2 do piece({kind = "skirt", x = x, y = BL.g, w = 1, h = 1, i = s, q = q, rot = q * 45, z = 66, c = {0.8, 0.7, 0.6}, a = 0}) end
+  end
+end
+local function cloudColor(k) return k < 0.3 and U.mix({1, 0.95, 0.6}, {1, 0.55, 0.2}, k / 0.3) or U.mix({1, 0.55, 0.2}, {0.42, 0.40, 0.42}, min(1, (k - 0.3) / 0.45)) end
+function BL.shake(dt)                            -- small steps that add up to nothing
+  if not CFG.SHAKE then return end
+  local want = BL.t < 1.1 and 0.35 * (1 - BL.t / 1.1) or 0
+  local sx, sy = want * sin(BL.t * 71), want * sin(BL.t * 57 + 1)
+  local ox, oy = BL.sx or 0, BL.sy or 0
+  if sx ~= ox or sy ~= oy then
+    local x, y = xy(A.m("campos"))
+    if x then A.m("camset", x + sx - ox, y + sy - oy) end
+    BL.sx, BL.sy = sx, sy
+  end
+end
+function BL.tick(dt)
+  if not BL.on then return end
+  BL.t = BL.t + dt
+  local t = BL.t
+  BL.r = min(BL.max, CFG.WAVE * t * (0.7 + 0.3 * min(1, t)))
+  BL.shake(dt)
+  for i = #BL.list, 1, -1 do
+    local p = BL.list[i]
+    local k, x, y, w, h, rot, a, c = p.kind, p.x, p.y, p.w, p.h, p.rot, 0, p.c
+    if k == "flash" then
+      local q = t / 0.55
+      a = max(0, 1 - q * q)
+      w = 1 + 15 * sqrt(min(1, q))
+      h = w
+    elseif k == "ring" then
+      local tt = max(0, t - p.late)
+      local r = min(BL.max, CFG.WAVE * tt * (0.7 + 0.3 * min(1, tt)))
+      x, y = BL.x + r * math.cos(p.an), BL.y + r * sin(p.an)
+      rot = p.an * 57.29578 + 90
+      w = 2 * math.pi * r / p.n * 1.12 + 0.1
+      h = 0.45 + min(1.5, r * 0.06)
+      a = r < BL.max and max(0, 0.9 - 0.7 * r / BL.max) * (p.late > 0 and 0.7 or 1) or 0
+      if y < W.groundAt(x) - 1.5 then a = 0 end          -- the part below the ground
+    elseif k == "dust" then
+      local r = max(0, BL.r - 0.8 - p.i * 1.5)
+      x = BL.x + p.s * r
+      local q = 1 + r * 0.03
+      w, h = (0.8 + 0.35 * p.i) * q, (0.7 + 0.25 * p.i) * q
+      y = W.groundAt(x) + h * 0.45
+      rot = t * 160 * -p.s + p.i * 40 + p.q * 45
+      a = BL.r < BL.max and 0.55 * max(0, 1 - r / BL.max) or 0
+    elseif k == "stem" then
+      local q = min(1, t / 1.6)
+      local top = 8.5 * sqrt(q)
+      w = 2.5 - 0.22 * p.i + 0.2 * sin(t * 3 + p.i)
+      h = w
+      x = BL.x + 0.18 * sin(p.i * 2.1 + t * 1.5)
+      y = BL.g + top * (p.i + 0.4) / 6
+      rot = p.rot + t * (p.i % 2 == 0 and 25 or -25)
+      a = 0.95 * (t < 4 and 1 or max(0, 1 - (t - 4) / 2.5))
+      c = U.mul(cloudColor(t / 5), 0.88 + 0.05 * (p.i % 3))
+    elseif k == "skirt" then
+      local q = min(1, t / 1.4)
+      x, w = BL.x + p.i * 2.6 * q, 1 + 1.6 * q
+      h = w * 0.7
+      y = BL.g + 0.5 * h
+      rot = p.rot - p.i * t * 30
+      a = 0.85 * (t < 3.5 and 1 or max(0, 1 - (t - 3.5) / 2))
+      c = U.mix(cloudColor(t / 5), {0.62, 0.55, 0.47}, 0.6)
+    else                                         -- the cap: an outer ring, an inner ring and a hot middle
+      local q = min(1, t / 1.9)
+      local up = 9.4 * sqrt(q)
+      local outer = p.i < 8
+      local ang = (outer and p.i * 0.785 or p.i * 1.571) + 0.2 * sin(t * 1.3 + p.i)
+      local R = (outer and 4.1 or 1.7) * q
+      x = BL.x + R * math.cos(ang)
+      y = BL.g + 0.6 + up + R * 0.42 * sin(ang)
+      w = 1 + (outer and 2.3 or 2.9) * q
+      h = w
+      rot = p.rot + t * (p.i % 2 == 0 and 14 or -14)
+      a = 0.95 * (t < 4 and 1 or max(0, 1 - (t - 4) / 2.5))
+      c = U.mul(cloudColor(max(0, t / 5 + (outer and 0.05 or -0.08))), 0.92 + 0.12 * max(0, sin(ang)))
+    end
+    if p.e then
+      A.setPos(p.e, x, y) A.e(p.e, "rot", rot)
+      P.size(p.e, w, h)
+      A.color(p.e, c, a)
+    end
+    if a <= 0.01 and (k == "flash" or t > 1 and (k == "ring" or k == "dust") and BL.r >= BL.max) then P.drop(p) remove(BL.list, i) end
+  end
+  if t > 7 then
+    for _, p in ipairs(BL.list) do P.drop(p) end
+    BL.list, BL.on = {}, false
+  end
+end
 ---------------------------------------------------------------- inputs (the game reads these lines and opens the sockets)
 local IN = {
   cube   = function() return inputs.entity.cube end,
@@ -4333,7 +5014,7 @@ function Z.pack()
       col = s.col, nat = s.nat and s.nat.id, born = s.born, renewed = s.renewed, style = s.style, gadgets = s.gadgets, plan_ = s.plan_, ext = s.ext, level = s.level, blds = {}, ruins = s.ruins}
     for _, b in ipairs(s.blds) do 
       local m = {}
-      for i, sl in ipairs(b.blocks) do m[i] = sl.k .. "." .. (sl.v or "") end
+      for _, sl in ipairs(b.blocks) do if sl.role ~= "prop" then m[#m + 1] = sl.k .. "." .. (sl.v or "") end end
       if s.project and s.project.old == b then m = {} end      -- in the middle of a renovation: comes back whole
       o.blds[#o.blds + 1] = {bp = b.bp, x = b.x, w = b.w, look = b.look, born = b.born, back = b.back, name = b.name, m = concat(m, ",")}
     end
@@ -4387,6 +5068,7 @@ function Z.world(d)                              -- bring back countries and tow
             P.put(sl)
           end
         end end
+        S.props(s, nb)
         S.wire(nb)
       end
     end
@@ -4409,7 +5091,7 @@ function W.awaken(e, pa, pb)
   if not A.valid(e) then return end
   local n = {}
   B.attach(n, e)
-  n.own = A.mine[A.key(e)] or A.mine[A.key(n.root)]
+  n.own = A.mine[n.body.key] or A.mine[A.key(e)] or A.mine[A.key(n.root)]
   local old
   if W.savedNpcs and #W.savedNpcs > 0 then old = remove(W.savedNpcs, 1) end
   n.id = W.id()
@@ -4436,7 +5118,7 @@ function W.awaken(e, pa, pb)
       for _, p in ipairs({pa, pb}) do n.bond[p.id], p.bond[n.id] = 0.8, 0.8 n.met[p.id], p.met[n.id] = true, true end
       n.child = true
       for _, p in ipairs({pa, pb}) do for t in pairs(p.know) do n.know[t] = true end end
-    else M.remember(n, "cube", "the cube rose and I began to think", 6) end
+    else M.remember(n, "cube", "a wave of light went through me and I began to think", 6) end
   end
   M.community(n, pa and pa.home or W.towns[1])
   W.names[n.name] = true
@@ -4451,37 +5133,70 @@ function W.closeTo(e)                            -- is this body already known
   local x, y = A.pos(e)
   if not x then return true end
   for _, n in ipairs(W.npcs) do if abs(n.x - x) < 1.6 and abs(n.y - y) < 2.6 then return true end end
+  for _, b in ipairs(W.sleep) do local bx, by = A.pos(b.core) if bx and abs(bx - x) < 1.6 and abs(by - y) < 2.6 then return true end end
+end
+function W.notice(b)                             -- a body: it sleeps until the wave of knowledge reaches it
+  if W.seen[b.key] then return end
+  for k in pairs(b.keys) do W.seen[k] = true end
+  W.seen[b.key] = true
+  if #W.npcs + #W.sleep < max(70, CFG.MAX_NPCS) then W.sleep[#W.sleep + 1] = b end
 end
 function W.discover()                            -- find the NPCs, materials and weapons in the scene
-  local list = A.scan(W.cx, W.gy or 0, CFG.WORLD_R + 15)
-  for _, e in ipairs(A.list(try(IN.npcs))) do insert(list, 1, e) A.mine["w" .. A.key(e)] = true end
-  local ids = A.has("id")
+  local wired = A.list(try(IN.npcs))
+  for _, e in ipairs(wired) do if not W.seen[A.key(e)] then W.notice(A.adopt({e})) end end
+  local list = A.scan()
   for _, e in ipairs(list) do
     local k = A.key(e)
-    if not W.seen[k] then
-      local wired = A.mine["w" .. k]
-      local root = A.wrap(A.e(e, "root")) or e
-      if W.seen[A.key(root)] then W.seen[k] = true
-      elseif A.mine[k] and not wired then W.seen[k] = ids and true or nil
-      else
-        local nm = A.name(root)
-        if wired or A.isLiving(root, nm) then
-          if ids or not W.closeTo(root) then
-            if #W.npcs < CFG.MAX_NPCS + 12 then W.awaken(root) end
+    if not W.seen[k] and A.mine[k] then W.seen[k] = true end
+    if not W.seen[k] and not A.tplKey[k] then
+      local b, key = A.body(e)
+      local id = A.id(e)
+      if b then
+        if A.mine[key] then W.seen[key] = true
+        elseif id ~= nil and not A.anon or not W.closeTo(b.core) then W.notice(b)
+        else for q in pairs(b.keys) do W.seen[q] = true end end
+      elseif A.bodies[key] == false then         -- surely not alive
+        W.seen[k] = true
+        local nm = A.name(e)
+        local x = A.pos(e)
+        local c = A.classify(nm)
+        if id ~= nil and not A.anon and x and c and CFG.SALVAGE and key == k and abs(x - W.cx) < CFG.WORLD_R then
+          if MATERIAL[c] then
+            W.nodes[#W.nodes + 1] = {id = W.id(), kind = c, x = x, amt = 4, max = 4, ents = {}, loose = true, ent = e}
+            W.gift(x)
+          elseif GEAR[c] then
+            W.arms[#W.arms + 1] = {e = e, kind = c, use = GEAR[c].use, p = GEAR[c].p * (0.9 + rnd() * 0.5), name = nm}
+            W.gift(x)
           end
-          W.seen[k] = true
-        elseif ids then
-          W.seen[k] = true
-          local x = A.pos(e)
-          local c = A.classify(nm)
-          if x and c and CFG.SALVAGE and not A.tplKey[k] and abs(x - W.cx) < CFG.WORLD_R then
-            if MATERIAL[c] then
-              W.nodes[#W.nodes + 1] = {id = W.id(), kind = c, x = x, amt = 4, max = 4, ents = {}, loose = true, ent = e}
-              W.gift(x)
-            elseif GEAR[c] then
-              W.arms[#W.arms + 1] = {e = e, kind = c, use = GEAR[c].use, p = GEAR[c].p * (0.9 + rnd() * 0.5), name = nm}
-              W.gift(x)
-            end
+        end
+      end
+    end
+  end
+  if #W.npcs + #W.sleep == 0 and #list > 3 then for _, b in ipairs(A.gather(list)) do W.notice(b) end end
+end
+function W.model()                               -- somebody whose body can be copied
+  local b = W.sleep[1] or W.npcs[1] and W.npcs[1].body
+  return b and {id = A.id(b.top) or b.top, e = b.top} or nil
+end
+function W.newcomer(x, y, cb)                    -- one more body
+  A.spawn("human", x, y, function(l) cb(l and l[1] and A.adopt(l) or nil) end, nil, W.model())
+end
+function W.rouse()                               -- the wave has passed through someone: they begin to think
+  for i = #W.sleep, 1, -1 do
+    local b = W.sleep[i]
+    if not A.valid(b.core) then remove(W.sleep, i)
+    else
+      local x, y = A.pos(b.core)
+      local d = x and BL.on and sqrt((x - BL.x) ^ 2 + (y - BL.y) ^ 2) or 0
+      if x and (not BL.on or d <= BL.r or BL.r >= BL.max) then
+        remove(W.sleep, i)
+        local hp = A.e(b.core, "hp")
+        if not (type(hp) == "number" and hp <= 0) then
+          local n = W.awaken(b.top)
+          if n then
+            W.woke = (W.woke or 0) + 1
+            if W.speed <= 3 then B.push(n, BL.on and U.sign(x - BL.x) * 1.5 or 0, 3) end
+            if W.woke <= 40 then n.reply = {k = W.restored and "recall" or "wake", v = {}, t = A.now + 0.5 + (W.woke % 8) * 0.8} end
           end
         end
       end
@@ -4501,66 +5216,55 @@ function W.gift(x)                               -- the player dropped something
   end
 end
 
----------------------------------------------------------------- the cube
-local Q = {st = "sleep", t = 0, sparks = {}}
-local function hue(t) return {0.62 + 0.3 * sin(t), 0.35 + 0.3 * sin(t + 2.1), 0.85 + 0.15 * sin(t + 4.2)} end
-function Q.set(e, own)
-  Q.e, Q.own = e, own
-  Q.x, Q.y = A.pos(e)
-end
+---------------------------------------------------------------- the crystal rises, bursts, and the wave starts
+local Q = {st = "sleep", t = 0, up = 0}
 function Q.go()
   if Q.st ~= "ready" then return end
   Q.st, Q.t = "rise", 0
-  if Q.e and A.valid(Q.e) then Q.x, Q.y = A.pos(Q.e) A.e(Q.e, "collide", false) A.e(Q.e, "freeze", true) end
-  W.tell("The Cube of Knowledge awakens...")
-  for i = 1, 6 do P.take(Q.x, Q.y, {1, 0.9, 0.5}, function(e) if e then P.size(e, 0.2, 0.2) Q.sparks[#Q.sparks + 1] = {e = e, a = i * 1.047} end end) end
-end
-function Q.spark(r, a, dt)
-  for _, s in ipairs(Q.sparks) do
-    s.a = s.a + dt * 4
-    A.setPos(s.e, Q.x + r * math.cos(s.a), Q.y + Q.up + r * 0.6 * sin(s.a))
-    A.color(s.e, {1, 0.85, 0.4 + 0.4 * sin(s.a)}, a)
-  end
+  if Q.e and A.valid(Q.e) then A.e(Q.e, "collide", false) A.e(Q.e, "freeze", true) A.color(Q.e, {0, 0, 0}, 0) end
+  W.fill()
+  W.tell("The Crystal of Knowledge awakens...")
 end
 function Q.tick(dt)
   if Q.st == "done" or Q.st == "sleep" then return end
   Q.t = Q.t + dt
   local e = Q.e
   if Q.st == "ready" then
-    if e and Q.own and A.valid(e) then           -- the chip's own cube: hovers and starts when touched
-      local x = A.pos(e)
-      if Q.lx and x and abs(x - Q.lx) > 0.1 then return Q.go() end
-      A.setPos(e, Q.x, Q.y + 0.08 * sin(Q.t * 2)) A.setVel(e, 0, 0)
-      A.color(e, hue(Q.t * 1.5))
-      Q.lx = Q.x
-    elseif e and A.e(e, "active") == true then
-      if Q.wasOff then return Q.go() end
-    elseif e then Q.wasOff = true end
-    if num("start") > 0 then Q.go() end
-  elseif Q.st == "rise" then
+    if Q.t > 2 then W.fill() end
+    if e and A.valid(e) then                     -- an invisible core inside the crystal: touching or moving it starts everything
+      local x, y = A.pos(e)
+      if Q.own then
+        if Q.lx and x and abs(x - Q.lx) > 0.1 then return Q.go() end
+        A.setPos(e, Q.x, Q.y) A.setVel(e, 0, 0)
+        Q.lx = Q.x
+      else
+        if x then Q.x, Q.y = x, y end            -- the player's own object: the crystal follows it
+        if A.e(e, "active") == true then if Q.wasOff then return Q.go() end else Q.wasOff = true end
+      end
+    end
+    if num("start") > 0 then return Q.go() end
+    CR.x, CR.y = Q.x, Q.y + 0.12 * sin(Q.t * 1.8)
+    CR.draw(dt, 0.9)
+  elseif Q.st == "rise" then                     -- up it goes, the symbols circle faster and faster
     local k = min(1, Q.t / CFG.RISE_TIME)
     Q.up = CFG.RISE * k * k * (3 - 2 * k)
-    if e and A.valid(e) then A.setPos(e, Q.x, Q.y + Q.up) A.e(e, "rot", Q.t * 40) A.color(e, hue(Q.t * 5), 1) end
-    Q.spark(1.6 - 0.7 * k, 1, dt)
-    if k >= 1 then Q.st, Q.t = "fade", 0 end
-  elseif Q.st == "fade" then
-    local k = min(1, Q.t / CFG.FADE_TIME)
-    Q.up = CFG.RISE
-    if e and A.valid(e) then
-      A.setPos(e, Q.x, Q.y + Q.up + 0.03 * sin(Q.t * 6))
-      A.e(e, "rot", 88 + Q.t * (40 + 160 * k)) A.color(e, hue(Q.t * 6), 1 - k)
-    end
-    Q.spark(0.9 + 0.2 * sin(Q.t * 3), 1 - k * 0.6, dt)
+    CR.x, CR.y, CR.open = Q.x, Q.y + Q.up, 1 + 0.15 * k
+    CR.draw(dt, 1.2 + 9 * k * k)
+    if k >= 1 then Q.st, Q.t = "snap", 0 end
+  elseif Q.st == "snap" then                     -- suddenly they shoot into the crystal
+    local k = min(1, Q.t / 0.35)
+    CR.open, CR.size = 1.15 * (1 - k * k), 1 - 0.15 * k + 0.45 * k * k * k
+    CR.draw(dt, 12)
     if k >= 1 then
       Q.st = "done"
-      if e then A.destroy(e) end
-      for _, s in ipairs(Q.sparks) do P.give(s.e) end
-      Q.sparks = {}
+      CR.clear()
+      if e then if Q.own then P.give(e) else A.destroy(e) end end
+      W.level()
+      BL.start(Q.x, Q.y + Q.up)
       W.wake()
     end
   end
 end
-Q.up = 0
 
 ---------------------------------------------------------------- speed bar
 local H = {lv = 3, seg = {}, kx = nil}
@@ -4689,40 +5393,48 @@ local function guard(f, ...)
   if not ok then errs = errs + 1 W.err = tostring(e) if errs <= 5 then A.log("[cube error] " .. W.err) end end
   return ok
 end
+function W.level()                              -- the ground is where most of the sleepers stand
+  local lows = {}
+  for _, b in ipairs(W.sleep) do if A.valid(b.core) then local t = {} B.attach(t, b.top) lows[#lows + 1] = t.y - t.foot end end
+  table.sort(lows)
+  if #lows > 0 then W.gy = lows[floor(#lows / 2) + 1] end
+end
+function W.fill()                                -- too few NPCs in the scene? then some more of the same kind arrive
+  if W.filled then return end
+  W.filled = true
+  if not IT.ok then IT.done = nil IT.load() end      -- the list may not have been ready when the chip started
+  W.discover()
+  A.log("[bridge] NPCs found: " .. #W.sleep .. " (" .. (A.how or "?") .. ")")
+  for i = 1, CFG.MIN_NPCS - #W.sleep do
+    local side = i % 2 == 0 and 1 or -1
+    W.newcomer(W.cx + side * (6 + (i % 4) * 2.2 + (i > 4 and 6 or 0)), W.gy + 1.8, function(b) if b then W.notice(b) end end)
+  end
+end
 function W.wake()
   W.awake, W.wokeT = true, A.now
   local d = Z.read(str("load")) or Z.read(A.m("getvar", "cube_of_knowledge"))
-  local lows = {}
-  for _, e in ipairs(W.sleep) do local t = {} if A.valid(e) then B.attach(t, e) lows[#lows + 1] = t.y - t.foot end end
-  table.sort(lows)
-  if #lows > 0 then W.gy = lows[floor(#lows / 2) + 1] end
   if d then local ok, err = pcall(Z.world, d) if not ok then A.log("could not read the save: " .. tostring(err)) end end
-  for _, e in ipairs(W.sleep) do W.awaken(e) end
-  W.sleep = {}
+  W.restored = d and true or nil
   W.discover()
-  for i = 1, W.savedNpcs and #W.savedNpcs or 0 do          -- everyone from the save gets a body
+  for i = #W.sleep + 1, W.savedNpcs and #W.savedNpcs or 0 do          -- everyone from the save gets a body
     W.births = (W.births or 0) + 1
     local x = W.savedNpcs[i].x or W.cx
-    A.spawn("human", x, W.groundAt(x) + 1.6, function(l)
+    W.newcomer(x, W.groundAt(x) + 1.6, function(b)
       W.births = W.births - 1
-      if l and #W.savedNpcs > 0 then W.awaken(l[1]) end
+      if b then W.notice(b) end
     end)
   end
-  for _, n in ipairs(W.npcs) do for _, m in ipairs(n.mem) do if m.k == "born" then n.god = n.god end end end
   W.seedNodes()
   H.build()
   H.setLevel(3)
-  W.tell(d and "The minds have returned. Everyone remembers the past." or "The cube is gone... and everyone began to think.", true)
-  for i, n in ipairs(W.npcs) do
-    if W.speed <= 3 then B.push(n, 0, 3) end
-    n.reply = {k = d and "recall" or "wake", v = {}, t = A.now + 0.5 + i * 0.9}
-  end
+  W.tell(d and "The minds have returned. Everyone remembers the past." or "The crystal burst! A wave of knowledge races across the world, and everyone it touches begins to think.", true)
 end
 function W.setup()
   if W.ready then return end
   W.ready = true
   for k, v in pairs(try(function() return CUBE_CFG end) or {}) do if CFG[k] ~= nil then CFG[k] = v end end      -- settings from the main chip
   A.tplKey = {}
+  IT.load()
   local b = try(IN.block)
   local be = A.wrap(b)
   if be then A.tpl.block = {id = b, e = be} A.tplKey[A.key(be)] = true end
@@ -4750,24 +5462,21 @@ function W.setup()
   if cube then
     A.tplKey[A.key(cube)] = true
     A.mine[A.key(cube)] = true
-    Q.set(cube, false) Q.st = "ready"
-  else
-    P.take(W.cx, W.gy + 1.8, {0.7, 0.3, 1}, function(e)
-      if e then A.e(e, "freeze", false) Q.set(e, true) Q.x, Q.y = W.cx, W.gy + 1.8 end
-      Q.x, Q.y, Q.st = W.cx, W.gy + 1.8, "ready"
-    end)
-  end
-  -- spawn NPCs if there aren't enough in the scene
-  local have = 0
-  for _, e in ipairs(A.list(try(IN.npcs))) do have = have + 1 end
-  for _, e in ipairs(A.scan(W.cx, W.gy, CFG.WORLD_R + 15)) do
-    local r = A.wrap(A.e(e, "root")) or e
-    if A.key(r) == A.key(e) and A.isLiving(e, A.name(e)) then have = have + 1 end
-  end
-  for i = 1, CFG.MIN_NPCS - have do
-    local side = i % 2 == 0 and 1 or -1
-    A.spawn("human", W.cx + side * (6 + (i % 4) * 2.2 + (i > 4 and 6 or 0)), W.gy + 1.8, function(l) if l then W.sleep[#W.sleep + 1] = l[1] end end)
-  end
+    A.seed(try(IN.cube))
+    y = y + 1.4                                   -- the crystal floats above the ground, the object is hidden inside it
+    A.setPos(cube, x, y) A.e(cube, "freeze", true)
+    Q.e, Q.own, Q.x, Q.y = cube, false, x, y
+    A.color(cube, {1, 1, 1}, 0)
+  else Q.x, Q.y = W.cx, W.gy + 2.4 end
+  P.take(Q.x, Q.y, {0.7, 0.4, 1}, function(e)
+    if e and not Q.e then
+      P.size(e, 1.3, 1.9)
+      A.e(e, "freeze", false) A.e(e, "collide", true) A.color(e, {0.7, 0.4, 1}, 0.02)
+      Q.e, Q.own = e, true
+    elseif e then P.give(e) end
+    if e then CR.build(Q.x, Q.y) end
+    Q.st, Q.t = "ready", 0
+  end)
 end
 function W.settle(dt)                            -- new wanderers arrive when few people are left
   local alive = 0
@@ -4775,7 +5484,7 @@ function W.settle(dt)                            -- new wanderers arrive when fe
     local n = W.npcs[i]
     if not n.dead then alive = alive + 1
     elseif A.now - n.deadT > 25 then
-      if n.own or not A.valid(n.root) then if A.valid(n.root) then A.destroy(n.root) end remove(W.npcs, i) end
+      if n.own or not A.valid(n.root) then if A.valid(n.root) then B.destroy(n) end remove(W.npcs, i) end
     end
   end
   W.alive = alive
@@ -4783,9 +5492,10 @@ function W.settle(dt)                            -- new wanderers arrive when fe
   if CFG.MIN_NPCS > 0 and alive + (W.births or 0) < CFG.MIN_NPCS and W.wander > (alive < 4 and 40 or 100) then
     W.wander = 0
     W.births = (W.births or 0) + 1
-    A.spawn("human", W.cx + (rnd() - 0.5) * 30, W.groundAt(W.cx) + 1.8, function(l)
+    W.newcomer(W.cx + (rnd() - 0.5) * 30, W.groundAt(W.cx) + 1.8, function(b)
       W.births = W.births - 1
-      local n = l and W.awaken(l[1])
+      if b then for q in pairs(b.keys) do W.seen[q] = true end end
+      local n = b and W.awaken(b.top)
       if n then W.tell("A wanderer arrived from far away: " .. n.name .. ".") end
     end)
   end
@@ -4804,6 +5514,7 @@ function W.step(dt)                              -- one step of the simulation
   W.settle(dt)
 end
 function W.tick(dt)
+  W.rouse()
   for i = #W.npcs, 1, -1 do
     local n = W.npcs[i]
     if not n.dead then
@@ -4838,7 +5549,11 @@ function W.tick(dt)
   if A.now - (W.saveT or A.now) > CFG.AUTOSAVE then W.saveT = A.now Z.save() end
   W.saveT = W.saveT or A.now
   if not W.debug and W.wokeT and A.now - W.wokeT > 15 then
-    W.debug = A.report() .. (W.err and " | ERROR: " .. W.err or "")
+    local kinds = {}
+    for k in pairs(A.kinds or {}) do kinds[#kinds + 1] = k end
+    table.sort(kinds)
+    W.debug = "NPCs: " .. #W.npcs .. " (" .. concat(kinds, ", ") .. "), found by " .. (A.how or "?") .. ", walking by " ..
+      (W.wayKnown and B.WAYS[W.way] or "?") .. " | OBJECTS: " .. IT.report() .. " | " .. A.report() .. (W.err and " | ERROR: " .. W.err or "")
     A.log("[bridge] " .. W.debug)
   end
   local say = str("say")
@@ -4887,7 +5602,7 @@ local function emit()
     for _, r in pairs(W.rel) do if r.st == "war" then wars = wars + 1 end end
     outputs.string.status = "x" .. W.speed .. " | Day " .. W.day() .. " | " .. ERAS[W.era()] .. " | Population " .. c ..
       " | IQ " .. iq .. " | Towns " .. #W.towns .. " | Countries " .. #W.nations .. (wars > 0 and " | WAR" or "")
-  else outputs.string.status = "The Cube of Knowledge is waiting: interact with it" end
+  else outputs.string.status = "The Crystal of Knowledge is waiting: interact with it" end
   outputs.num.speed_now = W.speed
   outputs.num.population = c
   outputs.num.iq = iq
@@ -4904,7 +5619,9 @@ function OnTick()
   local dt = A.clock()
   if not W.ready then guard(W.setup) end
   guard(A.pump)
+  guard(A.look, W.awake and 25 or 80)
   guard(Q.tick, dt)
+  guard(BL.tick, dt)
   if W.awake then guard(H.tick, dt) guard(W.tick, dt) end
   guard(emit)
 end
@@ -4915,4 +5632,4 @@ end
 function OnDeactivated() guard(Z.save) end
 function OnSpawned(requestId, entities) guard(A.onSpawned, requestId, entities) end
 function OnDestroy() guard(Z.save) end
-try(function() CUBE_TEST(W, M, CFG, P, {D = D, TL = TL, NL = NL, K = K, S = S, FX = FX, A = A, VH = VH, ST = ST, RB = RB, GD = GD, B = B, X = X}) end)       -- only for the test scene; does nothing in the game
+try(function() CUBE_TEST(W, M, CFG, P, {D = D, TL = TL, NL = NL, K = K, S = S, FX = FX, A = A, VH = VH, ST = ST, RB = RB, GD = GD, B = B, X = X, Q = Q, CR = CR, BL = BL, IT = IT}) end)       -- only for the test scene; does nothing in the game

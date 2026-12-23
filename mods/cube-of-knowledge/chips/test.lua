@@ -14,11 +14,32 @@ function OnTick()
   local ok = ld and get(function() return ld("return 6 * 7")() end) == 42
   local s = "CUBE TEST 1\nload: " .. (ok and "YES" or "NO")
   local list = {{"spawn", get(function() return spawn end)}, {"world", get(function() return world end)}, {"camera", get(function() return camera end)},
-    {"env", get(function() return env end)}, {"chip", get(function() return chip end)}, {"variables", get(function() return variables end)}}
+    {"entity", get(function() return entity end)}, {"env", get(function() return env end)}, {"chip", get(function() return chip end)}, {"variables", get(function() return variables end)}}
   for _, m in ipairs(list) do s = s .. "\n" .. m[1] .. ":" .. keys(m[2]) end
   local e = get(function() return Entity(inputs.entity.block) end)
   local mt = e and get(function() return getmetatable(e) end)
   s = s .. "\nentity:" .. keys(e) .. " /" .. keys(mt and mt.__index)
+  -- what a body looks like, what can be spawned
+  local all = get(function() return entity.all() end)
+  s = s .. "\nobjects: " .. (type(all) == "table" and "list of " .. #all or tostring(all))
+  for _, nm in ipairs({"Human", "Melon", "human", "melon"}) do
+    local id = get(function() return entity.find(nm) end)
+    if id then
+      local b = get(function() return Entity(id) end)
+      local r = b and get(function() return b:getRoot() end)
+      local top = r and (type(r) == "number" and get(function() return Entity(r) end) or r) or b
+      local l = {}
+      for _, c in ipairs(top and get(function() return top:getChildren() end) or {}) do
+        l[#l + 1] = tostring(get(function() return (type(c) == "number" and Entity(c) or c):getName() end))
+      end
+      s = s .. "\n" .. nm .. ": id " .. tostring(id) .. ", root " .. tostring(r) .. ", parts " .. table.concat(l, " ")
+      break
+    end
+  end
+  local it = get(function() return spawn.getItems() end)
+  local n = {}
+  if type(it) == "table" then for i = 1, #it do n[i] = tostring(it[i]) end end
+  s = s .. "\nitems " .. #n .. ": " .. table.concat(n, " ")
   outputs.string.info = s
   for l in s:gmatch("[^\n]+") do print(l) end
 end

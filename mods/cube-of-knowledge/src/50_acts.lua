@@ -6,8 +6,8 @@ function F.die(n, by)
   n.deadT = A.now
   M.inherit(n)
   B.tint(n, {0.35, 0.35, 0.38})
-  if A.has("hp") then A.e(n.root, "sethp", 0) end
-  A.e(n.root, "kill")
+  if A.has("hp") then A.e(n.hpOf, "sethp", 0) end
+  A.e(n.hpOf, "kill")
   B.release(n)
   VH.drop(n, true)
   n.fly = nil
@@ -28,7 +28,7 @@ function F.capture(n, m)                        -- the defeated are sometimes ca
   W.tell(m.name .. " was captured and taken to " .. n.home.name .. ".")
   M.remember(m, "captive", "I was taken captive to " .. n.home.name, 4, n.name)
   m.hp, m.order, m.trek, m.job, m.goal = 45, nil, nil, nil, nil
-  if m.nh then A.e(m.root, "sethp", m.nh * 0.45) m.nhLast = m.nh * 0.45 end
+  if m.nh then A.e(m.hpOf, "sethp", m.nh * 0.45) m.nhLast = m.nh * 0.45 end
   S.join(m, n.home)
   m.trek = {x = n.home.x}
 end
@@ -40,10 +40,10 @@ function F.hit(n, m, dmg)
   m.hitT, m.enemyId = W.t, n.id
   M.feel(m, n.id, -0.25)
   if A.has("hp") and m.nh then
-    local h = A.e(m.root, "hp")
+    local h = A.e(m.hpOf, "hp")
     if type(h) == "number" then
       local v = max(m.nh * 0.05, h - m.nh * dmg / 100)
-      A.e(m.root, "sethp", v)
+      A.e(m.hpOf, "sethp", v)
       m.nhLast = v
     end
   end
@@ -341,7 +341,7 @@ X.craft = {
     local m = TL.materials(n, used)
     local g = r.d and r.d.gene
     if not g then g = {} for i = 1, 4 do g[i] = 0.3 + rnd() * 0.4 end end        -- everyone's tool is a little different
-    n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft) * TL.quality(m), name = r.d and r.d.name or TL.title(r.t, m), far = r.g.far, g = g, m = m}
+    n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft) * TL.quality(m), name = r.d and r.d.name or TL.title(r.t, m), far = r.g.far, g = g, m = m, own = r.d and true or nil}
     B.hold(n, n.tools[r.g.use])
     n.made = (n.made or 0) + 1
     return 0.5 + j.gain * 0.8
@@ -390,7 +390,7 @@ X.invent = {                                    -- design its own tool: try, mea
       local nm = T.word() .. " " .. TOOL[j.item]
       s.design[g.use] = {gene = gene, base = j.item, p = p, name = nm, by = n.name}
       local m = TL.materials(n, used)
-      n.tools[g.use] = {kind = j.item, p = p * TL.quality(m), name = nm, far = g.far, g = gene, m = m}
+      n.tools[g.use] = {kind = j.item, p = p * TL.quality(m), name = nm, far = g.far, g = gene, m = m, own = true}
       B.hold(n, n.tools[g.use])
       n.brag = nm
       W.inventions = (W.inventions or 0) + 1

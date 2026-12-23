@@ -23,38 +23,118 @@ end
 
 ---------------------------------------------------------------- body
 local B = {}
+local LEG = {"leg", "foot", "feet", "thigh", "shin", "calf", "knee"}
 function B.attach(n, e)
-  local root = A.wrap(A.e(e, "root")) or e
-  n.root, n.parts = root, {root}
-  local keys = {[A.key(root)] = true}
-  for _, x in ipairs({e}) do local k = A.key(x) if not keys[k] then keys[k] = true n.parts[#n.parts + 1] = x end end
-  for _, c in ipairs(A.list(A.e(root, "kids"))) do
-    local k = A.key(c)
-    if not keys[k] then keys[k] = true n.parts[#n.parts + 1] = c end
-  end
-  for k in pairs(keys) do W.seen[k] = true end
-  local x, y = A.pos(root)
+  local b = A.body(e)
+  if not b then b = {top = e, key = A.key(e), core = e, parts = {e}, keys = {[A.key(e)] = true}, name = A.name(e)} end
+  n.body, n.root, n.parts = b, b.core, b.parts
+  for k in pairs(b.keys) do W.seen[k] = true end
+  local x, y = A.pos(n.root)
   n.x, n.y, n.bx = x or 0, y or 0, x or 0
   local low = n.y
-  for _, p in ipairs(n.parts) do local _, py = A.pos(p) if py and py < low then low = py end end
+  n.legs = {}
+  for _, p in ipairs(n.parts) do
+    local px, py = A.pos(p)
+    if py and py < low and p ~= b.top and abs(px - n.x) < 3 then low = py end
+    local nm = A.name(p)
+    for _, w in ipairs(LEG) do if p ~= b.top and #n.legs < 4 and nm:find(w, 1, true) then n.legs[#n.legs + 1] = p break end end
+  end
   n.foot = max(0.4, n.y - low + 0.25)
-  n.nh = A.e(root, "hp")
+  n.hpOf = n.root
+  n.nh = A.e(n.root, "hp")
+  if type(n.nh) ~= "number" then n.hpOf = b.top n.nh = A.e(b.top, "hp") end
   if type(n.nh) ~= "number" or n.nh <= 0 then n.nh = nil end
   n.nhLast = n.nh
+  n.aliveOf = nil
+  for _, p in ipairs({b.top, n.root}) do if A.e(p, "alive") == true then n.aliveOf = p end end
+  -- how this kind of body stands
+  B.pose = B.pose or {}
+  for _, p in ipairs(n.parts) do if A.name(p):find("head", 1, true) and not n.head then n.head = p end end
+  local _, hy = A.pos(n.head)
+  if hy and hy > n.y + 0.3 then
+    n.pose = {}
+    for i, p in ipairs(n.parts) do local px, py = A.pos(p) if px then n.pose[i] = {px - n.x, py - n.y} end end
+    B.pose[b.name .. #n.parts] = n.pose
+  else n.pose = B.pose[b.name .. #n.parts] end
+end
+function B.standUp(n, dt)                        -- somebody who lies on the ground gets up again
+  if not (n.head and n.pose) then return end
+  local _, hy = A.pos(n.head)
+  if hy and hy < n.y + 0.12 then n.lying = (n.lying or 0) + dt else n.lying = nil end
+  if (n.lying or 0) < 1.5 then return end
+  n.lying = -2
+  local gy = W.groundAt(n.x) + n.foot
+  for i, p in ipairs(n.parts) do
+    local o = n.pose[i]
+    if o then A.e(p, "rot", 0) A.setPos(p, n.x + o[1], gy + 0.1 + o[2]) A.setVel(p, 0, 0) end
+  end
+  n.moved = true
+end
+function B.destroy(n)
+  A.destroy(n.body.top)
+  for _, p in ipairs(n.parts) do if A.valid(p) then A.destroy(p) end end
+end
+function B.copy(n)                               -- what to clone to get another body of this kind
+  local b = n and n.body
+  return b and {id = A.id(b.top) or b.top, e = b.top} or nil
 end
 function B.tint(n, c, a) for _, p in ipairs(n.parts) do A.color(p, c, a) end end
-function B.shift(n, dx, dy)
-  for _, p in ipairs(n.parts) do
-    local x, y = A.pos(p)
-    if x then A.setPos(p, x + dx, y + dy) A.setVel(p, 0, 0) end
+function B.shift(n, dx, dy)                      -- read everything first: moving the top also moves what hangs on it
+  local at = {}
+  for i, p in ipairs(n.parts) do local x, y = A.pos(p) if x then at[i] = {x + dx, y + dy} end end
+  for i, p in ipairs(n.parts) do if at[i] then A.setPos(p, at[i][1], at[i][2]) A.setVel(p, 0, 0) end end
+end
+-- Walking: every game version moves bodies a little differently. Each person starts with the first way
+-- and changes it when they notice that they don't get anywhere.
+B.WAYS = {"velocity", "force", "steps", "pulling the body"}
+function B.push(n, vx, vy)
+  local way = n.way or W.way or 1
+  if way == 1 then
+    for _, p in ipairs(n.parts) do
+      if vy == nil then
+        local _, cy = A.vel(p)
+        A.setVel(p, vx, cy or n.vy or 0)
+      else A.setVel(p, vx, vy) end
+    end
+  elseif way == 2 then
+    local f = n.force or W.force or 40
+    for _, p in ipairs(n.parts) do
+      local cx, cy = A.vel(p)
+      A.e(p, "force", cx and U.clamp((vx - cx) * f, -f * 6, f * 6) or vx * f, vy and (vy - (cy or 0)) * f or 0)
+    end
+  else
+    local dx, dy = vx * A.step, n.fly and (vy or 0) * A.step or vy and vy > 0 and 0.06 or 0
+    if way == 3 then B.shift(n, dx, dy)
+    else local x, y = A.pos(n.body.top) if x then A.setPos(n.body.top, x + dx, y + dy) end end
+    n.moved = true
   end
 end
-function B.push(n, vx, vy)
-  for _, p in ipairs(n.parts) do
-    if vy == nil then
-      local _, cy = A.vel(p)
-      A.setVel(p, vx, cy or n.vy or 0)
-    else A.setVel(p, vx, vy) end
+function B.learnWalk(n, v, dt)                   -- did that really move me?
+  if n.wayDir ~= U.sign(v) then n.wayDir, n.wayX, n.wayWant = U.sign(v), n.x, 0 end
+  n.wayWant = n.wayWant + abs(v) * dt
+  if n.wayWant < (n.wayOk and 6 or 1.6) then return end
+  local got = (n.x - n.wayX) * n.wayDir
+  local way = n.way or W.way or 1
+  if got > n.wayWant * 0.25 then
+    if not W.wayKnown then A.log("[bridge] people walk by " .. B.WAYS[way] .. (way == 2 and " " .. (n.force or W.force or 40) or "")) end
+    n.wayOk, n.wayBad, W.wayKnown, W.way, W.force = true, 0, true, way, n.force or W.force
+  else
+    n.wayBad = (n.wayBad or 0) + 1
+    if not n.wayOk or n.wayBad >= 3 then
+      n.wayOk = nil
+      local f = n.force or W.force or 40
+      if way == 2 and f < 3000 then n.way, n.force = 2, f * 4
+      else n.way, n.force = way % 4 + 1, nil end
+      W.wayTries = (W.wayTries or 0) + 1
+      if W.wayTries <= 12 then A.log("[bridge] " .. n.name .. " did not get anywhere by " .. B.WAYS[way] .. ", now trying " .. B.WAYS[n.way]) end
+      n.wayBad = 0
+    end
+  end
+  n.wayX, n.wayWant = n.x, 0
+end
+function B.swing(n, on)                          -- moving legs
+  if n.legs and #n.legs > 1 and (n.way or W.way or 1) == 1 then
+    for i, p in ipairs(n.legs) do A.e(p, "spin", on and (i % 2 == 0 and 1 or -1) * 95 * math.cos(n.gait or 0) or 0) end
   end
 end
 -- once per tick: read the body and notice outside effects (the player's hand, damage)
@@ -76,7 +156,7 @@ function B.read(n)
   n.vy = U.clamp((y - n.y) / A.step, -12, 6)      -- if velocity can't be read, get the fall from positions
   n.x, n.y, n.bx = x, y, x
   if n.nh then
-    local h = A.e(n.root, "hp")
+    local h = A.e(n.hpOf, "hp")
     if type(h) == "number" then
       local drop = (n.nhLast - h) / n.nh * 100
       n.nhLast = h
@@ -92,7 +172,7 @@ function B.read(n)
       if h <= 0 then n.hp = 0 end
     end
   end
-  if A.has("alive") and A.e(n.root, "alive") == false then n.hp = 0 end
+  if n.aliveOf and A.e(n.aliveOf, "alive") == false then n.hp = 0 end
   if n.fly then n.still = -1 end
   local b = floor(x / 3)
   local g = y - n.foot
@@ -105,6 +185,7 @@ function B.read(n)
   return true
 end
 -- walk to the goal: physics at low speeds, sliding when fast-forwarding
+function B.weight(n, g) for _, p in ipairs(n.parts) do A.e(p, "weight", g) end end
 function B.fly(n, dt)                            -- balloons and airplanes: climb, cruise, come down near the goal
   local d = VH.KIND[n.ride.kind]
   local dist = n.goal and abs(n.goal - n.x) or 0
@@ -119,10 +200,10 @@ function B.fly(n, dt)                            -- balloons and airplanes: clim
     if n.goal then n.dir = U.sign(n.goal - n.x) end
     B.push(n, U.clamp(v, -15, 15), vy)
     n.alt = cur
-    if want <= 0.05 and cur < 0.3 then n.fly, n.t0, n.climb = nil, nil, nil end
+    if want <= 0.05 and cur < 0.3 then n.fly, n.t0, n.climb = nil, nil, nil B.weight(n, 1) end
   else
     local a = (n.alt or 0) + U.clamp(want - (n.alt or 0), -1.2, 1.2)
-    if want <= 0.05 and a < 0.3 then a = 0 n.fly, n.t0 = nil, nil end
+    if want <= 0.05 and a < 0.3 then a = 0 n.fly, n.t0 = nil, nil B.weight(n, 1) end
     n.lift_ = a - (n.alt or 0)
     n.alt, n.climb = a, n.lift_ * 4
   end
@@ -130,6 +211,8 @@ end
 function B.drive(n, dt)
   local S = W.speed
   if n.drive and not n.goal and not n.fly then n.idleT = (n.idleT or 0) + dt if n.idleT > 0.6 then n.drive, n.idleT = nil, nil end else n.idleT = nil end
+  if n.swung and not n.goal then n.swung = nil B.swing(n, false) end
+  if not n.fly and not n.drive then B.standUp(n, dt) end
   if n.fly and n.ride then B.fly(n, dt)
   elseif n.goal and n.hp > 0 then
     local dx = n.goal - n.x
@@ -138,7 +221,9 @@ function B.drive(n, dt)
       local v = CFG.WALK * (1 - 0.35 * (1 - n.energy)) * S * U.sign(dx) * min(1, abs(dx) * 2) * VH.speed(n)
       v = U.clamp(v, -14, 14)
       n.gait = (n.gait or 0) + dt * 9 * S
-      B.push(n, v, not n.drive and sin(n.gait) > 0.93 and 1.3 or nil)
+      B.push(n, v, not n.drive and (n.way or W.way or 1) == 1 and sin(n.gait) > 0.93 and 1.3 or nil)
+      if not n.drive then B.swing(n, true) n.swung = true end
+      B.learnWalk(n, v, dt)
       -- stuck: jump, and learn where the obstacle is
       local b = floor(n.x / 2)
       if abs(n.x - (n.sx or 1e9)) < 0.03 * S then n.stuck = (n.stuck or 0) + dt else n.stuck = 0 end
@@ -184,7 +269,7 @@ function B.walk(n, x, tol)                    -- true on arrival
   local r = n.ride
   if r and not n.drive and abs(dx) > 6 and abs(r.x - n.x) < 7 then     -- far away: take the vehicle
     n.drive, r.x = true, n.x
-    if VH.KIND[r.kind].alt and abs(dx) > 9 and W.fancy then n.fly, n.t0, n.alt = true, 0, 0 end
+    if VH.KIND[r.kind].alt and abs(dx) > 9 and W.fancy then n.fly, n.t0, n.alt = true, 0, 0 B.weight(n, 0) end
   end
   if W.speed > 3 then
     n.dir = U.sign(dx)
@@ -205,14 +290,19 @@ function B.hold(n, tool)
   n.holding = tool
   local kind = tool.kind
   if tool.ent then n.toolEnt, n.toolOwn = tool.ent, true return end
-  if W.fancy and not A.tpl[kind] and not CFG.GAME_TOOLS then n.toolParts, n.toolKey = TL.make(n, tool), nil return end
+  if W.fancy and not A.tpl[kind] and not (CFG.GAME_TOOLS and IT[kind] and not tool.own) then n.toolParts, n.toolKey = TL.make(n, tool), nil return end
   local m = tool.m
   local tone = m and U.shade(K.color(m.hk, m.hv), 0.2) or {0.7, 0.7, 0.75}
   local function got(e, own)
     if not e then return end
     if n.dead or n.holding ~= tool then if own then A.destroy(e) else P.give(e) end return end
     A.e(e, "collide", false) A.e(e, "freeze", true)
-    A.color(e, tone)
+    A.color(e, own and U.shade(tone, 0.5) or tone)
+    if own and W.fancy then                      -- a handy size
+      A.e(e, "scale", 1, 1)
+      local w, h = A.size(e)
+      if w and max(w, h) > 0.05 then local f = U.clamp(1.15 / max(w, h), 0.2, 2) A.e(e, "scale", f, f) end
+    end
     n.toolEnt, n.toolOwn = e, own
   end
   local function block()
@@ -235,11 +325,15 @@ function W.addNode(kind, x)
   local nd = {id = W.id(), kind = kind, var = v, x = x, amt = d.max, max = d.max, ents = {}}
   W.nodes[#W.nodes + 1] = nd
   local g = W.groundAt(x)
-  for _, sl in ipairs(NL.parts(kind, v, rnd(100000))) do
-    sl.x, sl.y, sl.a = x + sl.dx, g + sl.dy, 1
-    nd.ents[#nd.ents + 1] = sl
-    P.put(sl)
+  local function grow()
+    for _, sl in ipairs(NL.parts(kind, v, rnd(100000))) do
+      sl.x, sl.y, sl.a = x + sl.dx, g + sl.dy, 1
+      if sl.natural then sl.base, sl.instead = g, grow end
+      nd.ents[#nd.ents + 1] = sl
+      P.put(sl)
+    end
   end
+  grow()
   return nd
 end
 function W.seedNodes()
@@ -266,7 +360,7 @@ function W.growNodes(dt)
         for _, sl in ipairs(nd.ents) do
           if sl.live then                       -- leaves, nuggets and fruit get fewer
             sl.a = 0.3 + 0.7 * f
-            if sl.e then A.color(sl.e, sl.c, sl.a) P.size(sl.e, sl.w * (0.65 + 0.35 * f), sl.h * (0.65 + 0.35 * f)) end
+            if sl.e then P.color(sl.e, sl.c, sl.a) P.size(sl.e, sl.w * (0.65 + 0.35 * f), sl.h * (0.65 + 0.35 * f)) end
           end
         end
       end
@@ -336,6 +430,7 @@ function S.slot(s, b, part, kind, v)            -- puts a part of the design at 
   if part.wall and b.look and b.look.paint then sl.dye = b.look.paint end
   if b.back then sl.back, sl.z = b.back, (sl.z or 0) - 40 * b.back end
   if part.px then sl.px, sl.py = b.x + part.px, b.g + part.py end
+  sl.item = D.item(part, kind)
   sl.paint = function(a) return S.paint(s, a) end
   sl.c = S.paint(s, sl)
   return sl
@@ -493,7 +588,7 @@ function S.plan(s)                             -- decide the next project
   table.sort(want, function(a, b) return a[2] > b[2] end)
   local share = (P.cap() - (W.fancy and min(330, P.cap() * 0.3) or 30)) / max(3, #W.towns) + 6     -- every town gets its share
   local mine = S.parts(s)
-  share = max(share, mine + (P.cap() - (P.n - #P.free) - 200) * 0.4)            -- unused parts are for everyone
+  share = max(share, mine + (P.cap() - (P.used()) - 200) * 0.4)            -- unused parts are for everyone
   for i = 1, #want do
     if want[i][2] <= 0.15 then break end
     local bp, b = want[i][1], want[i][3]
@@ -513,7 +608,7 @@ function S.plan(s)                             -- decide the next project
       todo, w, count, smoke = S.blueprint(bp, look)
       more = count - (b and #b.blocks or 0)
     end
-    if P.n - #P.free + more + spare <= P.cap() and mine + more + spare <= share then
+    if P.used() + more + spare <= P.cap() and mine + more + spare <= share then
       local back = b and b.back or S.backRow(bp)
       local x = b and b.x or S.plot(s, w, back)
       if not x and want[i][2] > 0.5 and not back then s.cramped = w end
@@ -584,11 +679,11 @@ function S.lay(s, n)                           -- place one part and its trimmin
     local sl = S.slot(s, p, part, kind, var)
     p.blocks[#p.blocks + 1] = sl
     local o = p.old and remove(p.old.blocks, 1)          -- renovation: reshape an old part
-    if o and o.e then
+    if o and o.e and not o.natural and P.kind(sl.item) == (P.kindOf[o.e] or "plain") then
       sl.e, o.e, o.gone = o.e, nil, true
       P.fit(sl)
     else
-      if o then o.gone = true end
+      if o then P.drop(o) end
       P.put(sl)
     end
     if i == 1 and n then FX.chips(sl.x, sl.y, sl.c, 0) end
@@ -597,6 +692,7 @@ function S.lay(s, n)                           -- place one part and its trimmin
     local b = p.old or {bp = p.bp, x = p.x, w = p.w, back = p.back}
     if p.old then for _, o in ipairs(b.blocks) do P.drop(o) end else s.blds[#s.blds + 1] = b end
     b.blocks, b.g, b.look, b.smoke, b.born = p.blocks, p.g, p.look, p.smoke, W.t
+    S.props(s, b)
     S.wire(b)
     s.project, s.ready = nil, false
     if p.bp == "machine" then s.plan_ = nil end
@@ -619,6 +715,24 @@ function S.lay(s, n)                           -- place one part and its trimmin
   end
   S.ready(s)
   return true
+end
+local PROPS = {hut = {"barrel", "box", "chair"}, house = {"flower", "chair", "barrel"}, workshop = {"anvil", "barrel"}, market = {"box", "barrel", "table"},
+  townhall = {"flower", "lamp"}, farm = {"barrel"}, school = {"table", "chair"}, library = {"chair", "lamp"}, hospital = {"bed"}, factory = {"barrel", "box"},
+  castle = {"barrel"}, well = {"barrel"}, campfire = {"chair", "box"}, skyscraper = {"lamp", "flower"}, windmill = {"barrel"}}
+function S.props(s, b)                          -- real objects from the game stand around the buildings
+  local l = PROPS[b.bp]
+  if not (l and CFG.PROPS and W.fancy) or P.used() > P.cap() - 30 then return end
+  local d = U.dice((b.look and b.look.seed or 1) + 7)
+  local c = 0
+  for i, k in ipairs(l) do
+    if IT.has(k) and c < 2 and d() < 0.75 then
+      c = c + 1
+      local x = b.x + (c == 1 and b.w * d(0.02, 0.2) or b.w * d(0.8, 0.98))
+      local sl = {x = x, y = b.g, base = b.g, natural = k == "lamp" and 2.6 or 1.2, item = k, role = "prop", c = {1, 1, 1}, k = "prop", v = k, z = (b.back and -40 * b.back or 0) + 6, a = 1}
+      b.blocks[#b.blocks + 1] = sl
+      P.put(sl)
+    end
+  end
 end
 function S.describe(p)                         -- "house of granite bricks and oak wood"
   local a, seen = {}, {}
@@ -670,9 +784,9 @@ end
 function S.dye(s, only)                        -- repaint: new country, or only the lights
   local function dye(l)
     for _, sl in ipairs(l) do
-      if (only and (sl.glow or sl.lamp)) or (not only and (sl.tint or D.ROLE[sl.role].tint)) then
+      if sl.paint and ((only and (sl.glow or sl.lamp)) or (not only and (sl.tint or D.ROLE[sl.role].tint))) then
         sl.c = S.paint(s, sl)
-        if sl.e then A.color(sl.e, sl.c, sl.a) end
+        if sl.e then P.color(sl.e, sl.c, sl.a) end
       end
     end
   end
@@ -817,9 +931,9 @@ function S.tick(s, dt)
     A.spawn("human", s.x, W.groundAt(s.x) + 1.6, function(l)
       W.births = W.births - 1
       if not l then return end
-      local c = W.awaken(l[1], a, b)
+      local c = W.awaken(A.adopt(l).top, a, b)
       if c then S.join(c, s) W.tell("A child was born in " .. s.name .. ": " .. c.name .. " (family of " .. a.name .. ").") end
-    end)
+    end, nil, B.copy(a))
   end
   -- a crowded town resettles an abandoned one
   if #ps >= 5 and W.t - (s.resettle or s.born) > 60 then

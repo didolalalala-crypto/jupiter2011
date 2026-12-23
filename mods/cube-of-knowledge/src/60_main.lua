@@ -76,7 +76,7 @@ function Z.pack()
       col = s.col, nat = s.nat and s.nat.id, born = s.born, renewed = s.renewed, style = s.style, gadgets = s.gadgets, plan_ = s.plan_, ext = s.ext, level = s.level, blds = {}, ruins = s.ruins}
     for _, b in ipairs(s.blds) do 
       local m = {}
-      for i, sl in ipairs(b.blocks) do m[i] = sl.k .. "." .. (sl.v or "") end
+      for _, sl in ipairs(b.blocks) do if sl.role ~= "prop" then m[#m + 1] = sl.k .. "." .. (sl.v or "") end end
       if s.project and s.project.old == b then m = {} end      -- in the middle of a renovation: comes back whole
       o.blds[#o.blds + 1] = {bp = b.bp, x = b.x, w = b.w, look = b.look, born = b.born, back = b.back, name = b.name, m = concat(m, ",")}
     end
@@ -130,6 +130,7 @@ function Z.world(d)                              -- bring back countries and tow
             P.put(sl)
           end
         end end
+        S.props(s, nb)
         S.wire(nb)
       end
     end
@@ -152,7 +153,7 @@ function W.awaken(e, pa, pb)
   if not A.valid(e) then return end
   local n = {}
   B.attach(n, e)
-  n.own = A.mine[A.key(e)] or A.mine[A.key(n.root)]
+  n.own = A.mine[n.body.key] or A.mine[A.key(e)] or A.mine[A.key(n.root)]
   local old
   if W.savedNpcs and #W.savedNpcs > 0 then old = remove(W.savedNpcs, 1) end
   n.id = W.id()
@@ -179,7 +180,7 @@ function W.awaken(e, pa, pb)
       for _, p in ipairs({pa, pb}) do n.bond[p.id], p.bond[n.id] = 0.8, 0.8 n.met[p.id], p.met[n.id] = true, true end
       n.child = true
       for _, p in ipairs({pa, pb}) do for t in pairs(p.know) do n.know[t] = true end end
-    else M.remember(n, "cube", "the cube rose and I began to think", 6) end
+    else M.remember(n, "cube", "a wave of light went through me and I began to think", 6) end
   end
   M.community(n, pa and pa.home or W.towns[1])
   W.names[n.name] = true
@@ -194,37 +195,70 @@ function W.closeTo(e)                            -- is this body already known
   local x, y = A.pos(e)
   if not x then return true end
   for _, n in ipairs(W.npcs) do if abs(n.x - x) < 1.6 and abs(n.y - y) < 2.6 then return true end end
+  for _, b in ipairs(W.sleep) do local bx, by = A.pos(b.core) if bx and abs(bx - x) < 1.6 and abs(by - y) < 2.6 then return true end end
+end
+function W.notice(b)                             -- a body: it sleeps until the wave of knowledge reaches it
+  if W.seen[b.key] then return end
+  for k in pairs(b.keys) do W.seen[k] = true end
+  W.seen[b.key] = true
+  if #W.npcs + #W.sleep < max(70, CFG.MAX_NPCS) then W.sleep[#W.sleep + 1] = b end
 end
 function W.discover()                            -- find the NPCs, materials and weapons in the scene
-  local list = A.scan(W.cx, W.gy or 0, CFG.WORLD_R + 15)
-  for _, e in ipairs(A.list(try(IN.npcs))) do insert(list, 1, e) A.mine["w" .. A.key(e)] = true end
-  local ids = A.has("id")
+  local wired = A.list(try(IN.npcs))
+  for _, e in ipairs(wired) do if not W.seen[A.key(e)] then W.notice(A.adopt({e})) end end
+  local list = A.scan()
   for _, e in ipairs(list) do
     local k = A.key(e)
-    if not W.seen[k] then
-      local wired = A.mine["w" .. k]
-      local root = A.wrap(A.e(e, "root")) or e
-      if W.seen[A.key(root)] then W.seen[k] = true
-      elseif A.mine[k] and not wired then W.seen[k] = ids and true or nil
-      else
-        local nm = A.name(root)
-        if wired or A.isLiving(root, nm) then
-          if ids or not W.closeTo(root) then
-            if #W.npcs < CFG.MAX_NPCS + 12 then W.awaken(root) end
+    if not W.seen[k] and A.mine[k] then W.seen[k] = true end
+    if not W.seen[k] and not A.tplKey[k] then
+      local b, key = A.body(e)
+      local id = A.id(e)
+      if b then
+        if A.mine[key] then W.seen[key] = true
+        elseif id ~= nil and not A.anon or not W.closeTo(b.core) then W.notice(b)
+        else for q in pairs(b.keys) do W.seen[q] = true end end
+      elseif A.bodies[key] == false then         -- surely not alive
+        W.seen[k] = true
+        local nm = A.name(e)
+        local x = A.pos(e)
+        local c = A.classify(nm)
+        if id ~= nil and not A.anon and x and c and CFG.SALVAGE and key == k and abs(x - W.cx) < CFG.WORLD_R then
+          if MATERIAL[c] then
+            W.nodes[#W.nodes + 1] = {id = W.id(), kind = c, x = x, amt = 4, max = 4, ents = {}, loose = true, ent = e}
+            W.gift(x)
+          elseif GEAR[c] then
+            W.arms[#W.arms + 1] = {e = e, kind = c, use = GEAR[c].use, p = GEAR[c].p * (0.9 + rnd() * 0.5), name = nm}
+            W.gift(x)
           end
-          W.seen[k] = true
-        elseif ids then
-          W.seen[k] = true
-          local x = A.pos(e)
-          local c = A.classify(nm)
-          if x and c and CFG.SALVAGE and not A.tplKey[k] and abs(x - W.cx) < CFG.WORLD_R then
-            if MATERIAL[c] then
-              W.nodes[#W.nodes + 1] = {id = W.id(), kind = c, x = x, amt = 4, max = 4, ents = {}, loose = true, ent = e}
-              W.gift(x)
-            elseif GEAR[c] then
-              W.arms[#W.arms + 1] = {e = e, kind = c, use = GEAR[c].use, p = GEAR[c].p * (0.9 + rnd() * 0.5), name = nm}
-              W.gift(x)
-            end
+        end
+      end
+    end
+  end
+  if #W.npcs + #W.sleep == 0 and #list > 3 then for _, b in ipairs(A.gather(list)) do W.notice(b) end end
+end
+function W.model()                               -- somebody whose body can be copied
+  local b = W.sleep[1] or W.npcs[1] and W.npcs[1].body
+  return b and {id = A.id(b.top) or b.top, e = b.top} or nil
+end
+function W.newcomer(x, y, cb)                    -- one more body
+  A.spawn("human", x, y, function(l) cb(l and l[1] and A.adopt(l) or nil) end, nil, W.model())
+end
+function W.rouse()                               -- the wave has passed through someone: they begin to think
+  for i = #W.sleep, 1, -1 do
+    local b = W.sleep[i]
+    if not A.valid(b.core) then remove(W.sleep, i)
+    else
+      local x, y = A.pos(b.core)
+      local d = x and BL.on and sqrt((x - BL.x) ^ 2 + (y - BL.y) ^ 2) or 0
+      if x and (not BL.on or d <= BL.r or BL.r >= BL.max) then
+        remove(W.sleep, i)
+        local hp = A.e(b.core, "hp")
+        if not (type(hp) == "number" and hp <= 0) then
+          local n = W.awaken(b.top)
+          if n then
+            W.woke = (W.woke or 0) + 1
+            if W.speed <= 3 then B.push(n, BL.on and U.sign(x - BL.x) * 1.5 or 0, 3) end
+            if W.woke <= 40 then n.reply = {k = W.restored and "recall" or "wake", v = {}, t = A.now + 0.5 + (W.woke % 8) * 0.8} end
           end
         end
       end
@@ -244,66 +278,55 @@ function W.gift(x)                               -- the player dropped something
   end
 end
 
----------------------------------------------------------------- the cube
-local Q = {st = "sleep", t = 0, sparks = {}}
-local function hue(t) return {0.62 + 0.3 * sin(t), 0.35 + 0.3 * sin(t + 2.1), 0.85 + 0.15 * sin(t + 4.2)} end
-function Q.set(e, own)
-  Q.e, Q.own = e, own
-  Q.x, Q.y = A.pos(e)
-end
+---------------------------------------------------------------- the crystal rises, bursts, and the wave starts
+local Q = {st = "sleep", t = 0, up = 0}
 function Q.go()
   if Q.st ~= "ready" then return end
   Q.st, Q.t = "rise", 0
-  if Q.e and A.valid(Q.e) then Q.x, Q.y = A.pos(Q.e) A.e(Q.e, "collide", false) A.e(Q.e, "freeze", true) end
-  W.tell("The Cube of Knowledge awakens...")
-  for i = 1, 6 do P.take(Q.x, Q.y, {1, 0.9, 0.5}, function(e) if e then P.size(e, 0.2, 0.2) Q.sparks[#Q.sparks + 1] = {e = e, a = i * 1.047} end end) end
-end
-function Q.spark(r, a, dt)
-  for _, s in ipairs(Q.sparks) do
-    s.a = s.a + dt * 4
-    A.setPos(s.e, Q.x + r * math.cos(s.a), Q.y + Q.up + r * 0.6 * sin(s.a))
-    A.color(s.e, {1, 0.85, 0.4 + 0.4 * sin(s.a)}, a)
-  end
+  if Q.e and A.valid(Q.e) then A.e(Q.e, "collide", false) A.e(Q.e, "freeze", true) A.color(Q.e, {0, 0, 0}, 0) end
+  W.fill()
+  W.tell("The Crystal of Knowledge awakens...")
 end
 function Q.tick(dt)
   if Q.st == "done" or Q.st == "sleep" then return end
   Q.t = Q.t + dt
   local e = Q.e
   if Q.st == "ready" then
-    if e and Q.own and A.valid(e) then           -- the chip's own cube: hovers and starts when touched
-      local x = A.pos(e)
-      if Q.lx and x and abs(x - Q.lx) > 0.1 then return Q.go() end
-      A.setPos(e, Q.x, Q.y + 0.08 * sin(Q.t * 2)) A.setVel(e, 0, 0)
-      A.color(e, hue(Q.t * 1.5))
-      Q.lx = Q.x
-    elseif e and A.e(e, "active") == true then
-      if Q.wasOff then return Q.go() end
-    elseif e then Q.wasOff = true end
-    if num("start") > 0 then Q.go() end
-  elseif Q.st == "rise" then
+    if Q.t > 2 then W.fill() end
+    if e and A.valid(e) then                     -- an invisible core inside the crystal: touching or moving it starts everything
+      local x, y = A.pos(e)
+      if Q.own then
+        if Q.lx and x and abs(x - Q.lx) > 0.1 then return Q.go() end
+        A.setPos(e, Q.x, Q.y) A.setVel(e, 0, 0)
+        Q.lx = Q.x
+      else
+        if x then Q.x, Q.y = x, y end            -- the player's own object: the crystal follows it
+        if A.e(e, "active") == true then if Q.wasOff then return Q.go() end else Q.wasOff = true end
+      end
+    end
+    if num("start") > 0 then return Q.go() end
+    CR.x, CR.y = Q.x, Q.y + 0.12 * sin(Q.t * 1.8)
+    CR.draw(dt, 0.9)
+  elseif Q.st == "rise" then                     -- up it goes, the symbols circle faster and faster
     local k = min(1, Q.t / CFG.RISE_TIME)
     Q.up = CFG.RISE * k * k * (3 - 2 * k)
-    if e and A.valid(e) then A.setPos(e, Q.x, Q.y + Q.up) A.e(e, "rot", Q.t * 40) A.color(e, hue(Q.t * 5), 1) end
-    Q.spark(1.6 - 0.7 * k, 1, dt)
-    if k >= 1 then Q.st, Q.t = "fade", 0 end
-  elseif Q.st == "fade" then
-    local k = min(1, Q.t / CFG.FADE_TIME)
-    Q.up = CFG.RISE
-    if e and A.valid(e) then
-      A.setPos(e, Q.x, Q.y + Q.up + 0.03 * sin(Q.t * 6))
-      A.e(e, "rot", 88 + Q.t * (40 + 160 * k)) A.color(e, hue(Q.t * 6), 1 - k)
-    end
-    Q.spark(0.9 + 0.2 * sin(Q.t * 3), 1 - k * 0.6, dt)
+    CR.x, CR.y, CR.open = Q.x, Q.y + Q.up, 1 + 0.15 * k
+    CR.draw(dt, 1.2 + 9 * k * k)
+    if k >= 1 then Q.st, Q.t = "snap", 0 end
+  elseif Q.st == "snap" then                     -- suddenly they shoot into the crystal
+    local k = min(1, Q.t / 0.35)
+    CR.open, CR.size = 1.15 * (1 - k * k), 1 - 0.15 * k + 0.45 * k * k * k
+    CR.draw(dt, 12)
     if k >= 1 then
       Q.st = "done"
-      if e then A.destroy(e) end
-      for _, s in ipairs(Q.sparks) do P.give(s.e) end
-      Q.sparks = {}
+      CR.clear()
+      if e then if Q.own then P.give(e) else A.destroy(e) end end
+      W.level()
+      BL.start(Q.x, Q.y + Q.up)
       W.wake()
     end
   end
 end
-Q.up = 0
 
 ---------------------------------------------------------------- speed bar
 local H = {lv = 3, seg = {}, kx = nil}
@@ -432,40 +455,48 @@ local function guard(f, ...)
   if not ok then errs = errs + 1 W.err = tostring(e) if errs <= 5 then A.log("[cube error] " .. W.err) end end
   return ok
 end
+function W.level()                              -- the ground is where most of the sleepers stand
+  local lows = {}
+  for _, b in ipairs(W.sleep) do if A.valid(b.core) then local t = {} B.attach(t, b.top) lows[#lows + 1] = t.y - t.foot end end
+  table.sort(lows)
+  if #lows > 0 then W.gy = lows[floor(#lows / 2) + 1] end
+end
+function W.fill()                                -- too few NPCs in the scene? then some more of the same kind arrive
+  if W.filled then return end
+  W.filled = true
+  if not IT.ok then IT.done = nil IT.load() end      -- the list may not have been ready when the chip started
+  W.discover()
+  A.log("[bridge] NPCs found: " .. #W.sleep .. " (" .. (A.how or "?") .. ")")
+  for i = 1, CFG.MIN_NPCS - #W.sleep do
+    local side = i % 2 == 0 and 1 or -1
+    W.newcomer(W.cx + side * (6 + (i % 4) * 2.2 + (i > 4 and 6 or 0)), W.gy + 1.8, function(b) if b then W.notice(b) end end)
+  end
+end
 function W.wake()
   W.awake, W.wokeT = true, A.now
   local d = Z.read(str("load")) or Z.read(A.m("getvar", "cube_of_knowledge"))
-  local lows = {}
-  for _, e in ipairs(W.sleep) do local t = {} if A.valid(e) then B.attach(t, e) lows[#lows + 1] = t.y - t.foot end end
-  table.sort(lows)
-  if #lows > 0 then W.gy = lows[floor(#lows / 2) + 1] end
   if d then local ok, err = pcall(Z.world, d) if not ok then A.log("could not read the save: " .. tostring(err)) end end
-  for _, e in ipairs(W.sleep) do W.awaken(e) end
-  W.sleep = {}
+  W.restored = d and true or nil
   W.discover()
-  for i = 1, W.savedNpcs and #W.savedNpcs or 0 do          -- everyone from the save gets a body
+  for i = #W.sleep + 1, W.savedNpcs and #W.savedNpcs or 0 do          -- everyone from the save gets a body
     W.births = (W.births or 0) + 1
     local x = W.savedNpcs[i].x or W.cx
-    A.spawn("human", x, W.groundAt(x) + 1.6, function(l)
+    W.newcomer(x, W.groundAt(x) + 1.6, function(b)
       W.births = W.births - 1
-      if l and #W.savedNpcs > 0 then W.awaken(l[1]) end
+      if b then W.notice(b) end
     end)
   end
-  for _, n in ipairs(W.npcs) do for _, m in ipairs(n.mem) do if m.k == "born" then n.god = n.god end end end
   W.seedNodes()
   H.build()
   H.setLevel(3)
-  W.tell(d and "The minds have returned. Everyone remembers the past." or "The cube is gone... and everyone began to think.", true)
-  for i, n in ipairs(W.npcs) do
-    if W.speed <= 3 then B.push(n, 0, 3) end
-    n.reply = {k = d and "recall" or "wake", v = {}, t = A.now + 0.5 + i * 0.9}
-  end
+  W.tell(d and "The minds have returned. Everyone remembers the past." or "The crystal burst! A wave of knowledge races across the world, and everyone it touches begins to think.", true)
 end
 function W.setup()
   if W.ready then return end
   W.ready = true
   for k, v in pairs(try(function() return CUBE_CFG end) or {}) do if CFG[k] ~= nil then CFG[k] = v end end      -- settings from the main chip
   A.tplKey = {}
+  IT.load()
   local b = try(IN.block)
   local be = A.wrap(b)
   if be then A.tpl.block = {id = b, e = be} A.tplKey[A.key(be)] = true end
@@ -493,24 +524,21 @@ function W.setup()
   if cube then
     A.tplKey[A.key(cube)] = true
     A.mine[A.key(cube)] = true
-    Q.set(cube, false) Q.st = "ready"
-  else
-    P.take(W.cx, W.gy + 1.8, {0.7, 0.3, 1}, function(e)
-      if e then A.e(e, "freeze", false) Q.set(e, true) Q.x, Q.y = W.cx, W.gy + 1.8 end
-      Q.x, Q.y, Q.st = W.cx, W.gy + 1.8, "ready"
-    end)
-  end
-  -- spawn NPCs if there aren't enough in the scene
-  local have = 0
-  for _, e in ipairs(A.list(try(IN.npcs))) do have = have + 1 end
-  for _, e in ipairs(A.scan(W.cx, W.gy, CFG.WORLD_R + 15)) do
-    local r = A.wrap(A.e(e, "root")) or e
-    if A.key(r) == A.key(e) and A.isLiving(e, A.name(e)) then have = have + 1 end
-  end
-  for i = 1, CFG.MIN_NPCS - have do
-    local side = i % 2 == 0 and 1 or -1
-    A.spawn("human", W.cx + side * (6 + (i % 4) * 2.2 + (i > 4 and 6 or 0)), W.gy + 1.8, function(l) if l then W.sleep[#W.sleep + 1] = l[1] end end)
-  end
+    A.seed(try(IN.cube))
+    y = y + 1.4                                   -- the crystal floats above the ground, the object is hidden inside it
+    A.setPos(cube, x, y) A.e(cube, "freeze", true)
+    Q.e, Q.own, Q.x, Q.y = cube, false, x, y
+    A.color(cube, {1, 1, 1}, 0)
+  else Q.x, Q.y = W.cx, W.gy + 2.4 end
+  P.take(Q.x, Q.y, {0.7, 0.4, 1}, function(e)
+    if e and not Q.e then
+      P.size(e, 1.3, 1.9)
+      A.e(e, "freeze", false) A.e(e, "collide", true) A.color(e, {0.7, 0.4, 1}, 0.02)
+      Q.e, Q.own = e, true
+    elseif e then P.give(e) end
+    if e then CR.build(Q.x, Q.y) end
+    Q.st, Q.t = "ready", 0
+  end)
 end
 function W.settle(dt)                            -- new wanderers arrive when few people are left
   local alive = 0
@@ -518,7 +546,7 @@ function W.settle(dt)                            -- new wanderers arrive when fe
     local n = W.npcs[i]
     if not n.dead then alive = alive + 1
     elseif A.now - n.deadT > 25 then
-      if n.own or not A.valid(n.root) then if A.valid(n.root) then A.destroy(n.root) end remove(W.npcs, i) end
+      if n.own or not A.valid(n.root) then if A.valid(n.root) then B.destroy(n) end remove(W.npcs, i) end
     end
   end
   W.alive = alive
@@ -526,9 +554,10 @@ function W.settle(dt)                            -- new wanderers arrive when fe
   if CFG.MIN_NPCS > 0 and alive + (W.births or 0) < CFG.MIN_NPCS and W.wander > (alive < 4 and 40 or 100) then
     W.wander = 0
     W.births = (W.births or 0) + 1
-    A.spawn("human", W.cx + (rnd() - 0.5) * 30, W.groundAt(W.cx) + 1.8, function(l)
+    W.newcomer(W.cx + (rnd() - 0.5) * 30, W.groundAt(W.cx) + 1.8, function(b)
       W.births = W.births - 1
-      local n = l and W.awaken(l[1])
+      if b then for q in pairs(b.keys) do W.seen[q] = true end end
+      local n = b and W.awaken(b.top)
       if n then W.tell("A wanderer arrived from far away: " .. n.name .. ".") end
     end)
   end
@@ -547,6 +576,7 @@ function W.step(dt)                              -- one step of the simulation
   W.settle(dt)
 end
 function W.tick(dt)
+  W.rouse()
   for i = #W.npcs, 1, -1 do
     local n = W.npcs[i]
     if not n.dead then
@@ -581,7 +611,11 @@ function W.tick(dt)
   if A.now - (W.saveT or A.now) > CFG.AUTOSAVE then W.saveT = A.now Z.save() end
   W.saveT = W.saveT or A.now
   if not W.debug and W.wokeT and A.now - W.wokeT > 15 then
-    W.debug = A.report() .. (W.err and " | ERROR: " .. W.err or "")
+    local kinds = {}
+    for k in pairs(A.kinds or {}) do kinds[#kinds + 1] = k end
+    table.sort(kinds)
+    W.debug = "NPCs: " .. #W.npcs .. " (" .. concat(kinds, ", ") .. "), found by " .. (A.how or "?") .. ", walking by " ..
+      (W.wayKnown and B.WAYS[W.way] or "?") .. " | OBJECTS: " .. IT.report() .. " | " .. A.report() .. (W.err and " | ERROR: " .. W.err or "")
     A.log("[bridge] " .. W.debug)
   end
   local say = str("say")
@@ -630,7 +664,7 @@ local function emit()
     for _, r in pairs(W.rel) do if r.st == "war" then wars = wars + 1 end end
     outputs.string.status = "x" .. W.speed .. " | Day " .. W.day() .. " | " .. ERAS[W.era()] .. " | Population " .. c ..
       " | IQ " .. iq .. " | Towns " .. #W.towns .. " | Countries " .. #W.nations .. (wars > 0 and " | WAR" or "")
-  else outputs.string.status = "The Cube of Knowledge is waiting: interact with it" end
+  else outputs.string.status = "The Crystal of Knowledge is waiting: interact with it" end
   outputs.num.speed_now = W.speed
   outputs.num.population = c
   outputs.num.iq = iq
@@ -647,7 +681,9 @@ function OnTick()
   local dt = A.clock()
   if not W.ready then guard(W.setup) end
   guard(A.pump)
+  guard(A.look, W.awake and 25 or 80)
   guard(Q.tick, dt)
+  guard(BL.tick, dt)
   if W.awake then guard(H.tick, dt) guard(W.tick, dt) end
   guard(emit)
 end
@@ -658,4 +694,4 @@ end
 function OnDeactivated() guard(Z.save) end
 function OnSpawned(requestId, entities) guard(A.onSpawned, requestId, entities) end
 function OnDestroy() guard(Z.save) end
-try(function() CUBE_TEST(W, M, CFG, P, {D = D, TL = TL, NL = NL, K = K, S = S, FX = FX, A = A, VH = VH, ST = ST, RB = RB, GD = GD, B = B, X = X}) end)       -- only for the test scene; does nothing in the game
+try(function() CUBE_TEST(W, M, CFG, P, {D = D, TL = TL, NL = NL, K = K, S = S, FX = FX, A = A, VH = VH, ST = ST, RB = RB, GD = GD, B = B, X = X, Q = Q, CR = CR, BL = BL, IT = IT}) end)       -- only for the test scene; does nothing in the game

@@ -2,43 +2,41 @@
 
 A **Lua Chip** mod for Melon Playground / Melon Sandbox (game version 36.0+).
 
-Interact with the cube: it rises 1 meter, spins, and slowly fades away. At that moment every NPC in the scene
-starts to think. They learn, remember, talk, invent, build villages that grow into skylines, drive, fly, go to war and make peace.
+A diamond-shaped crystal with a question mark floats in the scene, circled by seven symbols. Interact with it: it rises, the
+symbols suddenly shoot into it, and it bursts in a giant explosion. A shock wave like the one of the nuclear bomb races over the map,
+and every NPC it passes through starts to think, whatever kind it is (melons, humans, robots, NPCs from mods). They learn, remember, talk, invent, build villages that grow into skylines, drive, fly, go to war and make peace.
 
-> **Status:** the mod was tested in a scene that imitates the game, not in the game itself.
+> **Status:** the script runs in the game, but this version was only tested in a scene that imitates it.
 > See "What we don't know" below.
 
 ## Setup
 
-The whole script (`CubeOfKnowledge.min.lua`, 4722 lines) crashed the game when it was pasted at once. Pasted in pieces it goes in,
-so use this:
+The whole script crashed the game when it was pasted at once. Pasted in pieces it goes in, so use this:
 
-### One chip, four plain pieces (1919 lines)
+### One chip, four plain pieces (5400 lines)
 
-1. Open a **Lua Chip** and delete the sample code. Paste `pieces/piece1.txt`, put the cursor at the very end, paste `piece2.txt`,
-   then `piece3.txt` and `piece4.txt`. Nothing belongs between them. Together they have 1919 lines.
-2. Wire **a square brick or box** to `block`. Buildings are made from copies of it (important, see below). Wire the object that
-   should be the cube to `cube`, or let the chip make its own.
-3. Run the game, wait a second or two, then activate the chip, or grab and move the chip's own cube.
+1. Open a **Lua Chip** and delete the sample code. Paste `long_pieces/long1.txt`, put the cursor at the very end, paste
+   `long2.txt`, then `long3.txt` and `long4.txt`. Nothing belongs between them.
+2. Put the NPCs you like into the scene. With fewer than six, the chip adds copies of them.
+3. Run the game, wait three seconds, then activate the chip, or grab and move the crystal.
 
-It is the complete mod with shorter names inside. The first line holds careful settings
-(`CUBE_CFG={DETAIL=1,MAX_BLOCKS=450,MAX_NPCS=14}`); raise them once it runs well.
+Nothing has to be wired. An object wired to `cube` disappears and the crystal takes its place. An object wired to `block` is
+used for the plain parts if the game doesn't tell the chip which objects exist.
 
-The original long script also comes in four pieces, line by line as it is: `long_pieces/long1.txt` to `long4.txt`, 4723 lines
-together. Use one set or the other, never both.
+The first line holds careful settings (`CUBE_CFG={DETAIL=1,MAX_BLOCKS=450,MAX_NPCS=14}`); raise them once it runs well.
+
+`pieces/piece1.txt` to `piece4.txt` are the same mod with shorter names inside (2200 lines). Use one set or the other, never both.
 
 ### If that is still too long: compressed versions
 
 These need a chip that can load code. Check with `chips/test.lua` (1 KB) first: it must show `load: YES`.
 
-**One chip, four compressed pieces (868 lines, 75 KB)**
+**One chip, four compressed pieces (79 KB)**
 
 1. Paste `one_chip/piece1.txt` into a Lua Chip. Put the cursor at the very end and paste `piece2.txt`, then `piece3.txt` and
    `piece4.txt`. Nothing belongs between them; an extra line break does no harm.
-2. Wire **a square brick or box** to `block`. Buildings are made from copies of it (important, see below). Wire the object that
-   should be the cube to `cube`, or let the chip make its own.
-3. Run the game. The output `status` shows the unpacking progress and then `The Cube of Knowledge is waiting`. Activate the chip,
-   or grab and move the chip's own cube.
+2. Run the game. The output `status` shows the unpacking progress and then `The Crystal of Knowledge is waiting`. Activate the chip,
+   or grab and move the crystal.
 
 **Several chips (12 KB each)**
 
@@ -52,8 +50,8 @@ Both start with the same careful settings.
 | Input | What it does |
 |---|---|
 | `array_entity.items` | Any items from the game: weapons, axes, hammers, planks... NPCs copy them and use them |
-| `array_entity.npcs` | The NPCs that should become smart (needed if the game doesn't allow scene scanning) |
-| `num.start` | Starts the cube from a button |
+| `array_entity.npcs` | The NPCs that should become smart (only needed if the chip can't find them) |
+| `num.start` | Starts the crystal from a button |
 | `num.speed` | Sets the speed directly (0-40), for example a number from a normal chip |
 | `num.faster` / `num.slower` | Speed buttons |
 | `string.say` | Speak to the people in English: "peace", "stop the war", "attack", "build a city", "invent tools", "find food"... Those who trust you listen, the others refuse |
@@ -73,7 +71,7 @@ Activating the chip again also goes one step up. Up to x3 NPCs walk with physics
 
 ## What the NPCs can do
 
-- **Smart from the start:** the moment the cube is gone they speak clearly, make plans and get to work. Their starting brains
+- **Smart from the start:** the moment the wave has passed they speak clearly, make plans and get to work. Their starting brains
   were evolved beforehand (`tools/train.py`) over thousands of simulated lives.
 - **IQ only goes up:** nobody's IQ ever drops. Newborns and newcomers start at the community's level, and the dead leave their
   knowledge to those close to them. (IQ is an in-game score made of experience, skills and known discoveries. It starts around 110.)
@@ -105,6 +103,11 @@ Activating the chip again also goes one step up. Up to x3 NPCs walk with physics
 
 ## Everything looks like what it is made of
 
+The chip asks the game for the list of its objects and picks real ones by name: planks for wood, bricks, metal plates, glass panels,
+wheels, leaves and trees if there are any, and the game's own axes, hammers and swords. Barrels, chairs, tables, lamps and
+flower pots stand around the houses. Only what the game has no object for is made from a plain plate in the right color. Crates
+are the last resort.
+
 Each world has four of these six lands, and every town and tool takes its colors and style from the land around it:
 
 | Land | Wood | Stone | Ore | Roofs | Landmark | Skyscraper |
@@ -128,7 +131,7 @@ Each world has four of these six lands, and every town and tool takes its colors
   with the land and change with the ideas of the town's architects.
 - **Depth:** castles, landmarks and factories stand behind the houses, skyscrapers form a skyline at the back.
 
-`buildings.png`, `modern.png`, `vehicles.png` and `tools.png` show the designs.
+`crystal.png`, `buildings.png`, `modern.png`, `vehicles.png` and `tools.png` show the designs.
 
 At x1 the first huts appear after 1-3 minutes, the first country after 2-6, carts and balloons after 5-10, landmarks after 11-24,
 skyscrapers after 21-40, and rockets after 28-46. With the speed bar at x20 that is one to two and a half minutes.
@@ -158,21 +161,26 @@ Set `WARS = false` in `CFG` for a crowded world without war.
 ## What we don't know
 
 The full function list of the Lua Chip could not be read. Public sources show that these exist: `Entity(id)`, `getPosition`,
-`setPosition`, `setVelocity`, `setColor`, `freeze`, `setCollisionEnabled`, `getRoot`, `getChildren`, `spawn.create`,
-`spawn.clone`, `OnSpawned`. The others (delete, rotate, scale, health, camera, scene scan, saving) are looked up under likely
-names. A feature that isn't found is skipped and the mod keeps running:
+`setPosition`, `setVelocity`, `setAngularVelocity`, `setGravityScale`, `setScale`, `setColor`, `freeze`, `setCollisionEnabled`, `getHealth`,
+`getSize`, `getBounds`, `getRoot`, `getChildren`, `entity.all`, `entity.find`, `spawn.create`, `spawn.clone`, `spawn.getItems`, `camera.setPosition`,
+`OnSpawned`. The others (delete, rotate, layers, saving) are looked up under likely names. A feature that isn't found is skipped and
+the mod keeps running:
 
+- **Walking:** nobody has published how a body is moved. Everyone tries four ways (velocity, force, small steps, pulling the whole
+  body), notices whether they really got anywhere, and keeps what works.
+- **Finding NPCs:** a body is anything with at least two limbs (head, arm, leg...), so the name doesn't matter. If the game gives no
+  list of objects, the chip tries out their numbers one after another, which takes a few seconds.
+- **The explosion** is drawn by the mod and hurts nobody. The name of the game's own nuclear bomb is not known.
 - **Layers:** the back rows need a "sorting order" function. Without it all buildings stand in one row, so fewer of them fit.
 - **Resizing and turning blocks:** the detailed looks need the game to have a "set scale" function. Without it the mod falls back to
   plain blocks in the right colors. Without rotation the roofs are built in steps.
-- **Block shape:** designs assume a square block. If you wire a long plank to `entity.block`, buildings may look stretched.
-- **Block name:** names like `"brick"` are guesses. Wiring `entity.block` solves this.
-- **No scene scan:** only NPCs wired to `array_entity.npcs` and those spawned by the chip become smart.
 - **No saving:** memory is lost when the scene closes. Keep the `string.save` output and give it back through `string.load`.
-- **No camera:** the speed bar doesn't follow the screen, it stays 7 meters above the cube.
+- **No camera:** the speed bar doesn't follow the screen, it stays 7 meters above the ground.
 - **Length limit:** how much text a chip accepts is unknown. `python3 tools/chips.py 9000` makes smaller (and more) parts.
 
-15 seconds after the awakening the console shows `[bridge] FOUND: ... | MISSING: ...`. If something doesn't work, that line and
+15 seconds after the explosion the console (and the output `string.debug`) shows `[bridge] NPCs: ... | OBJECTS: ... | FOUND: ... |
+MISSING: ...`: how many NPCs were found, how they walk, which objects are used and which functions exist. `chips/test.lua` prints even
+more about the game. If something doesn't work, that line and
 the sample API script inside the chip are enough to correct the names (`src/10_core.lua`, `ENT_NAMES` and `MOD_NAMES`).
 
 ## Settings

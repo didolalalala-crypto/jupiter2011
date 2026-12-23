@@ -1,48 +1,3 @@
-if not nd then n.sites[id] = nil
-elseif nd.kind == kind then
-local q = v - abs(nd.x - n.x) * 0.09
-if not bv or q > bv then best, bv = nd, q end
-end
-end
-if not best then
-if kind == "food" and n.hunger > 0.4 then j.look = true j.dir = rnd() < 0.5 and -1 or 1 return end
-return false
-end
-j.nd, j.need = best, M.sense(n)
-j.val = 0.12 + 0.3 * j.need[kind == "wood" and 7 or kind == "stone" and 8 or kind == "food" and 9 or kind == "ore" and 10 or 11]
-j.got = 0
-if room(n) <= 0 then j.back = true end
-end,
-tick = function(n, j, dt)
-if j.look then
-for id in pairs(n.sites) do local nd = W.node(id) if nd and nd.kind == kind then return 0.6 end end
-if B.walk(n, W.cx + j.dir * CFG.WORLD_R, 2) then j.dir = -j.dir end
-return
-end
-if j.back then
-if not n.home or B.walk(n, n.home.x + (n.id % 5 - 2) * 0.6, 1) then X.store(n) return j.got * j.val - 0.05 end
-return
-end
-local nd = j.nd
-if not B.walk(n, nd.x + (n.id % 3 - 1) * 0.5, 0.6) then return end
-local tl = n.tools.gather
-if tl then B.hold(n, tl) end
-j.w = (j.w or 0) + dt * (0.5 + n.skill.gather) * (tl and tl.p or 1) / 1.6 * GD.boost(n.home, "gather")
-n.swing = max(n.swing or 0, (j.w % 1) > 0.7 and 1 or 0)
-while j.w >= 1 do
-j.w = j.w - 1
-local q = min(1, floor(nd.amt))
-if q <= 0 or room(n) <= 0 then
-n.sites[nd.id] = U.lerp(n.sites[nd.id] or 2, j.got, 0.5)
-if nd.loose and nd.amt <= 0 then A.destroy(nd.ent) end
-if j.got == 0 then return -0.35 end
-M.practice(n, "gather", 0.05)
-j.back = true
-return
-end
-nd.amt = nd.amt - q
-n.inv[kind] = (n.inv[kind] or 0) + q
-K.add(n, kind, nd.var or K.land(nd.x)[kind], q)
 FX.chips(n.x + n.dir * 0.8, n.y + 0.2, K.color(kind, nd.var), n.dir)
 j.got = j.got + q
 end
@@ -181,7 +136,7 @@ for k, q in pairs(r.g.c) do used[k] = M.spend(n, k, q) end
 local m = TL.materials(n, used)
 local g = r.d and r.d.gene
 if not g then g = {} for i = 1, 4 do g[i] = 0.3 + rnd() * 0.4 end end
-n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft) * TL.quality(m), name = r.d and r.d.name or TL.title(r.t, m), far = r.g.far, g = g, m = m}
+n.tools[r.g.use] = {kind = r.t, p = r.p * (0.9 + 0.2 * n.skill.craft) * TL.quality(m), name = r.d and r.d.name or TL.title(r.t, m), far = r.g.far, g = g, m = m, own = r.d and true or nil}
 B.hold(n, n.tools[r.g.use])
 n.made = (n.made or 0) + 1
 return 0.5 + j.gain * 0.8
@@ -230,7 +185,7 @@ if p > old + 0.03 then
 local nm = T.word() .. " " .. TOOL[j.item]
 s.design[g.use] = {gene = gene, base = j.item, p = p, name = nm, by = n.name}
 local m = TL.materials(n, used)
-n.tools[g.use] = {kind = j.item, p = p * TL.quality(m), name = nm, far = g.far, g = gene, m = m}
+n.tools[g.use] = {kind = j.item, p = p * TL.quality(m), name = nm, far = g.far, g = gene, m = m, own = true}
 B.hold(n, n.tools[g.use])
 n.brag = nm
 W.inventions = (W.inventions or 0) + 1
@@ -535,6 +490,190 @@ return
 end
 end
 end
+local CR = {parts = {}}
+local GLYPH = {
+{{"..#..", ".##..", ".###.", "#####", ".###."}, {1.0, 0.45, 0.15}},
+{{".#.#.", "#####", ".#.#.", "#####", ".#.#."}, {0.75, 0.78, 0.85}},
+{{".....", ".###.", "#.#.#", ".###.", "....."}, {0.35, 0.95, 0.90}},
+{{"##.##", "#####", "##.##", "#####", "##.##"}, {0.45, 0.62, 1.0}},
+{{".#.#.", "#####", "#####", ".###.", "..#.."}, {1.0, 0.35, 0.50}},
+{{"..#..", "#####", ".###.", ".#.#.", "#...#"}, {1.0, 0.85, 0.25}},
+{{"..##.", ".##..", "####.", "..##.", ".##.."}, {0.75, 0.45, 1.0}},
+}
+local QUESTION = {".###.", "#...#", "....#", "..##.", "..#..", ".....", "..#.."}
+local function runs(rows, cell, f)
+for r, s in ipairs(rows) do
+local a = 1
+while a <= #s do
+if s:sub(a, a) == "#" then
+local b = a
+while s:sub(b + 1, b + 1) == "#" do b = b + 1 end
+f((a + b) / 2 * cell - (#s + 1) / 2 * cell, ((#rows + 1) / 2 - r) * cell, (b - a + 1) * cell, cell)
+a = b + 1
+else a = a + 1 end
+end
+end
+end
+function CR.build(x, y)
+CR.x, CR.y, CR.spin, CR.open, CR.size, CR.parts = x, y, 0, 1, 1, {}
+local function put(p) p.x, p.y, p.a, p.rot = x, y, p.a or 1, p.r CR.parts[#CR.parts + 1] = p P.put(p) end
+if W.fancy == false then
+put({u = 0, v = 0, w = 1, h = 1, r = 45, z = 60, c = {0.6, 0.35, 0.98}})
+for g, d in ipairs(GLYPH) do put({u = 0, v = 0, w = 1, h = 1, r = 45, z = 62, c = d[2], glyph = g}) end
+return
+end
+local W0, H0, n = 0.8, 1.3, CFG.DETAIL >= 2 and 10 or 7
+for i = 0, n - 1 do
+local v = -H0 + (i + 0.5) * 2 * H0 / n
+local hw = W0 * (1 - abs(v) / H0) + 0.02
+local k = (v + H0) / (2 * H0)
+put({u = -hw / 2, v = v, w = hw, h = 2 * H0 / n + 0.01, z = 60, c = {0.55 + 0.25 * k, 0.30 + 0.35 * k, 0.98}})
+put({u = hw / 2, v = v, w = hw, h = 2 * H0 / n + 0.01, z = 60, c = {0.36 + 0.2 * k, 0.12 + 0.25 * k, 0.78}})
+end
+local L = sqrt(W0 * W0 + H0 * H0)
+local a = U.deg(W0, H0)
+for s = -1, 1, 2 do for t = -1, 1, 2 do put({u = s * W0 / 2, v = t * H0 / 2, w = L + 0.06, h = 0.07, r = -s * t * a, z = 61, c = {0.93, 0.85, 1}}) end end
+put({u = -0.27, v = 0.42, w = 0.34, h = 0.06, r = a, z = 61, c = {1, 1, 1}, a = 0.8})
+runs(QUESTION, 0.15, function(u, v, w, h) put({u = u, v = v, w = w + 0.01, h = h + 0.01, z = 63, c = {1, 1, 1}}) end)
+for g, d in ipairs(GLYPH) do
+runs(d[1], 0.1, function(u, v, w, h) put({u = u, v = v, w = w + 0.01, h = h + 0.01, z = 62, c = d[2], glyph = g}) end)
+end
+end
+function CR.draw(dt, speed)
+CR.spin = CR.spin + dt * speed
+CR.t = (CR.t or 0) + dt
+local beat = speed > 1 and 1 + 0.03 * sin(CR.t * 5) or 1
+for _, p in ipairs(CR.parts) do
+if p.e then
+local k, x, y, z = CR.size * beat, CR.x, CR.y, p.z
+if p.glyph then
+local a = CR.spin + p.glyph * 0.897598
+local deep = sin(a)
+local R = 2.1 * CR.open
+x, y = x + R * math.cos(a), y + 0.55 * CR.open * deep + 0.1 * sin(CR.t * 3 + p.glyph)
+k = (0.95 - 0.25 * deep) * (0.25 + 0.75 * CR.open)
+z = deep > 0 and 55 or 65
+if z ~= p.zNow then p.zNow = z A.e(p.e, "order", z) end
+if CR.open < 0.05 then k = 0.05 end
+end
+k = floor(k * 40 + 0.5) / 40
+A.setPos(p.e, x + p.u * k, y + p.v * k)
+if k ~= p.k then p.k = k P.size(p.e, p.w * k, p.h * k) end
+end
+end
+end
+function CR.clear() for _, p in ipairs(CR.parts) do P.drop(p) end CR.parts = {} end
+local BL = {list = {}, r = 0}
+local function piece(o)
+o.a, o.rot, o.t = o.a or 1, o.rot or 0, 0
+BL.list[#BL.list + 1] = o
+P.put(o)
+return o
+end
+function BL.start(x, y)
+BL.x, BL.y, BL.g, BL.t, BL.r, BL.on = x, y, W.groundAt(x), 0, 0, true
+BL.max = CFG.WORLD_R * 2 + 12
+for i = 0, 2 do piece({kind = "flash", x = x, y = y, w = 1, h = 1, rot = i * 30, z = 80 + i, c = i == 1 and {1, 0.95, 0.75} or {1, 1, 1}}) end
+local n = W.fancy == false and 16 or CFG.DETAIL >= 2 and 36 or 24
+for i = 0, n - 1 do piece({kind = "ring", x = x, y = y, w = 0.5, h = 0.5, an = i * 2 * math.pi / n, n = n, late = 0, z = 75, c = {0.92, 0.97, 1}}) end
+if CFG.DETAIL >= 2 then for i = 0, 23 do piece({kind = "ring", x = x, y = y, w = 0.4, h = 0.4, an = i * 2 * math.pi / 24, n = 24, late = 0.16, z = 74, c = {1, 0.72, 0.35}}) end end
+local turns = (CFG.DETAIL >= 2 and W.fancy ~= false) and 1 or 0
+for q = 0, turns do
+for s = -1, 1, 2 do for i = 0, 4 do piece({kind = "dust", x = x, y = BL.g + 0.3, w = 0.5, h = 0.5, s = s, i = i, q = q, z = 72, c = {0.80, 0.74, 0.64}, a = 0}) end end
+end
+for q = 0, W.fancy == false and 0 or 1 do
+for i = 0, 5 do piece({kind = "stem", x = x, y = BL.g, w = 1, h = 1, i = i, q = q, rot = i * 23 + q * 45, z = 66, c = {1, 0.75, 0.35}, a = 0}) end
+for i = 0, 11 do piece({kind = "cap", x = x, y = BL.g, w = 1, h = 1, i = i, q = q, rot = i * 37 + q * 45, z = 67 + i % 3, c = {1, 0.70, 0.30}, a = 0}) end
+for s = -1, 1, 2 do piece({kind = "skirt", x = x, y = BL.g, w = 1, h = 1, i = s, q = q, rot = q * 45, z = 66, c = {0.8, 0.7, 0.6}, a = 0}) end
+end
+end
+local function cloudColor(k) return k < 0.3 and U.mix({1, 0.95, 0.6}, {1, 0.55, 0.2}, k / 0.3) or U.mix({1, 0.55, 0.2}, {0.42, 0.40, 0.42}, min(1, (k - 0.3) / 0.45)) end
+function BL.shake(dt)
+if not CFG.SHAKE then return end
+local want = BL.t < 1.1 and 0.35 * (1 - BL.t / 1.1) or 0
+local sx, sy = want * sin(BL.t * 71), want * sin(BL.t * 57 + 1)
+local ox, oy = BL.sx or 0, BL.sy or 0
+if sx ~= ox or sy ~= oy then
+local x, y = xy(A.m("campos"))
+if x then A.m("camset", x + sx - ox, y + sy - oy) end
+BL.sx, BL.sy = sx, sy
+end
+end
+function BL.tick(dt)
+if not BL.on then return end
+BL.t = BL.t + dt
+local t = BL.t
+BL.r = min(BL.max, CFG.WAVE * t * (0.7 + 0.3 * min(1, t)))
+BL.shake(dt)
+for i = #BL.list, 1, -1 do
+local p = BL.list[i]
+local k, x, y, w, h, rot, a, c = p.kind, p.x, p.y, p.w, p.h, p.rot, 0, p.c
+if k == "flash" then
+local q = t / 0.55
+a = max(0, 1 - q * q)
+w = 1 + 15 * sqrt(min(1, q))
+h = w
+elseif k == "ring" then
+local tt = max(0, t - p.late)
+local r = min(BL.max, CFG.WAVE * tt * (0.7 + 0.3 * min(1, tt)))
+x, y = BL.x + r * math.cos(p.an), BL.y + r * sin(p.an)
+rot = p.an * 57.29578 + 90
+w = 2 * math.pi * r / p.n * 1.12 + 0.1
+h = 0.45 + min(1.5, r * 0.06)
+a = r < BL.max and max(0, 0.9 - 0.7 * r / BL.max) * (p.late > 0 and 0.7 or 1) or 0
+if y < W.groundAt(x) - 1.5 then a = 0 end
+elseif k == "dust" then
+local r = max(0, BL.r - 0.8 - p.i * 1.5)
+x = BL.x + p.s * r
+local q = 1 + r * 0.03
+w, h = (0.8 + 0.35 * p.i) * q, (0.7 + 0.25 * p.i) * q
+y = W.groundAt(x) + h * 0.45
+rot = t * 160 * -p.s + p.i * 40 + p.q * 45
+a = BL.r < BL.max and 0.55 * max(0, 1 - r / BL.max) or 0
+elseif k == "stem" then
+local q = min(1, t / 1.6)
+local top = 8.5 * sqrt(q)
+w = 2.5 - 0.22 * p.i + 0.2 * sin(t * 3 + p.i)
+h = w
+x = BL.x + 0.18 * sin(p.i * 2.1 + t * 1.5)
+y = BL.g + top * (p.i + 0.4) / 6
+rot = p.rot + t * (p.i % 2 == 0 and 25 or -25)
+a = 0.95 * (t < 4 and 1 or max(0, 1 - (t - 4) / 2.5))
+c = U.mul(cloudColor(t / 5), 0.88 + 0.05 * (p.i % 3))
+elseif k == "skirt" then
+local q = min(1, t / 1.4)
+x, w = BL.x + p.i * 2.6 * q, 1 + 1.6 * q
+h = w * 0.7
+y = BL.g + 0.5 * h
+rot = p.rot - p.i * t * 30
+a = 0.85 * (t < 3.5 and 1 or max(0, 1 - (t - 3.5) / 2))
+c = U.mix(cloudColor(t / 5), {0.62, 0.55, 0.47}, 0.6)
+else
+local q = min(1, t / 1.9)
+local up = 9.4 * sqrt(q)
+local outer = p.i < 8
+local ang = (outer and p.i * 0.785 or p.i * 1.571) + 0.2 * sin(t * 1.3 + p.i)
+local R = (outer and 4.1 or 1.7) * q
+x = BL.x + R * math.cos(ang)
+y = BL.g + 0.6 + up + R * 0.42 * sin(ang)
+w = 1 + (outer and 2.3 or 2.9) * q
+h = w
+rot = p.rot + t * (p.i % 2 == 0 and 14 or -14)
+a = 0.95 * (t < 4 and 1 or max(0, 1 - (t - 4) / 2.5))
+c = U.mul(cloudColor(max(0, t / 5 + (outer and 0.05 or -0.08))), 0.92 + 0.12 * max(0, sin(ang)))
+end
+if p.e then
+A.setPos(p.e, x, y) A.e(p.e, "rot", rot)
+P.size(p.e, w, h)
+A.color(p.e, c, a)
+end
+if a <= 0.01 and (k == "flash" or t > 1 and (k == "ring" or k == "dust") and BL.r >= BL.max) then P.drop(p) remove(BL.list, i) end
+end
+if t > 7 then
+for _, p in ipairs(BL.list) do P.drop(p) end
+BL.list, BL.on = {}, false
+end
+end
 local IN = {
 cube   = function() return inputs.entity.cube end,
 block  = function() return inputs.entity.block end,
@@ -610,7 +749,7 @@ local o = {id = s.id, name = s.name, x = s.x, l = s.l, r = s.r, stock = s.stock,
 col = s.col, nat = s.nat and s.nat.id, born = s.born, renewed = s.renewed, style = s.style, gadgets = s.gadgets, plan_ = s.plan_, ext = s.ext, level = s.level, blds = {}, ruins = s.ruins}
 for _, b in ipairs(s.blds) do
 local m = {}
-for i, sl in ipairs(b.blocks) do m[i] = sl.k .. "." .. (sl.v or "") end
+for _, sl in ipairs(b.blocks) do if sl.role ~= "prop" then m[#m + 1] = sl.k .. "." .. (sl.v or "") end end
 if s.project and s.project.old == b then m = {} end
 o.blds[#o.blds + 1] = {bp = b.bp, x = b.x, w = b.w, look = b.look, born = b.born, back = b.back, name = b.name, m = concat(m, ",")}
 end
@@ -664,6 +803,7 @@ nb.blocks[i] = sl
 P.put(sl)
 end
 end end
+S.props(s, nb)
 S.wire(nb)
 end
 end
@@ -684,7 +824,7 @@ function W.awaken(e, pa, pb)
 if not A.valid(e) then return end
 local n = {}
 B.attach(n, e)
-n.own = A.mine[A.key(e)] or A.mine[A.key(n.root)]
+n.own = A.mine[n.body.key] or A.mine[A.key(e)] or A.mine[A.key(n.root)]
 local old
 if W.savedNpcs and #W.savedNpcs > 0 then old = remove(W.savedNpcs, 1) end
 n.id = W.id()
@@ -711,7 +851,7 @@ M.remember(n, "born", "I was born", 3)
 for _, p in ipairs({pa, pb}) do n.bond[p.id], p.bond[n.id] = 0.8, 0.8 n.met[p.id], p.met[n.id] = true, true end
 n.child = true
 for _, p in ipairs({pa, pb}) do for t in pairs(p.know) do n.know[t] = true end end
-else M.remember(n, "cube", "the cube rose and I began to think", 6) end
+else M.remember(n, "cube", "a wave of light went through me and I began to think", 6) end
 end
 M.community(n, pa and pa.home or W.towns[1])
 W.names[n.name] = true
@@ -725,30 +865,34 @@ function W.closeTo(e)
 local x, y = A.pos(e)
 if not x then return true end
 for _, n in ipairs(W.npcs) do if abs(n.x - x) < 1.6 and abs(n.y - y) < 2.6 then return true end end
+for _, b in ipairs(W.sleep) do local bx, by = A.pos(b.core) if bx and abs(bx - x) < 1.6 and abs(by - y) < 2.6 then return true end end
+end
+function W.notice(b)
+if W.seen[b.key] then return end
+for k in pairs(b.keys) do W.seen[k] = true end
+W.seen[b.key] = true
+if #W.npcs + #W.sleep < max(70, CFG.MAX_NPCS) then W.sleep[#W.sleep + 1] = b end
 end
 function W.discover()
-local list = A.scan(W.cx, W.gy or 0, CFG.WORLD_R + 15)
-for _, e in ipairs(A.list(try(IN.npcs))) do insert(list, 1, e) A.mine["w" .. A.key(e)] = true end
-local ids = A.has("id")
+local wired = A.list(try(IN.npcs))
+for _, e in ipairs(wired) do if not W.seen[A.key(e)] then W.notice(A.adopt({e})) end end
+local list = A.scan()
 for _, e in ipairs(list) do
 local k = A.key(e)
-if not W.seen[k] then
-local wired = A.mine["w" .. k]
-local root = A.wrap(A.e(e, "root")) or e
-if W.seen[A.key(root)] then W.seen[k] = true
-elseif A.mine[k] and not wired then W.seen[k] = ids and true or nil
-else
-local nm = A.name(root)
-if wired or A.isLiving(root, nm) then
-if ids or not W.closeTo(root) then
-if #W.npcs < CFG.MAX_NPCS + 12 then W.awaken(root) end
-end
+if not W.seen[k] and A.mine[k] then W.seen[k] = true end
+if not W.seen[k] and not A.tplKey[k] then
+local b, key = A.body(e)
+local id = A.id(e)
+if b then
+if A.mine[key] then W.seen[key] = true
+elseif id ~= nil and not A.anon or not W.closeTo(b.core) then W.notice(b)
+else for q in pairs(b.keys) do W.seen[q] = true end end
+elseif A.bodies[key] == false then
 W.seen[k] = true
-elseif ids then
-W.seen[k] = true
+local nm = A.name(e)
 local x = A.pos(e)
 local c = A.classify(nm)
-if x and c and CFG.SALVAGE and not A.tplKey[k] and abs(x - W.cx) < CFG.WORLD_R then
+if id ~= nil and not A.anon and x and c and CFG.SALVAGE and key == k and abs(x - W.cx) < CFG.WORLD_R then
 if MATERIAL[c] then
 W.nodes[#W.nodes + 1] = {id = W.id(), kind = c, x = x, amt = 4, max = 4, ents = {}, loose = true, ent = e}
 W.gift(x)
@@ -756,6 +900,35 @@ elseif GEAR[c] then
 W.arms[#W.arms + 1] = {e = e, kind = c, use = GEAR[c].use, p = GEAR[c].p * (0.9 + rnd() * 0.5), name = nm}
 W.gift(x)
 end
+end
+end
+end
+end
+if #W.npcs + #W.sleep == 0 and #list > 3 then for _, b in ipairs(A.gather(list)) do W.notice(b) end end
+end
+function W.model()
+local b = W.sleep[1] or W.npcs[1] and W.npcs[1].body
+return b and {id = A.id(b.top) or b.top, e = b.top} or nil
+end
+function W.newcomer(x, y, cb)
+A.spawn("human", x, y, function(l) cb(l and l[1] and A.adopt(l) or nil) end, nil, W.model())
+end
+function W.rouse()
+for i = #W.sleep, 1, -1 do
+local b = W.sleep[i]
+if not A.valid(b.core) then remove(W.sleep, i)
+else
+local x, y = A.pos(b.core)
+local d = x and BL.on and sqrt((x - BL.x) ^ 2 + (y - BL.y) ^ 2) or 0
+if x and (not BL.on or d <= BL.r or BL.r >= BL.max) then
+remove(W.sleep, i)
+local hp = A.e(b.core, "hp")
+if not (type(hp) == "number" and hp <= 0) then
+local n = W.awaken(b.top)
+if n then
+W.woke = (W.woke or 0) + 1
+if W.speed <= 3 then B.push(n, BL.on and U.sign(x - BL.x) * 1.5 or 0, 3) end
+if W.woke <= 40 then n.reply = {k = W.restored and "recall" or "wake", v = {}, t = A.now + 0.5 + (W.woke % 8) * 0.8} end
 end
 end
 end
@@ -774,65 +947,54 @@ return
 end
 end
 end
-local Q = {st = "sleep", t = 0, sparks = {}}
-local function hue(t) return {0.62 + 0.3 * sin(t), 0.35 + 0.3 * sin(t + 2.1), 0.85 + 0.15 * sin(t + 4.2)} end
-function Q.set(e, own)
-Q.e, Q.own = e, own
-Q.x, Q.y = A.pos(e)
-end
+local Q = {st = "sleep", t = 0, up = 0}
 function Q.go()
 if Q.st ~= "ready" then return end
 Q.st, Q.t = "rise", 0
-if Q.e and A.valid(Q.e) then Q.x, Q.y = A.pos(Q.e) A.e(Q.e, "collide", false) A.e(Q.e, "freeze", true) end
-W.tell("The Cube of Knowledge awakens...")
-for i = 1, 6 do P.take(Q.x, Q.y, {1, 0.9, 0.5}, function(e) if e then P.size(e, 0.2, 0.2) Q.sparks[#Q.sparks + 1] = {e = e, a = i * 1.047} end end) end
-end
-function Q.spark(r, a, dt)
-for _, s in ipairs(Q.sparks) do
-s.a = s.a + dt * 4
-A.setPos(s.e, Q.x + r * math.cos(s.a), Q.y + Q.up + r * 0.6 * sin(s.a))
-A.color(s.e, {1, 0.85, 0.4 + 0.4 * sin(s.a)}, a)
-end
+if Q.e and A.valid(Q.e) then A.e(Q.e, "collide", false) A.e(Q.e, "freeze", true) A.color(Q.e, {0, 0, 0}, 0) end
+W.fill()
+W.tell("The Crystal of Knowledge awakens...")
 end
 function Q.tick(dt)
 if Q.st == "done" or Q.st == "sleep" then return end
 Q.t = Q.t + dt
 local e = Q.e
 if Q.st == "ready" then
-if e and Q.own and A.valid(e) then
-local x = A.pos(e)
+if Q.t > 2 then W.fill() end
+if e and A.valid(e) then
+local x, y = A.pos(e)
+if Q.own then
 if Q.lx and x and abs(x - Q.lx) > 0.1 then return Q.go() end
-A.setPos(e, Q.x, Q.y + 0.08 * sin(Q.t * 2)) A.setVel(e, 0, 0)
-A.color(e, hue(Q.t * 1.5))
+A.setPos(e, Q.x, Q.y) A.setVel(e, 0, 0)
 Q.lx = Q.x
-elseif e and A.e(e, "active") == true then
-if Q.wasOff then return Q.go() end
-elseif e then Q.wasOff = true end
-if num("start") > 0 then Q.go() end
+else
+if x then Q.x, Q.y = x, y end
+if A.e(e, "active") == true then if Q.wasOff then return Q.go() end else Q.wasOff = true end
+end
+end
+if num("start") > 0 then return Q.go() end
+CR.x, CR.y = Q.x, Q.y + 0.12 * sin(Q.t * 1.8)
+CR.draw(dt, 0.9)
 elseif Q.st == "rise" then
 local k = min(1, Q.t / CFG.RISE_TIME)
 Q.up = CFG.RISE * k * k * (3 - 2 * k)
-if e and A.valid(e) then A.setPos(e, Q.x, Q.y + Q.up) A.e(e, "rot", Q.t * 40) A.color(e, hue(Q.t * 5), 1) end
-Q.spark(1.6 - 0.7 * k, 1, dt)
-if k >= 1 then Q.st, Q.t = "fade", 0 end
-elseif Q.st == "fade" then
-local k = min(1, Q.t / CFG.FADE_TIME)
-Q.up = CFG.RISE
-if e and A.valid(e) then
-A.setPos(e, Q.x, Q.y + Q.up + 0.03 * sin(Q.t * 6))
-A.e(e, "rot", 88 + Q.t * (40 + 160 * k)) A.color(e, hue(Q.t * 6), 1 - k)
-end
-Q.spark(0.9 + 0.2 * sin(Q.t * 3), 1 - k * 0.6, dt)
+CR.x, CR.y, CR.open = Q.x, Q.y + Q.up, 1 + 0.15 * k
+CR.draw(dt, 1.2 + 9 * k * k)
+if k >= 1 then Q.st, Q.t = "snap", 0 end
+elseif Q.st == "snap" then
+local k = min(1, Q.t / 0.35)
+CR.open, CR.size = 1.15 * (1 - k * k), 1 - 0.15 * k + 0.45 * k * k * k
+CR.draw(dt, 12)
 if k >= 1 then
 Q.st = "done"
-if e then A.destroy(e) end
-for _, s in ipairs(Q.sparks) do P.give(s.e) end
-Q.sparks = {}
+CR.clear()
+if e then if Q.own then P.give(e) else A.destroy(e) end end
+W.level()
+BL.start(Q.x, Q.y + Q.up)
 W.wake()
 end
 end
 end
-Q.up = 0
 local H = {lv = 3, seg = {}, kx = nil}
 function H.build()
 H.on = true
@@ -954,40 +1116,48 @@ local ok, e = pcall(f, ...)
 if not ok then errs = errs + 1 W.err = tostring(e) if errs <= 5 then A.log("[cube error] " .. W.err) end end
 return ok
 end
+function W.level()
+local lows = {}
+for _, b in ipairs(W.sleep) do if A.valid(b.core) then local t = {} B.attach(t, b.top) lows[#lows + 1] = t.y - t.foot end end
+table.sort(lows)
+if #lows > 0 then W.gy = lows[floor(#lows / 2) + 1] end
+end
+function W.fill()
+if W.filled then return end
+W.filled = true
+if not IT.ok then IT.done = nil IT.load() end
+W.discover()
+A.log("[bridge] NPCs found: " .. #W.sleep .. " (" .. (A.how or "?") .. ")")
+for i = 1, CFG.MIN_NPCS - #W.sleep do
+local side = i % 2 == 0 and 1 or -1
+W.newcomer(W.cx + side * (6 + (i % 4) * 2.2 + (i > 4 and 6 or 0)), W.gy + 1.8, function(b) if b then W.notice(b) end end)
+end
+end
 function W.wake()
 W.awake, W.wokeT = true, A.now
 local d = Z.read(str("load")) or Z.read(A.m("getvar", "cube_of_knowledge"))
-local lows = {}
-for _, e in ipairs(W.sleep) do local t = {} if A.valid(e) then B.attach(t, e) lows[#lows + 1] = t.y - t.foot end end
-table.sort(lows)
-if #lows > 0 then W.gy = lows[floor(#lows / 2) + 1] end
 if d then local ok, err = pcall(Z.world, d) if not ok then A.log("could not read the save: " .. tostring(err)) end end
-for _, e in ipairs(W.sleep) do W.awaken(e) end
-W.sleep = {}
+W.restored = d and true or nil
 W.discover()
-for i = 1, W.savedNpcs and #W.savedNpcs or 0 do
+for i = #W.sleep + 1, W.savedNpcs and #W.savedNpcs or 0 do
 W.births = (W.births or 0) + 1
 local x = W.savedNpcs[i].x or W.cx
-A.spawn("human", x, W.groundAt(x) + 1.6, function(l)
+W.newcomer(x, W.groundAt(x) + 1.6, function(b)
 W.births = W.births - 1
-if l and #W.savedNpcs > 0 then W.awaken(l[1]) end
+if b then W.notice(b) end
 end)
 end
-for _, n in ipairs(W.npcs) do for _, m in ipairs(n.mem) do if m.k == "born" then n.god = n.god end end end
 W.seedNodes()
 H.build()
 H.setLevel(3)
-W.tell(d and "The minds have returned. Everyone remembers the past." or "The cube is gone... and everyone began to think.", true)
-for i, n in ipairs(W.npcs) do
-if W.speed <= 3 then B.push(n, 0, 3) end
-n.reply = {k = d and "recall" or "wake", v = {}, t = A.now + 0.5 + i * 0.9}
-end
+W.tell(d and "The minds have returned. Everyone remembers the past." or "The crystal burst! A wave of knowledge races across the world, and everyone it touches begins to think.", true)
 end
 function W.setup()
 if W.ready then return end
 W.ready = true
 for k, v in pairs(try(function() return CUBE_CFG end) or {}) do if CFG[k] ~= nil then CFG[k] = v end end
 A.tplKey = {}
+IT.load()
 local b = try(IN.block)
 local be = A.wrap(b)
 if be then A.tpl.block = {id = b, e = be} A.tplKey[A.key(be)] = true end
@@ -1015,23 +1185,21 @@ W.cx, W.gy = x or 0, (y or 1) - 0.5
 if cube then
 A.tplKey[A.key(cube)] = true
 A.mine[A.key(cube)] = true
-Q.set(cube, false) Q.st = "ready"
-else
-P.take(W.cx, W.gy + 1.8, {0.7, 0.3, 1}, function(e)
-if e then A.e(e, "freeze", false) Q.set(e, true) Q.x, Q.y = W.cx, W.gy + 1.8 end
-Q.x, Q.y, Q.st = W.cx, W.gy + 1.8, "ready"
+A.seed(try(IN.cube))
+y = y + 1.4
+A.setPos(cube, x, y) A.e(cube, "freeze", true)
+Q.e, Q.own, Q.x, Q.y = cube, false, x, y
+A.color(cube, {1, 1, 1}, 0)
+else Q.x, Q.y = W.cx, W.gy + 2.4 end
+P.take(Q.x, Q.y, {0.7, 0.4, 1}, function(e)
+if e and not Q.e then
+P.size(e, 1.3, 1.9)
+A.e(e, "freeze", false) A.e(e, "collide", true) A.color(e, {0.7, 0.4, 1}, 0.02)
+Q.e, Q.own = e, true
+elseif e then P.give(e) end
+if e then CR.build(Q.x, Q.y) end
+Q.st, Q.t = "ready", 0
 end)
-end
-local have = 0
-for _, e in ipairs(A.list(try(IN.npcs))) do have = have + 1 end
-for _, e in ipairs(A.scan(W.cx, W.gy, CFG.WORLD_R + 15)) do
-local r = A.wrap(A.e(e, "root")) or e
-if A.key(r) == A.key(e) and A.isLiving(e, A.name(e)) then have = have + 1 end
-end
-for i = 1, CFG.MIN_NPCS - have do
-local side = i % 2 == 0 and 1 or -1
-A.spawn("human", W.cx + side * (6 + (i % 4) * 2.2 + (i > 4 and 6 or 0)), W.gy + 1.8, function(l) if l then W.sleep[#W.sleep + 1] = l[1] end end)
-end
 end
 function W.settle(dt)
 local alive = 0
@@ -1039,7 +1207,7 @@ for i = #W.npcs, 1, -1 do
 local n = W.npcs[i]
 if not n.dead then alive = alive + 1
 elseif A.now - n.deadT > 25 then
-if n.own or not A.valid(n.root) then if A.valid(n.root) then A.destroy(n.root) end remove(W.npcs, i) end
+if n.own or not A.valid(n.root) then if A.valid(n.root) then B.destroy(n) end remove(W.npcs, i) end
 end
 end
 W.alive = alive
@@ -1047,9 +1215,10 @@ W.wander = (W.wander or 0) + dt
 if CFG.MIN_NPCS > 0 and alive + (W.births or 0) < CFG.MIN_NPCS and W.wander > (alive < 4 and 40 or 100) then
 W.wander = 0
 W.births = (W.births or 0) + 1
-A.spawn("human", W.cx + (rnd() - 0.5) * 30, W.groundAt(W.cx) + 1.8, function(l)
+W.newcomer(W.cx + (rnd() - 0.5) * 30, W.groundAt(W.cx) + 1.8, function(b)
 W.births = W.births - 1
-local n = l and W.awaken(l[1])
+if b then for q in pairs(b.keys) do W.seen[q] = true end end
+local n = b and W.awaken(b.top)
 if n then W.tell("A wanderer arrived from far away: " .. n.name .. ".") end
 end)
 end
@@ -1068,6 +1237,7 @@ if W.dipT > 12 then W.dipT = 0 W.diplomacy() end
 W.settle(dt)
 end
 function W.tick(dt)
+W.rouse()
 for i = #W.npcs, 1, -1 do
 local n = W.npcs[i]
 if not n.dead then
@@ -1102,7 +1272,11 @@ if A.now - (W.scanT or -9) > 3 then W.scanT = A.now W.discover() W.fixNodes() W.
 if A.now - (W.saveT or A.now) > CFG.AUTOSAVE then W.saveT = A.now Z.save() end
 W.saveT = W.saveT or A.now
 if not W.debug and W.wokeT and A.now - W.wokeT > 15 then
-W.debug = A.report() .. (W.err and " | ERROR: " .. W.err or "")
+local kinds = {}
+for k in pairs(A.kinds or {}) do kinds[#kinds + 1] = k end
+table.sort(kinds)
+W.debug = "NPCs: " .. #W.npcs .. " (" .. concat(kinds, ", ") .. "), found by " .. (A.how or "?") .. ", walking by " ..
+(W.wayKnown and B.WAYS[W.way] or "?") .. " | OBJECTS: " .. IT.report() .. " | " .. A.report() .. (W.err and " | ERROR: " .. W.err or "")
 A.log("[bridge] " .. W.debug)
 end
 local say = str("say")
@@ -1151,7 +1325,7 @@ c, iq = W.s1, W.s2
 for _, r in pairs(W.rel) do if r.st == "war" then wars = wars + 1 end end
 outputs.string.status = "x" .. W.speed .. " | Day " .. W.day() .. " | " .. ERAS[W.era()] .. " | Population " .. c ..
 " | IQ " .. iq .. " | Towns " .. #W.towns .. " | Countries " .. #W.nations .. (wars > 0 and " | WAR" or "")
-else outputs.string.status = "The Cube of Knowledge is waiting: interact with it" end
+else outputs.string.status = "The Crystal of Knowledge is waiting: interact with it" end
 outputs.num.speed_now = W.speed
 outputs.num.population = c
 outputs.num.iq = iq
@@ -1166,7 +1340,9 @@ function OnTick()
 local dt = A.clock()
 if not W.ready then guard(W.setup) end
 guard(A.pump)
+guard(A.look, W.awake and 25 or 80)
 guard(Q.tick, dt)
+guard(BL.tick, dt)
 if W.awake then guard(H.tick, dt) guard(W.tick, dt) end
 guard(emit)
 end
@@ -1177,4 +1353,4 @@ end
 function OnDeactivated() guard(Z.save) end
 function OnSpawned(requestId, entities) guard(A.onSpawned, requestId, entities) end
 function OnDestroy() guard(Z.save) end
-try(function() CUBE_TEST(W, M, CFG, P, {D = D, TL = TL, NL = NL, K = K, S = S, FX = FX, A = A, VH = VH, ST = ST, RB = RB, GD = GD, B = B, X = X}) end)
+try(function() CUBE_TEST(W, M, CFG, P, {D = D, TL = TL, NL = NL, K = K, S = S, FX = FX, A = A, VH = VH, ST = ST, RB = RB, GD = GD, B = B, X = X, Q = Q, CR = CR, BL = BL, IT = IT}) end)

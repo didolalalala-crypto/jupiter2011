@@ -80,6 +80,7 @@ local function kit(n, r)
     return p
   end
   function h.wheel(x, r0, c, spokes)
+    if IT.has("wheel") then h.put(x, 0, r0 * 2, r0 * 2, {1, 1, 1}, {roll = r0, z = 13, item = "wheel"}).v = r0 return end
     for q = 0, 1 do h.put(x, 0, r0 * 1.72, r0 * 1.72, c or h.dark, {r = q * 45, roll = r0, z = 13, deco = q == 0 and 0 or 1}).v = r0 end
     h.put(x, 0, r0 * 0.7, r0 * 0.7, spokes or h.metal, {roll = r0, z = 14, deco = 1}).v = r0
   end

@@ -1,14 +1,16 @@
 CUBE_CFG={DETAIL=1,MAX_BLOCKS=450,MAX_NPCS=14};
 local CFG = {
-MIN_NPCS   = 8,
+MIN_NPCS   = 6,
 MAX_NPCS   = 22,
 MAX_BLOCKS = 1500,
 DETAIL     = 2,
-GAME_TOOLS = false,
+GAME_TOOLS = true,
+PROPS      = true,
 WORLD_R    = 42,
-RISE       = 1.0,
-RISE_TIME  = 2.2,
-FADE_TIME  = 4.5,
+RISE       = 2.4,
+RISE_TIME  = 2.6,
+WAVE       = 20,
+SHAKE      = true,
 BLOCK      = 0,
 WALK       = 2.2,
 TPS        = 20,
@@ -67,8 +69,10 @@ name    = {"getName"},
 id      = {"getId", "getID", "getEntityId", "getInstanceId"},
 root    = {"getRoot"},
 kids    = {"getChildren"},
-size    = {"getSize", "getBoundsSize"},
-bounds  = {"getBounds"},
+size    = {"getSize", "getBaseSize"},
+bounds  = {"getBounds", "getFullBounds", "getColliderBounds"},
+spin    = {"setAngularVelocity"},
+weight  = {"setGravityScale"},
 hp      = {"getHealth", "getHp"},
 sethp   = {"setHealth", "setHp"},
 kill    = {"kill", "die"},
@@ -83,8 +87,13 @@ clone  = {"spawn", {"clone"}},
 gone   = {"spawn", {"destroy", "remove", "delete", "despawn"}},
 dt     = {"env", {"getDeltaTime", "deltaTime", "getTickDelta", "getFixedDeltaTime"}},
 campos = {"camera", {"getPosition", "getPos", "getCenter"}},
-camsize= {"camera", {"getOrthographicSize", "getSize", "getZoom"}},
-all    = {"world", {"getEntities", "getAllEntities", "findEntities", "getAll", "findAll"}},
+camset = {"camera", {"setPosition"}},
+camsize= {"camera", {"getZoom", "getOrthographicSize", "getSize"}},
+all    = {"entity", {"all", "getAll"}},
+find   = {"entity", {"find"}},
+items  = {"spawn", {"getItems"}},
+itemstr= {"spawn", {"getItemsString", "getItemsAsString", "getItemsStr", "getItemString"}},
+all2   = {"world", {"getEntities", "getAllEntities", "findEntities", "getAll", "findAll"}},
 near   = {"world", {"getEntitiesInRadius", "findEntitiesInRadius", "overlapCircle", "queryCircle", "findInRadius", "getNearbyEntities"}},
 chippos= {"chip", {"getPosition", "getPos"}},
 chipent= {"chip", {"getEntity", "getSelf", "getEntityId", "getId"}},
@@ -97,7 +106,7 @@ if ok then return a, b, c, d end
 end
 local GLOBALS = {
 spawn  = try(function() return spawn end),   env   = try(function() return env end),
-camera = try(function() return camera end),  world = try(function() return world end),
+camera = try(function() return camera end),  world = try(function() return world end),  entity = try(function() return entity end),
 chip   = try(function() return chip end),    variables = try(function() return variables end),
 }
 local function field(o, k) return o[k] end
@@ -117,6 +126,9 @@ if got and callable(f) then
 local ok, a, b, c, d = pcall(how, obj, nm, ...)
 if ok then st.ok = true return true, a, b, c, d end
 if st.ok then return false end
+st.miss = (st.miss or 0) + 1
+if st.miss < 8 or not names[st.i + 1] then return false end
+st.miss = 0
 elseif st.ok then return false end
 st.i = st.i + 1
 end
@@ -144,14 +156,24 @@ x, y = try(field, a, 1), try(field, a, 2)
 if type(x) == "number" then return x, y or 0 end
 end
 end
+A.idOf = {}
+A.byId = {}
 function A.wrap(v)
 if v == nil then return nil end
 local t = type(v)
 if t == "number" or t == "string" then
 if v == 0 or v == "" then return nil end
-v = try(function() return Entity(v) end)
+local e = A.byId[v]
+if e == nil then
+e = try(function() return Entity(v) end)
+if e == nil then return nil end
+A.byId[v], A.idOf[e] = e, v
 end
-if v ~= nil and A.valid(v) then return v end
+if A.valid(e) then return e end
+A.byId[v], A.idOf[e] = nil, nil
+return nil
+end
+if A.valid(v) then return v end
 end
 function A.valid(e)
 if e == nil then return false end
@@ -164,11 +186,21 @@ function A.setPos(e, x, y) A.e(e, "setpos", x, y) end
 function A.setVel(e, x, y) A.e(e, "setvel", x, y) end
 function A.vel(e) return xy(A.e(e, "vel")) end
 function A.color(e, c, a) A.e(e, "color", c[1], c[2], c[3], a or c[4] or 1) end
-function A.key(e)
-local id = A.e(e, "id")
-if id ~= nil then return tostring(id) end
-return tostring(e)
+function A.id(e)
+local id = A.idOf[e]
+if id ~= nil then return id end
+id = A.e(e, "id")
+if id == nil then for _, f in ipairs({"id", "ID", "entityId", "_id"}) do
+local v = try(field, e, f)
+if type(v) == "number" or type(v) == "string" then id = v break end
+end end
+if id ~= nil then
+A.idOf[e] = id
+if A.byId[id] == nil then A.byId[id] = e end
 end
+return id
+end
+function A.key(e) local id = A.id(e) return id ~= nil and tostring(id) or tostring(e) end
 function A.name(e) local s = A.e(e, "name") return type(s) == "string" and s:lower() or "" end
 function A.destroy(e)
 if not A.valid(e) then return end
@@ -183,19 +215,23 @@ function A.list(t)
 local out = {}
 if type(t) == "table" then
 for i = 1, #t do local e = A.wrap(t[i]) if e then out[#out + 1] = e end end
+if #t == 0 then for k, v in pairs(t) do
+local e = type(v) ~= "boolean" and A.wrap(v) or A.wrap(k)
+if e then out[#out + 1] = e end
+end end
 end
 return out
 end
 function A.log(s) pcall(function() print(s) end) end
 local ALIAS = {
-human = {"human", "Human", "melon", "Melon"},
-block = {"brick", "Brick", "wooden_box", "wood_box", "box", "Box", "crate", "metal_box", "wood", "stone", "concrete"},
+human = {"human", "Human", "melon", "Melon", "living_human", "living_melon", "pumpkin", "corn"},
+block = {"plastic_plate", "block_snow", "snow_block", "plastic_block", "block_plastic", "block_concrete", "brick", "crate_metal", "crate_wood"},
 axe = {"axe", "Axe"}, hammer = {"hammer", "Hammer"}, sword = {"sword", "Sword", "katana"},
 spear = {"spear", "Spear"}, pickaxe = {"pickaxe", "Pickaxe"}, bow = {"bow", "Bow", "crossbow"},
 cannon = {"cannon", "Cannon"},
 }
-function A.spawn(kind, x, y, cb, arg)
-local rq = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0}
+function A.spawn(kind, x, y, cb, arg, src)
+local rq = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0, src = not A.noClone and src or nil}
 if kind == "human" then insert(A.q, 1, rq) else A.q[#A.q + 1] = rq end
 end
 local function finish(rq, list) rq.cb(list, rq.arg) end
@@ -210,7 +246,10 @@ end
 local function succeeded(rq, list)
 local st = A.alias[rq.kind]
 st.ok, st.busy = true, false
-for _, e in ipairs(list) do A.mine[A.key(e)] = true end
+for _, e in ipairs(list) do
+A.mine[A.key(e)] = true
+if A.id(e) == nil then A.anon = true end
+end
 finish(rq, list)
 end
 local function issue(rq)
@@ -219,10 +258,13 @@ if not st then st = {i = 1}; A.alias[rq.kind] = st end
 if st.busy then return false end
 local rid
 local names = ALIAS[rq.kind]
-local tpl = A.tpl[rq.kind]
+local tpl = rq.src or A.tpl[rq.kind]
 if tpl and not st.noTemplate and A.valid(tpl.e) then
 st.mode = st.mode or 1
-if st.mode > 2 then st.noTemplate = true return issue(rq) end
+if st.mode > 2 then
+if rq.src then rq.src, st.mode = nil, nil A.noClone = true else st.noTemplate = true end
+return issue(rq)
+end
 rid = A.m("clone", st.mode == 1 and tpl.id or tpl.e, rq.x, rq.y)
 if rid == nil or rid == false then st.mode = st.mode + 1 return issue(rq) end
 rq.ai, rq.mode = 0, st.mode
@@ -292,11 +334,6 @@ for _, w in ipairs(d[2]) do if word(s, w) then return d[1] end end
 end
 end
 end
-function A.isLiving(e, s)
-if A.classify(s) then return false end
-for _, w in ipairs(LIVING) do if word(s, w) then return true end end
-return A.e(e, "alive") == true
-end
 function A.clock()
 A.ticks = A.ticks + 1
 local now = try(function() return os.time() end)
@@ -342,11 +379,6 @@ end
 table.sort(yes) table.sort(no)
 return "FOUND: " .. concat(yes, " ") .. " | MISSING: " .. concat(no, " ")
 end
-function A.scan(x, y, r)
-local t = A.m("all")
-if type(t) ~= "table" then t = A.m("near", x, y, r) end
-return A.list(t)
-end
 local W = {
 t = 0, speed = 1, awake = false, cx = 0, gy = nil, bs = 1, bh = 1,
 npcs = {}, nodes = {}, towns = {}, nations = {}, rel = {}, ground = {},
@@ -361,11 +393,14 @@ if g then return g end
 end
 return W.gy or 0
 end
-local P = {free = {}, n = 0, rubble = {}, fails = 0}
+local P = {free = {}, nfree = 0, n = 0, rubble = {}, fails = 0, nat = {}, kindOf = {}, bad = {}}
 function P.cap() return min(CFG.MAX_BLOCKS, P.limit or 1e9) end
+function P.used() return P.n - P.nfree end
 function P.size(e, w, h)
 if W.fancy == false then return end
-A.e(e, "scale", (w or W.bs) / W.bs, (h or W.bh) / W.bh)
+local q = P.nat[P.kindOf[e] or "plain"]
+local nw, nh = q and q[1] or W.bs, q and q[2] or W.bh
+A.e(e, "scale", (w or nw) / nw, (h or nh) / nh)
 end
 function P.set(e, x, y, c, a, w, h, rot, z)
 P.size(e, w, h)
@@ -377,53 +412,127 @@ A.e(e, "freeze", true)
 if z then A.e(e, "order", z) end
 A.color(e, c, a)
 end
-local function measure(e)
-P.sized = true
+function A.size(e)
 local w, h = xy(A.e(e, "size"))
-if CFG.BLOCK > 0 then W.bs, W.bh = CFG.BLOCK, CFG.BLOCK
-elseif w and w > 0.1 and w < 6 then W.bs, W.bh = w, (h and h > 0.1 and h < 6) and h or w end
+if w and w > 0.02 then return w, (h and h > 0.02) and h or w end
+local a, b, c, d = A.e(e, "bounds")
+if type(a) == "table" then
+local mn, mx = try(field, a, "min"), try(field, a, "max")
+if mn and mx then
+local x1, y1 = xy(mn)
+local x2, y2 = xy(mx)
+if x1 and x2 then return abs(x2 - x1), abs(y2 - y1) end
+end
+w, h = try(field, a, "width") or try(field, a, "w"), try(field, a, "height") or try(field, a, "h")
+if type(w) == "number" then return w, type(h) == "number" and h or w end
+elseif type(d) == "number" then
+local x, y = A.pos(e)
+if x and a <= x and c >= x and b <= y and d >= y then return c - a, d - b end
+return c, d
+end
+end
+local function measure(e, kind)
 A.e(e, "scale", 1, 1) A.e(e, "rot", 0)
+local w, h = A.size(e)
+if w and w > 0.04 and w < 15 and h > 0.04 and h < 15 then P.nat[kind] = {w, h}
+elseif kind ~= "plain" then return false
+end
+if kind == "plain" then
+P.sized = true
+if CFG.BLOCK > 0 then P.nat.plain = {CFG.BLOCK, CFG.BLOCK} end
+local q = P.nat.plain or {1, 1}
+P.nat.plain = q
 W.fancy = CFG.DETAIL > 0 and A.has("scale") and true or false
 W.turn = A.has("rot") and true or false
+if W.fancy then W.bs, W.bh = 1, 1 else W.bs, W.bh = q[1], q[2] end
 end
-function P.take(x, y, c, cb, arg)
-while #P.free > 0 do
-local e = remove(P.free)
-if A.valid(e) then P.set(e, x, y, c) cb(e, arg) return true end
+return true
+end
+function P.kind(k)
+if not k or k == "plain" or P.bad[k] or W.fancy == false or not ALIAS["mat_" .. k] then return "plain" end
+return k
+end
+local function reuse(kind)
+local l = P.free[kind]
+while l and #l > 0 do
+local e = remove(l)
+P.nfree = P.nfree - 1
+if A.valid(e) then return e end
 P.n = P.n - 1
 end
-if P.n >= P.cap() or A.dead("block") then return false end
+end
+function P.take(x, y, c, cb, arg, want)
+local kind = P.kind(want)
+local e = reuse(kind)
+if not e and P.n >= P.cap() and P.nfree > 0 then
+for k in pairs(P.free) do e = e or reuse(k) end
+if e then
+A.destroy(e)
+if not A.valid(e) then P.kindOf[e] = nil P.n = P.n - 1 e = nil end
+end
+end
+if e then P.set(e, x, y, c) cb(e, arg) return true end
+if P.n >= P.cap() or kind == "plain" and A.dead("block") then return false end
 P.n = P.n + 1
-A.spawn("block", x, y, function(l)
+A.spawn(kind == "plain" and "block" or "mat_" .. kind, x, y, function(l)
 local e = l and l[1]
+if e and not P.nat[kind] and not measure(e, kind) then A.destroy(e) e = nil end
 if not e then
 P.n = P.n - 1
+if kind ~= "plain" and not P.nat[kind] then
+P.bad[kind] = true
+if not P.take(x, y, c, cb, arg, "plain") then cb(nil, arg) end
+return
+end
 P.fails = P.fails + 1
 if P.sized and P.fails >= 4 then P.limit = max(60, P.n) end
 cb(nil, arg)
 return
 end
 P.fails = 0
-if not P.sized then measure(e) end
+P.kindOf[e] = kind
 P.set(e, x, y, c) cb(e, arg)
 end)
 return true
 end
 function P.give(e)
-if not A.valid(e) then P.n = P.n - 1 return end
+if not A.valid(e) then P.n = P.n - 1 P.kindOf[e] = nil return end
 P.set(e, 0, (W.gy or 0) - 60, {0, 0, 0}, 0)
-P.free[#P.free + 1] = e
+local k = P.kindOf[e] or "plain"
+P.free[k] = P.free[k] or {}
+insert(P.free[k], e)
+P.nfree = P.nfree + 1
 end
-function P.fit(sl) P.set(sl.e, sl.x, sl.y, sl.c, sl.a, sl.w, sl.h, sl.rot, sl.z) end
+function P.tint(e, c)
+if (P.kindOf[e] or "plain") == "plain" then return c end
+local l = max(c[1], c[2], c[3], 0.01)
+return {U.lerp(c[1] / l, 1, 0.45) * U.lerp(l, 1, 0.5), U.lerp(c[2] / l, 1, 0.45) * U.lerp(l, 1, 0.5), U.lerp(c[3] / l, 1, 0.45) * U.lerp(l, 1, 0.5)}
+end
+function P.color(e, c, a) A.color(e, P.tint(e, c), a) end
+function P.fit(sl)
+if sl.natural then
+local q = P.nat[P.kindOf[sl.e] or "plain"] or {1, 1}
+local f = min(1, sl.natural / max(q[1], q[2]))
+sl.w, sl.h = q[1] * f, q[2] * f
+sl.y = sl.base + sl.h / 2
+if sl.dy then sl.dy = sl.h / 2 end
+end
+P.set(sl.e, sl.x, sl.y, P.tint(sl.e, sl.c), sl.a, sl.w, sl.h, sl.rot, sl.z)
+end
 function P.put(sl)
 return P.take(sl.x, sl.y, sl.c, function(e, a)
 if a.gone then if e then P.give(e) end return end
+if e and a.natural and (P.kindOf[e] or "plain") == "plain" then
+P.give(e)
+if a.instead then a.instead(a) end
+return
+end
 a.e = e
 if e then
 if a.paint then a.c = a.paint(a) end
 P.fit(a)
 end
-end, sl)
+end, sl, sl.item)
 end
 function P.drop(sl)
 sl.gone = true
@@ -443,6 +552,239 @@ if A.peak and A.peak > 10 and A.rate < A.peak * 0.55 and P.n > 260 and not P.slo
 P.slow, P.limit = true, P.n
 A.log("[bridge] the game is getting slow, no more parts will be added (" .. P.n .. ")")
 end
+end
+local IT = {names = {}, low = {}}
+local PICK = {
+plain  = {{"plastic plate", "plastic block", "block plastic", "snow block", "block snow", "snow", "plastic", "white block", "concrete block", "block concrete", "concrete", "paper", "foam", "block", "cube"}, {"ball", "gun", "bottle", "crate", "melon", "bag", "chip"}},
+wood   = {{"wood plank", "wooden plank", "plank wood", "plank", "wood board", "wooden board", "board", "wood block", "block wood", "wood wall", "wood beam", "log", "wood"}, {"crate", "chair", "table", "stick", "door", "sword", "gun", "box", "barrel", "bow", "skate", "chip", "circuit", "key"}},
+brick  = {{"brick wall", "wall brick", "bricks", "brick"}, {"gun"}},
+stone  = {{"stone block", "block stone", "stone wall", "stone", "rock", "granite", "concrete wall", "concrete"}, {"grind", "sword", "axe", "gem"}},
+metal  = {{"metal plate", "plate metal", "metal sheet", "metal block", "block metal", "metal wall", "steel plate", "steel", "iron plate", "metal beam", "iron", "metal"}, {"rod", "pipe", "crate", "detector", "ball", "bat", "door", "barrel", "chair", "maiden"}},
+glass  = {{"glass panel", "panel glass", "glass pane", "glass plate", "glass block", "block glass", "glass wall", "window", "glass"}, {"bottle", "cup", "wine", "jar", "sun", "hour", "magnif", "eye"}},
+leaf   = {{"leaves", "leaf", "bush", "hedge", "grass", "moss"}, {"cutter", "blower"}},
+wheel  = {{"wheel", "tire", "tyre"}, {"chair", "steer", "barrow", "saw"}},
+tree   = {{"tree", "palm", "fir", "oak"}, {"house"}},
+barrel = {{"wood barrel", "wooden barrel", "barrel"}, {"gun", "explos", "red", "oil", "nuclear", "toxic"}},
+chair  = {{"chair", "stool", "bench"}, {"electric", "wheel"}},
+table  = {{"table", "desk"}, {"tennis", "turn"}},
+lamp   = {{"street lamp", "lamp", "lantern", "torch"}, {"weld", "blow"}},
+flower = {{"flower", "pot", "cactus pot"}, {"cook", "tea"}},
+box    = {{"teabox", "cardboard", "box", "chest", "suitcase", "basket", "bucket"}, {"music", "crate", "trash", "ammo", "fuse", "glove"}},
+anvil  = {{"anvil", "weight"}, {}},
+bed    = {{"bed", "sofa", "couch"}, {}},
+axe = {{"axe", "hatchet"}, {"pick", "battle"}}, pickaxe = {{"pickaxe", "pick"}, {"guitar"}}, hammer = {{"hammer", "sledge", "mallet"}, {"war", "jack"}},
+sword = {{"sword", "katana", "machete", "saber", "knife"}, {"laser"}}, spear = {{"spear", "pike", "lance", "halberd", "trident"}, {}},
+bow = {{"crossbow", "bow", "pistol", "rifle", "musket"}, {"rain", "tie", "elbow"}}, cannon = {{"cannon", "bazooka", "rocket launcher", "minigun", "launcher"}, {"ball"}},
+drill = {{"drill"}, {}}, laser = {{"laser gun", "laser rifle", "plasma", "laser"}, {"pointer", "sensor", "wall"}},
+}
+local NATURAL = {tree = 1, barrel = 1, chair = 1, table = 1, lamp = 1, flower = 1, box = 1, anvil = 1, bed = 1}
+local TOOLKIND = {axe = 1, pickaxe = 1, hammer = 1, sword = 1, spear = 1, bow = 1, cannon = 1, drill = 1, laser = 1}
+local GUESS = {
+wood = {"plank_wood", "wood_plank", "plank", "board_wood", "wooden_plank"}, brick = {"brick", "brick_wall", "wall_brick"},
+stone = {"stone", "block_stone", "stone_block"}, metal = {"plate_metal", "metal_plate", "block_metal"}, glass = {"glass", "glass_panel", "panel_glass"},
+wheel = {"wheel"}, barrel = {"barrel", "barrel_wood"}, chair = {"chair"}, table = {"table"},
+}
+local function norm(s) return " " .. (s:lower():gsub("[^%a%d]+", " ")) .. " " end
+function IT.load()
+if IT.done then return end
+IT.done = true
+IT.names, IT.low = {}, {}
+local seen = {}
+local function add(v)
+if type(v) == "table" then
+for _, f in ipairs({"id", "name", "key", "internalName", 1}) do local q = try(field, v, f) if type(q) == "string" then v = q break end end
+end
+if type(v) == "string" and #v > 1 and #v < 60 and not seen[v] then seen[v] = true IT.names[#IT.names + 1] = v end
+end
+local t = A.m("items")
+if type(t) ~= "table" and type(t) ~= "string" then t = A.m("itemstr") end
+if type(t) == "table" then for k, v in pairs(t) do if type(k) == "string" and type(v) ~= "string" then add(k) else add(v) end end
+elseif type(t) == "string" then for v in t:gmatch("[^,;|\n]+") do add((v:gsub("^%s+", ""):gsub("%s+$", ""))) end end
+table.sort(IT.names, function(a, b) if #a ~= #b then return #a < #b end return a < b end)
+for i, v in ipairs(IT.names) do IT.low[i] = norm(v) end
+IT.ok = #IT.names > 0
+for k, d in pairs(PICK) do
+local l = IT.match(d[1], d[2])
+if #l == 0 and not IT.ok then l = GUESS[k] or {} end
+if TOOLKIND[k] then
+if #l > 0 then IT[k] = true ALIAS[k] = l elseif IT.ok then ALIAS[k] = nil end
+elseif k == "plain" then
+if A.alias.block then l = {} end
+for i = #l, 1, -1 do insert(ALIAS.block, 1, l[i]) end
+if IT.ok then A.tpl.block = nil end
+elseif #l > 0 and not A.alias["mat_" .. k] then ALIAS["mat_" .. k] = l end
+end
+if IT.ok and not A.alias.human then
+local l = IT.match({"human", "melon", "pumpkin", "corn", "apple", "cactus", "robot"}, {"gun", "slice", "seed", "chip", "helmet", "armor", "arm", "head", "leg", "juice", "pie", "hat"})
+for i = #l, 1, -1 do insert(ALIAS.human, 1, l[i]) end
+end
+end
+function IT.match(want, bad)
+local out, used = {}, {}
+local function clean(n) for _, b in ipairs(bad) do if n:find(b, 1, true) then return false end end return true end
+for pass = 1, 2 do
+for _, w in ipairs(want) do
+for i, n in ipairs(IT.low) do
+if #out < 5 and not used[i] and (pass == 1 and n:find(" " .. w .. " ", 1, true) or pass == 2 and #w > 3 and n:find(w, 1, true)) and clean(n) then
+used[i] = true
+out[#out + 1] = IT.names[i]
+end
+end
+end
+end
+return out
+end
+function IT.has(k) return ALIAS["mat_" .. k] ~= nil and not P.bad[k] end
+function IT.report()
+local o = {}
+for k in pairs(PICK) do
+local l = TOOLKIND[k] and ALIAS[k] or ALIAS["mat_" .. k]
+if k == "plain" then l = ALIAS.block end
+local st = A.alias[(TOOLKIND[k] and "" or "mat_") .. (k == "plain" and "" or k)] or k == "plain" and A.alias.block
+if l and not P.bad[k] then o[#o + 1] = k .. "=" .. tostring(l[st and st.i or 1] or "-") end
+end
+table.sort(o)
+return #IT.names .. " items, " .. concat(o, " ")
+end
+local LIMB = {"head", "neck", "torso", "body", "chest", "stomach", "hip", "pelvis", "arm", "hand", "leg", "foot", "feet", "thigh", "shin", "calf", "knee", "elbow", "forearm", "spine", "shoulder"}
+local CORE = {"torso", "chest", "body", "stomach", "spine", "pelvis", "hip"}
+local NAMES_ALIVE = {"human", "melon", "pumpkin", "corn", "apple", "avocado", "cactus", "banana", "robot", "android", "zombie", "skeleton", "soldier", "npc", "person", "golem", "mutant", "living", "dummy", "plant"}
+local function anyWord(n, list) for _, w in ipairs(list) do if n:find(w, 1, true) then return true end end return false end
+local NOLIMB = {"chip", "armor", "armour", "ship", "whip", "alarm", "farm", "charm", "hand gun", "handgun", "handle", "handcuff", "football", "warhead", "headlight", "chestnut", "treasure chest", "body armor"}
+local function limbName(e)
+local n = A.name(e)
+for _, b in ipairs(NOLIMB) do if n:find(b, 1, true) then n = n:gsub(b, " ") end end
+return n
+end
+A.bodies, A.nobody = {}, {}
+local function family(e, out, seen, depth)
+for _, c in ipairs(A.list(A.e(e, "kids"))) do
+local k = A.key(c)
+if not seen[k] and #out < 45 then
+seen[k] = true
+out[#out + 1] = c
+if depth < 3 then family(c, out, seen, depth + 1) end
+end
+end
+end
+function A.body(e)
+local top = A.wrap(A.e(e, "root")) or e
+local key = A.key(top)
+local b = A.bodies[key]
+if b ~= nil then return b or nil, key end
+local parts, seen = {top}, {[key] = true}
+if not seen[A.key(e)] then seen[A.key(e)] = true parts[2] = e end
+family(top, parts, seen, 1)
+local limbs, core, coreY = 0, nil, nil
+for _, p in ipairs(parts) do
+local n = limbName(p)
+if p ~= top and anyWord(n, LIMB) then limbs = limbs + 1 end
+if p ~= top and not core and anyWord(n, CORE) then core = p end
+end
+local hp = A.e(top, "hp")
+if type(hp) ~= "number" and core then hp = A.e(core, "hp") end
+local alive = limbs >= 2 or #parts >= 6 and type(hp) == "number" and hp > 0 or #parts >= 4 and anyWord(A.name(top), NAMES_ALIVE)
+if not alive then
+A.nobody[key] = (A.nobody[key] or 0) + 1
+if A.nobody[key] >= 3 then A.bodies[key] = false end
+return nil, key
+end
+if not core then
+local sx, sy, c = 0, 0, 0
+for _, p in ipairs(parts) do if p ~= top or #parts == 1 then local x, y = A.pos(p) if x then sx, sy, c = sx + x, sy + y, c + 1 end end end
+local bd
+for _, p in ipairs(parts) do
+local x, y = A.pos(p)
+if x and c > 0 and (p ~= top or #parts == 1) then
+local d = abs(x - sx / c) + abs(y - sy / c)
+if not bd or d < bd then core, bd = p, d end
+end
+end
+end
+b = {top = top, key = key, core = core or top, parts = parts, keys = seen, name = A.name(top)}
+A.bodies[key] = b
+A.kinds = A.kinds or {}
+A.kinds[b.name ~= "" and b.name or "npc"] = true
+return b, key
+end
+function A.isLiving(e) return A.body(e) ~= nil end
+function A.adopt(l)
+local b, key = A.body(l[1])
+if b then return b end
+b = {top = l[1], key = key, core = l[1], parts = l, keys = {}, name = A.name(l[1])}
+for _, p in ipairs(l) do
+b.keys[A.key(p)] = true
+if b.core == l[1] and anyWord(limbName(p), CORE) then b.core = p end
+end
+for k in pairs(b.keys) do A.bodies[k] = b end
+return b
+end
+function A.gather(list)
+local out, used = {}, {}
+for _, c in ipairs(list) do
+if not used[c] and not A.mine[A.key(c)] and anyWord(limbName(c), CORE) then
+local x, y = A.pos(c)
+local l = {c}
+for _, p in ipairs(list) do
+if p ~= c and not used[p] and x and #l < 30 and anyWord(limbName(p), LIMB) then
+local px, py = A.pos(p)
+if px and abs(px - x) < 0.9 and abs(py - y) < 1.8 then l[#l + 1] = p end
+end
+end
+if #l >= 4 then
+for _, p in ipairs(l) do used[p] = true end
+out[#out + 1] = A.adopt(l)
+end
+end
+end
+return out
+end
+A.hunt = {seeds = {}, i = 1, found = {}, n = 0}
+local FIND = {"Human", "Melon", "Pumpkin", "Corn", "Apple", "Cactus", "Robot", "Zombie", "Avocado", "Banana", "human", "melon", "pumpkin", "corn", "robot"}
+function A.seed(id)
+if type(id) ~= "number" or id ~= floor(id) then return end
+for _, s in ipairs(A.hunt.seeds) do if abs(id - s.id) <= s.span then return end end
+if #A.hunt.seeds < 12 then insert(A.hunt.seeds, {id = id, k = 0, span = 150}) end
+end
+function A.look(n)
+local h = A.hunt
+if not h.on or #h.seeds == 0 then return end
+for _ = 1, n do
+local s = h.seeds[h.i] or h.seeds[1]
+local off = s.k % 2 == 0 and s.k / 2 or -(s.k + 1) / 2
+local id = s.id + off
+s.k = s.k + 1
+if abs(off) > s.span then s.k = 0 h.i = h.i % #h.seeds + 1
+elseif id ~= 0 and (id > 0 or s.id < 0) and not h.found[id] then
+local e = A.wrap(id)
+if e then
+h.found[id], h.n = e, h.n + 1
+if abs(off) + 100 > s.span and s.span < 3000 then s.span = abs(off) + 100 end
+end
+end
+end
+end
+function A.scan()
+for _, k in ipairs({"all", "all2"}) do
+local t = A.m(k)
+if type(t) == "table" and next(t) ~= nil then A.hunt.on = false A.how = "list" return A.list(t) end
+end
+local h = A.hunt
+if not h.on then h.on = true A.seed(1) end
+for _, nm in ipairs(FIND) do
+local id = A.m("find", nm)
+if type(id) == "table" and id[1] then id = id[1] end
+local e = A.wrap(id)
+if e then
+local k = type(id) == "number" and id or A.key(e)
+if not h.found[k] then h.found[k], h.n = e, h.n + 1 end
+A.seed(id)
+end
+end
+A.how = "search"
+local out = {}
+for id, e in pairs(h.found) do if A.valid(e) then out[#out + 1] = e else h.found[id] = nil h.n = h.n - 1 end end
+return out
 end
 local T = {}
 function T.a(s) return (s:find("^[aeiouAEIOU]") and "an " or "a ") .. s end
@@ -983,6 +1325,14 @@ coin    = {mats = {"ore", "stone"}},
 fire    = {mats = {"wood"}, fix = {1.0, 0.62, 0.18}},
 }
 D.ROLE = ROLE
+local GLASSY = {glass = true, pane = true}
+local SOFT = {white = true, cloth = true, flag = true, gem = true, water = true, fire = true, crop = true, soil = true, lampred = true, goods = true, coin = true}
+function D.item(part, kind)
+if GLASSY[part.role] then return "glass" end
+if part.role == "garden" then return "leaf" end
+if SOFT[part.role] or part.fix then return "plain" end
+return (kind == "wood" or kind == "brick" or kind == "stone" or kind == "metal") and kind or "plain"
+end
 local function builder(seed, look)
 local k = {parts = {}, r = U.dice(seed), look = look, detail = look.detail or CFG.DETAIL}
 function k.put(x, y, w, h, role, o)
@@ -1008,174 +1358,3 @@ for i = 1, #ys - 1 do
 local a, b = ys[i], ys[i + 1]
 if b - a > 0.02 then
 local n = max(1, floor((b - a) / course + 0.5))
-for c = 0, n - 1 do
-local y1, ch = a + (b - a) * c / n, (b - a) / n
-local cur = 0
-odd = odd + 1
-local si = 0
-local function seg(x1, x2)
-if x2 - x1 < 0.04 then return end
-si = si + 1
-local p = {tone = D.pattern(look, odd, si) + k.r(-0.03, 0.03), wall = true}
-if o then for q, v in pairs(o) do p[q] = v end end
-k.put(x0 + x1, y0 + y1, x2 - x1, ch, role, p)
-end
-for _, q in ipairs(opens) do
-if q.y <= y1 + 0.01 and q.y + q.h >= y1 + ch - 0.01 then seg(cur, q.x) cur = q.x + q.w end
-end
-seg(cur, w)
-end
-end
-end
-if look.facade == "pilaster" and w > 2 then
-k.put(x0 - 0.04, y0, 0.2, h, "stone", {deco = 2, z = 2, tone = 1.08}) k.put(x0 + w - 0.16, y0, 0.2, h, "stone", {deco = 2, z = 2, tone = 1.08})
-end
-for _, q in ipairs(opens) do
-if q.kind == "door" then k.door(x0 + q.x, y0 + q.y, q.w, q.h)
-elseif q.kind == "window" then k.window(x0 + q.x, y0 + q.y, q.w, q.h) end
-end
-end
-function k.door(x, y, w, h)
-k.put(x, y, w, h, "door", {z = 2})
-k.put(x + w * 0.74, y + h * 0.46, 0.09, 0.09, "coin", {deco = 2, z = 3})
-k.put(x - 0.07, y + h, w + 0.14, 0.1, "beam", {deco = 3, z = 3})
-end
-function k.window(x, y, w, h)
-k.put(x, y, w, h, "glass", {glow = true, z = 1})
-k.put(x + w / 2 - 0.03, y, 0.06, h, "beam", {deco = 2, z = 2})
-if k.look.flowers then k.put(x - 0.04, y - 0.07, w + 0.08, 0.14, "goods", {deco = 2, z = 3, tone = 1.05})
-else k.put(x - 0.06, y - 0.09, w + 0.12, 0.09, "beam", {deco = 3, z = 3}) end
-end
-function k.gable(xm, y, half, rise, role, steps)
-for i = 0, steps - 1 do
-local hw = half * (1 - (i + 0.56) / steps)
-if hw > 0.06 then k.put(xm - hw, y + rise * i / steps, hw * 2, rise / steps, role, {tone = (i % 2 == 0 and 0.9 or 1.0)}) end
-end
-end
-function k.roof(x0, x1, y, style, rise, role)
-local over, t = 0.3, 0.22
-local xm, half = (x0 + x1) / 2, (x1 - x0) / 2
-local wall = k.look.gable
-if not W.turn and style ~= "flat" then
-local n = 4
-for i = 0, n - 1 do
-local hw = (half + over) * (1 - i / n)
-k.put(xm - hw, y + rise * i / n, hw * 2, rise / n, role, {tone = 1 - 0.05 * (i % 2)})
-end
-return y + rise
-end
-if style == "flat" then
-k.put(x0 - 0.12, y, x1 - x0 + 0.24, 0.24, role)
-local n = max(3, floor((x1 - x0) / 0.8))
-for i = 0, n - 1 do k.put(x0 - 0.12 + i * (x1 - x0 + 0.24 - 0.34) / (n - 1), y + 0.24, 0.34, 0.24, wall, {deco = i % 2 == 0 and 1 or 2}) end
-return y + 0.48
-elseif style == "dome" then
-local a, n = half + 0.1, 6
-k.put(x0 - 0.15, y, x1 - x0 + 0.3, 0.16, "stone", {deco = 1})
-for i = 0, 2 do
-local h0 = i / 3
-local hw = a * sqrt(max(0, 1 - ((i + 0.55) / 3) ^ 2)) - 0.1
-if hw > 0.1 then k.put(xm - hw, y + 0.16 + rise * h0, hw * 2, rise / 3, role, {tone = 0.86 + 0.06 * i}) end
-end
-for i = 0, n - 1 do
-local p, q = math.pi * i / n, math.pi * (i + 1) / n
-k.beam(xm + a * math.cos(p), y + 0.16 + rise * sin(p), xm + a * math.cos(q), y + 0.16 + rise * sin(q), 0.18, role, {tone = i < n / 2 and 1.02 or 0.94, z = 2})
-end
-k.put(xm - 0.06, y + rise + 0.2, 0.12, 0.4, "coin", {deco = 1})
-return y + rise + 0.2
-elseif style == "pagoda" then
-local lo = rise * 0.5
-k.put(x0 + half * 0.3, y, half * 1.4, lo, wall, {tone = 0.92})
-k.beam(x0 - over - 0.1, y + 0.05, x0 + half * 0.5, y + lo + 0.05, 0.2, role, {z = 2})
-k.beam(x1 - half * 0.5, y + lo + 0.05, x1 + over + 0.1, y + 0.05, 0.2, role, {z = 2, tone = 0.92})
-k.put(x0 + half * 0.42, y + lo - 0.02, half * 1.16, 0.18, role, {z = 2})
-k.beam(x0 - over - 0.42, y + 0.2, x0 - over + 0.02, y + 0.04, 0.13, role, {deco = 1, z = 2, tone = 1.1})
-k.beam(x1 + over - 0.02, y + 0.04, x1 + over + 0.42, y + 0.2, 0.13, role, {deco = 1, z = 2, tone = 1.1})
-local y2, h2 = y + lo + 0.16, half * 0.5
-k.put(xm - h2, y2, h2 * 2, 0.45, wall, {tone = 1.02})
-k.put(xm - 0.18, y2 + 0.1, 0.36, 0.26, "glass", {glow = true, deco = 2, z = 2})
-local y3 = y2 + 0.45
-k.beam(xm - h2 - 0.4, y3, xm, y3 + rise * 0.5, 0.2, role, {z = 2})
-k.beam(xm, y3 + rise * 0.5, xm + h2 + 0.4, y3, 0.2, role, {z = 2, tone = 0.92})
-k.gable(xm, y3, h2, rise * 0.42, wall, 2)
-return y3 + rise * 0.55
-elseif style == "hip" then
-local a = half * 0.45
-k.put(x0 + 0.05, y, x1 - x0 - 0.1, rise * 0.33, role, {tone = 0.9})
-k.put(x0 + half * 0.32, y + rise * 0.33, (half - half * 0.32) * 2, rise * 0.33, role, {tone = 1.0})
-k.beam(x0 - over, y, x0 + half - a, y + rise * 0.76, t, role, {z = 2})
-k.beam(x1 - half + a, y + rise * 0.76, x1 + over, y, t, role, {z = 2, tone = 0.92})
-k.put(xm - a - 0.05, y + rise * 0.66, a * 2 + 0.1, 0.2, role, {z = 2, tone = 1.08})
-return y + rise * 0.86
-elseif style == "barn" then
-local a, b = half * 0.62, rise * 0.62
-k.put(x0 + 0.12, y, x1 - x0 - 0.24, b * 0.5, wall, {tone = 0.94})
-k.put(xm - a - 0.08, y + b * 0.5, a * 2 + 0.16, b * 0.5, wall, {tone = 1.02})
-k.gable(xm, y + b, a, rise - b, wall, 1)
-k.beam(x0 - 0.2, y - 0.06, xm - a, y + b, t, role, {z = 2})
-k.beam(xm + a, y + b, x1 + 0.2, y - 0.06, t, role, {z = 2, tone = 0.92})
-k.beam(xm - a - 0.06, y + b - 0.02, xm, y + rise, t, role, {z = 3, tone = 1.06})
-k.beam(xm, y + rise, xm + a + 0.06, y + b - 0.02, t, role, {z = 3, tone = 0.97})
-k.put(xm - 0.2, y + b * 0.55, 0.4, 0.36, "glass", {glow = true, deco = 2, z = 2})
-return y + rise
-elseif style == "shed" then
-k.put(x0, y, x1 - x0, rise * 0.4, wall, {tone = 0.95})
-k.beam(x0 - over, y + rise * 0.28, x1 + over, y + rise * 0.72, t, role, {z = 2})
-return y + rise * 0.8
-end
-local steps = k.detail == 1 and 2 or rise > 1.5 and x1 - x0 > 2.5 and 4 or 3
-k.gable(xm, y, half + 0.05, rise, wall, steps)
-k.beam(x0 - over, y - over * rise / (half + over) * 0.6, xm, y + rise, t, role, {z = 2})
-k.beam(xm, y + rise, x1 + over, y - over * rise / (half + over) * 0.6, t, role, {z = 2, tone = 0.92})
-k.put(xm - 0.14, y + rise - 0.03, 0.28, 0.2, role, {deco = 1, z = 3, tone = 1.12})
-if style == "gothic" then k.put(xm - 0.05, y + rise + 0.15, 0.1, 0.5, "metal", {deco = 1, tone = 0.8}) end
-return y + rise
-end
-function k.chimney(x, y, h)
-k.put(x, y, 0.42, h, "wallS", {deco = 1, z = -1, tone = 0.85})
-k.put(x - 0.06, y + h, 0.54, 0.14, "stone", {deco = 1, z = -1, tone = 0.8})
-k.smoke = k.smoke or {}
-k.smoke[#k.smoke + 1] = {x + 0.21, y + h + 0.2}
-end
-function k.lamp(x, y)
-k.put(x, y, 0.08, 1.5, "beam", {deco = 2})
-k.put(x - 0.09, y + 1.5, 0.26, 0.3, "glass", {deco = 2, lamp = true, z = 2})
-k.put(x - 0.13, y + 1.8, 0.34, 0.08, "metal", {deco = 2, tone = 0.6})
-end
-function k.flagpole(x, y, h)
-k.put(x, y, 0.08, h, "beam", {tone = 0.8})
-k.put(x + 0.08, y + h - 0.55, 0.85, 0.5, "flag", {anim = "wave", z = 2})
-end
-function k.crenels(x0, x1, y, role)
-local n = max(2, floor((x1 - x0) / 0.62))
-for i = 0, n - 1 do k.put(x0 + i * (x1 - x0 - 0.34) / (n - 1), y, 0.34, 0.32, role, {tone = 1.05, deco = i % 2 == 0 and 1 or 2}) end
-end
-return k
-end
-local function skin(k, wide)
-local L = k.look
-local wall = ({plank = "plank", log = "plank", panel = "plank", frame = "plank"})[L.wall] or "wallS"
-if L.tier >= 3 or (L.tier == 2 and wide) then wall = "wallS" end
-L.gable = L.tier >= 3 and "wallS" or "plank"
-L.cover = ({"thatch", "shingle", "tile", "sheet"})[min(4, L.tier)]
-return wall, (L.wall == "log" and 0.42 or 0.62) * (k.detail >= 3 and 0.6 or k.detail == 1 and 2.2 or 1)
-end
-local COST = {hut = 7, house = 14, farm = 4, workshop = 9, wall = 3, tower = 8, townhall = 14, castle = 16, factory = 12, monument = 3,
-campfire = 2, well = 4, market = 6, windmill = 10, school = 10, statue = 4}
-local WIDTH = {hut = 3, house = 4, farm = 4.4, workshop = 3.4, wall = 1.2, tower = 2.4, townhall = 5.4, castle = 6, factory = 5, monument = 1.8,
-campfire = 1.6, well = 1.6, market = 3.4, windmill = 2.6, school = 4.4, statue = 1.4}
-function D.hut(k, L, w)
-local wall, ch = skin(k)
-local a, b, h = 0.25, w - 0.25, 1.55 + k.r(0, 0.25)
-local dx = k.r() < 0.5 and 0.35 or b - a - 1.1
-local wx = dx < 1 and b - a - 0.9 or 0.35
-k.wall(a, 0, b - a, h, {{x = dx, y = 0, w = 0.75, h = 1.3, kind = "door"}, {x = wx, y = 0.7, w = 0.55, h = 0.5, kind = "window"}}, wall, ch)
-if L.wall == "log" or L.wall == "frame" then
-k.put(a - 0.1, 0, 0.14, h, "beam", {deco = 2, z = 2}) k.put(b - 0.04, 0, 0.14, h, "beam", {deco = 2, z = 2})
-end
-if L.tier >= 2 then k.chimney(b - 0.75, h, 1.1) end
-k.roof(a, b, h, L.roof == "dome" and "gable" or L.roof, L.roof == "gothic" and 1.6 or L.roof == "steep" and 1.35 or 1.0, L.cover)
-if k.r() < 0.6 then for i = 0, 2 do k.put(w - 0.18 - (i % 2) * 0.24, floor(i / 2) * 0.2, 0.22, 0.2, "beam", {deco = 2, tone = 1.2 + i * 0.1, z = 4}) end end
-end
-function D.house(k, L, w)
-local wall, ch = skin(k, true)

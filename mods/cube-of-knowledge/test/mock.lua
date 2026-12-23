@@ -4,7 +4,7 @@ local Mock = {}
 local unpack = unpack or table.unpack
 
 function Mock.new(opt)
-  local M = {ents = {}, n = 0, time = 0, dt = opt.dt or 1 / 20, log = {}, spawnq = {}, vars = opt.vars or {}, errs = {}, calls = 0, invalid = 0}
+  local M = {ents = {}, n = opt.firstId or 0, time = 0, dt = opt.dt or 1 / 20, log = {}, spawnq = {}, vars = opt.vars or {}, errs = {}, calls = 0, invalid = 0}
   local full = opt.profile == "full"
   local function ground(x) return opt.hills and math.sin(x / 9) * 0.8 or 0 end
   M.ground = ground
@@ -14,9 +14,15 @@ function Mock.new(opt)
   local E = {}
   function E:isValid() return M.ents[self.__id] ~= nil end
   function E:getPosition() local r = raw(self) return r.x, r.y end
-  function E:setPosition(x, y) assert(x == x and y == y and type(x) == "number" and type(y) == "number", "NaN pos") local r = raw(self) r.x, r.y = x, y end
-  function E:setVelocity(x, y) assert(x == x and y == y, "NaN vel") local r = raw(self) r.vx, r.vy = x, y end
-  function E:addForce(x, y) local r = raw(self) r.vx, r.vy = r.vx + x * M.dt, r.vy + y * M.dt end
+  function E:setPosition(x, y) assert(x == x and y == y and type(x) == "number" and type(y) == "number", "NaN pos") local r = raw(self)
+    if walk == "top" and r.root then return end
+    r.x, r.y = x, y
+  end
+  -- opt.walk: which way of moving really works on living bodies ("velocity", "force", "position", "top")
+  local walk = opt.walk or "velocity"
+  local function flesh(r) return r.human or r.root end
+  function E:setVelocity(x, y) assert(x == x and y == y, "NaN vel") local r = raw(self) if flesh(r) and walk ~= "velocity" then return end r.vx, r.vy = x, y end
+  function E:addForce(x, y) local r = raw(self) if flesh(r) and walk ~= "force" then return end local k = opt.heavy or 1 r.vx, r.vy = r.vx + x * M.dt / k, r.vy + y * M.dt / k end
   function E:setColor(r, g, b, a) assert(type(r) == "number" and type(g) == "number" and type(b) == "number", "color") raw(self).c = {r, g, b, a or 1} end
   function E:freeze(b) raw(self).frozen = b end
   function E:freezeRotation(b) end
@@ -27,6 +33,9 @@ function Mock.new(opt)
   function E:getChildren() local t = {} for _, k in ipairs(raw(self).kids or {}) do t[#t + 1] = obj(k) end return t end
   if full then
     function E:getId() return self.__id end
+    function E:getSize() local r = raw(self) local b = M.sizes[r.name] or {1, 1} return b[1] * (r.sx or 1), b[2] * (r.sy or 1) end
+    function E:setAngularVelocity(a) end
+    function E:setGravityScale(g) raw(self).grav = g end
     function E:getVelocity() local r = raw(self) return r.vx, r.vy end
     function E:setRotation(a) raw(self).rot = a end
     function E:setSortingOrder(z) raw(self).z = z end
@@ -42,9 +51,12 @@ function Mock.new(opt)
 
   local function add(t) M.n = M.n + 1 t.id = M.n t.vx, t.vy = 0, 0 t.c = t.c or {1, 1, 1, 1} t.col = true M.ents[M.n] = t return M.n end
   local LIMBS = {{"head", 0, 0.75}, {"arm", -0.25, 0.2}, {"arm", 0.25, 0.2}, {"leg", -0.12, -0.6}, {"leg", 0.12, -0.6}}
+  M.sizes = {plank_wood = {2, 0.3}, plate_metal = {1.5, 0.4}, glass_panel = {1, 1.6}, brick = {0.6, 0.3}, wheel = {0.8, 0.8}, barrel = {0.8, 1.1}, chair = {0.7, 1.1},
+    table = {1.6, 0.8}, crate_wood = {1.2, 1.2}, wooden_axe = {0.4, 1.4}, sword = {0.3, 1.8}, human = {0.6, 1.9}}
+  M.kinds = {human = true, melon = true, corn = true, space_robot = true}
   function M.make(name, x, y)
-    if name == "human" then
-      local id = add({name = "human_body", x = x, y = y, rest = 0.95, hp = 100, human = true, kids = {}})
+    if M.kinds[name] then
+      local id = add({name = name, x = x, y = y, rest = 0.95, hp = 100, human = true, kids = {}})
       for _, l in ipairs(LIMBS) do
         local k = add({name = "human_" .. l[1], x = x + l[2], y = y + l[3], rest = 0.95 + l[3], root = id, ox = l[2], oy = l[3], limb = l[1]})
         table.insert(M.ents[id].kids, k)
@@ -53,8 +65,9 @@ function Mock.new(opt)
     end
     return add({name = name, x = x, y = y, rest = 0.5})
   end
-  local valid = {human = true}
-  if full then valid.brick = true valid.sword = true valid.hammer = true end
+  local ITEMS = {"human", "melon", "corn", "crate_wood", "plank_wood", "plate_metal", "glass_panel", "brick", "wheel", "barrel", "chair", "table", "plastic_plate", "sword", "wooden_axe", "circuit_chip", "body_armor"}
+  local valid = {human = true, crate_wood = true}
+  if full then for _, k in ipairs(ITEMS) do valid[k] = true end end
   for _, k in ipairs(opt.names or {}) do valid[k] = true end
   local rid = 0
   local function request(f) rid = rid + 1 M.spawnq[#M.spawnq + 1] = {rid, f, M.time + 0.1} return rid end
@@ -68,6 +81,7 @@ function Mock.new(opt)
       return request(function() local s = M.ents[id] if s then return {obj(M.make(s.name, x, y))} end end)
     end,
   }
+  if full and not opt.nolist then spawn.getItems = function() local t = {} for i, k in ipairs(ITEMS) do t[i] = k end return t end end
   local env = {
     Entity = function(id) return obj(id) end, spawn = spawn,
     print = function(s) M.log[#M.log + 1] = {M.time, tostring(s)} if tostring(s):find("cube error", 1, true) then M.errs[#M.errs + 1] = s end if opt.echo then print(("%6.0f "):format(M.time) .. tostring(s)) end end,
@@ -78,9 +92,13 @@ function Mock.new(opt)
   }
   if full then
     env.os = {time = function() return math.floor(M.time) + 1000 + (opt.seed or 0) * 7919 end}
-    env.world = {getEntities = function() local t = {} for id in pairs(M.ents) do t[#t + 1] = id end return t end}
+    M.first = opt.firstId or 0                  -- the game counts its ids from here
+    env.entity = {
+      all = function() if opt.counted then return M.count() end local t = {} for id in pairs(M.ents) do t[#t + 1] = id end return t end,
+      find = function(nm) for id, e in pairs(M.ents) do if e.name:lower() == nm:lower() then return id end end end,
+    }
     env.variables = {set = function(k, v) M.vars[k] = v end, get = function(k) return M.vars[k] end}
-    env.camera = {getPosition = function() return M.camx or 0, 5 end, getOrthographicSize = function() return 9 end}
+    env.camera = {getPosition = function() return M.camx or 0, M.camy or 5 end, setPosition = function(x, y) M.camx, M.camy = x, y M.shaken = true end, getOrthographicSize = function() return 9 end}
     env.env = {getDeltaTime = function() return M.dt end}
   end
   M.env, M.obj = env, obj
@@ -100,7 +118,7 @@ function Mock.new(opt)
     for _, e in pairs(M.ents) do
       if not e.frozen then
         local g = ground(e.x) + e.rest
-        e.vy = e.vy - 9.8 * M.dt
+        e.vy = e.vy - 9.8 * M.dt * (e.grav or 1)
         e.x, e.y = e.x + e.vx * M.dt, e.y + e.vy * M.dt
         if e.col ~= false or e.human or e.root then
           if e.y <= g then e.y = g if e.vy < 0 then e.vy = 0 end e.vx = e.vx * 0.8 end

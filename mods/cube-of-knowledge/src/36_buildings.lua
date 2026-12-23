@@ -26,6 +26,14 @@ local ROLE = {
   fire    = {mats = {"wood"}, fix = {1.0, 0.62, 0.18}},
 }
 D.ROLE = ROLE
+local GLASSY = {glass = true, pane = true}
+local SOFT = {white = true, cloth = true, flag = true, gem = true, water = true, fire = true, crop = true, soil = true, lampred = true, goods = true, coin = true}
+function D.item(part, kind)                     -- which real material a part is cut from
+  if GLASSY[part.role] then return "glass" end
+  if part.role == "garden" then return "leaf" end
+  if SOFT[part.role] or part.fix then return "plain" end
+  return (kind == "wood" or kind == "brick" or kind == "stone" or kind == "metal") and kind or "plain"
+end
 
 local function builder(seed, look)
   local k = {parts = {}, r = U.dice(seed), look = look, detail = look.detail or CFG.DETAIL}

@@ -18,15 +18,17 @@
 =================================================================== ]]
 
 local CFG = {
-  MIN_NPCS   = 8,     -- the chip spawns NPCs up to this number (0 = off)
+  MIN_NPCS   = 6,     -- with fewer NPCs in the scene, copies of them are added (0 = off)
   MAX_NPCS   = 22,    -- highest population births can reach
   MAX_BLOCKS = 1500,  -- total parts for buildings, tools, resources and the bar
   DETAIL     = 2,     -- looks: 0 plain blocks, 1 simple, 2 detailed, 3 very detailed
-  GAME_TOOLS = false, -- true: use the game's own tool objects when their names are found
+  GAME_TOOLS = true,  -- use the game's own axes, hammers, swords ... (inventions are always drawn)
+  PROPS      = true,  -- barrels, chairs, lamps and other real objects around the houses
   WORLD_R    = 42,    -- livable area on each side of the center (meters)
-  RISE       = 1.0,   -- how many meters the cube rises
-  RISE_TIME  = 2.2,   -- rise time (seconds)
-  FADE_TIME  = 4.5,   -- fade time (seconds)
+  RISE       = 2.4,   -- how many meters the crystal rises
+  RISE_TIME  = 2.6,   -- seconds until the symbols shoot into it
+  WAVE       = 20,    -- speed of the shock wave (meters per second)
+  SHAKE      = true,  -- the camera trembles during the explosion
   BLOCK      = 0,     -- block size (meters); 0 = measure it, or 1 if it can't
   WALK       = 2.2,   -- walking speed (m/s)
   TPS        = 20,    -- ticks per second if no clock can be read
@@ -93,8 +95,10 @@ local ENT_NAMES = {
   id      = {"getId", "getID", "getEntityId", "getInstanceId"},
   root    = {"getRoot"},
   kids    = {"getChildren"},
-  size    = {"getSize", "getBoundsSize"},
-  bounds  = {"getBounds"},
+  size    = {"getSize", "getBaseSize"},
+  bounds  = {"getBounds", "getFullBounds", "getColliderBounds"},
+  spin    = {"setAngularVelocity"},
+  weight  = {"setGravityScale"},
   hp      = {"getHealth", "getHp"},
   sethp   = {"setHealth", "setHp"},
   kill    = {"kill", "die"},
@@ -109,8 +113,13 @@ local MOD_NAMES = {
   gone   = {"spawn", {"destroy", "remove", "delete", "despawn"}},
   dt     = {"env", {"getDeltaTime", "deltaTime", "getTickDelta", "getFixedDeltaTime"}},
   campos = {"camera", {"getPosition", "getPos", "getCenter"}},
-  camsize= {"camera", {"getOrthographicSize", "getSize", "getZoom"}},
-  all    = {"world", {"getEntities", "getAllEntities", "findEntities", "getAll", "findAll"}},
+  camset = {"camera", {"setPosition"}},
+  camsize= {"camera", {"getZoom", "getOrthographicSize", "getSize"}},
+  all    = {"entity", {"all", "getAll"}},
+  find   = {"entity", {"find"}},
+  items  = {"spawn", {"getItems"}},
+  itemstr= {"spawn", {"getItemsString", "getItemsAsString", "getItemsStr", "getItemString"}},
+  all2   = {"world", {"getEntities", "getAllEntities", "findEntities", "getAll", "findAll"}},
   near   = {"world", {"getEntitiesInRadius", "findEntitiesInRadius", "overlapCircle", "queryCircle", "findInRadius", "getNearbyEntities"}},
   chippos= {"chip", {"getPosition", "getPos"}},
   chipent= {"chip", {"getEntity", "getSelf", "getEntityId", "getId"}},
@@ -123,7 +132,7 @@ local function try(f, ...)
 end
 local GLOBALS = {
   spawn  = try(function() return spawn end),   env   = try(function() return env end),
-  camera = try(function() return camera end),  world = try(function() return world end),
+  camera = try(function() return camera end),  world = try(function() return world end),  entity = try(function() return entity end),
   chip   = try(function() return chip end),    variables = try(function() return variables end),
 }
 local function field(o, k) return o[k] end
@@ -145,6 +154,9 @@ local function attempt(store, key, names, obj, how, ...)
       local ok, a, b, c, d = pcall(how, obj, nm, ...)
       if ok then st.ok = true return true, a, b, c, d end
       if st.ok then return false end
+      st.miss = (st.miss or 0) + 1               -- the function exists, but not every object can do it
+      if st.miss < 8 or not names[st.i + 1] then return false end
+      st.miss = 0
     elseif st.ok then return false end
     st.i = st.i + 1
   end
@@ -175,14 +187,24 @@ local function xy(a, b)
 end
 
 -- makes an Entity object from a number or text id
+A.idOf = {}                                      -- object -> id, so everything is recognized again
+A.byId = {}
 function A.wrap(v)
   if v == nil then return nil end
   local t = type(v)
   if t == "number" or t == "string" then
     if v == 0 or v == "" then return nil end
-    v = try(function() return Entity(v) end)
+    local e = A.byId[v]
+    if e == nil then
+      e = try(function() return Entity(v) end)
+      if e == nil then return nil end
+      A.byId[v], A.idOf[e] = e, v
+    end
+    if A.valid(e) then return e end
+    A.byId[v], A.idOf[e] = nil, nil
+    return nil
   end
-  if v ~= nil and A.valid(v) then return v end
+  if A.valid(v) then return v end
 end
 function A.valid(e)
   if e == nil then return false end
@@ -195,11 +217,21 @@ function A.setPos(e, x, y) A.e(e, "setpos", x, y) end
 function A.setVel(e, x, y) A.e(e, "setvel", x, y) end
 function A.vel(e) return xy(A.e(e, "vel")) end
 function A.color(e, c, a) A.e(e, "color", c[1], c[2], c[3], a or c[4] or 1) end
-function A.key(e)
-  local id = A.e(e, "id")
-  if id ~= nil then return tostring(id) end
-  return tostring(e)
+function A.id(e)                                 -- the number of an object, if the game tells it
+  local id = A.idOf[e]
+  if id ~= nil then return id end
+  id = A.e(e, "id")
+  if id == nil then for _, f in ipairs({"id", "ID", "entityId", "_id"}) do
+    local v = try(field, e, f)
+    if type(v) == "number" or type(v) == "string" then id = v break end
+  end end
+  if id ~= nil then
+    A.idOf[e] = id
+    if A.byId[id] == nil then A.byId[id] = e end
+  end
+  return id
 end
+function A.key(e) local id = A.id(e) return id ~= nil and tostring(id) or tostring(e) end
 function A.name(e) local s = A.e(e, "name") return type(s) == "string" and s:lower() or "" end
 function A.destroy(e)
   if not A.valid(e) then return end
@@ -214,6 +246,10 @@ function A.list(t)
   local out = {}
   if type(t) == "table" then
     for i = 1, #t do local e = A.wrap(t[i]) if e then out[#out + 1] = e end end
+    if #t == 0 then for k, v in pairs(t) do      -- some lists are written as id = object
+      local e = type(v) ~= "boolean" and A.wrap(v) or A.wrap(k)
+      if e then out[#out + 1] = e end
+    end end
   end
   return out
 end
@@ -221,14 +257,14 @@ function A.log(s) pcall(function() print(s) end) end
 
 ---- spawning: the answer arrives in OnSpawned, wrong names are dropped
 local ALIAS = {
-  human = {"human", "Human", "melon", "Melon"},
-  block = {"brick", "Brick", "wooden_box", "wood_box", "box", "Box", "crate", "metal_box", "wood", "stone", "concrete"},
+  human = {"human", "Human", "melon", "Melon", "living_human", "living_melon", "pumpkin", "corn"},
+  block = {"plastic_plate", "block_snow", "snow_block", "plastic_block", "block_plastic", "block_concrete", "brick", "crate_metal", "crate_wood"},
   axe = {"axe", "Axe"}, hammer = {"hammer", "Hammer"}, sword = {"sword", "Sword", "katana"},
   spear = {"spear", "Spear"}, pickaxe = {"pickaxe", "Pickaxe"}, bow = {"bow", "Bow", "crossbow"},
   cannon = {"cannon", "Cannon"},
 }
-function A.spawn(kind, x, y, cb, arg)
-  local rq = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0}
+function A.spawn(kind, x, y, cb, arg, src)
+  local rq = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0, src = not A.noClone and src or nil}
   if kind == "human" then insert(A.q, 1, rq) else A.q[#A.q + 1] = rq end        -- people before walls
 end
 local function finish(rq, list) rq.cb(list, rq.arg) end
@@ -243,7 +279,10 @@ end
 local function succeeded(rq, list)
   local st = A.alias[rq.kind]
   st.ok, st.busy = true, false
-  for _, e in ipairs(list) do A.mine[A.key(e)] = true end
+  for _, e in ipairs(list) do
+    A.mine[A.key(e)] = true
+    if A.id(e) == nil then A.anon = true end     -- own parts can't be told apart from the player's objects
+  end
   finish(rq, list)
 end
 local function issue(rq)
@@ -252,10 +291,13 @@ local function issue(rq)
   if st.busy then return false end           -- name not proven yet, wait in line
   local rid
   local names = ALIAS[rq.kind]
-  local tpl = A.tpl[rq.kind]
+  local tpl = rq.src or A.tpl[rq.kind]
   if tpl and not st.noTemplate and A.valid(tpl.e) then   -- copy the item the player wired
     st.mode = st.mode or 1
-    if st.mode > 2 then st.noTemplate = true return issue(rq) end
+    if st.mode > 2 then
+      if rq.src then rq.src, st.mode = nil, nil A.noClone = true else st.noTemplate = true end
+      return issue(rq)
+    end
     rid = A.m("clone", st.mode == 1 and tpl.id or tpl.e, rq.x, rq.y)
     if rid == nil or rid == false then st.mode = st.mode + 1 return issue(rq) end
     rq.ai, rq.mode = 0, st.mode
@@ -327,12 +369,6 @@ function A.classify(s)
     end
   end
 end
-function A.isLiving(e, s)
-  if A.classify(s) then return false end
-  for _, w in ipairs(LIVING) do if word(s, w) then return true end end
-  return A.e(e, "alive") == true
-end
-
 ---- time: the game's own value, else measured with the clock, else TPS
 function A.clock()
   A.ticks = A.ticks + 1
@@ -382,13 +418,6 @@ function A.report()
   return "FOUND: " .. concat(yes, " ") .. " | MISSING: " .. concat(no, " ")
 end
 
----- scene scan (if the game allows it)
-function A.scan(x, y, r)
-  local t = A.m("all")
-  if type(t) ~= "table" then t = A.m("near", x, y, r) end
-  return A.list(t)
-end
-
 ---------------------------------------------------------------- world
 local W = {
   t = 0, speed = 1, awake = false, cx = 0, gy = nil, bs = 1, bh = 1,
@@ -405,13 +434,17 @@ function W.groundAt(x)
   return W.gy or 0
 end
 
----- block pool: every visible part (wall, roof, blade, leaf...) is a resized, turned and
----- colored copy of one block. Parts that are no longer needed are reused.
-local P = {free = {}, n = 0, rubble = {}, fails = 0}
+---- part pool: every visible part (wall, roof, blade, leaf...) is a resized, turned and tinted copy
+---- of a real object: planks for wood, bricks, metal, glass, wheels ... and a plain block for the rest.
+---- Parts that are no longer needed are reused.
+local P = {free = {}, nfree = 0, n = 0, rubble = {}, fails = 0, nat = {}, kindOf = {}, bad = {}}
 function P.cap() return min(CFG.MAX_BLOCKS, P.limit or 1e9) end
+function P.used() return P.n - P.nfree end
 function P.size(e, w, h)
   if W.fancy == false then return end
-  A.e(e, "scale", (w or W.bs) / W.bs, (h or W.bh) / W.bh)
+  local q = P.nat[P.kindOf[e] or "plain"]
+  local nw, nh = q and q[1] or W.bs, q and q[2] or W.bh
+  A.e(e, "scale", (w or nw) / nw, (h or nh) / nh)
 end
 function P.set(e, x, y, c, a, w, h, rot, z)
   P.size(e, w, h)
@@ -423,54 +456,128 @@ function P.set(e, x, y, c, a, w, h, rot, z)
   if z then A.e(e, "order", z) end
   A.color(e, c, a)
 end
-local function measure(e)                       -- how big is one block, and can it be resized?
-  P.sized = true
+function A.size(e)                              -- real width and height
   local w, h = xy(A.e(e, "size"))
-  if CFG.BLOCK > 0 then W.bs, W.bh = CFG.BLOCK, CFG.BLOCK
-  elseif w and w > 0.1 and w < 6 then W.bs, W.bh = w, (h and h > 0.1 and h < 6) and h or w end
-  A.e(e, "scale", 1, 1) A.e(e, "rot", 0)
-  W.fancy = CFG.DETAIL > 0 and A.has("scale") and true or false
-  W.turn = A.has("rot") and true or false
+  if w and w > 0.02 then return w, (h and h > 0.02) and h or w end
+  local a, b, c, d = A.e(e, "bounds")
+  if type(a) == "table" then
+    local mn, mx = try(field, a, "min"), try(field, a, "max")
+    if mn and mx then
+      local x1, y1 = xy(mn)
+      local x2, y2 = xy(mx)
+      if x1 and x2 then return abs(x2 - x1), abs(y2 - y1) end
+    end
+    w, h = try(field, a, "width") or try(field, a, "w"), try(field, a, "height") or try(field, a, "h")
+    if type(w) == "number" then return w, type(h) == "number" and h or w end
+  elseif type(d) == "number" then
+    local x, y = A.pos(e)
+    if x and a <= x and c >= x and b <= y and d >= y then return c - a, d - b end      -- left, bottom, right, top
+    return c, d                                                                       -- x, y, width, height
+  end
 end
-function P.take(x, y, c, cb, arg)
-  while #P.free > 0 do
-    local e = remove(P.free)
-    if A.valid(e) then P.set(e, x, y, c) cb(e, arg) return true end
+local function measure(e, kind)                 -- how big is the object, and can it be resized?
+  A.e(e, "scale", 1, 1) A.e(e, "rot", 0)
+  local w, h = A.size(e)
+  if w and w > 0.04 and w < 15 and h > 0.04 and h < 15 then P.nat[kind] = {w, h}
+  elseif kind ~= "plain" then return false       -- without its size it can't be used for building
+  end
+  if kind == "plain" then
+    P.sized = true
+    if CFG.BLOCK > 0 then P.nat.plain = {CFG.BLOCK, CFG.BLOCK} end
+    local q = P.nat.plain or {1, 1}
+    P.nat.plain = q
+    W.fancy = CFG.DETAIL > 0 and A.has("scale") and true or false
+    W.turn = A.has("rot") and true or false
+    if W.fancy then W.bs, W.bh = 1, 1 else W.bs, W.bh = q[1], q[2] end
+  end
+  return true
+end
+function P.kind(k)                              -- the pool that is really available for this material
+  if not k or k == "plain" or P.bad[k] or W.fancy == false or not ALIAS["mat_" .. k] then return "plain" end
+  return k
+end
+local function reuse(kind)
+  local l = P.free[kind]
+  while l and #l > 0 do
+    local e = remove(l)
+    P.nfree = P.nfree - 1
+    if A.valid(e) then return e end
     P.n = P.n - 1
   end
-  if P.n >= P.cap() or A.dead("block") then return false end
+end
+function P.take(x, y, c, cb, arg, want)
+  local kind = P.kind(want)
+  local e = reuse(kind)
+  if not e and P.n >= P.cap() and P.nfree > 0 then
+    for k in pairs(P.free) do e = e or reuse(k) end
+    if e then                                    -- the limit is reached: swap an unused part for the material needed now
+      A.destroy(e)
+      if not A.valid(e) then P.kindOf[e] = nil P.n = P.n - 1 e = nil end
+    end
+  end
+  if e then P.set(e, x, y, c) cb(e, arg) return true end
+  if P.n >= P.cap() or kind == "plain" and A.dead("block") then return false end
   P.n = P.n + 1
-  A.spawn("block", x, y, function(l)
+  A.spawn(kind == "plain" and "block" or "mat_" .. kind, x, y, function(l)
     local e = l and l[1]
+    if e and not P.nat[kind] and not measure(e, kind) then A.destroy(e) e = nil end
     if not e then
       P.n = P.n - 1
+      if kind ~= "plain" and not P.nat[kind] then      -- this object doesn't work: build with the plain block instead
+        P.bad[kind] = true
+        if not P.take(x, y, c, cb, arg, "plain") then cb(nil, arg) end
+        return
+      end
       P.fails = P.fails + 1
       if P.sized and P.fails >= 4 then P.limit = max(60, P.n) end    -- the game refuses more objects
       cb(nil, arg)
       return
     end
     P.fails = 0
-    if not P.sized then measure(e) end
+    P.kindOf[e] = kind
     P.set(e, x, y, c) cb(e, arg)
   end)
   return true
 end
 function P.give(e)
-  if not A.valid(e) then P.n = P.n - 1 return end
+  if not A.valid(e) then P.n = P.n - 1 P.kindOf[e] = nil return end
   P.set(e, 0, (W.gy or 0) - 60, {0, 0, 0}, 0)
-  P.free[#P.free + 1] = e
+  local k = P.kindOf[e] or "plain"
+  P.free[k] = P.free[k] or {}
+  insert(P.free[k], e)
+  P.nfree = P.nfree + 1
 end
--- a slot describes one part: x, y, w, h, rot, z, c, a. It gets its block as soon as one is ready.
-function P.fit(sl) P.set(sl.e, sl.x, sl.y, sl.c, sl.a, sl.w, sl.h, sl.rot, sl.z) end
+-- a slot describes one part: x, y, w, h, rot, z, c, a, item. It gets its object as soon as one is ready.
+function P.tint(e, c)                           -- textured objects keep their own look and only get a shade
+  if (P.kindOf[e] or "plain") == "plain" then return c end
+  local l = max(c[1], c[2], c[3], 0.01)
+  return {U.lerp(c[1] / l, 1, 0.45) * U.lerp(l, 1, 0.5), U.lerp(c[2] / l, 1, 0.45) * U.lerp(l, 1, 0.5), U.lerp(c[3] / l, 1, 0.45) * U.lerp(l, 1, 0.5)}
+end
+function P.color(e, c, a) A.color(e, P.tint(e, c), a) end
+function P.fit(sl)
+  if sl.natural then                             -- a real object in its own size, standing on the ground
+    local q = P.nat[P.kindOf[sl.e] or "plain"] or {1, 1}
+    local f = min(1, sl.natural / max(q[1], q[2]))
+    sl.w, sl.h = q[1] * f, q[2] * f
+    sl.y = sl.base + sl.h / 2
+    if sl.dy then sl.dy = sl.h / 2 end
+  end
+  P.set(sl.e, sl.x, sl.y, P.tint(sl.e, sl.c), sl.a, sl.w, sl.h, sl.rot, sl.z)
+end
 function P.put(sl)
   return P.take(sl.x, sl.y, sl.c, function(e, a)
     if a.gone then if e then P.give(e) end return end
+    if e and a.natural and (P.kindOf[e] or "plain") == "plain" then        -- no such object: draw it, or leave it out
+      P.give(e)
+      if a.instead then a.instead(a) end
+      return
+    end
     a.e = e
     if e then
-      if a.paint then a.c = a.paint(a) end       -- colors may have changed while the block was spawning
+      if a.paint then a.c = a.paint(a) end       -- colors may have changed while the part was spawning
       P.fit(a)
     end
-  end, sl)
+  end, sl, sl.item)
 end
 function P.drop(sl)
   sl.gone = true

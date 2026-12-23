@@ -68,7 +68,7 @@ for _, c in ipairs({{"all functions", {}}, {"no coroutines", {nocoroutine = true
   check(status(m):find("interact", 1, true), "unpacked and ready: " .. status(m) .. (" (slowest tick %.0f ms)"):format(m.slow * 1000))
   m.env.OnActivated()
   m.run(12)
-  check((m.env.outputs.num.population or 0) >= 8, "the cube works, people awake: " .. tostring(m.env.outputs.num.population))
+  check((m.env.outputs.num.population or 0) >= 6, "the cube works, people awake: " .. tostring(m.env.outputs.num.population))
   m.env.inputs.num.speed = 20
   m.run(60)
   check(#m.errs == 0, "no errors " .. tostring(m.errs[1] or ""))

@@ -166,6 +166,13 @@ local function sprout(seed)
     if o then for a, b in pairs(o) do p[a] = b end end
     if not (p.deco and CFG.DETAIL < p.deco) then k.parts[#k.parts + 1] = p end
   end
+  function k.blob(x, y, r, c, o)                 -- a round shape made of turned squares; y is the middle
+    local n = CFG.DETAIL >= 2 and 3 or 2
+    for i = 0, n - 1 do
+      k.put(x, y - r * 0.82, r * 1.64, r * 1.64, U.mul(c, 1 + 0.05 * (i - 1)), o)
+      k.parts[#k.parts].rot = i * 90 / n + 8
+    end
+  end
   function k.beam(x1, y1, x2, y2, t, c, o)
     local len = sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
     k.put((x1 + x2) / 2, (y1 + y2) / 2 - t / 2, len, t, c, o)
@@ -177,32 +184,34 @@ end
 function NL.wood(k, d)
   local b, l, r = d.bark, d.leaf, k.r
   local live = {live = true, z = -1}
-  if d.tree == "cone" then
-    k.put(0, 0, 0.26, 0.8, b)
-    for i = 0, 4 do k.put(0, 0.75 + i * 0.48, 2.0 - i * 0.4, 0.5, U.mul(l, 0.9 + i * 0.07), live) end
-    k.put(0, 3.12, 0.2, 0.24, U.mul(l, 1.3), {live = true, rot = 45, deco = 2})
+  if d.tree == "cone" then                       -- a fir: branches that hang down on both sides
+    k.put(0, 0, 0.24, 3.1, b)
+    for i = 0, 4 do
+      local y, w, c = 0.95 + i * 0.5, 1.15 - i * 0.2, U.mul(l, 0.86 + i * 0.08)
+      k.beam(0.05, y + 0.42, -w, y - 0.1, 0.34, c, live) k.beam(-0.05, y + 0.42, w, y - 0.1, 0.34, U.mul(c, 0.92), live)
+    end
+    k.put(0, 3.0, 0.24, 0.24, U.mul(l, 1.3), {live = true, rot = 45, z = -1})
   elseif d.tree == "tall" then
-    k.put(0, 0, 0.22, 2.2, b)
+    k.beam(0, 0, 0.08, 2.6, 0.2, b)
     for i = 0, 2 do k.put(0.04 * (i % 2 == 0 and 1 or -1), 0.4 + i * 0.6, 0.14, 0.07, {0.2, 0.18, 0.17}, {deco = 2, z = -1}) end
-    k.put(-0.1, 2.1, 1.0, 0.6, l, live) k.put(0.1, 2.7, 0.85, 0.55, U.mul(l, 1.08), live) k.put(0, 3.25, 0.5, 0.4, U.mul(l, 1.15), live)
+    k.blob(-0.2, 2.35, 0.55, U.mul(l, 0.92), live) k.blob(0.25, 2.7, 0.5, l, live) k.blob(0.02, 3.2, 0.42, U.mul(l, 1.12), live)
   elseif d.tree == "blossom" then
-    k.beam(0.05, 0, -0.1, 1.1, 0.28, b) k.beam(-0.1, 1.0, -0.65, 1.75, 0.16, b) k.beam(-0.08, 1.0, 0.6, 1.8, 0.16, b)
-    k.put(-0.55, 1.65, 1.2, 0.6, l, live) k.put(0.55, 1.75, 1.2, 0.6, U.mul(l, 0.95), live) k.put(0, 2.2, 1.5, 0.55, U.mul(l, 1.06), live)
-    k.put(0.1, 2.7, 0.8, 0.35, U.mix(l, {1, 1, 1}, 0.35), live)
+    k.beam(0.05, 0, -0.1, 1.1, 0.26, b) k.beam(-0.1, 1.0, -0.65, 1.75, 0.15, b) k.beam(-0.08, 1.0, 0.6, 1.8, 0.15, b)
+    k.blob(-0.75, 1.95, 0.55, U.mul(l, 0.95), live) k.blob(0.7, 2.0, 0.55, l, live) k.blob(0, 2.45, 0.68, U.mul(l, 1.05), live)
     for i = 0, 2 do k.put(-0.8 + i * 0.75, 0, 0.13, 0.05, l, {deco = 2}) end
   elseif d.tree == "twisted" then
     k.beam(0.1, 0, -0.15, 0.9, 0.3, b) k.beam(-0.15, 0.85, 0.2, 1.7, 0.22, b) k.beam(0.15, 1.6, -0.6, 2.3, 0.14, b) k.beam(0.15, 1.6, 0.75, 2.1, 0.13, b)
-    k.put(-0.7, 2.15, 0.8, 0.4, l, live) k.put(0.8, 2.0, 0.75, 0.4, U.mul(l, 0.9), live) k.put(0.1, 2.5, 0.9, 0.4, U.mul(l, 1.1), live)
+    k.blob(-0.75, 2.4, 0.42, l, live) k.blob(0.85, 2.2, 0.4, U.mul(l, 0.9), live) k.blob(0.1, 2.65, 0.48, U.mul(l, 1.1), live)
   else
-    k.put(0, 0, 0.36, 1.35, b) k.beam(0.05, 0.9, 0.55, 1.4, 0.13, b, {deco = 2})
-    k.put(0, 1.3, 2.0, 0.7, U.mul(l, 0.9), live) k.put(-0.15, 2.0, 1.65, 0.65, l, live) k.put(0.1, 2.65, 1.05, 0.5, U.mul(l, 1.12), live)
-    k.put(-0.95, 1.55, 0.4, 0.4, U.mul(l, 0.95), {live = true, rot = 45, deco = 2}) k.put(0.95, 1.6, 0.36, 0.36, U.mul(l, 1.05), {live = true, rot = 45, deco = 2})
+    k.beam(0, 0, 0.03, 1.6, 0.32, b) k.beam(0.05, 0.9, 0.6, 1.5, 0.13, b) k.beam(0, 1.0, -0.55, 1.6, 0.13, b, {deco = 2})
+    k.blob(-0.7, 1.85, 0.58, U.mul(l, 0.88), live) k.blob(0.72, 1.8, 0.55, U.mul(l, 0.94), live) k.blob(0, 2.3, 0.8, l, live)
+    k.put(-0.25, 2.55, 0.3, 0.3, U.mul(l, 1.2), {live = true, rot = 30, deco = 2, z = 0}) k.put(0.3, 2.1, 0.24, 0.24, U.mul(l, 1.15), {live = true, rot = 50, deco = 2, z = 0})
   end
 end
 function NL.stone(k, d)
-  k.put(-0.35, -0.05, 1.0, 0.7, U.mul(d.c, 0.88), {rot = 7}) k.put(0.45, -0.05, 0.8, 0.5, d.c, {rot = -9, live = true})
-  k.put(0.0, 0.5, 0.7, 0.5, U.mul(d.c, 1.08), {rot = 14, live = true, z = -1}) k.put(-0.85, -0.03, 0.35, 0.26, U.mul(d.c, 0.95), {deco = 2, rot = 20})
-  k.put(-0.4, 0.62, 0.5, 0.08, {0.4, 0.55, 0.28}, {deco = 2, rot = 7, z = 0})
+  k.blob(-0.35, 0.22, 0.5, U.mul(d.c, 0.86), {z = -2}) k.blob(0.45, 0.14, 0.38, d.c, {live = true, z = -1})
+  k.put(0.02, 0.45, 0.6, 0.42, U.mul(d.c, 1.08), {rot = 14, live = true, z = -1}) k.put(-0.9, -0.03, 0.35, 0.26, U.mul(d.c, 0.95), {deco = 2, rot = 20})
+  k.put(-0.42, 0.6, 0.44, 0.08, {0.4, 0.55, 0.28}, {deco = 2, rot = 7, z = 0})
 end
 function NL.ore(k, d)
   local rock = {0.36, 0.33, 0.35}
@@ -222,7 +231,7 @@ function NL.fiber(k, d)
 end
 function NL.food(k, d)
   if d.form == "tree" then
-    k.put(0, 0, 0.26, 1.0, {0.4, 0.28, 0.18}) k.put(0, 0.95, 1.5, 0.6, d.leaf) k.put(0, 1.55, 1.1, 0.5, U.mul(d.leaf, 1.1))
+    k.put(0, 0, 0.24, 1.1, {0.4, 0.28, 0.18}) k.blob(-0.3, 1.3, 0.55, U.mul(d.leaf, 0.93)) k.blob(0.3, 1.45, 0.55, d.leaf)
     for i, q in ipairs({{-0.45, 1.1}, {0.05, 1.3}, {0.45, 1.05}, {-0.2, 1.65}, {0.3, 1.7}}) do k.put(q[1], q[2], 0.17, 0.17, d.c, {live = true, z = 0, deco = i > 3 and 2 or nil}) end
   elseif d.form == "ground" then
     k.put(0, 0, 1.9, 0.12, d.leaf)
@@ -236,7 +245,7 @@ function NL.food(k, d)
       k.put(q[1] - 0.1, q[2] + 0.06, 0.09, 0.09, {0.97, 0.94, 0.88}, {live = true, z = 1, deco = 2})
     end
   else
-    k.put(-0.25, 0, 1.0, 0.6, d.leaf) k.put(0.4, 0, 0.8, 0.45, U.mul(d.leaf, 0.9)) k.put(0, 0.55, 0.8, 0.35, U.mul(d.leaf, 1.1))
+    k.blob(-0.3, 0.32, 0.45, d.leaf) k.blob(0.4, 0.25, 0.38, U.mul(d.leaf, 0.9)) k.blob(0.05, 0.55, 0.4, U.mul(d.leaf, 1.1))
     for i, q in ipairs({{-0.5, 0.2}, {-0.1, 0.35}, {0.35, 0.15}, {0.1, 0.65}, {0.6, 0.25}, {-0.35, 0.5}}) do k.put(q[1], q[2], 0.15, 0.15, d.c, {rot = 45, live = true, z = 0, deco = i > 4 and 2 or nil}) end
   end
 end
@@ -248,14 +257,21 @@ function NL.parts(kind, v, seed)
     return l
   end
   local k = sprout(seed)
+  if kind == "wood" and IT.has("tree") then      -- the game has trees of its own
+    return {{dx = 0, dy = 1.5, w = 2, h = 3, base = 0, natural = 4.2, item = "tree", c = U.mix(d.leaf, {1, 1, 1}, 0.35), live = true, z = -2}}
+  end
   NL[kind](k, d)
+  for _, p in ipairs(k.parts) do
+    if kind == "wood" then p.item = p.live and "leaf" or "wood" elseif kind == "stone" then p.item = "stone" elseif kind == "ore" and not p.live then p.item = "stone"
+    elseif kind == "food" and not p.live and d.form ~= "shroom" then p.item = "leaf" end
+  end
   return k.parts
 end
 
 ---------------------------------------------------------------- small effects
 local FX = {list = {}, max = 16}
 function FX.add(x, y, w, h, c, vx, vy, life, o)
-  if not W.fancy or CFG.DETAIL < 2 or W.speed > 5 or #FX.list >= FX.max or P.n - #P.free > P.cap() - 20 then return end
+  if not W.fancy or CFG.DETAIL < 2 or W.speed > 5 or #FX.list >= FX.max or P.used() > P.cap() - 20 then return end
   local p = {x = x, y = y, w = w, h = h, c = c, a = 1, rot = 0, vx = vx, vy = vy, life = life, t = 0, g = 0, grow = 0, turn = 0, z = 20}
   if o then for a, b in pairs(o) do p[a] = b end end
   p.a0 = p.a

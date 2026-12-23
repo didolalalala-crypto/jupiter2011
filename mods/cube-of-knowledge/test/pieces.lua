@@ -21,7 +21,7 @@ for _, g in ipairs({{"pasted directly", function(s) return s end, ""}, {"line br
   m.run(3)
   m.env.OnActivated()
   m.run(12)
-  check((m.env.outputs.num.population or 0) >= 8, g[1] .. ": people awake " .. tostring(m.env.outputs.num.population))
+  check((m.env.outputs.num.population or 0) >= 6, g[1] .. ": people awake " .. tostring(m.env.outputs.num.population))
   m.env.inputs.num.speed = 20
   m.run(70)
   check(#m.errs == 0, "no errors " .. tostring(m.errs[1] or ""))

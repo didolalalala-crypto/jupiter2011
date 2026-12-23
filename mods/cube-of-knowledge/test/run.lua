@@ -14,29 +14,49 @@ local function check(ok, what) if not ok then fails = fails + 1 end print((ok an
 local function has(m, pat) for _, l in ipairs(m.log) do if l[2]:find(pat, 1, true) then return l[1], l[2] end end end
 local function noErr(m) check(#m.errs == 0, "no script errors" .. (m.errs[1] and (": " .. m.errs[1]) or "")) end
 
-if part(1, "1) Full API: cube animation and awakening") then
+if part(1, "1) The crystal, the explosion and the wave") then
   math.randomseed(1)
   local m = Mock.new({profile = "full"})
   local cube = m.make("gold_cube", 0, 0.5)
+  for i, k in ipairs({"melon", "corn", "space_robot", "human", "melon", "human"}) do m.make(k, -26 + i * 8, 0.95) end
+  m.make("circuit_chip", 2, 0.5)
+  local o
+  m.env.CUBE_TEST = function(W, _, _, _, X) o = X o.W = W end
   m.env.inputs.entity.cube = cube
   m.load(FILE)
   m.run(3)
   check(m.env.outputs.num.population == 0, "nobody is awake before the interaction")
-  local y0 = m.ents[cube].y
-  m.env.OnActivated()
-  local top, lastA, mono = y0, 1, true
-  local half
-  for i = 1, 20 * 7 do
-    m.tick()
-    local e = m.ents[cube]
-    if not e then break end
-    top = math.max(top, e.y)
-    if m.time > 3 + 2.3 then if e.c[4] > lastA + 1e-9 then mono = false end lastA = e.c[4] end
+  local glyphs, crystal, ask, missing = {}, 0, 0, 0
+  for _, p in ipairs(o.CR.parts) do
+    if not p.e then missing = missing + 1 end
+    if p.glyph then glyphs[p.glyph] = true elseif p.z == 63 then ask = ask + 1 else crystal = crystal + 1 end
   end
-  check(math.abs(top - y0 - 1) < 0.06, ("the cube rose 1 meter (%.2f)"):format(top - y0))
-  check(mono and lastA < 0.05, "it slowly faded to nothing")
+  check(#glyphs == 7 and crystal > 12 and ask >= 6 and missing == 0, "a crystal with a question mark and 7 symbols")
+  local wide, tall = 0, 0
+  for _, p in ipairs(o.CR.parts) do if p.z == 60 then wide = math.max(wide, math.abs(p.u) + p.w / 2) tall = math.max(tall, math.abs(p.v) + p.h / 2) end end
+  check(tall > wide * 1.3, "it is shaped like a diamond")
+  local y0, top, t0 = o.CR.y, 0, m.time
+  m.env.OnActivated()
+  local boom, order, awake, wrong, reach = nil, {}, {}, 0, 0
+  for i = 1, 20 * 12 do
+    m.tick()
+    if not boom then top = math.max(top, o.CR.y) end
+    if o.BL.on and not boom then boom = m.time end
+    for _, n in ipairs(o.W.npcs) do
+      if not awake[n] then
+        awake[n] = true
+        local d = math.sqrt((n.x - o.BL.x) ^ 2 + (n.y - o.BL.y) ^ 2)
+        if o.BL.r < d - 1 or o.BL.r > d + 3 then wrong = wrong + 1 end
+      end
+    end
+  end
+  check(top - y0 > 2 and boom, ("it rose %.1f meters"):format(top - y0))
+  check(boom and boom - t0 < 3.5, ("the explosion comes after %.1f seconds"):format((boom or 99) - t0))
   check(m.ents[cube] == nil, "the cube is gone")
-  check(m.env.outputs.num.population >= 8, "every NPC woke up: " .. tostring(m.env.outputs.num.population))
+  check(m.shaken and math.abs(m.camx) < 0.01 and math.abs(m.camy - 5) < 0.01, "the camera trembled and is back in its place")
+  check(m.env.outputs.num.population == 6, "every NPC woke up, whatever its kind: " .. tostring(m.env.outputs.num.population))
+  check(wrong == 0, "each of them at the moment the wave passed through them")
+  check(#o.BL.list == 0, "the cloud is gone afterwards")
   m.run(10)
   -- speed bar: drag the knob to the right with a finger
   local knob
@@ -99,7 +119,7 @@ if part(3, "3) Minimal API (only confirmed functions + one wired block)") then
   local W
   local m = long({profile = "min", hills = true}, 7, 60, 10, function(m) m.env.CUBE_TEST = function(w) W = w end m.env.inputs.entity.block = m.make("SomeBox", 3, 0.5) end)
   noErr(m)
-  check(m.env.outputs.num.population >= 8, "population: " .. m.env.outputs.num.population)
+  check(m.env.outputs.num.population >= 6, "population: " .. m.env.outputs.num.population)
   local gap, c = 0, 0
   for _, t in ipairs(W.towns) do for _, b in ipairs(t.blds) do
     gap = math.max(gap, math.abs(b.blocks[1].y - 0.5 - m.ground(b.x + b.w / 2))) c = c + 1
@@ -111,7 +131,7 @@ end
 if part(4, "4) No crash when no block can be spawned") then
   local m = long({profile = "min"}, 8, 60, 10)
   noErr(m)
-  check(m.env.outputs.num.population >= 8 and m.env.outputs.num.iq > 70, "the minds still work")
+  check(m.env.outputs.num.population >= 6 and m.env.outputs.num.iq > 70, "the minds still work")
 end
 
 if part(5, "5) Memory: save, reopen the scene, they remember") then
@@ -126,7 +146,7 @@ if part(5, "5) Memory: save, reopen the scene, they remember") then
   check(m2.env.outputs.num.iq >= m.env.outputs.num.iq - 12, "IQ was kept: " .. m.env.outputs.num.iq .. " -> " .. m2.env.outputs.num.iq)
   local m3 = long({profile = "full", vars = {cube_of_knowledge = "COK2tn1;"}}, 5, 5, 1)
   noErr(m3)
-  check(m3.env.outputs.num.population >= 8, "a damaged save does not break the game")
+  check(m3.env.outputs.num.population >= 6, "a damaged save does not break the game")
 end
 
 if part(6, "6) The player's items, voice and hand") then
@@ -155,7 +175,7 @@ if part(6, "6) The player's items, voice and hand") then
   local felt
   for _, n in ipairs(W.npcs) do for _, x in ipairs(n.mem) do if x.k == "hand" then felt = n.name end end end
   check(felt, "the lifted NPC remembers it: " .. tostring(felt))
-  check(has(m, "[bridge] FOUND:"), "the diagnostic report was written")
+  check(has(m, "| FOUND:"), "the diagnostic report was written")
   noErr(m)
 end
 if part(7, "7) Smart from the start, and IQ only goes up") then
@@ -164,7 +184,7 @@ if part(7, "7) Smart from the start, and IQ only goes up") then
     local m = Mock.new({profile = "full", seed = seed})
     local W, M
     m.env.CUBE_TEST = function(a, b) W, M = a, b end
-    m.load(FILE) m.run(3) m.env.OnActivated() m.run(8)
+    m.load(FILE) m.run(3) m.env.OnActivated() m.run(9)
     for _, n in ipairs(W.npcs) do low = math.min(low, M.iq(n)) end
     m.run(40)
     for _, l in ipairs(m.log) do if l[2]:sub(1, 1) == "[" and l[2]:find("%.%.%. ") and not l[2]:find("I remember", 1, true) then broken = broken + 1 end end
@@ -226,7 +246,7 @@ if part(9, "9) Looks: buildings and tools follow the materials") then
     local m = Mock.new(opt)
     local o = {}
     m.env.CUBE_TEST = function(W, M, CFG, P, X) o.W, o.M, o.CFG, o.P, o.X = W, M, CFG, P, X if prep then prep(o) end end
-    m.load(FILE) m.run(3) m.env.OnActivated() m.run(8)
+    m.load(FILE) m.run(3) m.env.OnActivated() m.run(9)
     m.env.inputs.num.speed = 20
     while o.W.t < minutes * 60 do m.tick() end
     return m, o
@@ -254,7 +274,7 @@ if part(9, "9) Looks: buildings and tools follow the materials") then
   for _, s in ipairs(o.W.towns) do for _, b in ipairs(s.blds) do for _, sl in ipairs(b.blocks) do
     if sl.e then if used[sl.e.__id] then dup = dup + 1 end used[sl.e.__id] = true end
   end end end
-  for _, e in ipairs(o.P.free) do if used[e.__id] then dup = dup + 1 end end
+  for _, l in pairs(o.P.free) do for _, e in ipairs(l) do if used[e.__id] then dup = dup + 1 end end end
   check(dup == 0, "no block is used twice")
   m.env.OnDestroy()
   local m2, o2 = world({seed = 42, vars = vars}, 0)
@@ -306,7 +326,7 @@ if part(10, "10) The modern age: towers, vehicles, machines, rockets") then
     local m = Mock.new(opt)
     local o = {}
     m.env.CUBE_TEST = function(W, M, CFG, P, X) o.W, o.M, o.CFG, o.P, o.X = W, M, CFG, P, X if prep then prep(o) end end
-    m.load(FILE) m.run(3) m.env.OnActivated() m.run(8)
+    m.load(FILE) m.run(3) m.env.OnActivated() m.run(9)
     return m, o
   end
   local vars = {}
@@ -375,6 +395,48 @@ if part(10, "10) The modern age: towers, vehicles, machines, rockets") then
   m4.env.inputs.num.speed = 20
   while o4.W.t < 40 * 60 do m4.tick() end
   noErr(m4)
+end
+if part(11, "11) Every NPC moves, whatever the game allows") then
+  for _, c in ipairs({
+    {"velocity"}, {"force"}, {"force", heavy = 25}, {"position"}, {"top", counted = true},
+    {"velocity", counted = true}, {"velocity", counted = true, firstId = 48200}, {"velocity", nolist = true}, {"position", without = {"getSize", "setScale"}},
+  }) do
+    local opt = {profile = "full", walk = c[1], heavy = c.heavy, counted = c.counted, firstId = c.firstId, nolist = c.nolist, without = c.without}
+    math.randomseed(5)
+    local m = Mock.new(opt)
+    local W
+    m.env.CUBE_TEST = function(w) W = w end
+    local mine = {}
+    for i, k in ipairs({"melon", "corn", "space_robot", "human", "melon", "melon", "corn"}) do mine[#mine + 1] = m.make(k, -16 + i * 4, 0.95) end
+    m.load(FILE) m.run(4)
+    local x0, far = {}, {}
+    m.env.OnActivated()
+    m.run(8)
+    for _, id in ipairs(mine) do x0[id], far[id] = m.ents[id].x, 0 end
+    for _ = 1, 20 * 60 do m.tick() for _, id in ipairs(mine) do if m.ents[id] then far[id] = math.max(far[id], math.abs(m.ents[id].x - x0[id])) end end end
+    local moved = 0
+    for _, id in ipairs(mine) do if far[id] > 2.5 then moved = moved + 1 end end
+    local label = c[1] .. (c.heavy and " (heavy)" or "") .. (c.counted and ", no list of objects" or "") .. (c.firstId and ", large ids" or "") .. (c.nolist and ", no item list" or "") .. (c.without and ", no sizes" or "")
+    check(moved == #mine, "bodies moved by " .. label .. ": " .. moved .. " of " .. #mine .. " walked around")
+    noErr(m)
+  end
+end
+if part(12, "12) Real objects instead of crates") then
+  local m = Mock.new({profile = "full", seed = 91})
+  local o
+  m.env.CUBE_TEST = function(W, _, _, P, X) o = X o.W, o.P = W, P end
+  m.load(FILE) m.run(3) m.env.OnActivated() m.run(9)
+  m.env.inputs.num.speed = 20
+  while o.W.t < 20 * 60 do m.tick() end
+  local c, crates = {}, 0
+  for _, e in pairs(m.ents) do if not e.root and not e.human then c[e.name] = (c[e.name] or 0) + 1 end end
+  local l = {}
+  for k, v in pairs(c) do l[#l + 1] = k .. " " .. v end
+  table.sort(l)
+  print("   " .. table.concat(l, ", "))
+  check((c.plank_wood or 0) > 20 and (c.brick or 0) + (c.plate_metal or 0) + (c.glass_panel or 0) > 10, "planks, bricks, metal and glass are used")
+  check((c.crate_wood or 0) <= 6, "almost no crates: " .. (c.crate_wood or 0))
+  noErr(m)
 end
 print(fails == 0 and "\nALL PASSED" or ("\n" .. fails .. " TESTS FAILED"))
 os.exit(fails == 0 and 0 or 1)
