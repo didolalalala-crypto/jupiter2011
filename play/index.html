@@ -216,9 +216,9 @@ body.tc #tcl{display:block}
 :where(#tcl)>*{display:none}
 #tcl.c-play,#tcl.c-dock,#tcl.c-ov,#tcl.c-cam{pointer-events:auto}
 #tcl>*{opacity:var(--to,.8)}
-:where(#tcl) button{position:absolute;min-height:0;padding:0;margin:0;display:grid;place-items:center;align-content:center;gap:calc(2*var(--u));background-color:rgba(6,6,7,.5);border:1px solid rgba(242,243,244,.16);border-radius:0;color:#fff;font:600 calc(16*var(--u))/1 'Tektur',sans-serif;letter-spacing:0;text-transform:uppercase;text-shadow:0 1px 2px #000;box-shadow:none;transition:none;touch-action:none;width:calc(var(--w)*var(--u));height:calc(var(--h,var(--w))*var(--u))}
-/* a finger on the button: its four corners turn white */
-#tcl button.dn,#skip:active{--bl:max(12px,22%);background:linear-gradient(#fff,#fff) 0 0/var(--bl) 3px no-repeat,linear-gradient(#fff,#fff) 0 0/3px var(--bl) no-repeat,linear-gradient(#fff,#fff) 0 100%/var(--bl) 3px no-repeat,linear-gradient(#fff,#fff) 0 100%/3px var(--bl) no-repeat,linear-gradient(#fff,#fff) 100% 0/var(--bl) 3px no-repeat,linear-gradient(#fff,#fff) 100% 0/3px var(--bl) no-repeat,linear-gradient(#fff,#fff) 100% 100%/var(--bl) 3px no-repeat,linear-gradient(#fff,#fff) 100% 100%/3px var(--bl) no-repeat,rgba(6,6,7,.5);background-origin:border-box;border-color:transparent}
+:where(#tcl) button{position:absolute;min-height:0;padding:0;margin:0;display:grid;place-items:center;align-content:center;gap:calc(2*var(--u));background-color:rgba(6,6,7,.5);border:2px solid rgba(242,243,244,.16);border-radius:calc(12*var(--u));color:#fff;font:600 calc(16*var(--u))/1 'Tektur',sans-serif;letter-spacing:0;text-transform:uppercase;text-shadow:0 1px 2px #000;box-shadow:none;transition:none;touch-action:none;width:calc(var(--w)*var(--u));height:calc(var(--h,var(--w))*var(--u))}
+/* a finger on the button: its whole outline turns white */
+#tcl button.dn,#skip:active{border-color:#fff}
 #tcl s{text-decoration:none}#tcl b{font-weight:600;font-size:1.7em;line-height:.9}#tcl em{font-style:normal;font-size:1.35em;color:inherit;max-width:100%;overflow:hidden;white-space:nowrap}
 /* the stick: shown at rest where the thumb lands, follows the first touch on its half */
 #tcStick{position:absolute;left:0;top:0;width:0;height:0}
@@ -258,7 +258,7 @@ body.tc:not(.cine):has(#tcl.tray) #skip{display:none}
 .can .tcAct .b-use{color:var(--help);border-color:rgba(242,201,76,.55);animation:tcp 1.1s steps(1) infinite}
 .hold .tcAct .b-use{animation:none;border-style:dashed}
 @keyframes tcp{50%{color:#fff;border-color:rgba(242,243,244,.16)}}
-.can .tcAct .b-use.dn{animation:none}
+#tcl.can .tcAct .b-use.dn{animation:none;border-color:#fff}
 .quiet .tcAct,.quiet #tcStick{opacity:calc(var(--to,.8)*.4)}
 /* top: help, pause, Room Tone keys */
 .tcTop{position:absolute;top:calc(var(--st) + 10px);right:calc(var(--sr) + 12px);gap:8px}
@@ -334,7 +334,7 @@ body.tc #main{justify-content:flex-start}body.tc #main>:first-child{margin-top:a
 @media(max-width:700px){#crew{flex-direction:column}#crew .l,#crew .r{width:100%}#crew .mid{min-height:40vh}}
 @media(prefers-reduced-motion:reduce){#live .r i,#play .reel{animation:none}}
 #sub .subRest{visibility:hidden;font-style:normal}
-#skip{position:fixed;z-index:90;left:50%;top:calc(9% + env(safe-area-inset-top,0px));transform:translateX(-50%);pointer-events:auto;font:600 17px/1.2 'Tektur',sans-serif;text-transform:uppercase;min-height:40px;padding:4px 16px;color:#fff;background:rgba(6,6,7,.5);border:1px solid rgba(242,243,244,.16);border-radius:0;cursor:pointer;text-shadow:0 1px 2px #000}
+#skip{position:fixed;z-index:90;left:50%;top:calc(9% + env(safe-area-inset-top,0px));transform:translateX(-50%);pointer-events:auto;font:600 17px/1.2 'Tektur',sans-serif;text-transform:uppercase;min-height:40px;padding:4px 16px;color:#fff;background:rgba(6,6,7,.5);border:2px solid rgba(242,243,244,.16);border-radius:12px;cursor:pointer;text-shadow:0 1px 2px #000}
 #skip b{color:var(--help);font-weight:600}#skip em{font-style:normal;opacity:.6;font-size:.8em}
 #skip:focus-visible{outline:2px solid #fff}
 body.cine #hud{opacity:0!important}
