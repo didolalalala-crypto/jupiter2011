@@ -51,6 +51,7 @@ function U.pick(t) return t[rnd(#t)] end
 function U.sign(v) return v < 0 and -1 or 1 end
 function U.gauss() return (rnd() + rnd() + rnd() + rnd() - 2) end
 function U.pair(a, b) if a > b then a, b = b, a end return a .. "+" .. b end
+function U.any(t) for _ in pairs(t) do return true end return false end
 function U.count(t) local c = 0 for _ in pairs(t) do c = c + 1 end return c end
 function U.keys(t) local k = {} for a in pairs(t) do k[#k + 1] = a end table.sort(k) return k end
 function U.lerp(a, b, k) return a + (b - a) * k end
@@ -826,7 +827,7 @@ end
 function A.scan()
   for _, k in ipairs({"all", "all2"}) do
     local t = A.m(k)
-    if type(t) == "table" and next(t) ~= nil then A.hunt.on = false A.how = "list" return A.list(t) end
+    if type(t) == "table" and U.any(t) then A.hunt.on = false A.how = "list" return A.list(t) end
   end
   local h = A.hunt
   if not h.on then h.on = true A.seed(1) end
@@ -1268,7 +1269,7 @@ function W.era()
   local t = W.tech
   if t.rocket then return 8 elseif t.power then return 7 elseif t.engine then return 6
   elseif t.metal and #W.nations > 0 and U.count(t) >= 12 then return 5 elseif t.metal then return 4
-  elseif t.fire then return 3 elseif next(t) then return 2 end
+  elseif t.fire then return 3 elseif U.any(t) then return 2 end
   return 1
 end
 

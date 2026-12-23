@@ -1,3 +1,40 @@
+local function gather(kind)
+return {
+start = function(n, j)
+if room(n) <= 0 and not n.home then return false end
+local best, bv
+for id, v in pairs(n.sites) do
+local nd = W.node(id)
+if not nd then n.sites[id] = nil
+elseif nd.kind == kind then
+local q = v - abs(nd.x - n.x) * 0.09
+if not bv or q > bv then best, bv = nd, q end
+end
+end
+if not best then
+if kind == "food" and n.hunger > 0.4 then j.look = true j.dir = rnd() < 0.5 and -1 or 1 return end
+return false
+end
+j.nd, j.need = best, M.sense(n)
+j.val = 0.12 + 0.3 * j.need[kind == "wood" and 7 or kind == "stone" and 8 or kind == "food" and 9 or kind == "ore" and 10 or 11]
+j.got = 0
+if room(n) <= 0 then j.back = true end
+end,
+tick = function(n, j, dt)
+if j.look then
+for id in pairs(n.sites) do local nd = W.node(id) if nd and nd.kind == kind then return 0.6 end end
+if B.walk(n, W.cx + j.dir * CFG.WORLD_R, 2) then j.dir = -j.dir end
+return
+end
+if j.back then
+if not n.home or B.walk(n, n.home.x + (n.id % 5 - 2) * 0.6, 1) then X.store(n) return j.got * j.val - 0.05 end
+return
+end
+local nd = j.nd
+if not B.walk(n, nd.x + (n.id % 3 - 1) * 0.5, 0.6) then return end
+local tl = n.tools.gather
+if tl then B.hold(n, tl) end
+j.w = (j.w or 0) + dt * (0.5 + n.skill.gather) * (tl and tl.p or 1) / 1.6 * GD.boost(n.home, "gather")
 n.swing = max(n.swing or 0, (j.w % 1) > 0.7 and 1 or 0)
 while j.w >= 1 do
 j.w = j.w - 1

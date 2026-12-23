@@ -70,7 +70,7 @@ function W.era()
   local t = W.tech
   if t.rocket then return 8 elseif t.power then return 7 elseif t.engine then return 6
   elseif t.metal and #W.nations > 0 and U.count(t) >= 12 then return 5 elseif t.metal then return 4
-  elseif t.fire then return 3 elseif next(t) then return 2 end
+  elseif t.fire then return 3 elseif U.any(t) then return 2 end
   return 1
 end
 

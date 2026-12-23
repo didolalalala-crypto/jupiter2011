@@ -30,6 +30,7 @@ function U.pick(t) return t[rnd(#t)] end
 function U.sign(v) return v < 0 and -1 or 1 end
 function U.gauss() return (rnd() + rnd() + rnd() + rnd() - 2) end
 function U.pair(a, b) if a > b then a, b = b, a end return a .. "+" .. b end
+function U.any(t) for _ in pairs(t) do return true end return false end
 function U.count(t) local c = 0 for _ in pairs(t) do c = c + 1 end return c end
 function U.keys(t) local k = {} for a in pairs(t) do k[#k + 1] = a end table.sort(k) return k end
 function U.lerp(a, b, k) return a + (b - a) * k end
@@ -768,7 +769,7 @@ end
 function A.scan()
 for _, k in ipairs({"all", "all2"}) do
 local t = A.m(k)
-if type(t) == "table" and next(t) ~= nil then A.hunt.on = false A.how = "list" return A.list(t) end
+if type(t) == "table" and U.any(t) then A.hunt.on = false A.how = "list" return A.list(t) end
 end
 local h = A.hunt
 if not h.on then h.on = true A.seed(1) end
@@ -1181,7 +1182,7 @@ function W.era()
 local t = W.tech
 if t.rocket then return 8 elseif t.power then return 7 elseif t.engine then return 6
 elseif t.metal and #W.nations > 0 and U.count(t) >= 12 then return 5 elseif t.metal then return 4
-elseif t.fire then return 3 elseif next(t) then return 2 end
+elseif t.fire then return 3 elseif U.any(t) then return 2 end
 return 1
 end
 local TOWER1 = {"Hawk", "Crown", "Sky", "Comet", "Lion", "Aurora", "Titan", "Lotus", "Phoenix", "Summit", "Harbor", "Zenith", "Raven", "Jade"}
@@ -1333,20 +1334,4 @@ if GLASSY[part.role] then return "glass" end
 if part.role == "garden" then return "leaf" end
 if SOFT[part.role] or part.fix then return "plain" end
 return (kind == "wood" or kind == "brick" or kind == "stone" or kind == "metal") and kind or "plain"
-end
-local function builder(seed, look)
-local k = {parts = {}, r = U.dice(seed), look = look, detail = look.detail or CFG.DETAIL}
-function k.put(x, y, w, h, role, o)
-local p = {x = x + w / 2, y = y + h / 2, w = w, h = h, role = role}
-if o then for a, b in pairs(o) do p[a] = b end end
-if p.deco and k.detail < p.deco then return p end
-k.parts[#k.parts + 1] = p
-return p
-end
-function k.beam(x1, y1, x2, y2, t, role, o)
-local len = sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
-local p = k.put((x1 + x2) / 2 - len / 2, (y1 + y2) / 2 - t / 2, len, t, role, o)
-p.rot = U.deg(x2 - x1, y2 - y1)
-return p
-end
-function k.wall(x0, y0, w, h, opens, role, course, o)
+end;

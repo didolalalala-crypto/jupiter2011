@@ -1,3 +1,17 @@
+function D.machine(k, L, w)
+local r, c = k.r, {fix = D.USE[L.use] or D.USE.learn}
+local m = w / 2
+k.put(0.1, 0, w - 0.2, 0.16, "base")
+local bw, bh = r(0.8, 1.25), r(0.75, 1.3)
+local body = ({"metal", "plank", "wallS"})[1 + floor(r() * 2.99)]
+for i = 0, 1 do k.put(m - bw / 2 + 0.05 + i * (bw - 0.25), 0.16, 0.15, 0.2, "beam", {deco = 1}) end
+k.put(m - bw / 2, 0.36, bw, bh, body) k.put(m - bw / 2 - 0.05, 0.36 + bh * 0.45, bw + 0.1, 0.1, "coin", {z = 2, deco = 2})
+local gears = 1 + floor(r() * 1.99)
+for g = 1, gears do
+local R, gx, gy = r(0.18, 0.32), m + r(-0.3, 0.3) * bw, 0.36 + r(0.25, 0.7) * bh
+for q = 0, 1 do k.put(gx - R, gy - R, R * 2, R * 2, "metal", {anim = "spin", phase = q * 45, turn = g % 2 == 0 and -55 or 45, z = 3, tone = 0.7 + 0.15 * g, deco = q}) end
+end
+local dial = r(0.2, 0.3)
 k.put(m + bw * 0.22, 0.42 + bh * 0.1, dial, dial, "white", {z = 3, deco = 1}) k.put(m + bw * 0.22 + dial / 2 - 0.02, 0.44 + bh * 0.1, 0.04, dial * 0.8, "lampred", {z = 4, deco = 2, anim = "spin", turn = 90})
 local top, y = floor(r() * 4.99), 0.36 + bh
 if top == 0 then for i = 0, 1 do k.put(m - bw * 0.35 + i * bw * 0.5, y, 0.17, r(0.4, 0.9), "metal", {tone = 0.7}) end k.smoke = {{m - bw * 0.25, y + 0.9}}
@@ -1309,41 +1323,4 @@ for id, v in pairs(s.sites or {}) do if not n.sites[id] then n.sites[id] = v * 0
 s.sites = s.sites or {}
 for id, v in pairs(n.sites) do s.sites[id] = max(s.sites[id] or 0, v) end
 S.ready(s)
-end
-local function gather(kind)
-return {
-start = function(n, j)
-if room(n) <= 0 and not n.home then return false end
-local best, bv
-for id, v in pairs(n.sites) do
-local nd = W.node(id)
-if not nd then n.sites[id] = nil
-elseif nd.kind == kind then
-local q = v - abs(nd.x - n.x) * 0.09
-if not bv or q > bv then best, bv = nd, q end
-end
-end
-if not best then
-if kind == "food" and n.hunger > 0.4 then j.look = true j.dir = rnd() < 0.5 and -1 or 1 return end
-return false
-end
-j.nd, j.need = best, M.sense(n)
-j.val = 0.12 + 0.3 * j.need[kind == "wood" and 7 or kind == "stone" and 8 or kind == "food" and 9 or kind == "ore" and 10 or 11]
-j.got = 0
-if room(n) <= 0 then j.back = true end
-end,
-tick = function(n, j, dt)
-if j.look then
-for id in pairs(n.sites) do local nd = W.node(id) if nd and nd.kind == kind then return 0.6 end end
-if B.walk(n, W.cx + j.dir * CFG.WORLD_R, 2) then j.dir = -j.dir end
-return
-end
-if j.back then
-if not n.home or B.walk(n, n.home.x + (n.id % 5 - 2) * 0.6, 1) then X.store(n) return j.got * j.val - 0.05 end
-return
-end
-local nd = j.nd
-if not B.walk(n, nd.x + (n.id % 3 - 1) * 0.5, 0.6) then return end
-local tl = n.tools.gather
-if tl then B.hold(n, tl) end
-j.w = (j.w or 0) + dt * (0.5 + n.skill.gather) * (tl and tl.p or 1) / 1.6 * GD.boost(n.home, "gather")
+end;

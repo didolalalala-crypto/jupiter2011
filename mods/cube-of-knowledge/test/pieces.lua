@@ -33,5 +33,17 @@ for _, g in ipairs({{"pasted directly", function(s) return s end, ""}, {"line br
   check(#m.errs == 0, "no errors " .. tostring(m.errs[1] or ""))
   check((m.env.outputs.string.status or ""):find("Towns [1-9]"), m.env.outputs.string.status)
 end
+if NAME ~= "pieces/piece" then                    -- no piece is cut inside a function
+  for i = 1, #t do local ok, e = (loadstring or load)(t[i]) check(ok, "piece " .. i .. " is not cut inside a function " .. tostring(e or "")) end
+end
+if NAME:find("two") then                         -- a missing part, or two different chips
+  local function alone(i)
+    local m = Mock.new({profile = "full", seed = 5})
+    local ok, e = pcall(function() m.load(NAME .. i .. ".txt") m.run(2) end)
+    return tostring(e or m.log[1] and m.log[1][2])
+  end
+  check(alone(1):find("PART 2 IS MISSING", 1, true), "part 1 alone says: " .. alone(1))
+  check(alone(2):find("PART 1 IS MISSING", 1, true), "part 2 alone says: " .. alone(2))
+end
 print(fails == 0 and "ALL PASSED" or fails .. " FAILED")
 os.exit(fails == 0 and 0 or 1)

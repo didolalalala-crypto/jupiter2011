@@ -224,7 +224,7 @@ end
 function A.scan()
   for _, k in ipairs({"all", "all2"}) do
     local t = A.m(k)
-    if type(t) == "table" and next(t) ~= nil then A.hunt.on = false A.how = "list" return A.list(t) end
+    if type(t) == "table" and U.any(t) then A.hunt.on = false A.how = "list" return A.list(t) end
   end
   local h = A.hunt
   if not h.on then h.on = true A.seed(1) end

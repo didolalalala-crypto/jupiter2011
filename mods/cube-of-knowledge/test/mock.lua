@@ -88,7 +88,7 @@ function Mock.new(opt)
     inputs = {num = {}, int = {}, string = {}, vec = {}, color = {}, entity = {}, array_entity = {}},
     outputs = {num = {}, string = {}},
     math = math, string = string, table = table, pairs = pairs, ipairs = ipairs, type = type, tostring = tostring,
-    tonumber = tonumber, pcall = pcall, error = error, select = select, next = next,
+    tonumber = tonumber, pcall = pcall, error = error, select = select,
   }
   if full then
     env.os = {time = function() return math.floor(M.time) + 1000 + (opt.seed or 0) * 7919 end}

@@ -2,16 +2,16 @@ x),look=as,detail=as.detail or a.DETAIL}function t.put(Z,_,ao,aw,cL,J)local bc={
 w=ao,h=aw,role=cL}if J then for o,p in pairs(J)do bc[o]=p end end;if bc.deco and t.detail<bc.deco
 then return bc end;t.parts[#t.parts+1]=bc;return bc end;function t.beam(aE,aF,aG,aH,q,cL,J)local
 cM=f((aG-aE)^2+(aH-aF)^2)local bc=t.put((aE+aG)/2-cM/2,(aF+aH)/2-q/2,cM,q,cL,J)bc.rot=m.deg(
-aG-aE,aH-aF)return bc end;function t.wall(cN,cO,ao,aw,cP,cL,cQ,J)local cR={0,aw}for s,ax in
+aG-aE,aH-aF)return bc end;function t.wall(cN,cO,ao,aw,cP,cL,cQ,J)local cR={0,aw}for r,ax in
 ipairs(cP)do cR[#cR+1]=ax.y;cR[#cR+1]=d(aw,ax.y+ax.h)end;table.sort(cR)table.sort(cP,function(
 o,p)return o.x<p.x end)local cS=0;for a2=1,#cR-1 do local o,p=cR[a2],cR[a2+1]if p-o>0.02 then
-local aY=e(1,b((p-o)/cQ+0.5))for r=0,aY-1 do local aF,cT=o+(p-o)*r/aY,(p-o)/aY;local c9=0;
+local aY=e(1,b((p-o)/cQ+0.5))for s=0,aY-1 do local aF,cT=o+(p-o)*s/aY,(p-o)/aY;local c9=0;
 cS=cS+1;local cU=0;local function cV(aE,aG)if aG-aE<0.04 then return end;cU=cU+1;local bc={
 tone=cE.pattern(as,cS,cU)+t.r(-0.03,0.03),wall=true}if J then for ax,n in pairs(J)do bc[ax]=n
-end end;t.put(cN+aE,cO+aF,aG-aE,cT,cL,bc)end;for s,ax in ipairs(cP)do if ax.y<=aF+0.01 and
+end end;t.put(cN+aE,cO+aF,aG-aE,cT,cL,bc)end;for r,ax in ipairs(cP)do if ax.y<=aF+0.01 and
 ax.y+ax.h>=aF+cT-0.01 then cV(c9,ax.x)c9=ax.x+ax.w end end;cV(c9,ao)end end end;if as.facade=="pilaster"and
 ao>2 then t.put(cN-0.04,cO,0.2,aw,"stone",{deco=2,z=2,tone=1.08})t.put(cN+ao-0.16,cO,0.2,aw,
-"stone",{deco=2,z=2,tone=1.08})end;for s,ax in ipairs(cP)do if ax.kind=="door"then t.door(
+"stone",{deco=2,z=2,tone=1.08})end;for r,ax in ipairs(cP)do if ax.kind=="door"then t.door(
 cN+ax.x,cO+ax.y,ax.w,ax.h)elseif ax.kind=="window"then t.window(cN+ax.x,cO+ax.y,ax.w,ax.h)end
 end end;function t.door(Z,_,ao,aw)t.put(Z,_,ao,aw,"door",{z=2})t.put(Z+ao*0.74,_+aw*0.46,0.09,
 0.09,"coin",{deco=2,z=3})t.put(Z-0.07,_+aw,ao+0.14,0.1,"beam",{deco=3,z=3})end;function t.window(
@@ -75,7 +75,7 @@ or bC.roof=="steep"and 1.35 or 1.0,bC.cover)if t.r()<0.6 then for a2=0,2 do t.pu
 b(a2/2)*0.2,0.22,0.2,"beam",{deco=2,tone=1.2+a2*0.1,z=4})end end end;function cE.house(t,bC,
 ao)local d2,cT=d7(t,true)local o,p=0.2,ao-0.2;local dc=p-o;t.put(o-0.08,0,dc+0.16,0.2,"base")local
 v=({0.35,dc/2-0.4,dc-1.2})[1+b(t.r()*2.99)]local dd={{x=v,y=0,w=0.8,h=1.35,kind="door"}}for
-s,Z in ipairs({0.35,dc/2-0.3,dc-0.95})do if c(Z-v)>0.9 then dd[#dd+1]={x=Z,y=0.6,w=0.6,h=0.6,
+r,Z in ipairs({0.35,dc/2-0.3,dc-0.95})do if c(Z-v)>0.9 then dd[#dd+1]={x=Z,y=0.6,w=0.6,h=0.6,
 kind="window"}end end;t.wall(o,0.2,dc,1.6,dd,bC.tier>=2 and"wallS"or d2,cT)local _=1.8;for
 E=2,bC.floors do t.put(o-0.08,_,dc+0.16,0.13,"beam",{z=2})_=_+0.13;local aY=t.r()<0.5 and 2
 or 3;local de={}for a2=1,aY do de[a2]={x=dc*a2/(aY+1)-0.27,y=0.35,w=0.54,h=0.6,kind="window"}end;
@@ -119,13 +119,13 @@ p-o+0.5)/2-0.55,y=0.2,w=0.35,h=0.45,kind="window"},{x=(p-o+0.5)/2+0.2,y=0.2,w=0.
 kind="window"}},"wallS",0.45)if bC.roof=="flat"or bC.roof=="hip"then t.crenels(o-0.3,p+0.3,
 4.65,"wallS")t.flagpole(ao/2,4.65,1.7)else t.flagpole(ao/2-0.04,4.65+(bC.roof=="dome"and 1
 or 1.7),1.1)t.roof(o-0.25,p+0.25,4.65,bC.roof=="dome"and"dome"or"steep",bC.roof=="dome"and
-1 or 1.75,bC.cover)end end;function cE.townhall(t,bC,ao)local s,cT=d7(t,true)t.put(0,0,ao,
+1 or 1.75,bC.cover)end end;function cE.townhall(t,bC,ao)local r,cT=d7(t,true)t.put(0,0,ao,
 0.18,"base")t.put(0.2,0.18,ao-0.4,0.18,"base",{tone=0.9})local o,p=0.5,ao-0.5;local dc=p-o;
 t.wall(o,0.36,dc,2.1,{{x=dc/2-0.55,y=0,w=1.1,h=1.6,kind="door"},{x=0.55,y=0.6,w=0.55,h=0.9,
-kind="window"},{x=dc-1.1,y=0.6,w=0.55,h=0.9,kind="window"}},"wallS",cT*1.2)for s,Z in ipairs(
+kind="window"},{x=dc-1.1,y=0.6,w=0.55,h=0.9,kind="window"}},"wallS",cT*1.2)for r,Z in ipairs(
 {0.3,1.5,ao-1.78,ao-0.58})do t.put(Z,0.36,0.28,2.1,"stone",{z=3,tone=1.1,deco=1})t.put(Z-0.07,
 2.32,0.42,0.14,"stone",{z=4,deco=2,tone=0.95})end;t.put(0.15,2.46,ao-0.3,0.28,"stone",{z=2,
-tone=0.95})for s,Z in ipairs({0.95,ao-1.35})do t.put(Z,1.15,0.4,1.15,"cloth",{deco=2,z=5,anim="wave"})end;
+tone=0.95})for r,Z in ipairs({0.95,ao-1.35})do t.put(Z,1.15,0.4,1.15,"cloth",{deco=2,z=5,anim="wave"})end;
 t.flagpole(ao/2-0.04,2.74+1.2,1.7)t.roof(0.3,ao-0.3,2.74,(bC.roof=="dome"or bC.roof=="pagoda")and
 bC.roof or"gable",1.3,bC.cover)t.put(ao/2-0.27,3.0,0.54,0.54,bC.tier>=3 and"metal"or"coin",
 {rot=45,deco=1,z=4,tone=1.1})if bC.tier>=3 then t.put(ao/2-0.03,3.25,0.06,0.24,"beam",{deco=2,
@@ -177,7 +177,7 @@ _=4.65;t.roof(c0-0.62,c0+0.62,_,bC.roof=="dome"and"dome"or"gable",0.8,bC.cover)f
 t.put(c0-0.05,_-0.35,0.1,1.9,"beam",{anim="blade",px=c0,py=_-0.25,rad=0.95,phase=a2*90,z=5,
 deco=0})t.put(c0-0.2,_-0.35,0.42,1.35,"cloth",{anim="blade",px=c0,py=_-0.25,rad=1.2,side=0.24,
 phase=a2*90,z=4,tint=0.35,deco=1})end;t.put(c0-0.14,_-0.39,0.28,0.28,"metal",{z=6,deco=1,tone=0.7})end;
-function cE.school(t,bC,ao)local s,cT=d7(t,true)t.put(0,0,ao,0.2,"base")local o,dc=0.35,ao-0.7;
+function cE.school(t,bC,ao)local r,cT=d7(t,true)t.put(0,0,ao,0.2,"base")local o,dc=0.35,ao-0.7;
 t.wall(o,0.2,dc,1.9,{{x=dc/2-0.45,y=0,w=0.9,h=1.45,kind="door"},{x=0.35,y=0.55,w=0.55,h=0.8,
 kind="window"},{x=dc-0.9,y=0.55,w=0.55,h=0.8,kind="window"}},"wallS",cT)t.put(o-0.15,2.1,dc+0.3,
 0.2,"stone",{z=2,tone=0.92})t.roof(o+0.2,ao-o-0.2,2.3,"dome",1.35,bC.cover)t.put(ao/2-0.28,
@@ -201,12 +201,12 @@ end;local t=cK(as.seed,bC)cE.extend(t)d7(t)cE[dh](t,bC,ao)local aY,dl=#t.parts,d
 bC.floors-2)*4 or dh=="skyscraper"and bC.floors or 0)dl=d(dl,aY)local dm={}for a2,bc in ipairs(
 t.parts)do if a2==1 or b(a2*dl/aY)>b((a2-1)*dl/aY)and#dm<dl then dm[#dm+1]={}bc.cost=true end;
 local X=dm[#dm]X[#X+1]=bc end;if dh~="factory"and dh~="statue"and dh~="skyscraper"then for
-s,X in ipairs(dm)do local z=X[1].role;if z=="metal"or z=="coin"or z=="goods"or z=="gem"and
+r,X in ipairs(dm)do local z=X[1].role;if z=="metal"or z=="coin"or z=="goods"or z=="gem"and
 dh~="monument"then X.pay="plank"end end end;return dm,ao,aY,t.smoke end;local dn={}local function
 dp(q)local X,c0=q.g or{0.5,0.5,0.5,0.5},q.m or{}local dq=cw.color(c0.hk or"stone",c0.hv)local
 aw={parts={},len=X[1],fat=X[2],edge=X[3],curve=X[4],wood=cw.color("wood",c0.wood),fiber=cw.color(
 "fiber",c0.fiber),head=dq,dark=m.mul(dq,0.72),shine=m.mix(dq,{1,1,1},0.3+0.45*X[3])}function
-aw.put(cD,n,cM,dr,r,J)local bc={u=cD,v=n,w=cM,h=dr,c=r,r=0,z=11}if J then for o,p in pairs(
+aw.put(cD,n,cM,dr,s,J)local bc={u=cD,v=n,w=cM,h=dr,c=s,r=0,z=11}if J then for o,p in pairs(
 J)do bc[o]=p end end;if not(bc.deco and a.DETAIL<bc.deco)then aw.parts[#aw.parts+1]=bc end;
 return bc end;return aw end;function dn.axe(aw)local bC,ds=0.75+0.4*aw.len,0.26+0.26*aw.fat;
 aw.put(bC/2,0,bC,0.09,aw.wood)aw.put(0.1,0,0.2,0.11,aw.fiber,{deco=2,z=12})aw.put(bC-0.14,
@@ -247,7 +247,7 @@ deco=ax==0 and 1 or 2})end;aw.put(bC+0.03,0,0.2,0.34+0.2*aw.fat,aw.head,{z=12})a
 0,0.06,0.38+0.2*aw.fat,aw.shine,{z=13})aw.put(bC*0.25,ao/2+0.1,0.08,0.2,{0.3,0.3,0.32},{z=11,
 deco=2})end;dn.POSE={axe={62,-115},pickaxe={65,-120},hammer={60,-115},sword={55,-110},spear={
 78,-70,0.45},bow={0,0,-0.12},cannon={8,10,-0.28},engine={40,-60}}function dn.make(aY,q)local
-E=dn[q.kind]if not E then return end;local aw=dp(q)E(aw)local aa={}for s,bc in ipairs(aw.parts)do
+E=dn[q.kind]if not E then return end;local aw=dp(q)E(aw)local aa={}for r,bc in ipairs(aw.parts)do
 if bc.nation then bc.c=aY.home and au.colorOf(aY.home)or{0.8,0.2,0.2}end;bc.x,bc.y,bc.rot=aY.x,
 aY.y,bc.r;av.put(bc)aa[#aa+1]=bc end;return aa end;function dn.move(aY,dx)local aa=aY.toolParts;
 if not aa then return end;local dy=dn.POSE[aY.holding.kind]or dn.POSE.axe;aY.swing=e(0,(aY.swing
@@ -255,10 +255,10 @@ or 0)-dx*4)aY.spin=(aY.spin or 0)+dx*200;local dz=aY.holding.kind=="spear"and aY
 o=(dz and 12 or dy[1])+(dz and 0 or dy[2]*aY.swing)local dA=(dy[3]or 0)*aY.swing;local P=b(
 aY.x*100)*1000+b(aY.y*100)+o*7+aY.dir*0.5;local dB=P==aY.toolKey;aY.toolKey=P;local du,dv=math.cos(
 o/57.29578),g(o/57.29578)if not au.turn then du,dv,o=0.5,0.87,0 end;local G=aY.dir;local dC,
-dD=aY.x+G*0.3,aY.y+0.08;for s,bc in ipairs(aa)do if bc.e and(not dB or bc.spin or not bc.set)then
+dD=aY.x+G*0.3,aY.y+0.08;for r,bc in ipairs(aa)do if bc.e and(not dB or bc.spin or not bc.set)then
 local cD,n=bc.u+dA,-bc.v;bc.x=dC+G*(cD*du-n*dv)bc.y=dD+cD*dv+n*du;bc.rot=G*(o+(bc.spin and
 aY.spin or-bc.r))A.setPos(bc.e,bc.x,bc.y)A.e(bc.e,"rot",bc.rot)bc.set=true end end end;function
-dn.drop(aY)if aY.toolParts then for s,bc in ipairs(aY.toolParts)do av.drop(bc)end;aY.toolParts=nil
+dn.drop(aY)if aY.toolParts then for r,bc in ipairs(aY.toolParts)do av.drop(bc)end;aY.toolParts=nil
 end end;function dn.materials(aY,aW)local J=aY.home or aY;local c0={wood=aW.wood or cw.local_(
 J,"wood"),fiber=aW.fiber or cw.local_(J,"fiber")}if aW.metal then c0.hk,c0.hv="metal",aW.metal
 elseif aW.stone then c0.hk,c0.hv="stone",aW.stone else c0.hk,c0.hv="wood",c0.wood end;return
@@ -266,16 +266,16 @@ c0 end;function dn.quality(c0)return 0.6*cw.q(c0.hk,c0.hv)+0.4*cw.q("wood",c0.wo
 dn.title(a4,c0)return(a4=="bow"and c0.wood or c0.hv).." "..bx[a4]end;function dn.recipe(c0,
 a4)if a4=="bow"or c0.hk=="wood"then return c0.wood.." and "..c0.fiber end;if a4=="cannon"or
 a4=="engine"then return c0.hv end;return c0.hv.." and "..c0.wood end;local dE={}local function
-dF(x)local t={parts={},r=m.dice(x)}function t.put(Z,_,ao,aw,r,J)local bc={dx=Z,dy=_+aw/2,w=ao,
-h=aw,c=m.mul(r,t.r(0.93,1.07)),z=-2}if J then for o,p in pairs(J)do bc[o]=p end end;if not(
-bc.deco and a.DETAIL<bc.deco)then t.parts[#t.parts+1]=bc end end;function t.blob(Z,_,z,r,J)local
-aY=a.DETAIL>=2 and 3 or 2;for a2=0,aY-1 do t.put(Z,_-z*0.82,z*1.64,z*1.64,m.mul(r,1+0.05*(
-a2-1)),J)t.parts[#t.parts].rot=a2*90/aY+8 end end;function t.beam(aE,aF,aG,aH,q,r,J)local cM=f(
-(aG-aE)^2+(aH-aF)^2)t.put((aE+aG)/2,(aF+aH)/2-q/2,cM,q,r,J)local bc=t.parts[#t.parts]if bc
+dF(x)local t={parts={},r=m.dice(x)}function t.put(Z,_,ao,aw,s,J)local bc={dx=Z,dy=_+aw/2,w=ao,
+h=aw,c=m.mul(s,t.r(0.93,1.07)),z=-2}if J then for o,p in pairs(J)do bc[o]=p end end;if not(
+bc.deco and a.DETAIL<bc.deco)then t.parts[#t.parts+1]=bc end end;function t.blob(Z,_,z,s,J)local
+aY=a.DETAIL>=2 and 3 or 2;for a2=0,aY-1 do t.put(Z,_-z*0.82,z*1.64,z*1.64,m.mul(s,1+0.05*(
+a2-1)),J)t.parts[#t.parts].rot=a2*90/aY+8 end end;function t.beam(aE,aF,aG,aH,q,s,J)local cM=f(
+(aG-aE)^2+(aH-aF)^2)t.put((aE+aG)/2,(aF+aH)/2-q/2,cM,q,s,J)local bc=t.parts[#t.parts]if bc
 then bc.rot=m.deg(aG-aE,aH-aF)end end;return t end;function dE.wood(t,G)local p,ag,z=G.bark,
 G.leaf,t.r;local dG={live=true,z=-1}if G.tree=="cone"then t.put(0,0,0.24,3.1,p)for a2=0,4 do
-local _,ao,r=0.95+a2*0.5,1.15-a2*0.2,m.mul(ag,0.86+a2*0.08)t.beam(0.05,_+0.42,-ao,_-0.1,0.34,
-r,dG)t.beam(-0.05,_+0.42,ao,_-0.1,0.34,m.mul(r,0.92),dG)end;t.put(0,3.0,0.24,0.24,m.mul(ag,
+local _,ao,s=0.95+a2*0.5,1.15-a2*0.2,m.mul(ag,0.86+a2*0.08)t.beam(0.05,_+0.42,-ao,_-0.1,0.34,
+s,dG)t.beam(-0.05,_+0.42,ao,_-0.1,0.34,m.mul(s,0.92),dG)end;t.put(0,3.0,0.24,0.24,m.mul(ag,
 1.3),{live=true,rot=45,z=-1})elseif G.tree=="tall"then t.beam(0,0,0.08,2.6,0.2,p)for a2=0,
 2 do t.put(0.04*(a2%2==0 and 1 or-1),0.4+a2*0.6,0.14,0.07,{0.2,0.18,0.17},{deco=2,z=-1})end;
 t.blob(-0.2,2.35,0.55,m.mul(ag,0.92),dG)t.blob(0.25,2.7,0.5,ag,dG)t.blob(0.02,3.2,0.42,m.mul(
@@ -316,18 +316,18 @@ not au.fancy then local ag={{dx=0,dy=au.bs/2,w=au.bs,h=au.bs,c=a4=="wood"and G.b
 live=a4~="wood"}}if a4=="wood"then ag[2]={dx=0,dy=au.bs*1.5,w=au.bs,h=au.bs,c=G.leaf,live=true}end;
 return ag end;local t=dF(x)if a4=="wood"and aN.has("tree")then return{{dx=0,dy=1.5,w=2,h=3,
 base=0,natural=4.2,item="tree",c=m.mix(G.leaf,{1,1,1},0.35),live=true,z=-2}}end;dE[a4](t,G)for
-s,bc in ipairs(t.parts)do if a4=="wood"then bc.item=bc.live and"leaf"or"wood"elseif a4=="stone"or
+r,bc in ipairs(t.parts)do if a4=="wood"then bc.item=bc.live and"leaf"or"wood"elseif a4=="stone"or
 a4=="ore"and not bc.live then bc.item=aN.has("stone")and"stone"or nil elseif a4=="food"and
 not bc.live and G.form~="shroom"then bc.item="leaf"end end;return t.parts end;local dI={list={
-},max=16}function dI.add(Z,_,ao,aw,r,dJ,dK,dL,J)if not au.fancy or a.DETAIL<2 or au.speed>5
-or#dI.list>=dI.max or av.used()>av.cap()-20 then return end;local bc={x=Z,y=_,w=ao,h=aw,c=r,
+},max=16}function dI.add(Z,_,ao,aw,s,dJ,dK,dL,J)if not au.fancy or a.DETAIL<2 or au.speed>5
+or#dI.list>=dI.max or av.used()>av.cap()-20 then return end;local bc={x=Z,y=_,w=ao,h=aw,c=s,
 a=1,rot=0,vx=dJ,vy=dK,life=dL,t=0,g=0,grow=0,turn=0,z=20}if J then for o,p in pairs(J)do bc[o]=p
-end end;bc.a0=bc.a;av.put(bc)dI.list[#dI.list+1]=bc end;function dI.chips(Z,_,r,aM)for s=1,
-2 do dI.add(Z,_,0.09,0.09,m.mul(r,0.85+h()*0.4),(h()-0.5)*3-aM,2+h()*2,0.6,{g=9,turn=400})end
+end end;bc.a0=bc.a;av.put(bc)dI.list[#dI.list+1]=bc end;function dI.chips(Z,_,s,aM)for r=1,
+2 do dI.add(Z,_,0.09,0.09,m.mul(s,0.85+h()*0.4),(h()-0.5)*3-aM,2+h()*2,0.6,{g=9,turn=400})end
 end;function dI.smoke(Z,_)dI.add(Z,_,0.22,0.22,{0.8,0.8,0.82},0.15+h()*0.2,0.55+h()*0.2,3.2,
-{a=0.55,grow=0.14,turn=25,z=-3})end;function dI.shot(aE,aF,aG,aH,a4,r)local q=e(0.12,c(aG-aE)/16)if
+{a=0.55,grow=0.14,turn=25,z=-3})end;function dI.shot(aE,aF,aG,aH,a4,s)local q=e(0.12,c(aG-aE)/16)if
 a4=="cannon"then dI.add(aE,aF,0.2,0.2,{0.15,0.15,0.17},(aG-aE)/q,(aH-aF)/q+2*q,q,{g=4})dI.add(
-aE,aF,0.42,0.42,{1,0.78,0.3},0,0,0.12,{turn=300})else dI.add(aE,aF,0.55,0.05,r,(aG-aE)/q,(
+aE,aF,0.42,0.42,{1,0.78,0.3},0,0,0.12,{turn=300})else dI.add(aE,aF,0.55,0.05,s,(aG-aE)/q,(
 aH-aF)/q+2*q,q,{g=4,aim=true})end end;function dI.tick(dx)for a2=#dI.list,1,-1 do local bc=dI.list[a2]bc.t=bc.t+dx;
 if bc.t>=bc.life then av.drop(bc)k(dI.list,a2)elseif bc.e then bc.vy=bc.vy-bc.g*dx;bc.x,bc.y=bc.x+bc.vx*dx,
 bc.y+bc.vy*dx;bc.rot=bc.aim and m.deg(bc.vx,bc.vy)or bc.rot+bc.turn*dx;A.setPos(bc.e,bc.x,
@@ -346,8 +346,8 @@ name="car"},tank={c={metal=6},v=1.4,load=2,armor=0.55,force=1.7,like="brave",nam
 balloon={c={fiber=4,wood=1},v=1.6,load=2,alt=7,like="curious",name="balloon"},plane={c={metal=3,
 fiber=2,wood=1},v=3.2,load=2,alt=9,force=1.3,like="curious",name="airplane"}}dM.IDEAL={0.62,
 0.38,0.82,0.55}dM.MAX=9;function dM.fit(X)local G=0;for a2=1,4 do G=G+(X[a2]-dM.IDEAL[a2])^2
-end;return 0.82+0.4*e(0,1-G*1.5)end;function dM.count()local r=0;for s,aY in ipairs(au.npcs)do
-if aY.ride and not aY.dead then r=r+1 end end;return r end;function dM.value(aY,t,dN)local
+end;return 0.82+0.4*e(0,1-G*1.5)end;function dM.count()local s=0;for r,aY in ipairs(au.npcs)do
+if aY.ride and not aY.dead then s=s+1 end end;return s end;function dM.value(aY,t,dN)local
 G=dM.KIND[t]local ca=aY.home and aY.home.nat and au.atWar(aY.home.nat)return G.v*dN+G.load*0.09+(
 G.force and(ca and 1.6 or 0.2)*G.force or 0)+aY.tr[G.like]*1.2 end;function dM.best(aY)if not
 aY.home or not au.fancy or aY.child and aY.age<200 then return end;if not aY.ride and dM.count(
@@ -367,12 +367,12 @@ bc.gone=true;av.crumble(bc.e,aY.dir or 1)bc.e=nil else av.drop(bc)end end;z.part
 aY.ride,aY.drive=nil,nil end;local dT={}local function dU(aY,z)local aw={parts={},g=z.g,wood=cw.color(
 "wood",z.m.wood),metal=cw.color("metal",z.m.metal),cloth=cw.color("fiber",z.m.fiber),nation=aY.home
 and au.colorOf(aY.home)or{0.8,0.3,0.2}}aw.body=m.mix(aw.metal,aw.nation,0.55)aw.dark={0.17,
-0.17,0.2}function aw.put(Z,_,ao,dV,r,J)local bc={u=Z,v=_+dV/2,w=ao,h=dV,c=r,r=0,z=12}if J then
+0.17,0.2}function aw.put(Z,_,ao,dV,s,J)local bc={u=Z,v=_+dV/2,w=ao,h=dV,c=s,r=0,z=12}if J then
 for o,p in pairs(J)do bc[o]=p end end;if not(bc.deco and a.DETAIL<bc.deco)then aw.parts[#aw.parts+1]=bc
-end;return bc end;function aw.beam(aE,aF,aG,aH,q,r,J)local cM=f((aG-aE)^2+(aH-aF)^2)local bc=aw.put(
-(aE+aG)/2,(aF+aH)/2-q/2,cM,q,r,J)bc.r=m.deg(aG-aE,aH-aF)return bc end;function aw.wheel(Z,
-dW,r,dX)if aN.has("wheel")then aw.put(Z,0,dW*2,dW*2,{1,1,1},{roll=dW,z=13,item="wheel"}).v=dW;
-return end;for ax=0,1 do aw.put(Z,0,dW*1.72,dW*1.72,r or aw.dark,{r=ax*45,roll=dW,z=13,deco=ax==0
+end;return bc end;function aw.beam(aE,aF,aG,aH,q,s,J)local cM=f((aG-aE)^2+(aH-aF)^2)local bc=aw.put(
+(aE+aG)/2,(aF+aH)/2-q/2,cM,q,s,J)bc.r=m.deg(aG-aE,aH-aF)return bc end;function aw.wheel(Z,
+dW,s,dX)if aN.has("wheel")then aw.put(Z,0,dW*2,dW*2,{1,1,1},{roll=dW,z=13,item="wheel"}).v=dW;
+return end;for ax=0,1 do aw.put(Z,0,dW*1.72,dW*1.72,s or aw.dark,{r=ax*45,roll=dW,z=13,deco=ax==0
 and 0 or 1}).v=dW end;aw.put(Z,0,dW*0.7,dW*0.7,dX or aw.metal,{roll=dW,z=14,deco=1}).v=dW end;
 return aw end;function dT.cart(aw)local bC=1.4+0.6*aw.g[1]aw.put(0,0.42,bC,0.14,m.mul(aw.wood,
 0.8))aw.put(0,0.56,bC,0.3+0.2*aw.g[2],aw.wood)aw.put(-bC/2+0.05,0.5,0.1,0.62,m.mul(aw.wood,
@@ -394,11 +394,11 @@ z=13})if dY<0.7 then local ao=bC*(0.56-0.12*dY)aw.put(-0.12,0.24+ds,ao,0.44,{0.6
 0.3+ds*0.3,0.12,0.15,{1,0.92,0.55},{z=14})aw.put(-bC/2+0.04,0.3+ds*0.3,0.09,0.14,{0.9,0.15,
 0.12},{z=14,deco=2})if aw.g[4]>0.6 then aw.put(-bC/2+0.1,0.34+ds,0.42,0.07,aw.dark,{deco=2})aw.put(
 -bC/2+0.16,0.24+ds,0.07,0.12,aw.dark,{deco=2})end;aw.wheel(-bC*0.3,0.27+0.05*aw.g[2])aw.wheel(
-bC*0.31,0.27+0.05*aw.g[2])end;function dT.tank(aw)local bC=2.1+0.6*aw.g[1]local r=m.mul(m.mix(
+bC*0.31,0.27+0.05*aw.g[2])end;function dT.tank(aw)local bC=2.1+0.6*aw.g[1]local s=m.mul(m.mix(
 aw.metal,aw.nation,0.35),0.75)aw.put(0,0,bC,0.42,aw.dark)aw.put(0,0.42,bC*0.94,0.4+0.12*aw.g[2],
-r)aw.beam(bC*0.47,0.46,bC*0.36,0.86,0.1,m.mul(r,0.85),{deco=2})aw.put(-0.1,0.84+0.1*aw.g[2],
-bC*0.46,0.36,m.mul(r,1.12))aw.beam(0.25,1.05+0.1*aw.g[2],1.35+0.5*aw.g[3],1.18+0.1*aw.g[2],
-0.14,m.mul(r,0.7))for a2=-1,1 do aw.put(a2*bC*0.3,0.05,0.32,0.32,aw.metal,{roll=0.2,z=13,deco=a2==0
+s)aw.beam(bC*0.47,0.46,bC*0.36,0.86,0.1,m.mul(s,0.85),{deco=2})aw.put(-0.1,0.84+0.1*aw.g[2],
+bC*0.46,0.36,m.mul(s,1.12))aw.beam(0.25,1.05+0.1*aw.g[2],1.35+0.5*aw.g[3],1.18+0.1*aw.g[2],
+0.14,m.mul(s,0.7))for a2=-1,1 do aw.put(a2*bC*0.3,0.05,0.32,0.32,aw.metal,{roll=0.2,z=13,deco=a2==0
 and 2 or 1})end;aw.put(-bC*0.3,1.0,0.05,0.75,aw.metal,{deco=2,z=11})aw.put(-bC*0.3-0.2,1.5,
 0.38,0.24,aw.nation,{deco=1,z=11})end;function dT.balloon(aw)local dt=1.15+0.35*aw.g[2]local
 dZ=2.6+dt;aw.put(0,0,0.85,0.6,m.mul(aw.wood,0.9))aw.put(0,0.56,0.95,0.09,m.mul(aw.wood,0.65),
@@ -416,44 +416,44 @@ aw.put(0.12,1.25+ds,1.05+0.5*aw.g[3],0.12,m.mix(aw.cloth,aw.nation,0.5),{r=4,z=1
 aw.put(0.3,0.35+ds,0.34,0.24,{0.65,0.87,0.95},{z=11,a=0.8,deco=1})aw.put(bC*0.43+0.16,0.38+ds*0.4-0.5,
 0.07,1.0,m.mul(aw.wood,0.8),{prop=true,z=14})aw.wheel(0.35,0.17)aw.put(-bC*0.4,0.18,0.06,0.2,
 aw.dark,{deco=2})end;function dM.make(aY)local z=aY.ride;local aw=dU(aY,z)dT[z.kind](aw)z.parts=aw.parts;
-for s,bc in ipairs(z.parts)do bc.x,bc.y,bc.rot=z.x,au.groundAt(z.x)+bc.v,bc.r;av.put(bc)end;
+for r,bc in ipairs(z.parts)do bc.x,bc.y,bc.rot=z.x,au.groundAt(z.x)+bc.v,bc.r;av.put(bc)end;
 z.key=nil end;function dM.move(aY,dx)local z=aY.ride;if not z then return end;if not au.fancy
 then return end;if not z.parts then dM.make(aY)end;if aY.drive then z.x=aY.x end;local _=aY.drive
 and aY.y-aY.foot+0.02 or au.groundAt(z.x)local G=aY.drive and aY.dir or z.d or 1;if aY.drive
 then z.d=G end;local d_=z.x-(z.lx or z.x)z.lx=z.x;z.roll=(z.roll or 0)-d_*57.3;local e0=aY.fly;
-local bu=false;for s,bc in ipairs(z.parts)do if bc.e and not bc.set then bu=true end end;local
+local bu=false;for r,bc in ipairs(z.parts)do if bc.e and not bc.set then bu=true end end;local
 P=b(z.x*50)*100003+b(_*50)+G;if P==z.key and not e0 and not bu then return end;z.key=P;local
 e1=e0 and z.kind=="plane"and m.clamp((aY.climb or 0)*4,-18,18)or 0;local e2,T=math.cos(e1/57.3),
-g(e1/57.3)z.t=(z.t or 0)+dx;for s,bc in ipairs(z.parts)do if bc.e then local cD,n=bc.u*e2-bc.v*T,
+g(e1/57.3)z.t=(z.t or 0)+dx;for r,bc in ipairs(z.parts)do if bc.e then local cD,n=bc.u*e2-bc.v*T,
 bc.u*T+bc.v*e2;A.setPos(bc.e,z.x+G*cD,_+n)if bc.roll then A.e(bc.e,"rot",z.roll/bc.roll+bc.r)else
 A.e(bc.e,"rot",G*(bc.r+e1))end;if bc.prop then av.size(bc.e,bc.w,bc.h*(e0 and c(g(z.t*31))or
 1))end;if bc.burn then av.size(bc.e,bc.w,bc.h*(e0 and 0.8+0.4*g(z.t*17)or 0.2))end;bc.set=true
 end end;if aY.drive and(z.kind=="car"or z.kind=="tank")and h()<0.08 then dI.add(z.x-G*1.1,
 _+0.3,0.15,0.15,{0.7,0.7,0.7},-G*0.6,0.4,1,{a=0.5,grow=0.2,z=-3})end end;local e3={list={}}function
-e3.of(y)local r=0;for s,z in ipairs(e3.list)do if z.s==y then r=r+1 end end;return r end;function
+e3.of(y)local s=0;for r,z in ipairs(e3.list)do if z.s==y then s=s+1 end end;return s end;function
 e3.build(y)local c0=cw.local_(y,"metal")y.stock.metal=y.stock.metal-3;cw.use(y,"metal",3,c0)local
 z={s=y,x=y.x,d=1,load=0,name="R"..h(2,99),g={h(),h(),h()},m=c0}e3.list[#e3.list+1]=z;au.tell(
-y.name.." built a robot: "..z.name..".",true)end;function e3.make(z)local r,aY=cw.color("metal",
+y.name.." built a robot: "..z.name..".",true)end;function e3.make(z)local s,aY=cw.color("metal",
 z.m),au.colorOf(z.s)local ao,aw=0.44+0.2*z.g[1],0.5+0.2*z.g[2]z.parts={}local function e4(
 cD,n,e5,e6,e7,J)local bc={u=cD,v=n,w=e5,h=e6,c=e7,x=z.x,y=au.groundAt(z.x)+n,z=9}if J then
 for o,p in pairs(J)do bc[o]=p end end;if bc.deco and a.DETAIL<bc.deco then return end;z.parts[#z.parts+1]=bc;
-av.put(bc)end;e4(-ao*0.28,0.2,0.15,0.4,m.mul(r,0.6),{leg=1})e4(ao*0.28,0.2,0.15,0.4,m.mul(
-r,0.6),{leg=-1})e4(0,0.4+aw/2,ao,aw,r)e4(0,0.45+aw/2,ao*0.5,aw*0.35,aY,{z=10,deco=2})e4(0,
-0.62+aw,0.36,0.32,m.mul(r,1.15))e4(0.07,0.65+aw,0.2,0.08,z.g[3]<0.5 and{0.3,0.95,1}or{1,0.4,
-0.3},{z=10})e4(0,0.88+aw,0.05,0.2,m.mul(r,0.6),{deco=1})e4(0,1.0+aw,0.1,0.1,{1,0.3,0.25},{
+av.put(bc)end;e4(-ao*0.28,0.2,0.15,0.4,m.mul(s,0.6),{leg=1})e4(ao*0.28,0.2,0.15,0.4,m.mul(
+s,0.6),{leg=-1})e4(0,0.4+aw/2,ao,aw,s)e4(0,0.45+aw/2,ao*0.5,aw*0.35,aY,{z=10,deco=2})e4(0,
+0.62+aw,0.36,0.32,m.mul(s,1.15))e4(0.07,0.65+aw,0.2,0.08,z.g[3]<0.5 and{0.3,0.95,1}or{1,0.4,
+0.3},{z=10})e4(0,0.88+aw,0.05,0.2,m.mul(s,0.6),{deco=1})e4(0,1.0+aw,0.1,0.1,{1,0.3,0.25},{
 deco=1,z=10})e4(0.05,0.5+aw*0.4,0.42,0.36,{0.6,0.42,0.25},{z=11,box=true})end;function e3.step(
 dx)for a2=#e3.list,1,-1 do local z=e3.list[a2]local y=z.s;if y.pop<=0 or not au.fancy then
-z.idle=(z.idle or 0)+dx;if z.idle>200 then for s,bc in ipairs(z.parts or{})do av.drop(bc)end;
+z.idle=(z.idle or 0)+dx;if z.idle>200 then for r,bc in ipairs(z.parts or{})do av.drop(bc)end;
 k(e3.list,a2)end else z.idle=0;local e8;if z.load==0 then local e9=z.nd and au.node(z.nd)if
-not e9 or e9.amt<1 or e9.loose then local bT,dO;for s,ax in ipairs(au.nodes)do if not ax.loose
+not e9 or e9.amt<1 or e9.loose then local bT,dO;for r,ax in ipairs(au.nodes)do if not ax.loose
 and ax.amt>=4 then local n=-c(ax.x-y.x)*0.15-(y.stock[ax.kind]or 0)if not dO or n>dO then bT,
 dO=ax,n end end end;e9,z.nd=bT,bT and bT.id end;if e9 then e8=e9.x;if c(z.x-e9.x)<0.5 then
 z.w=(z.w or 0)+dx;if z.w>4 then z.w=0;z.load=d(4,b(e9.amt))e9.amt=e9.amt-z.load;z.kind,z.var=e9.kind,
 e9.var end end end else e8=y.x+1;if c(z.x-e8)<0.6 then y.stock[z.kind]=d(60,y.stock[z.kind]+z.load)cw.add(
 y,z.kind,z.var,z.load)z.load,z.nd=0,nil;cx.ready(y)end end;if e8 and c(e8-z.x)>0.05 then z.d=m.sign(
-e8-z.x)z.x=z.x+z.d*d(c(e8-z.x),1.9*dx)end end end end;function e3.draw()for s,z in ipairs(
+e8-z.x)z.x=z.x+z.d*d(c(e8-z.x),1.9*dx)end end end end;function e3.draw()for r,z in ipairs(
 e3.list)do if au.fancy then if not z.parts then e3.make(z)end;local _=au.groundAt(z.x)local
-ea=c(z.x-(z.lx or z.x))>0.001;z.lx=z.x;for s,bc in ipairs(z.parts)do if bc.e then local eb=bc.leg
+ea=c(z.x-(z.lx or z.x))>0.001;z.lx=z.x;for r,bc in ipairs(z.parts)do if bc.e then local eb=bc.leg
 and ea and 0.08*e(0,g(A.now*12)*bc.leg)or 0;A.setPos(bc.e,z.x+z.d*bc.u,_+bc.v+eb)if bc.box
 then local ec=z.load>0;if ec~=bc.on then bc.on=ec;A.color(bc.e,ec and cw.color(z.kind,z.var)or
 bc.c,ec and 1 or 0)end end end end end end end;for t,n in pairs({skyscraper="skyscraper",arch="triumphal arch",
@@ -537,7 +537,7 @@ t.put(cN+ax*(en-0.14)/(eq-1),cO,0.14,_-cO,d2,{z=2,tone=1.1,deco=1})end;t.put(cN-
 then t.tree(cN+0.2,_,0.8)t.tree(cN+en-0.2,_,0.8)end;b7=_ end;local c0=ao/2;if aY>=8 then t.put(
 ao-o-0.02,1.9,0.26,0.5,"glass",{anim="lift",y1=b7-0.7,glow=true,deco=2,z=4})end;local d5=en/2;
 if ei=="gothic"then t.beam(c0-d5*0.8,b7,c0,b7+2.4,0.2,"sheet",{z=3})t.beam(c0,b7+2.4,c0+d5*0.8,
-b7,0.2,"sheet",{z=3,tone=0.9})t.gable(c0,b7,d5*0.75,2.2,d2,3)for s,Z in ipairs({c0-d5,c0+d5-0.2})do
+b7,0.2,"sheet",{z=3,tone=0.9})t.gable(c0,b7,d5*0.75,2.2,d2,3)for r,Z in ipairs({c0-d5,c0+d5-0.2})do
 t.put(Z,b7,0.2,0.9,d2,{deco=1})t.put(Z+0.03,b7+0.85,0.14,0.14,"metal",{rot=45,deco=1})end;
 t.antenna(c0,b7+2.4,0.9)elseif ei=="pagoda"then t.put(c0-d5*0.55,b7,d5*1.1,0.6,"plank")t.roof(
 c0-d5*0.75,c0+d5*0.75,b7+0.6,"pagoda",1.5,"tile")t.antenna(c0,b7+2.2,0.7)elseif ei=="dome"then

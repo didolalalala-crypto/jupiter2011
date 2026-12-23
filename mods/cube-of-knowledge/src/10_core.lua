@@ -51,6 +51,7 @@ function U.pick(t) return t[rnd(#t)] end
 function U.sign(v) return v < 0 and -1 or 1 end
 function U.gauss() return (rnd() + rnd() + rnd() + rnd() - 2) end
 function U.pair(a, b) if a > b then a, b = b, a end return a .. "+" .. b end
+function U.any(t) for _ in pairs(t) do return true end return false end
 function U.count(t) local c = 0 for _ in pairs(t) do c = c + 1 end return c end
 function U.keys(t) local k = {} for a in pairs(t) do k[#k + 1] = a end table.sort(k) return k end
 function U.lerp(a, b, k) return a + (b - a) * k end

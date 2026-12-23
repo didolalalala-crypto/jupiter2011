@@ -1,3 +1,69 @@
+if not CUBE_CFG then error("PART 1 IS MISSING. Paste both parts in the SAME chip, part 1 first and part 2 right below it", 0) end
+function D.skyscraper(k, L, w)
+local wall = ({pine = "steel", birch = "concrete", cherry = "plank", oak = "wallS", maple = "concrete", ebony = "stone"})[L.wood] or "concrete"
+local glassy = wall == "steel"
+local n = L.floors
+local crown = L.crown or "deco"
+local tiers = n >= 12 and 3 or n >= 8 and 2 or 1
+if crown == "terrace" then tiers = max(2, min(5, floor(n / 3))) elseif crown == "slant" then tiers = 1 end
+k.put(0, 0, w, 0.18, "base")
+local a, W0 = 0.2, w - 0.4
+local doorX = W0 / 2 - 0.55
+k.wall(a, 0.18, W0, 1.7, {{x = doorX, y = 0, w = 1.1, h = 1.35, kind = "gate"}, {x = 0.3, y = 0.3, w = 0.8, h = 1.0, kind = "shop"}, {x = W0 - 1.1, y = 0.3, w = 0.8, h = 1.0, kind = "shop"}}, wall, 1.7)
+k.put(a + doorX, 0.18, 1.1, 1.35, "glass", {glow = true, z = 1}) k.put(a + 0.3, 0.48, 0.8, 1.0, "glass", {glow = true, z = 1}) k.put(a + W0 - 1.1, 0.48, 0.8, 1.0, "glass", {glow = true, z = 1})
+k.put(a + doorX - 0.25, 1.6, 1.6, 0.14, "cloth", {z = 4, deco = 1})
+local y, f = 1.88, 0
+local per, panes = n / tiers, k.detail >= 3 and 3 or k.detail == 2 and 2 or 1
+local top, fw = y, W0
+for t = 1, tiers do
+fw = W0 * (1 - (t - 1) * (crown == "terrace" and 0.17 or 0.2))
+local x0 = w / 2 - fw / 2
+local count = floor(per * t + 0.5) - floor(per * (t - 1) + 0.5)
+local y0 = y
+for i = 1, count do
+f = f + 1
+local band = glassy and 0.16 or 0.36
+k.put(x0, y, fw, band, wall, {tone = L.facade == "bands" and (f % 2 == 0 and 0.82 or 1.05) or 0.96 + 0.05 * (f % 2), wall = true})
+for q = 0, panes - 1 do k.put(x0 + 0.05 + q * (fw - 0.1) / panes, y + band, (fw - 0.1) / panes - (panes > 1 and 0.05 or 0), 0.98 - band, "pane", {glow = true, tone = 1}) end
+if crown == "pagoda" and i % 3 == 0 then
+k.beam(x0 - 0.4, y + 1.12, x0 + 0.1, y + 0.96, 0.12, "tile", {z = 3, deco = 1}) k.beam(x0 + fw - 0.1, y + 0.96, x0 + fw + 0.4, y + 1.12, 0.12, "tile", {z = 3, deco = 1})
+k.put(x0 - 0.05, y + 0.92, fw + 0.1, 0.1, "tile", {z = 3, deco = 1})
+end
+y = y + 0.98
+end
+local np = glassy and 0 or L.facade == "pilaster" and 5 or crown == "gothic" and 4 or 3
+for q = 0, np - 1 do k.put(x0 + q * (fw - 0.14) / (np - 1), y0, 0.14, y - y0, wall, {z = 2, tone = 1.1, deco = 1}) end
+k.put(x0 - 0.08, y, fw + 0.16, 0.16, glassy and "steel" or "stone", {z = 3, tone = 0.9})
+y = y + 0.16
+if (crown == "terrace" or crown == "garden") and t < tiers then k.tree(x0 + 0.2, y, 0.8) k.tree(x0 + fw - 0.2, y, 0.8) end
+top = y
+end
+local m = w / 2
+if n >= 8 then k.put(w - a - 0.02, 1.9, 0.26, 0.5, "glass", {anim = "lift", y1 = top - 0.7, glow = true, deco = 2, z = 4}) end
+local h2 = fw / 2
+if crown == "gothic" then
+k.beam(m - h2 * 0.8, top, m, top + 2.4, 0.2, "sheet", {z = 3}) k.beam(m, top + 2.4, m + h2 * 0.8, top, 0.2, "sheet", {z = 3, tone = 0.9}) k.gable(m, top, h2 * 0.75, 2.2, wall, 3)
+for _, x in ipairs({m - h2, m + h2 - 0.2}) do k.put(x, top, 0.2, 0.9, wall, {deco = 1}) k.put(x + 0.03, top + 0.85, 0.14, 0.14, "metal", {rot = 45, deco = 1}) end
+k.antenna(m, top + 2.4, 0.9)
+elseif crown == "pagoda" then
+k.put(m - h2 * 0.55, top, h2 * 1.1, 0.6, "plank") k.roof(m - h2 * 0.75, m + h2 * 0.75, top + 0.6, "pagoda", 1.5, "tile") k.antenna(m, top + 2.2, 0.7)
+elseif crown == "dome" then k.roof(m - h2 * 0.8, m + h2 * 0.8, top, "dome", 1.3, "sheet") k.antenna(m, top + 1.7, 0.6)
+elseif crown == "slant" then
+k.beam(m - h2, top + 0.05, m + h2, top + 1.5, 0.2, "steel", {z = 3})
+for i = 0, 2 do local x = m - h2 + 0.3 + i * fw / 3 k.put(x, top, fw / 3 - 0.05, 0.35 + i * 0.42, "pane", {glow = true}) end
+k.antenna(m + h2 - 0.15, top + 1.5, 1.2)
+elseif crown == "terrace" or crown == "garden" then
+k.put(m - h2 * 0.6, top, h2 * 1.2, 0.8, "stone") k.put(m - h2 * 0.7, top + 0.8, h2 * 1.4, 0.13, "coin", {deco = 1}) k.tree(m - h2 * 0.8, top, 0.9) k.tree(m + h2 * 0.8, top, 0.9) k.flagpole(m, top + 0.93, 1.3)
+elseif crown == "pyramid" then
+for i = 0, 2 do k.put(m - h2 * (0.85 - i * 0.27), top + i * 0.5, h2 * 2 * (0.85 - i * 0.27), 0.5, i % 2 == 0 and "coin" or "pane", {glow = i == 1 or nil}) end
+k.antenna(m, top + 1.5, 0.8)
+else
+for i = 0, 2 do k.put(m - h2 * (0.7 - i * 0.2), top + i * 0.42, h2 * 2 * (0.7 - i * 0.2), 0.42, i % 2 == 0 and wall or "metal", {tone = 1.05}) end
+k.put(m - 0.12, top + 1.26, 0.24, 0.8, "metal", {deco = 1}) k.antenna(m, top + 2.0, 1.1)
+end
+end
+function D.arch(k, L, w)
+k.put(0, 0, w, 0.18, "base")
 local r = 0.8
 for _, x in ipairs({0.2, w - 1.1}) do
 k.wall(x, 0.18, 0.9, 1.75, {}, "stone", 0.6) k.put(x - 0.07, 1.6, 1.04, 0.13, "stone", {deco = 1, z = 2, tone = 0.88})
@@ -135,7 +201,7 @@ local function part(x, y, pw, ph, role, o) local p = {anim = "rocket", z = 4} fo
 part(m - 0.42, 0.95, 0.84, 1.2, "white") part(m - 0.42, 2.15, 0.84, 0.4, "flag") part(m - 0.42, 2.55, 0.84, 1.3, "white", {tone = 0.96}) part(m - 0.32, 3.85, 0.64, 0.45, "white") part(m - 0.2, 4.3, 0.4, 0.4, "flag") part(m - 0.05, 4.7, 0.1, 0.35, "steel")
 part(m - 0.15, 3.1, 0.3, 0.3, "glass", {glow = true, z = 5, rot = 45}) part(m - 0.85, 0.55, 0.35, 1.0, "flag", {rot = -16}) part(m + 0.5, 0.55, 0.35, 1.0, "flag", {rot = 16}) part(m - 0.26, 0.68, 0.52, 0.28, "steel", {tone = 0.6})
 end
-D.USE = {gather = {0.55, 0.42, 0.25}, build = {0.9, 0.6, 0.2}, food = {0.45, 0.75, 0.3}, learn = {0.62, 0.25, 0.95}, heal = {0.95, 0.35, 0.4}, defend = {0.35, 0.5, 0.8}, joy = {1, 0.8, 0.3}}
+D.USE = {gather = {0.55, 0.42, 0.25}, build = {0.9, 0.6, 0.2}, food = {0.45, 0.75, 0.3}, learn = {0.62, 0.25, 0.95}, heal = {0.95, 0.35, 0.4}, defend = {0.35, 0.5, 0.8}, joy = {1, 0.8, 0.3}};
 function D.machine(k, L, w)
 local r, c = k.r, {fix = D.USE[L.use] or D.USE.learn}
 local m = w / 2
@@ -1461,7 +1527,7 @@ for id, v in pairs(s.sites or {}) do if not n.sites[id] then n.sites[id] = v * 0
 s.sites = s.sites or {}
 for id, v in pairs(n.sites) do s.sites[id] = max(s.sites[id] or 0, v) end
 S.ready(s)
-end
+end;
 local function gather(kind)
 return {
 start = function(n, j)
