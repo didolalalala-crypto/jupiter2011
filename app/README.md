@@ -1,4 +1,4 @@
-# Sunup, the phone app
+# DidIt!, the phone app
 
 The web app in [`../tan`](../tan) packed as an Android app with [Capacitor](https://capacitorjs.com). The phone's own voice speaks for the coaches, and reminders ring while the app is closed (`../tan/js/native.js`).
 

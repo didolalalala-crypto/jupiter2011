@@ -6,7 +6,7 @@ class Player {
     noBan(); const o = this.opt; this.guest = o.brk ? null : guestOf();
     this.dots = h('div', { class: 'pdots', role: 'progressbar', 'aria-label': _t('Morning progress'), 'aria-valuemin': 0, 'aria-valuemax': this.list.length }, this.list.map(() => h('i')));
     this.clock = h('button', { class: 'chip', type: 'button', 'aria-label': _t('See the steps'), onclick: () => this.listSheet() });
-    this.vb = iconBtn('voice', _t('Coach voice'), () => { S.settings.voice = !S.settings.voice; Store.save(); if (!S.settings.voice) Voice.hush(); this.voiceIcon(); });
+    this.vb = iconBtn('voice', _t('Coach voice'), () => { S.settings.voice = !S.settings.voice; Store.save(); if (!S.settings.voice) { Voice.hush(); Bond.learn({ brief: .05 }); } this.voiceIcon(); });
     this.stage = h('div', { class: 'stage' }); this.av = h('div', { class: 'av' }); this.cap = h('p', { class: 'cap', 'aria-live': 'polite' }); this.h1 = h('h1'); this.big = h('span', { class: 'big' }); this.cue = h('p', { class: 'cue' }); this.body = h('div', { class: 'pbody' });
     this.pb = iconBtn('pause', _t('Pause'), () => this.pause()); this.sb = iconBtn('next', o.brk ? _t('Finish') : _t('Skip this step'), () => o.brk ? this.close() : this.finish(true));
     this.mb = h('button', { class: 'go', type: 'button', onclick: () => this.mainFn && this.mainFn() }, h('i'), h('span'));
@@ -35,7 +35,7 @@ class Player {
   title(t) { this.h1.textContent = t; }
   speak(t, o = {}) { this.cap.textContent = o.cap || t; return Voice.speak(t, { coach: this.coach, ...o }); }
   // one item of a sequence: the coach's opening words first, then what to do
-  async tell(x) { const q = this.seqd, i = q.i, same = () => this.alive && this.seqd === q && q.i === i; if (x.lead) { await this.speak(x.lead); if (!same()) return; } if (x.cue) this.speak((x.title ? x.title + '. ' : '') + x.cue, { cap: x.cue }); }
+  async tell(x) { const q = this.seqd, i = q.i, same = () => this.alive && this.seqd === q && q.i === i; if (x.lead && Bond.of(this.coach).brief < .4) { await this.speak(x.lead); if (!same()) return; } if (x.cue && await this.speak((x.title ? x.title + '. ' : '') + x.cue, { cap: x.cue }) && same()) Bond.learn({ brief: -.003 }); }
   main(label, fn) { this.mb.lastChild.textContent = label; this.mainFn = fn; this.fill(0); this.mb.style.display = label ? '' : 'none'; }
   fill(k) { this.mb.firstChild.style.transform = `scaleX(${clamp(k)})`; }
   // items: { secs, title, cue, say, enter(), tick(k, ms) } played one after another
@@ -43,7 +43,7 @@ class Player {
   nextItem() {
     const q = this.seqd; q.i++; q.t = 0; const x = q.items[q.i]; if (!x) return this.finish(); const last = q.i === q.items.length - 1;
     if (x.title) this.title(x.title); this.cue.textContent = ''; if (q.i || q.fx) { Snd.fx('chime'); buzz(30); }
-    this.main(last ? _t('OK') : _t('Next'), () => { Snd.fx('tick'); this.nextItem(); }); x.enter && x.enter(); if (x.cue || x.lead) this.tell(x);
+    this.main(last ? _t('OK') : _t('Next'), () => { Snd.fx('tick'); if (Voice.speaking) Bond.learn({ brief: .02 }); this.nextItem(); }); x.enter && x.enter(); if (x.cue || x.lead) this.tell(x);
   }
   tick(dt) {
     const talking = Voice.speaking; this.bust.tick(dt, talking); if (this.between) return this.betweenTick(dt);
@@ -57,13 +57,13 @@ class Player {
   finish(skipped) {
     if (this.between || !this.alive) return; const st = this.list[this.i]; this.end && this.end(); this.end = null; this.seqd = null; Voice.hush(); this.onpause = null;
     if (this.opt.brk) { this.close(true); return; }
-    const d = today(); if (skipped) d.skipped = (d.skipped || 0) + 1; else d.steps[st.id] = Math.round(this.stepT / 1000) || 1; Store.save();
+    Bond.learn(skipped ? { push: -.045 } : { warm: .008, push: this.mode === 'uzun' ? .012 : .005 }); const d = today(); if (skipped) d.skipped = (d.skipped || 0) + 1; else d.steps[st.id] = Math.round(this.stepT / 1000) || 1; Store.save();
     this.between = true; this.bt = 0; this.i++; const next = this.list[this.i]; if (!next) return this.allDone();
     this.stage.replaceChildren(); this.stage.className = 'stage'; this.body.replaceChildren(); this.big.textContent = ''; this.cue.textContent = ''; this.el.classList.add('rise'); this.av.style.display = '';
     if (!skipped) { Snd.fx('step'); buzz([20, 40, 20]); } const l = this.light(); Sky.go(l, 1500); shade(l.t); [...this.dots.children].forEach((x, k) => x.className = k < this.i ? 'on' : k === this.i ? 'now' : '');
-    this.title(STEPS[next.id].t); this.cue.textContent = next.secs < 60 ? _t('Up next, about {0} seconds.', next.secs) : _t('Up next, about {0} {0|minute|minutes}.', Math.round(next.secs / 60)); this.main(_t('Go'), () => this.open(this.i)); this.speak(say(this.coach, skipped ? COACH[this.coach].skip : COACH[this.coach].praise));
+    this.title(STEPS[next.id].t); this.cue.textContent = next.secs < 60 ? _t('Up next, about {0} seconds.', next.secs) : _t('Up next, about {0} {0|minute|minutes}.', Math.round(next.secs / 60)); this.main(_t('Go'), () => this.open(this.i)); this.speak(Bond.line(this.coach, skipped ? 'skip' : 'praise'));
   }
-  betweenTick(dt) { if (!S.settings.hands || this.paused) return; this.bt += dt; this.fill(this.bt / 4500); if (this.bt >= 4500) this.open(this.i); }
+  betweenTick(dt) { if (!S.settings.hands || this.paused) return; this.bt += dt; const wait = 4500 - 1300 * clamp(Bond.of(this.coach).brief); this.fill(this.bt / wait); if (this.bt >= wait) this.open(this.i); }
   listSheet() {
     const was = this.paused; if (!this.between) this.pause(true); let close; const jump = k => { close(); if (k === this.i && !this.between) { this.pause(false); return; } this.between = true; this.end && this.end(); this.end = null; Voice.hush(); this.open(k); };
     close = sheet(_t('This morning\'s steps'), h('div', { class: 'rows' }, this.list.map((s, k) => h('button', { type: 'button', class: 'row' + (k === this.i ? ' now' : ''), onclick: () => jump(k) }, icon(STEPS[s.id].ic), h('span', {}, h('b', {}, STEPS[s.id].t), h('small', {}, s.secs < 60 ? _t('{0} sec', s.secs) : _t('{0} min', Math.round(s.secs / 60)))), today().steps[s.id] ? icon('check') : null))), { onclose: () => { if (this.alive && !this.between) this.pause(was); } });
@@ -73,4 +73,4 @@ class Player {
   allDone() { this.stop(); S.run = null; const d = today(); d.done = true; d.doneAt = hhmm(nowMin()); d.guest = this.guest && this.guest.coach; Store.save(); finale(this.coach); }
 }
 // break of one minute or two in the middle of the day
-function startBreak(kind, opt = {}) { Snd.wake(); new Player([{ id: 'mola_' + kind, secs: opt.secs || 60 }], { brk: true, arg: opt.arg, onclose: ok => { if (ok) { const d = today(); d.breaks++; if (opt.key) d.log[opt.key] = 1; Store.save(); toast(pick([_t('Another break, another bird.'), _t('A bird just landed in your sunrise.'), _t('Nice, keep going.')])); } } }); }
+function startBreak(kind, opt = {}) { Snd.wake(); new Player([{ id: 'mola_' + kind, secs: opt.secs || 60 }], { brk: true, arg: opt.arg, onclose: ok => { Bond.learn(ok ? { push: .02, warm: .01 } : { push: -.015 }); if (ok) { const d = today(); d.breaks++; if (opt.key) d.log[opt.key] = 1; Store.save(); toast(pick([_t('Another break, another bird.'), _t('A bird just landed in your sunrise.'), _t('Nice, keep going.')])); } } }); }

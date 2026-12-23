@@ -28,7 +28,7 @@ const ICON = {
   sun: '<circle cx="12" cy="12" r="4.500"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>',
   moon: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/>', grid: '<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 8V5M5 11 3.500 9.500M19 11l1.500-1.500"/>',
   chat: '<path d="M4 5h16v11H10l-4 4v-4H4Z"/>', gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
-  send: '<path d="M5 12h14M13 6l6 6-6 6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', voice: '<path d="M4 10v4h4l5 4V6l-5 4Z"/><path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>', mute: '<path d="M4 10v4h4l5 4V6l-5 4Z"/><path d="m17 10 4 4M21 10l-4 4"/>',
+  arrow: '<path d="M5 12h13M13 7l5 5-5 5"/>', send: '<path d="M5 12h14M13 6l6 6-6 6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', voice: '<path d="M4 10v4h4l5 4V6l-5 4Z"/><path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>', mute: '<path d="M4 10v4h4l5 4V6l-5 4Z"/><path d="m17 10 4 4M21 10l-4 4"/>',
   pause: '<path d="M9 6v12M15 6v12"/>', play: '<path d="M8 5.500v13l10.500-6.500Z"/>', next: '<path d="M6 6v12l8-6ZM18 6v12"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.500"/>', drop: '<path d="M12 3.500c3.500 4.500 5.500 7.300 5.500 10a5.500 5.500 0 0 1-11 0c0-2.700 2-5.500 5.500-10Z"/>', pill: '<rect x="3.500" y="8" width="17" height="8" rx="4"/><path d="M12 8v8"/>',
   fork: '<path d="M7 3v7a2.500 2.500 0 0 0 5 0V3M9.500 12.500V21M17 21v-8c-2 0-2.500-2-2.500-5s1-5 2.500-5Z"/>', wind: '<path d="M3 9h11a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7"/>', walk: '<circle cx="13" cy="4.500" r="1.800"/><path d="m9 21 2.500-6-2-3 1.500-5 3.500 3 2.500.500M11.500 15l3 2 .5 4M11 7 7.500 9.500 7 13"/>',
@@ -54,7 +54,7 @@ const KEY = 'tan-v1';
 const FRESH = () => ({
   v: 1, at: 0, ready: false, coach: 'nil',
   profile: { name: '', sex: '', age: '25-34', h: 165, w: 62, act: 1, desk: true, wake: '06:30', leave: '08:00', start: '09:00', end: '18:00', sleep: '23:00', commute: 'araba', days: [1, 2, 3, 4, 5], faith: 'ikisi', lang: UI === 'en' ? 'es' : 'en', mood: 'sakin', need: ['enerji'], tone: { sert: 0, coskun: 0, bilgi: 0, saka: 0 } },
-  scans: {}, supps: [], meals: [], program: [], closet: null, aff: [], dua: [], playlist: '',
+  scans: {}, bond: {}, supps: [], meals: [], program: [], closet: null, aff: [], dua: [], playlist: '',
   bag: [_t('Phone'), _t('Wallet'), _t('Keys'), _t('Lunch box'), _t('Water bottle')], tomorrow: null, off: {}, days: {}, chat: [],
   settings: { voice: true, sfx: true, hands: true, haptic: true, hidden: true, remind: true, ui: UI, units: /^en-US/i.test(navigator.language || '') ? 'us' : 'metric' }
 });

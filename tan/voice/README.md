@@ -1,0 +1,1 @@
+Recorded lines, made with Kokoro 82M (Apache 2.0, https://github.com/hexgrad/kokoro) by `tools/voices/make.py`. Each MP3 is many short clips in a row; `index.json` says where each sentence starts and how long it is.

@@ -1,4 +1,4 @@
-# Sunup
+# DidIt!
 
 A morning routine and daytime break coach. Plain web app, no build step; the same files are packed as a phone app in [`../app`](../app). The folder keeps its first name, Tan, Turkish for dawn.
 
@@ -9,7 +9,8 @@ To run it: `python3 -m http.server` in the repository root, then `http://localho
 | `js/i18n.js`, `js/tr.js` | English is the source language (`_t('…')`); `tr.js` holds the Turkish for each English text |
 | `js/data.js` | Affirmations, prayers, movements, face massage paths, breathing, shower, the steps of a morning and their times |
 | `js/phrases.js` | Daily language lessons in six languages |
-| `js/coaches.js` | The four coaches: character, voice, lines and AI instructions |
+| `js/coaches.js` | The four coaches: character, lines, AI instructions, and how each slowly changes with the person (`Bond`) |
+| `js/sound.js`, `voice/` | Sounds, endless music, and the voices: one MP3 of recorded lines per coach, plus Spanish, Italian and French lessons |
 | `js/figure.js` | The coaches as drawn, jointed figures and their movements (`MOVES`) |
 | `js/sky.js` | The sky, the sun and each day's own sunrise |
 | `js/steps.js`, `js/player.js` | The morning steps and breaks, and what plays them |
@@ -19,3 +20,5 @@ To run it: `python3 -m http.server` in the repository root, then `http://localho
 | `js/onboard.js`, `js/screens.js` | Set-up and scans; Today, Tomorrow, Sunrises, My coach, Settings |
 
 A new script also goes into the list in `sw.js`, with `V` raised by one.
+
+After changing anything a coach says in English, record again: `node tools/voices/lines.mjs > lines.json`, then `tools/voices/make.py` and `tools/voices/index.py` (their first lines say how). A line without a recording is read by the device's own voice.

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Sunup</string>
-    <string name="title_activity_main">Sunup</string>
-    <string name="package_name">app.sunup.morning</string>
-    <string name="custom_url_scheme">app.sunup.morning</string>
+    <string name="app_name">DidIt!</string>
+    <string name="title_activity_main">DidIt!</string>
+    <string name="package_name">app.didit.morning</string>
+    <string name="custom_url_scheme">app.didit.morning</string>
 </resources>

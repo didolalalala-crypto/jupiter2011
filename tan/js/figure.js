@@ -3,10 +3,10 @@
 // Everything is SVG built once and moved every frame, so a movement looks like a small film.
 
 const LOOKS = {
-  nil: { skin: '#f0c3a0', shade: '#dca37d', lip: '#c9605a', top: '#2f9a94', topD: '#247c78', pants: '#17505c', pantsD: '#0f3b45', shoe: '#ffffff', hair: '#2a1c1a', hairL: '#4a302b' },
-  ates: { skin: '#cd9064', shade: '#b3764c', lip: '#a4574a', top: '#ff6b47', topD: '#dc5030', pants: '#22384a', pantsD: '#172938', shoe: '#ffffff', hair: '#1d1512', hairL: '#3a2a22' },
-  defne: { skin: '#94603f', shade: '#784a2e', lip: '#8f3f45', top: '#f6f7f4', topD: '#d5dcda', pants: '#3f74b5', pantsD: '#2f5b92', shoe: '#ffcf3f', hair: '#1a1416', hairL: '#3b2b2e' },
-  mujgan: { skin: '#f4cfb2', shade: '#e0ad8b', lip: '#c8173f', top: '#e0457b', topD: '#bb2f61', pants: '#5a2d68', pantsD: '#43204e', shoe: '#ffcf3f', hair: '#a63a26', hairL: '#c9583c' }
+  nil: { skin: '#f0c3a0', shade: '#dca37d', lip: '#d9776f', line: '#9c4742', top: '#2f9a94', topD: '#247c78', pants: '#17505c', pantsD: '#0f3b45', shoe: '#ffffff', hair: '#2a1c1a', hairL: '#4a302b' },
+  ates: { skin: '#cd9064', shade: '#b3764c', lip: '#b0665a', line: '#6b332b', top: '#ff6b47', topD: '#dc5030', pants: '#22384a', pantsD: '#172938', shoe: '#ffffff', hair: '#1d1512', hairL: '#3a2a22' },
+  defne: { skin: '#94603f', shade: '#784a2e', lip: '#a8514f', line: '#5d2325', top: '#f6f7f4', topD: '#d5dcda', pants: '#3f74b5', pantsD: '#2f5b92', shoe: '#ffcf3f', hair: '#1a1416', hairL: '#3b2b2e' },
+  mujgan: { skin: '#f4cfb2', shade: '#e0ad8b', lip: '#d8234a', line: '#8c0f2c', top: '#e0457b', topD: '#bb2f61', pants: '#5a2d68', pantsD: '#43204e', shoe: '#ffcf3f', hair: '#a63a26', hairL: '#c9583c' }
 };
 
 // ---- heads: drawn around (0,0), about 80 units tall
@@ -19,7 +19,7 @@ const HEAD = {
   },
   ates: {
     back: c => `<path fill="${c.hair}" d="M-35 0C-42-52 42-52 35 0L31 8L-31 8Z"/>`,
-    beard: c => `<path fill="${c.hair}" opacity=".82" d="M-32 0C-32 26-18 43 0 43C18 43 32 26 32 0C29 14 22 17 13 14C6 12-6 12-13 14C-22 17-29 14-32 0Z"/><ellipse cx="0" cy="24" rx="11.5" ry="6.5" fill="${c.skin}"/>`,
+    beard: c => `<g fill="${c.hair}" opacity=".88"><path d="M-32-4C-32 25-18 43 0 43C18 43 32 25 32-4C31 9 29 18 24.500 23C20.500 27.500 18 32 13 34.500C9 36.300 4 35.800 0 35.800C-4 35.800-9 36.300-13 34.500C-18 32-20.500 27.500-24.500 23C-29 18-31 9-32-4Z"/><path d="M0 18.800C-3 16.600-7.500 17.200-11 19.800C-13 21.200-15 21.300-16.800 19.800C-13 15-5.500 13.900 0 16.200C5.500 13.900 13 15 16.800 19.800C15 21.300 13 21.200 11 19.800C7.500 17.200 3 16.600 0 18.800Z"/></g>`,
     front: c => `<g fill="${c.hair}"><circle cx="-25" cy="-34" r="12"/><circle cx="-10" cy="-42" r="13"/><circle cx="8" cy="-43" r="13"/><circle cx="24" cy="-35" r="12"/><circle cx="0" cy="-34" r="13"/></g>
       <g fill="${c.hairL}"><circle cx="-13" cy="-45" r="5"/><circle cx="5" cy="-47" r="5"/><circle cx="21" cy="-39" r="4"/></g>
       <path fill="#fff" d="M-33.500-24C-14-31 14-31 33.500-24L33-13C14-20-14-20-33-13Z"/><path fill="#ffcf3f" d="M-33.300-20C-14-27 14-27 33.300-20L33.100-17C14-24-14-24-33.100-17Z"/>`
@@ -40,10 +40,16 @@ const HEAD = {
   }
 };
 
-function mouthPath(open, smile, w) {
-  const c = -smile * 5, o = open * 11;            // corners rise with a smile, the lower lip drops when open
-  return `M${-w} ${c}Q0 ${smile * 3.5} ${w} ${c}Q${w * .5} ${smile * 6 + o + 1.6} 0 ${smile * 6 + o + 1.6}Q${-w * .5} ${smile * 6 + o + 1.6} ${-w} ${c}Z`;
+// One mouth for every sound. o: how far open, w: half width, r: rounding (oh, oo), s: smile. Drawn around (0,0).
+// Returns the lips, the opening, the teeth and the tongue; all of them stay soft and round at any value.
+const LIPS = { nil: [2.3, 3.2], ates: [1.1, 2], defne: [2.7, 3.6], mujgan: [2.6, 3.4] };          // upper and lower lip thickness
+function mouthShape(id, o, w, r, s) {
+  const [U, T] = LIPS[id], W = w * (1 - .4 * r), c = -s * 2.5 * (1 - r * .7), u = s * 1.15 * (1 - r) - r * o * 3.4 - o * 1.2, b = u + .3 + o * 10.6, k = W * .56, f = n => +n.toFixed(2);
+  const low = (B, E) => `C${f(W + E)} ${f(c + (B - c) * .6)} ${f(W * .66 + E * .5)} ${f(B)} 0 ${f(B)}C${f(-W * .66 - E * .5)} ${f(B)} ${f(-W - E)} ${f(c + (B - c) * .6)} ${f(-W - E)} ${f(c)}Z`;
+  const edge = `M${f(-W)} ${f(c)}C${f(-k)} ${f(u + (u - c) * .3)} ${f(k)} ${f(u + (u - c) * .3)} ${f(W)} ${f(c)}`;
+  return { lips: `M${f(-W - 1)} ${f(c)}C${f(-W * .62)} ${f(u - U * 1.05)} ${f(-W * .26)} ${f(u - U * (1.55 - r * .5))} 0 ${f(u - U * .92)}C${f(W * .26)} ${f(u - U * (1.55 - r * .5))} ${f(W * .62)} ${f(u - U * 1.05)} ${f(W + 1)} ${f(c)}` + low(b + T, 1), gap: edge + low(b, 0), line: `M${f(-W - .6)} ${f(c - .2)}C${f(-k)} ${f(u + (u - c) * .3)} ${f(k)} ${f(u + (u - c) * .3)} ${f(W + .6)} ${f(c - .2)}`, teeth: [f(u - 5 - r * 2), f(5.4 + Math.min(3.1, o * 5) - Math.max(0, c - u))], tongue: [f(b + .8), f(W * .6), f(1 + o * 3.6)], shine: f(b + T * .55), W };
 }
+let headNo = 0;
 
 class Head {
   constructor(id) {
@@ -59,21 +65,20 @@ class Head {
       ${eye(-1)}${eye(1)}
       <g class="brows" fill="none" stroke="${id === 'mujgan' ? '#7c2a1c' : c.hair}" stroke-width="${id === 'ates' ? 4 : 2.8}" stroke-linecap="round"><path class="bl" d="M-21-9Q-14-13.500-6.500-9.500"/><path class="br" d="M21-9Q14-13.500 6.500-9.500"/></g>
       <path fill="none" stroke="${c.shade}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M1.500 3Q4.500 11 3 13.500Q.5 15.500-2.500 14"/>
-      <g class="mouth" transform="translate(0 25)"><path class="m" fill="${c.lip}"/><path class="mi" fill="#4a1218"/><path class="teeth" fill="#fff"/></g></g>
+      <g class="mouth" transform="translate(0 25.500)"><clipPath id="${this.mid = 'mo' + ++headNo}"><path class="cp"/></clipPath><path class="m" fill="${c.lip}"/><path class="mi" fill="#571a24"/><g clip-path="url(#${this.mid})"><ellipse class="tg" fill="#e0727a"/><rect class="teeth" x="-16" width="32" rx="2.500" fill="#fffdf8"/></g><path class="ln" fill="none" stroke="${c.line}" stroke-width="1.500" stroke-linecap="round"/><path class="sh" fill="none" stroke="#fff" stroke-opacity="${id === 'ates' ? 0 : .3}" stroke-width="1.100" stroke-linecap="round"/></g></g>
       <g class="hf">${H.front(c)}</g>${H.extra ? `<g class="ex">${H.extra(c)}</g>` : ''}`;
     const q = s => this.front.querySelector(s), qa = s => [...this.front.querySelectorAll(s)];
-    this.el = { feat: q('.feat'), eyes: qa('.eye'), shut: qa('.shut'), iris: qa('.iris'), m: q('.m'), mi: q('.mi'), t: q('.teeth'), mouth: q('.mouth'), bl: q('.bl'), br: q('.br'), ex: q('.ex'), hf: q('.hf') };
+    this.el = { feat: q('.feat'), eyes: qa('.eye'), shut: qa('.shut'), iris: qa('.iris'), m: q('.m'), mi: q('.mi'), cp: q('.cp'), tg: q('.tg'), t: q('.teeth'), ln: q('.ln'), sh: q('.sh'), mouth: q('.mouth'), bl: q('.bl'), br: q('.br'), ex: q('.ex'), hf: q('.hf') };
     this.s = { open: 0, smile: .8, w: 11, turn: 0, up: 0, look: 0, brow: 0, blink: 0, close: 0 };
-    this.nextBlink = 1200; this.talk = 0;
+    this.nextBlink = 1200; this.talk = 0; this.mood = typeof Bond !== 'undefined' ? Bond.of(id).warm * .35 : 0;       // a closer coach smiles a little more
   }
   // t: ms clock; talking: whether the voice is speaking; x: overrides from a face exercise
   draw(t, talking, x = {}) {
     if (t > this.nextBlink) { this.blinkAt = t; this.nextBlink = t + 2200 + Math.random() * 3200; }
     const b = this.blinkAt ? Math.max(0, 1 - Math.abs(t - this.blinkAt - 70) / 70) : 0;
-    this.talk += ((talking ? 1 : 0) - this.talk) * .25;
-    const wob = (Math.sin(t / 71) * .5 + Math.sin(t / 113 + 1) * .5 + 1) / 2;
-    const rest = this.id === 'nil' ? .7 : this.id === 'defne' ? .55 : .95;
-    const open = x.open ?? this.talk * (.12 + wob * .62), smile = x.smile ?? rest, w = x.w ?? 11 - this.talk * wob * 1.5;
+    // while speaking the mouth follows the sounds of the words (Voice.shape); it never jumps, it glides
+    const rest = (this.id === 'nil' ? .75 : this.id === 'defne' ? .6 : 1) + (this.mood || 0), say = talking && typeof Voice !== 'undefined' && Voice.shape ? Voice.shape() : null, M = this.mo || (this.mo = { o: 0, w: 10.5, r: 0, s: rest }), to = { o: x.open ?? (say ? say.o : 0), w: x.w ?? (say ? say.w : 10.5), r: x.r ?? (x.w && x.w < 8 ? .8 : say ? say.r : 0), s: x.smile ?? (say ? rest * .55 + say.s : rest) };
+    this.talk += ((talking ? 1 : 0) - this.talk) * .25; const g = t - (this.lastT ?? t - 1000) > 400 ? 1 : .38; this.lastT = t; for (const n in to) M[n] += (to[n] - M[n]) * g;
     const e = this.el, turn = x.turn || 0, up = x.up || 0, close = Math.min(1, Math.max(b, x.close || 0));
     e.feat.setAttribute('transform', `translate(${turn * 9} ${-up * 6})`);
     if (e.ex) e.ex.setAttribute('transform', `translate(${this.id === 'mujgan' ? 0 : turn * 9} ${-up * 5})`);
@@ -81,12 +86,12 @@ class Head {
     e.eyes.forEach((i, k) => i.setAttribute('transform', `translate(${k ? 13.5 : -13.5} 2) scale(1 ${(1 - close * .85) * (1 + (x.wide || 0) * .28)})`));
     for (const i of e.shut) i.setAttribute('opacity', close > .75 ? 1 : 0);
     for (const i of e.iris) i.setAttribute('transform', `translate(${(x.look ?? 0) * 2.4} ${-(x.lookUp || 0) * 2})`);
-    const br = -(x.brow ?? this.talk * wob * .5) * 4;
+    const br = -(x.brow ?? (this.talk * (.12 + M.o * .5) + (this.id === 'ates' ? 0 : 0))) * 4;
     e.bl.setAttribute('transform', `translate(0 ${br})`); e.br.setAttribute('transform', `translate(0 ${br})`);
-    e.m.setAttribute('d', mouthPath(open + .22, smile, w));
-    e.mi.setAttribute('d', open > .06 ? mouthPath(open, smile, w * .8) : '');
-    e.t.setAttribute('d', open > .16 && w > 7 ? `M${-w * .62} ${-smile * 2.4}Q0 ${smile * 3.4} ${w * .62} ${-smile * 2.4}Q0 ${smile * 3.4 + Math.min(4, open * 8)} ${-w * .62} ${-smile * 2.4}Z` : '');
-    if (open < .05) e.mi.setAttribute('d', `M${-w * .9} ${-smile * 4}Q0 ${smile * 5.4} ${w * .9} ${-smile * 4}Q0 ${smile * 5.4 + .9} ${-w * .9} ${-smile * 4}Z`);
+    const q = mouthShape(this.id, clamp(M.o, 0, 1.15), M.w, clamp(M.r), M.s), shut = M.o < .05;
+    e.m.setAttribute('d', q.lips); e.mi.setAttribute('d', q.gap); e.cp.setAttribute('d', q.gap); e.mi.style.opacity = shut ? 0 : 1;
+    e.t.setAttribute('y', q.teeth[0]); e.t.setAttribute('height', Math.max(0, q.teeth[1])); e.tg.setAttribute('cy', q.tongue[0]); e.tg.setAttribute('rx', q.tongue[1]); e.tg.setAttribute('ry', q.tongue[2]);
+    e.ln.setAttribute('d', q.line); e.ln.style.opacity = clamp(1 - M.o * 7); e.sh.setAttribute('d', `M${-q.W * .28} ${q.shine}Q0 ${q.shine + .9} ${q.W * .28} ${q.shine}`);
   }
 }
 

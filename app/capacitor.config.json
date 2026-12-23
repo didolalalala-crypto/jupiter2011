@@ -1,6 +1,6 @@
 {
-  "appId": "app.sunup.morning",
-  "appName": "Sunup",
+  "appId": "app.didit.morning",
+  "appName": "DidIt!",
   "webDir": "www",
   "backgroundColor": "#08222eff",
   "android": { "backgroundColor": "#08222eff" },

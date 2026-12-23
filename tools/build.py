@@ -37,7 +37,7 @@ open(os.path.join(PLAY, 'index.html'), 'w', encoding='utf-8').write(html)
 # the offline list: every file of the site, with a version taken from their contents
 files = []
 for root, dirs, names in os.walk(OUT):
-    dirs[:] = [d for d in dirs if not d.startswith('.') and d not in ('tools', 'tan', 'app')]   # Sunup (tan/, app/) is a separate app
+    dirs[:] = [d for d in dirs if not d.startswith('.') and d not in ('tools', 'tan', 'app')]   # DidIt! (tan/, app/) is a separate app
     for n in names:
         rel = os.path.relpath(os.path.join(root, n), OUT).replace(os.sep, '/')
         if rel in ('sw.js',) or n.startswith('.'): continue

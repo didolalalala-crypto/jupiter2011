@@ -1,8 +1,8 @@
 {
-  "name": "sunup-app",
+  "name": "didit-app",
   "version": "1.0.0",
   "private": true,
-  "description": "Sunup as an installable phone app: the web app in ../tan inside a native shell",
+  "description": "DidIt! as an installable phone app: the web app in ../tan inside a native shell",
   "scripts": {
     "www": "node scripts/www.mjs",
     "sync": "npm run www && cap sync android",

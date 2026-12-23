@@ -55,27 +55,60 @@ const Music = {
   async mine() { try { const d = await this.db(); return await new Promise(ok => { const r = d.transaction('s').objectStore('s').get('song'); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); } catch { return null; } }
 };
 
-// ---- the coach's voice: Claude's voice on claude.ai, the phone's own voice elsewhere, captions always
+// ---- the coach's voice. First choice: recorded lines, one real voice per coach (voice/*.mp3, made with Kokoro; see tools/voices).
+// What is not recorded (AI replies, the person's own sentences, Turkish) is read by Claude's voices on claude.ai or by the device.
+const Pack = {
+  idx: null, buf: {}, name: { nil: 'river', ates: 'blaze', defne: 'daphne', mujgan: 'marge' },
+  async init() { try { const r = await fetch('voice/index.json'); if (r.ok) this.idx = await r.json(); } catch { } if (this.idx && UI === 'en') this.load(this.name[S.coach]).catch(() => { }); },
+  load(n) { return this.buf[n] || (this.buf[n] = fetch(`voice/${n}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(e => { delete this.buf[n]; throw e; })); },
+  of(coach, lang) { const n = lang !== UI ? 'lesson-' + lang : UI === 'en' ? this.name[coach] : ''; return this.idx && this.idx[n] ? n : null; },
+  // cut a text into recorded pieces; a sentence that only carries a number may stay silent (the caption shows it)
+  cut(n, text) {
+    const I = this.idx[n]; let s = text.trim(); if (S.profile.name) s = s.replace(new RegExp(' ' + S.profile.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\d])', 'gu'), ''); const out = []; let miss = 0;
+    while (s) { let hit = null; const ends = [...s.matchAll(/[.!?…:](?=\s|$)|$/g)].map(m => m.index + (m[0] ? 1 : 0)).reverse(); for (const e of ends) { const k = s.slice(0, e).trim(); if (I[k] || I[k + '.']) { hit = [I[k] || I[k + '.'], k, e]; break; } } if (hit) { out.push(hit); s = s.slice(hit[2]).trim(); continue; } const e = ends[ends.length - 1] || s.length; if (!/\d/.test(s.slice(0, e))) return null; miss++; s = s.slice(e).trim(); }
+    return out.length ? out : null;
+  }
+};
 // system voices that suit each character, where the device has them
-const LIKE = { nil: /samantha|uk english female|sonia|libby|karen|yelda|x-(sfg|iob|efu)/i, ates: /daniel|alex\b|aaron|uk english male|ryan|guy|david|tolga|cem|x-(iom|tpd|iol|ama)/i, defne: /serena|martha|zira|jenny|google us english|filiz|x-(tpf|iog|cfs)/i, mujgan: /moira|tessa|susan|hazel|catherine|emel|x-(tpc|mfm)/i };
+const LIKE = { nil: /samantha|uk english female|sonia|libby|karen|yelda|x-(sfg|iob|efu)/i, ates: /daniel|alex\b|aaron|uk english male|ryan|guy|david|tolga|cem|x-(iom|tpd|iol|ama)/i, defne: /serena|martha|zira|jenny|google us english|filiz|x-(tpf|iog|cfs)/i, mujgan: /grandma|moira|tessa|susan|hazel|catherine|emel|x-(tpc|mfm)/i };
+const ODD = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo\b|grandpa|reed|rocko|sandy|shelley/i;
+// four coaches, four different voices of this device as long as it has them
+function castVoices(list, id) { const used = new Set(), out = {}; for (const c of ['ates', 'nil', 'defne', 'mujgan']) { const free = list.filter(v => !used.has(id(v))), v = free.find(v => LIKE[c].test(id(v))) || free.find(v => !ODD.test(id(v))) || list[0]; if (v) { used.add(id(v)); out[c] = v; } } return out; }
+// the shape of the mouth for each letter: o open, w half width, r rounding, s extra smile
+const SOUND = (() => { const m = {}, set = (l, v) => { for (const c of l) m[c] = v; }; set('aâ', { o: .82, w: 11, r: 0, s: 0 }); set('eêé', { o: .5, w: 11.6, r: 0, s: .15 }); set('iıîíy', { o: .3, w: 12.2, r: 0, s: .35 }); set('oóô', { o: .62, w: 9.6, r: .8, s: 0 }); set('uüöúûw', { o: .36, w: 8.8, r: 1, s: 0 }); set('mbp', { o: 0, w: 10.4, r: 0, s: .1 }); set('fv', { o: .09, w: 10.6, r: 0, s: .1 }); set('szcçjxşt', { o: .2, w: 11.4, r: 0, s: .2 }); set('lndrkgğhq', { o: .3, w: 10.9, r: 0, s: .1 }); set(' ', { o: .12, w: 10.5, r: 0, s: .2 }); set('.,!?;:…', { o: 0, w: 10.5, r: 0, s: .4 }); return m; })();
 const Voice = {
-  t: null, speaking: false, id: 0, voices: [],
-  init() { const s = window.speechSynthesis; if (s) { const l = () => this.voices = s.getVoices(); l(); s.addEventListener && s.addEventListener('voiceschanged', l); } if (window.claude && claude.use) claude.use('tts').then(t => this.t = t).catch(() => { }); },
+  t: null, speaking: false, id: 0, voices: [], now: null, src: null,
+  init() { Pack.init(); const s = window.speechSynthesis; if (s) { const l = () => { this.voices = s.getVoices(); this.casts = {}; }; l(); s.addEventListener && s.addEventListener('voiceschanged', l); } if (window.claude && claude.use) claude.use('tts').then(t => this.t = t).catch(() => { }); },
   find(lang) { return this.voices.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang)); },
-  has(lang = UI) { return !!this.t || Native.speaks(lang) || this.find(lang).length > 0; },
-  async speak(text, { coach = S.coach, lang = UI, rate = 1, volume = 1, force = false } = {}) {
-    const id = ++this.id, C = COACH[coach]; this.hush(); if (!text) return;
-    const quiet = async () => { await sleep(Math.min(9000, 500 + text.length * 55)); };
-    if (!S.settings.voice && !force) return quiet();
-    this.speaking = true; Music.duck(true);
-    try {
-      if (this.t && volume === 1) { try { await this.t.speak(text, { voice: C.voice, rate: clamp(C.rate * rate, .7, 1.5), language: lang }); return; } catch (e) { if (id !== this.id) return; if (e && e.code === 'not_granted') this.t = null; } }
-      if (Native.on) { if (!Native.speaks(lang)) return await quiet(); await Promise.race([Native.say(text, lang, clamp(C.rate * rate, .5, 1.6), lang === UI ? C.pitch : 1, volume, coach).catch(() => { }), sleep(3500 + text.length * 140 / rate)]); return; }
-      const vs = this.find(lang); if (!window.speechSynthesis || !vs.length) return await quiet();
-      await new Promise(ok => { const u = new SpeechSynthesisUtterance(text); u.voice = vs.find(v => LIKE[coach].test(v.name)) || vs.find(v => v.default) || vs[0]; u.lang = u.voice.lang; u.rate = C.rate * rate; u.pitch = lang === UI ? C.pitch : 1; u.volume = volume; u.onend = u.onerror = ok; this.u = u; speechSynthesis.speak(u); setTimeout(ok, 3500 + text.length * 140 / rate); });
-    } finally { if (id === this.id) { this.speaking = false; Music.duck(false); } }
+  has(lang = UI) { return !!(Pack.idx && Pack.of(S.coach, lang)) || !!this.t || Native.speaks(lang) || this.find(lang).length > 0; },
+  // what the mouth does right now: the letter being said, opened by how loud the recording is
+  shape() {
+    const n = this.now; if (!n) { const t = performance.now(); return { ...SOUND.e, o: .2 + .2 * Math.sin(t / 90) }; } const k = (performance.now() - n.t0) / n.dur; if (k < 0 || k >= 1) return SOUND['.']; const L = n.text, i = k * L.length, a = SOUND[L[Math.floor(i)]] || SOUND.l, b = SOUND[L[Math.floor(i) + 1]] || SOUND['.'], f = i % 1, m = { o: lerp(a.o, b.o, f), w: lerp(a.w, b.w, f), r: lerp(a.r, b.r, f), s: lerp(a.s, b.s, f) };
+    if (n.an) { n.an.getFloatTimeDomainData(n.d); let e = 0; for (const x of n.d) e += x * x; e = Math.sqrt(e / n.d.length); m.o = e < .012 ? 0 : Math.max(m.o * .55, .1) * clamp(.45 + e * 6, .45, 1.5); } return m;
   },
-  hush() { if (this.speaking) Native.hush(); this.speaking = false; try { this.t && this.t.stop && this.t.stop(); } catch { } try { window.speechSynthesis && speechSynthesis.cancel(); } catch { } Music.duck(false); },
-  // sentences hidden under the shower music: only a phone voice can speak that softly
-  whisper(text) { if (this.speaking) return false; if (Native.on) { Native.say(text, UI, .85, 1, .14, S.coach).catch(() => { }); return true; } const v = this.find(UI); if (!window.speechSynthesis || !v.length || this.speaking) return false; const u = new SpeechSynthesisUtterance(text); u.voice = v[0]; u.lang = v[0].lang; u.volume = .14; u.rate = .85; speechSynthesis.speak(u); return true; }
+  mouth(text, ms, an) { this.now = { text: text.toLocaleLowerCase(LOC), t0: performance.now(), dur: ms, an, d: an ? new Float32Array(an.fftSize) : null }; },
+  async play(n, parts, id, { volume = 1, rate = 1 } = {}) {
+    Snd.wake(); const c = Snd.ctx; if (!c) return false; const file = await Pack.load(n); if (id !== this.id) return true; if (c.state !== 'running') { await Promise.race([c.resume().catch(() => { }), sleep(300)]); if (c.state !== 'running') return false; }
+    const an = c.createAnalyser(); an.fftSize = 512; const g = c.createGain(); g.gain.value = volume * 1.15; an.connect(g).connect(c.destination);
+    for (const [[off, len], text] of parts) { const b = await c.decodeAudioData(file.slice(off, off + len)); if (id !== this.id) return true; await new Promise(ok => { const s = this.src = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(an); s.onended = ok; s.start(); if (volume > .5) this.mouth(text, b.duration * 1000 / rate, an); setTimeout(ok, b.duration * 1000 / rate + 900); }); if (id !== this.id) return true; if (parts.length > 1) await sleep(90); }
+    return true;
+  },
+  // resolves when the words are over: true if they were heard to the end
+  async speak(text, { coach = S.coach, lang = UI, rate = 1, volume = 1, force = false } = {}) {
+    this.hush(); const id = ++this.id, C = COACH[coach]; if (!text) return true;
+    const quiet = async () => { this.mouth(text, 400 + text.length * 50); await sleep(Math.min(9000, 500 + text.length * 55)); };
+    if (!S.settings.voice && !force) { await quiet(); return id === this.id; }
+    this.speaking = true; this.t0 = performance.now(); Music.duck(true);
+    try {
+      const n = Pack.of(coach, lang), slow = n && lang !== UI && rate < .8 && Pack.idx[n][text + '~'], parts = slow ? [[slow, text]] : n && Pack.cut(n, text); if (parts) { try { if (await this.play(n, parts, id)) return id === this.id; } catch { } if (id !== this.id) return false; }
+      if (this.t) { try { this.mouth(text, text.length * 64 / (C.rate * rate)); await this.t.speak(text, { voice: C.voice, rate: clamp(C.rate * rate, .7, 1.5), language: lang }); return id === this.id; } catch (e) { if (id !== this.id) return false; if (e && e.code === 'not_granted') this.t = null; } }
+      const speed = C.rate * rate, pitch = lang === UI ? C.pitch : 1; this.mouth(text, text.length * 66 / speed);
+      if (Native.on) { if (!Native.speaks(lang)) await quiet(); else await Promise.race([Native.say(text, lang, clamp(speed, .5, 1.6), pitch, volume, coach).catch(() => { }), sleep(3500 + text.length * 140 / rate)]); return id === this.id; }
+      const vs = this.find(lang); if (!window.speechSynthesis || !vs.length) { await quiet(); return id === this.id; }
+      await new Promise(ok => { const u = new SpeechSynthesisUtterance(text), cast = this.casts[lang] || (this.casts[lang] = castVoices(vs, v => v.name + ' ' + v.lang)); u.voice = cast[coach]; u.lang = u.voice.lang; u.rate = speed; u.pitch = pitch; u.volume = volume; u.onstart = () => this.mouth(text, text.length * 66 / speed); u.onend = u.onerror = ok; this.u = u; speechSynthesis.speak(u); setTimeout(ok, 3500 + text.length * 140 / rate); }); return id === this.id;
+    } finally { if (id === this.id) { this.speaking = false; this.now = null; Music.duck(false); } }
+  },
+  hush() { if (this.speaking) Native.hush(); this.id++; this.speaking = false; this.now = null; try { this.src && this.src.stop(); } catch { } this.src = null; try { this.t && this.t.stop && this.t.stop(); } catch { } try { window.speechSynthesis && speechSynthesis.cancel(); } catch { } Music.duck(false); },
+  // sentences hidden under the shower music, in the coach's own voice, very softly
+  whisper(text) { if (this.speaking) return false; const n = Pack.of(S.coach, UI), parts = n && Pack.cut(n, text); if (parts) { this.play(n, parts, this.id, { volume: .13, rate: .94 }).catch(() => { }); return true; } if (Native.on) { Native.say(text, UI, .85, 1, .14, S.coach).catch(() => { }); return true; } const v = this.find(UI); if (!window.speechSynthesis || !v.length) return false; const u = new SpeechSynthesisUtterance(text); u.voice = v[0]; u.lang = v[0].lang; u.volume = .14; u.rate = .85; speechSynthesis.speak(u); return true; }
 };

@@ -1,4 +1,4 @@
-package app.sunup.morning;
+package app.didit.morning;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
@@ -11,7 +11,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        // the web app decides what "back" closes; when there is nothing left to close, Sunup steps into the background
+        // the web app decides what "back" closes; when there is nothing left to close, DidIt! steps into the background
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
