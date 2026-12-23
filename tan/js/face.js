@@ -17,10 +17,11 @@ const Eye = {
   async load(onP) {
     if (this.lm) return this.lm; if (this.wait) return this.wait;
     return this.wait = (async () => {
-      const files = ['mp/vision_wasm_internal.wasm', 'mp/face_landmarker.task'], want = [9423986, 3758596], got = [0, 0], buf = [];
+      const files = ['mp/vision_wasm_internal.wasm', 'mp/face_landmarker.json'], want = [9423986, 5011520], got = [0, 0], buf = [];
       await Promise.all(files.map(async (f, i) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ' ' + r.status); const rd = r.body.getReader(), parts = []; for (; ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got[i] += value.length; onP && onP(Math.min(.98, (got[0] + got[1]) / (want[0] + want[1]))); } const o = new Uint8Array(got[i]); let p = 0; for (const x of parts) { o.set(x, p); p += x.length; } buf[i] = o; }));
+      const bin = atob(JSON.parse(new TextDecoder().decode(buf[1])).base64), model = Uint8Array.from(bin, c => c.charCodeAt(0));     // the model travels as text, so every host serves it
       const at = f => new URL('mp/' + f, document.baseURI).href, V = await import(at('vision_bundle.mjs'));
-      this.lm = await V.FaceLandmarker.createFromOptions({ wasmLoaderPath: at('vision_wasm_internal.js'), wasmBinaryPath: at('vision_wasm_internal.wasm') }, { baseOptions: { modelAssetBuffer: buf[1], delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 1, outputFaceBlendshapes: true });
+      this.lm = await V.FaceLandmarker.createFromOptions({ wasmLoaderPath: at('vision_wasm_internal.js'), wasmBinaryPath: at('vision_wasm_internal.wasm') }, { baseOptions: { modelAssetBuffer: model, delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 1, outputFaceBlendshapes: true });
       this.mode = 'IMAGE'; return this.lm;
     })().catch(e => { this.wait = null; throw e; });
   },

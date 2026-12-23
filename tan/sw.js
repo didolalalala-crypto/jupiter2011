@@ -1,5 +1,5 @@
 // Tan offline: fresh from the network when online, the saved copy when offline. Only touches its own cache.
-const V = 'tan-v1', CORE = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon-192.png', ...['gabarito', 'figtree'].flatMap(f => [`fonts/${f}-latin-wght-normal.woff2`, `fonts/${f}-latin-ext-wght-normal.woff2`]), ...['data', 'phrases', 'core', 'sky', 'sound', 'coaches', 'figure', 'face', 'brain', 'steps', 'player', 'onboard', 'screens', 'app'].map(f => `js/${f}.js`)];
+const V = 'tan-v2', CORE = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon-192.png', ...['gabarito', 'figtree'].flatMap(f => [`fonts/${f}-latin-wght-normal.woff2`, `fonts/${f}-latin-ext-wght-normal.woff2`]), ...['data', 'phrases', 'core', 'sky', 'sound', 'coaches', 'figure', 'face', 'brain', 'steps', 'player', 'onboard', 'screens', 'app'].map(f => `js/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('tan-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
