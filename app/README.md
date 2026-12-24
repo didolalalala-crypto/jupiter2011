@@ -2,7 +2,7 @@
 
 The web app in [`../tan`](../tan) packed as an Android app with [Capacitor](https://capacitorjs.com). The phone's own voice speaks for the coaches, and reminders ring while the app is closed (`../tan/js/native.js`).
 
-`HomePlugin.java` saves a backup where the person says and feeds the home screen widget (`HorizonWidget.java`, `WidgetState.java`). `./gradlew testDebugUnitTest` draws the widget at every hour of a day into `android/app/build/widget`.
+`HomePlugin.java` saves a backup where the person says and feeds the four home screen widgets (`Tile.java` holds what they share, `WidgetState.java` what they show at a given moment). `./gradlew testDebugUnitTest` draws them at every hour of a day into `android/app/build/widget` and checks that streaks are counted as in the app.
 
 `store/` holds what Google Play asks for: texts, pictures, the privacy page and the answers for its forms.
 

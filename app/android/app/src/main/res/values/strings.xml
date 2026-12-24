@@ -5,7 +5,13 @@
     <string name="package_name">app.didit.morning</string>
     <string name="custom_url_scheme">app.didit.morning</string>
     <string name="widget_name">My horizon</string>
-    <string name="widget_about">Your horizon, your week, what comes next, and a glass of water to tap.</string>
     <string name="widget_raise">Raise the sun</string>
     <string name="widget_begin">Open DidIt! to begin</string>
+    <string name="widget_about">Your horizon, your week, your streak, what comes next, and a glass of water to tap.</string>
+    <string name="widget_coach">My coach</string>
+    <string name="widget_coach_about">Your streak and a word from your coach. Tap the words for another.</string>
+    <string name="widget_water">The glass</string>
+    <string name="widget_water_about">Tap it when you drink. It gets happier with every glass.</string>
+    <string name="widget_album">My sunrises</string>
+    <string name="widget_album_about">The last four weeks, one sunrise for every morning you finished.</string>
 </resources>

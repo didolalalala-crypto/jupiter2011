@@ -11,7 +11,8 @@ To run it: `python3 -m http.server` in the repository root, then `http://localho
 | `js/phrases.js` | Daily language lessons in six languages |
 | `js/coaches.js` | The four coaches: character, lines, AI instructions, and how each slowly changes with the person (`Bond`) |
 | `js/sound.js`, `voice/` | Sounds, endless music, and the voices: one MP3 of recorded lines per coach, in English and Turkish, plus the lessons |
-| `js/live.js`, `js/live-worker.js` | Optional: the coaches' own voices for what the AI writes, made on the device |
+| `js/live.js`, `js/live-worker.js` | The coaches' own voices for what nobody recorded, made on the device: part of the phone app, an optional download on claude.ai |
+| `js/streak.js` | Mornings in a row by the person's own promise, and what a streak lets the coach wear |
 | `js/figure.js` | The coaches as drawn, jointed figures and their movements (`MOVES`) |
 | `js/sky.js` | The sky, the sun and each day's own sunrise |
 | `js/listen.js` | Follows a voice through a known sentence with the microphone, on the device: loudness only, no words recognised, nothing stored or sent |

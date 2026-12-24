@@ -55,9 +55,9 @@ public class HomePlugin extends Plugin {
     @PluginMethod
     public void widget(PluginCall call) {
         Context c = getContext();
-        HorizonWidget.box(c).edit().putString("state", call.getString("state")).commit();
-        HorizonWidget.refresh(c);
-        call.resolve(new JSObject().put("need", !call.getString("art", "").equals(HorizonWidget.box(c).getString("art", null))).put("placed", HorizonWidget.ids(c).length));
+        Tile.box(c).edit().putString("state", call.getString("state")).commit();
+        Tile.refreshAll(c);
+        call.resolve(new JSObject().put("need", !call.getString("art", "").equals(Tile.box(c).getString("art", null))).put("placed", Tile.placed(c)));
     }
 
     @PluginMethod
@@ -67,28 +67,32 @@ public class HomePlugin extends Plugin {
         try {
             for (Iterator<String> k = p.keys(); k.hasNext(); ) {
                 String phase = k.next();
-                if (!phase.matches("wait|day|dusk|night")) continue;
-                try (OutputStream o = new FileOutputStream(HorizonWidget.art(c, phase))) { o.write(Base64.decode(p.getString(phase), Base64.DEFAULT)); }
+                if (!phase.matches("wait|day|dusk|night|album|coach-(ask|joy|wink|worry|sleep)") || p.getString(phase).isEmpty()) continue;
+                try (OutputStream o = new FileOutputStream(Tile.art(c, phase))) { o.write(Base64.decode(p.getString(phase), Base64.DEFAULT)); }
             }
         } catch (Exception e) { call.reject("not written"); return; }
-        HorizonWidget.box(c).edit().putString("art", call.getString("art")).commit();
-        HorizonWidget.refresh(c);
+        Tile.box(c).edit().putString("art", call.getString("art")).commit();
+        Tile.refreshAll(c);
         call.resolve();
     }
 
-    /** Glasses tapped on the home screen, handed over once. */
+    /** Glasses tapped on the home screen and the page a widget asked for, handed over once. */
     @PluginMethod
     public void taken(PluginCall call) {
         Context c = getContext();
-        String day = HorizonWidget.box(c).getString("sipDay", "");
-        int n = HorizonWidget.box(c).getInt("sips", 0);
-        HorizonWidget.box(c).edit().remove("sipDay").remove("sips").commit();
-        call.resolve(new JSObject().put("day", day).put("glasses", n));
+        String day = Tile.box(c).getString("sipDay", "");
+        String page = Tile.box(c).getString("open", "");
+        int n = Tile.box(c).getInt("sips", 0);
+        Tile.box(c).edit().remove("sipDay").remove("sips").remove("open").commit();
+        call.resolve(new JSObject().put("day", day).put("glasses", n).put("open", page));
     }
 
     @PluginMethod
     public void pin(PluginCall call) {
+        String name = call.getString("widget", "HorizonWidget");
+        Class<?> kind = HorizonWidget.class;
+        for (Tile t : Tile.ALL) if (t.getClass().getSimpleName().equals(name)) kind = t.getClass();
         AppWidgetManager m = AppWidgetManager.getInstance(getContext());
-        call.resolve(new JSObject().put("asked", m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(getContext(), HorizonWidget.class), null, null)));
+        call.resolve(new JSObject().put("asked", m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(getContext(), kind), null, null)));
     }
 }

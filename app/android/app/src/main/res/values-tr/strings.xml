@@ -1,7 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="widget_name">Ufkum</string>
-    <string name="widget_about">Ufkun, haftan, sıradaki ve dokununca sayılan bir bardak su.</string>
     <string name="widget_raise">Güneşi kaldır</string>
     <string name="widget_begin">Başlamak için DidIt!\'i aç</string>
+    <string name="widget_about">Ufkun, haftan, serin, sıradaki ve dokununca sayılan bir bardak su.</string>
+    <string name="widget_coach">Koçum</string>
+    <string name="widget_coach_about">Serin ve koçundan bir söz. Söze dokun, yenisi gelsin.</string>
+    <string name="widget_water">Bardak</string>
+    <string name="widget_water_about">Su içince dokun. Her bardakta keyfi yerine gelir.</string>
+    <string name="widget_album">Şafaklarım</string>
+    <string name="widget_album_about">Son dört hafta, bitirdiğin her sabah için bir şafak.</string>
 </resources>

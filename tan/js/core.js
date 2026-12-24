@@ -60,7 +60,7 @@ const FRESH = () => ({
   v: 1, at: 0, ready: false, coach: 'nil',
   profile: { name: '', sex: '', h: 165, w: 62, act: 1, desk: true, wake: '06:30', leave: '08:00', start: '09:00', end: '18:00', sleep: '23:00', commute: 'araba', days: [1, 2, 3, 4, 5], faith: 'ikisi', goal: 5, lang: UI === 'en' ? 'es' : 'en', mood: 'sakin', need: ['enerji'], tone: { sert: 0, coskun: 0, bilgi: 0, saka: 0 } },
   scans: {}, bond: {}, supps: [], meals: [], program: [], closet: null, aff: [], dua: [], playlist: '',
-  bag: [_t('Phone'), _t('Wallet'), _t('Keys'), _t('Lunch box'), _t('Water bottle')], tomorrow: null, off: {}, order: [], own: [], len: 'normal', grow: null, days: {}, chat: [],
+  bag: [_t('Phone'), _t('Wallet'), _t('Keys'), _t('Lunch box'), _t('Water bottle')], tomorrow: null, off: {}, order: [], own: [], len: 'normal', grow: null, wear: '', best: 0, days: {}, chat: [],
   settings: { voice: true, sfx: true, hands: true, haptic: true, hidden: true, remind: true, ui: UI, units: /^en-US/i.test(navigator.language || '') ? 'us' : 'metric' }
 });
 let S = FRESH();
@@ -100,9 +100,3 @@ const thisWeek = () => { const d = new Date(), lead = (d.getDay() + 6) % 7; let 
 const weekLine = () => { const n = thisWeek(), g = P().goal; return n >= g ? _t('{0} of {1}. This week is yours', n, g) : n ? _t('{0} of {1} mornings this week', n, g) : _t('First morning of the week'); };
 // back after a gap: the last working morning, or the last two days, were missed
 const isComeback = () => { const past = Object.keys(S.days).filter(k => k < dayKey() && dayDone(S.days[k])); if (!past.length) return false; let miss = 0; for (let i = 1; i < 3; i++) if (!dayDone(S.days[dayKey(addDays(new Date(), -i))])) miss++; return miss === 2; };
-// consecutive mornings; one missed day a week is only a cloud and does not break it
-function streak() {
-  let n = 0, cloud = 0, d = new Date(); if (!dayDone(S.days[dayKey(d)])) d = addDays(d, -1);
-  for (let i = 0; i < 400; i++, d = addDays(d, -1)) { if (dayDone(S.days[dayKey(d)])) n++; else { if (cloud && i - cloud < 7 || !n) break; cloud = i || 1; if (!dayDone(S.days[dayKey(addDays(d, -1))])) break; } }
-  return n;
-}

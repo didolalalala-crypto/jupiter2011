@@ -26,11 +26,14 @@ Say your line to the mirror and the words turn white as you speak. Your voice is
 YOUR HORIZON GROWS
 Every morning you finish adds something to your horizon: a tree, a cottage, a windmill on day 7, a lighthouse on day 14. Miss a day and nothing disappears.
 
+STREAKS THAT PLAY FAIR
+You promise how many mornings a week you want. Days off inside that promise never break your streak. And a streak dresses your coach: sunglasses on day 3, a party hat on day 7, a crown on day 30.
+
 THE REST OF THE DAY
 Short breaks to move, breathe, drink and rest your eyes. Your meals and supplements at your own times. Tomorrow's clothes laid out tonight.
 
 ON YOUR HOME SCREEN
-A widget with your own horizon, your week, what comes next, and a glass of water to tap.
+Four widgets: your own horizon, a coach who changes mood and lines through the day, a glass of water that cheers up with every sip, and an album of your sunrises.
 
 PRIVATE BY DESIGN
 No account, no ads, no tracking. Everything stays on your phone, and you can save a backup whenever you like. Works offline.
@@ -63,11 +66,14 @@ Cümleni aynaya söyle, sen konuştukça kelimeler beyazlasın. Sesin telefonda 
 UFKUN BÜYÜR
 Bitirdiğin her sabah ufkuna bir şey ekler: bir ağaç, bir kulübe, 7. günde değirmen, 14. günde deniz feneri. Gün kaçırınca hiçbir şey silinmez.
 
+ADİL SERİLER
+Haftada kaç sabah istediğine sen söz verirsin. Bu sözün içindeki izin günleri seriyi bozmaz. Seri koçunu da giydirir: 3. günde güneş gözlüğü, 7. günde parti şapkası, 30. günde taç.
+
 GÜNÜN KALANI
 Hareket, nefes, su ve göz için kısa molalar. Öğünlerin ve takviyelerin senin saatlerinde. Yarının kıyafeti akşamdan hazır.
 
 ANA EKRANINDA
-Kendi ufkun, haftan, sıradaki ve dokununca sayılan bir bardak su, tek widget'ta.
+Dört widget: kendi ufkun, gün boyu hâli ve sözü değişen koçun, her yudumda keyfi yerine gelen bir bardak ve şafaklarının albümü.
 
 SANA ÖZEL
 Hesap yok, reklam yok, takip yok. Her şey telefonunda kalır, istediğin an yedek alırsın. İnternetsiz çalışır.

@@ -1,5 +1,6 @@
 package app.didit.morning;
 
+import android.content.Intent;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -10,6 +11,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(HomePlugin.class);
+        keep(getIntent());
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         // the web app decides what "back" closes; when there is nothing left to close, DidIt! steps into the background
@@ -21,5 +23,17 @@ public class MainActivity extends BridgeActivity {
                 });
             }
         });
+    }
+
+    // a widget can ask for a page; the app picks the wish up when it comes to the front
+    private void keep(Intent i) {
+        String page = i == null ? null : i.getStringExtra("open");
+        if (page != null) Tile.box(this).edit().putString("open", page).commit();
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        keep(i);
+        super.onNewIntent(i);
     }
 }

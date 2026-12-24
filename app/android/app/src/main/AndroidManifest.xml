@@ -31,6 +31,24 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_horizon" />
         </receiver>
+        <receiver android:name=".CoachWidget" android:label="@string/widget_coach" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_coach" />
+        </receiver>
+        <receiver android:name=".WaterWidget" android:label="@string/widget_water" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_water" />
+        </receiver>
+        <receiver android:name=".AlbumWidget" android:label="@string/widget_album" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_album" />
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"

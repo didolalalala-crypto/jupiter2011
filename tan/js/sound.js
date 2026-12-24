@@ -106,8 +106,9 @@ const Voice = {
     if (!S.settings.voice && !force) { await quiet(); return id === this.id; }
     this.speaking = true; this.t0 = performance.now(); Music.duck(true);
     try {
+      if (lang === 'tr' && UI === 'tr' && Live.idx && P().name && text.includes(P().name)) { try { if (await Live.recall(text, coach, id)) return id === this.id; if (id !== this.id) return false; if (Live.state === 'ready' && await Live.say(text, coach, lang, id)) return id === this.id; } catch { } if (id !== this.id) return false; this.speaking = true; }
       const n = Pack.of(coach, lang), slow = n && lang !== UI && rate < .8 && Pack.idx[n][text + '~'], parts = slow ? [[slow, text]] : n && Pack.cut(n, text); if (parts) { try { if (await this.play(n, parts, id)) return id === this.id; } catch { } if (id !== this.id) return false; }
-      if (Live.w && ['en', 'tr'].includes(lang)) { try { if (await Live.say(text, coach, lang, id)) return id === this.id; } catch { } if (id !== this.id) return false; this.speaking = true; }
+      if ((Live.w || Native.on && Live.idx && S.settings.live !== false) && ['en', 'tr'].includes(lang)) { try { if (await Live.say(text, coach, lang, id)) return id === this.id; } catch { } if (id !== this.id) return false; this.speaking = true; }
       // Claude's four voices are only told apart in English; in other languages the device's voice, pitched per coach, keeps the characters distinct
       if (this.t && (lang === 'en' || !this.find(lang).length)) { try { this.mouth(text, text.length * 64 / (C.rate * rate)); await this.t.speak(text, { voice: C.voice, rate: clamp(C.rate * rate, .7, 1.5), language: lang }); return id === this.id; } catch (e) { if (id !== this.id) return false; if (e && e.code === 'not_granted') this.t = null; } }
       const speed = C.rate * rate, own = lang === UI; this.mouth(text, text.length * 66 / speed);
