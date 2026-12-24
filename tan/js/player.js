@@ -25,7 +25,7 @@ class Player {
     this.end && this.end(); this.end = null; this.i = i; const st = this.list[i]; if (!st) return this.allDone();
     if (!this.opt.brk) { S.run = { date: dayKey(), mode: this.mode, ids: this.list.map(s => s.id), i }; Store.save(); }
     this.id = st.id; this.secs = st.secs; this.paused = false; this.seqd = null; this.stepT = 0; this.between = false; this.stage.replaceChildren(); this.stage.className = 'stage s-' + st.id; this.body.replaceChildren(); this.cue.textContent = ''; this.big.textContent = ''; this.el.classList.remove('rise', 'nofig');
-    const visit = this.guest && this.guest.step === st.id && this.guest.coach !== S.coach; this.coach = visit ? this.guest.coach : S.coach; this.bust = new Bust(this.coach); this.av.replaceChildren(this.bust.svg); this.av.style.display = ''; this.av.style.setProperty('--c', COACH[this.coach].color);
+    const visit = this.guest && this.guest.step === st.id && this.guest.coach !== S.coach; this.coach = visit ? this.guest.coach : S.coach; this.bust = new FlatBust(this.coach); this.av.replaceChildren(this.bust.svg); this.av.style.display = ''; this.av.style.setProperty('--c', COACH[this.coach].color);
     [...this.dots.children].forEach((d, k) => d.className = k < i ? 'on' : k === i ? 'now' : ''); this.dots.setAttribute('aria-valuenow', i); this.left(); this.pbIcon();
     const l = this.light(); shade(l.t); Sky.go(l, 900); this.title(STEPS[st.id] ? STEPS[st.id].t : ''); this.main(_t('Did it!'), () => this.finish());
     const line = visit ? COACH[this.coach].guest : COACH[this.coach].step ? say(this.coach, COACH[this.coach].step[st.id] || '', st.id) : '';

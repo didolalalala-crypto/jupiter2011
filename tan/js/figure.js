@@ -135,6 +135,7 @@ class FlatBust {
     const s = this.svg = svg('svg', { viewBox: opt.view || '-80 -74 160 164', class: 'bust', role: 'img', 'aria-label': COACH[coach].name });
     const sh = svg('g'); sh.innerHTML = chest(coach);
     this.g = svg('g'); this.g.append(this.head.back, sh, this.head.front); s.append(this.g);
+    const up = this.head.back.querySelector('.tied'); if (up) { up.style.display = ''; up.previousElementSibling.style.display = 'none'; }          // River wears a bun, as in three dimensions
     this.head.draw(0, false);
   }
   set(x) { this.x = x || {}; }

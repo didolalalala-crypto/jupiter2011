@@ -204,12 +204,12 @@ class Bust3 {
   constructor(coach, opt = {}) { this.coach = coach; this.v = (opt.view || '-80 -74 160 164').split(' ').map(Number); this.svg = canvas3('bust', COACH[coach].name); this.svg.style.aspectRatio = this.v[2] + '/' + this.v[3]; this.x = {}; this.cur = {}; this.t = Math.random() * 4000; this.wait = 0; this.blink = 1200 + Math.random() * 2500; this.on = 0; (Room.still[coach] || (Room.still[coach] = Room.picture(coach + '-head'))).then(i => { this.still = i; if (!this.on) this.poster(); }).catch(() => { delete Room.still[coach]; this.flatten(); }); if (Room.got[coach] || coach === S.coach) this.wake(); }
   wake() { if (!this.asked) { this.asked = 1; Room.load(this.coach).then(m => { this.b = bodyFor(this.coach, m); this.m3 = new Moves3(this.b, '', null); }).catch(() => this.flatten()); } }
   flatten() { if (this.flat) return; const f = this.flat = new FlatBust(this.coach, { view: this.v.join(' ') }); f.set(this.x); const o = this.svg; for (const c of o.classList) if (c !== 'g3') f.svg.classList.add(c); o.replaceWith(f.svg); this.svg = f.svg; }
-  // until the body has arrived, and wherever a face is only small: a picture taken beforehand
+  // until the body has arrived: a picture taken beforehand
   poster() { const i = this.still, c = this.svg; if (!i || this.flat || !c.isConnected || !fit3(c)) return; const g = c.getContext('2d'), k = Math.min(c.width / i.width, c.height / i.height) * 1.0; g.clearRect(0, 0, c.width, c.height); g.drawImage(i, (c.width - i.width * k) / 2, c.height - i.height * k, i.width * k, i.height * k); }
   set(x) { this.x = x || {}; if (this.flat) this.flat.set(x); }
   tick(dt, talking) {
     if (this.flat) return this.flat.tick(dt, talking); this.t += dt; for (const k of new Set([...Object.keys(this.x), ...Object.keys(this.cur)])) { const to = this.x[k], from = this.cur[k] ?? (k === 'smile' ? .8 : k === 'w' ? 11 : 0); if (to === undefined) { delete this.cur[k]; continue; } this.cur[k] = from + (to - from) * Math.min(1, dt / 160); } if ((this.blink -= dt) < -170) this.blink = 1400 + Math.random() * 3200;
-    if (!this.svg.isConnected) return; const small = this.svg.clientWidth < 96; if (!small || talking) this.wake(); if (!this.b || small && !talking && !S.wear) { if (!this.on) { if ((this.wait -= dt) < 0) { this.poster(); this.wait = 500; } return; } } if (small && (this.wait -= dt) > 0) return; this.wait = talking ? 40 : 160; if (Sharp.free()) this.draw(talking);
+    if (!this.svg.isConnected) return; this.wake(); if (!this.b) { if ((this.wait -= dt) < 0) { this.poster(); this.wait = 500; } return; } if (Sharp.free()) this.draw(talking);
   }
   draw(talking) {
     if (!this.b || !this.fixed && !fit3(this.svg)) return false; const t0 = performance.now(), c = this.cur, shut = this.blink < 0 ? Math.sin(-this.blink / 170 * Math.PI) : 0, b = this.b, sway = Math.sin(this.t / 1300); dressFor(b, null, S.wear, false);
@@ -217,6 +217,7 @@ class Bust3 {
     const v = this.v, e = b.rest['eye.L'], u = .0305 * (S.wear ? 1.1 : 1), w = v[2] * u, h = v[3] * u, W = this.svg.width, H = this.svg.height; Room.shoot(b, { x: (v[0] + v[2] / 2) * u + .1, y: e.y + .12 - (v[1] + v[3] / 2) * u, z: b.rest.head.z + .4, h: Math.max(h, w / (W / H)), az: .16, el: .02, floor: false }, this.svg, W, H); if (!this.on) this.on = 1; Sharp.took(performance.now() - t0); return true;
   }
 }
-// three dimensions where the browser can, the drawings where it cannot
+// Three dimensions where the browser can, the drawings where it cannot. The small round faces beside a line of text or in the
+// row of coaches are icons and stay drawings everywhere: they use FlatBust directly.
 class Bust { constructor(c, o) { return Room.can() ? new Bust3(c, o) : new FlatBust(c, o); } }
 class Figure { constructor(c, o) { return Room.can() ? new Figure3(c, o) : new FlatFigure(c, o); } }

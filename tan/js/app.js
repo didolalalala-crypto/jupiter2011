@@ -14,7 +14,7 @@ const Remind = {
   },
   // by the hour and the day, so the same words do not come twice in a row
   line: (e, day) => { const C = COACH[S.coach]; return e.kind === 'aksam' ? rota(C.eve, S.coach + 'eve', day) : e.sub && !e.key.startsWith('b') ? e.sub : C.brk[(dayNo(day) * 3 + Math.floor(e.m / 60)) % C.brk.length]; },
-  banner(e) { noBan(); const b = h('div', { class: 'ban', role: 'alert' }, h('div', { class: 'av', style: { '--c': COACH[S.coach].color } }, new Bust(S.coach).svg), h('div', {}, h('b', {}, e.name), h('small', {}, this.line(e))), h('button', { type: 'button', class: 'mini', onclick: () => { b.remove(); doEvent(e); } }, ['ogun', 'program', 'takviye'].includes(e.kind) ? _t('OK') : e.kind === 'aksam' ? _t('Prepare') : _t('Start')), iconBtn('x', _t('Later'), () => { Bond.learn({ push: -.02 }); b.remove(); })); $('#layer').append(b); setTimeout(() => b.remove(), 45000); }
+  banner(e) { noBan(); const b = h('div', { class: 'ban', role: 'alert' }, h('div', { class: 'av', style: { '--c': COACH[S.coach].color } }, new FlatBust(S.coach).svg), h('div', {}, h('b', {}, e.name), h('small', {}, this.line(e))), h('button', { type: 'button', class: 'mini', onclick: () => { b.remove(); doEvent(e); } }, ['ogun', 'program', 'takviye'].includes(e.kind) ? _t('OK') : e.kind === 'aksam' ? _t('Prepare') : _t('Start')), iconBtn('x', _t('Later'), () => { Bond.learn({ push: -.02 }); b.remove(); })); $('#layer').append(b); setTimeout(() => b.remove(), 45000); }
 };
 
 Store.load(); Sky.init(); Native.init(); Voice.init(); Brain.init(); Live.init();
