@@ -1,0 +1,94 @@
+package app.didit.morning;
+
+import android.app.Activity;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.util.Base64;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
+
+/** The few things DidIt! needs from the phone itself: a file saved where the person says, and the widget. */
+@CapacitorPlugin(name = "Home")
+public class HomePlugin extends Plugin {
+
+    private File waiting() { return new File(getContext().getCacheDir(), "save.tmp"); }
+
+    @PluginMethod
+    public void saveFile(PluginCall call) {
+        String data = call.getString("data");
+        if (data == null) { call.reject("no data"); return; }
+        try (OutputStream o = new FileOutputStream(waiting())) { o.write(data.getBytes(StandardCharsets.UTF_8)); } catch (Exception e) { call.reject("not written"); return; }
+        call.getData().remove("data");                // Android keeps the call while its own window is open, and it has little room
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(call.getString("type", "application/json")).putExtra(Intent.EXTRA_TITLE, call.getString("name", "didit.json"));
+        try { startActivityForResult(call, i, "saved"); } catch (Exception e) { call.reject("no file window"); }
+    }
+
+    @ActivityCallback
+    private void saved(PluginCall call, ActivityResult r) {
+        if (call == null) return;
+        Uri to = r.getResultCode() == Activity.RESULT_OK && r.getData() != null ? r.getData().getData() : null;
+        if (to == null) { waiting().delete(); call.resolve(new JSObject().put("saved", false)); return; }
+        try (InputStream in = new FileInputStream(waiting()); OutputStream out = getContext().getContentResolver().openOutputStream(to, "wt")) {
+            byte[] b = new byte[16384];
+            for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+        } catch (Exception e) { call.reject("not written"); return; }
+        waiting().delete();
+        call.resolve(new JSObject().put("saved", true));
+    }
+
+    /** The record the widget lives on. Answers whether it still needs its pictures. */
+    @PluginMethod
+    public void widget(PluginCall call) {
+        Context c = getContext();
+        HorizonWidget.box(c).edit().putString("state", call.getString("state")).commit();
+        HorizonWidget.refresh(c);
+        call.resolve(new JSObject().put("need", !call.getString("art", "").equals(HorizonWidget.box(c).getString("art", null))).put("placed", HorizonWidget.ids(c).length));
+    }
+
+    @PluginMethod
+    public void art(PluginCall call) {
+        Context c = getContext();
+        JSObject p = call.getObject("pictures");
+        try {
+            for (Iterator<String> k = p.keys(); k.hasNext(); ) {
+                String phase = k.next();
+                if (!phase.matches("wait|day|dusk|night")) continue;
+                try (OutputStream o = new FileOutputStream(HorizonWidget.art(c, phase))) { o.write(Base64.decode(p.getString(phase), Base64.DEFAULT)); }
+            }
+        } catch (Exception e) { call.reject("not written"); return; }
+        HorizonWidget.box(c).edit().putString("art", call.getString("art")).commit();
+        HorizonWidget.refresh(c);
+        call.resolve();
+    }
+
+    /** Glasses tapped on the home screen, handed over once. */
+    @PluginMethod
+    public void taken(PluginCall call) {
+        Context c = getContext();
+        String day = HorizonWidget.box(c).getString("sipDay", "");
+        int n = HorizonWidget.box(c).getInt("sips", 0);
+        HorizonWidget.box(c).edit().remove("sipDay").remove("sips").commit();
+        call.resolve(new JSObject().put("day", day).put("glasses", n));
+    }
+
+    @PluginMethod
+    public void pin(PluginCall call) {
+        AppWidgetManager m = AppWidgetManager.getInstance(getContext());
+        call.resolve(new JSObject().put("asked", m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(getContext(), HorizonWidget.class), null, null)));
+    }
+}

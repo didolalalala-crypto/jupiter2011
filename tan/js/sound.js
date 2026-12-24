@@ -59,9 +59,9 @@ const Music = {
 // What is not recorded (AI replies, the person's own sentences, Turkish) is read by Claude's voices on claude.ai or by the device.
 const Pack = {
   idx: null, buf: {}, name: { nil: 'river', ates: 'blaze', defne: 'daphne', mujgan: 'marge' },
-  async init() { try { const r = await fetch('voice/index.json'); if (r.ok) this.idx = await r.json(); } catch { } if (this.idx && UI === 'en') this.load(this.name[S.coach]).catch(() => { }); },
-  load(n) { return this.buf[n] || (this.buf[n] = fetch(`voice/${n}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(e => { delete this.buf[n]; throw e; })); },
-  of(coach, lang) { const n = lang !== UI ? 'lesson-' + lang : UI === 'en' ? this.name[coach] : ''; return this.idx && this.idx[n] ? n : null; },
+  async init() { try { const r = await fetch('voice/index.json'); if (r.ok) this.idx = await r.json(); } catch { } if (this.idx) this.load(this.of(S.coach, UI)).catch(() => { }); },
+  load(n) { if (!n) return Promise.reject(new Error('no pack')); return this.buf[n] || (this.buf[n] = fetch(`voice/${n}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(e => { delete this.buf[n]; throw e; })); },
+  of(coach, lang) { const n = lang !== UI ? 'lesson-' + lang : this.name[coach] + (UI === 'tr' ? '-tr' : ''); return this.idx && this.idx[n] ? n : null; },
   // cut a text into recorded pieces; a sentence that only carries a number may stay silent (the caption shows it)
   cut(n, text) {
     const I = this.idx[n]; let s = text.trim(); if (S.profile.name) s = s.replace(new RegExp(' ' + S.profile.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\d])', 'gu'), ''); const out = []; let miss = 0;
@@ -72,8 +72,14 @@ const Pack = {
 // system voices that suit each character, where the device has them
 const LIKE = { nil: /samantha|uk english female|sonia|libby|karen|yelda|x-(sfg|iob|efu)/i, ates: /daniel|alex\b|aaron|uk english male|ryan|guy|david|tolga|cem|x-(iom|tpd|iol|ama)/i, defne: /serena|martha|zira|jenny|google us english|filiz|x-(tpf|iog|cfs)/i, mujgan: /grandma|moira|tessa|susan|hazel|catherine|emel|x-(tpc|mfm)/i };
 const ODD = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo\b|grandpa|reed|rocko|sandy|shelley/i;
+// which of the device's voices are a man's, as far as the names tell
+const MAN = /\b(male|man|erkek|daniel|alex|aaron|arthur|gordon|oliver|thomas|fred|ryan|guy|david|mark|george|james|tolga|ahmet|cem|x-(iom|tpd|iol|rjs|gbd|gbb|aub|aud|ama|tmc))\b/i;
+// With too few voices to go round, pitch makes the difference: Blaze goes down to a man's range, Marge a little lower and Daphne in between, River above.
+const SPLIT = { ates: { man: .85, any: .55 }, nil: { man: 1.5, any: 1.25 }, defne: { man: 1.3, any: .98 }, mujgan: { man: 1.15, any: .8 } };
+const isMan = me => MAN.test(me) && !/female|woman|kadın/i.test(me);
+function pitchFor(cast, coach, id) { const me = id(cast[coach]), shared = Object.keys(cast).some(c => c !== coach && id(cast[c]) === me), man = isMan(me); if (!shared && LIKE[coach].test(me) && man === (coach === 'ates')) return coach === 'ates' ? .95 : COACH[coach].pitch; return SPLIT[coach][man ? 'man' : 'any']; }
 // four coaches, four different voices of this device as long as it has them
-function castVoices(list, id) { const used = new Set(), out = {}; for (const c of ['ates', 'nil', 'defne', 'mujgan']) { const free = list.filter(v => !used.has(id(v))), v = free.find(v => LIKE[c].test(id(v))) || free.find(v => !ODD.test(id(v))) || list[0]; if (v) { used.add(id(v)); out[c] = v; } } return out; }
+function castVoices(list, id) { const used = new Set(), out = {}, ok = list.filter(v => !ODD.test(id(v))), all = ok.length ? ok : list; for (const c of ['ates', 'nil', 'defne', 'mujgan']) { const fit = v => isMan(id(v)) === (c === 'ates'), free = all.filter(v => !used.has(id(v))), v = list.find(v => !used.has(id(v)) && LIKE[c].test(id(v)) && fit(v)) || free.find(fit) || all.find(fit) || free[0] || all[0]; if (v) { used.add(id(v)); out[c] = v; } } return out; }
 // the shape of the mouth for each letter: o open, w half width, r rounding, s extra smile
 const SOUND = (() => { const m = {}, set = (l, v) => { for (const c of l) m[c] = v; }; set('aâ', { o: .82, w: 11, r: 0, s: 0 }); set('eêé', { o: .5, w: 11.6, r: 0, s: .15 }); set('iıîíy', { o: .3, w: 12.2, r: 0, s: .35 }); set('oóô', { o: .62, w: 9.6, r: .8, s: 0 }); set('uüöúûw', { o: .36, w: 8.8, r: 1, s: 0 }); set('mbp', { o: 0, w: 10.4, r: 0, s: .1 }); set('fv', { o: .09, w: 10.6, r: 0, s: .1 }); set('szcçjxşt', { o: .2, w: 11.4, r: 0, s: .2 }); set('lndrkgğhq', { o: .3, w: 10.9, r: 0, s: .1 }); set(' ', { o: .12, w: 10.5, r: 0, s: .2 }); set('.,!?;:…', { o: 0, w: 10.5, r: 0, s: .4 }); return m; })();
 const Voice = {
@@ -101,11 +107,12 @@ const Voice = {
     this.speaking = true; this.t0 = performance.now(); Music.duck(true);
     try {
       const n = Pack.of(coach, lang), slow = n && lang !== UI && rate < .8 && Pack.idx[n][text + '~'], parts = slow ? [[slow, text]] : n && Pack.cut(n, text); if (parts) { try { if (await this.play(n, parts, id)) return id === this.id; } catch { } if (id !== this.id) return false; }
-      if (this.t) { try { this.mouth(text, text.length * 64 / (C.rate * rate)); await this.t.speak(text, { voice: C.voice, rate: clamp(C.rate * rate, .7, 1.5), language: lang }); return id === this.id; } catch (e) { if (id !== this.id) return false; if (e && e.code === 'not_granted') this.t = null; } }
-      const speed = C.rate * rate, pitch = lang === UI ? C.pitch : 1; this.mouth(text, text.length * 66 / speed);
-      if (Native.on) { if (!Native.speaks(lang)) await quiet(); else await Promise.race([Native.say(text, lang, clamp(speed, .5, 1.6), pitch, volume, coach).catch(() => { }), sleep(3500 + text.length * 140 / rate)]); return id === this.id; }
+      // Claude's four voices are only told apart in English; in other languages the device's voice, pitched per coach, keeps the characters distinct
+      if (this.t && (lang === 'en' || !this.find(lang).length)) { try { this.mouth(text, text.length * 64 / (C.rate * rate)); await this.t.speak(text, { voice: C.voice, rate: clamp(C.rate * rate, .7, 1.5), language: lang }); return id === this.id; } catch (e) { if (id !== this.id) return false; if (e && e.code === 'not_granted') this.t = null; } }
+      const speed = C.rate * rate, own = lang === UI; this.mouth(text, text.length * 66 / speed);
+      if (Native.on) { if (!Native.speaks(lang)) await quiet(); else await Promise.race([Native.say(text, lang, clamp(speed, .5, 1.6), own ? Native.pitch(coach, lang) : 1, volume, coach).catch(() => { }), sleep(3500 + text.length * 140 / rate)]); return id === this.id; }
       const vs = this.find(lang); if (!window.speechSynthesis || !vs.length) { await quiet(); return id === this.id; }
-      await new Promise(ok => { const u = new SpeechSynthesisUtterance(text), cast = this.casts[lang] || (this.casts[lang] = castVoices(vs, v => v.name + ' ' + v.lang)); u.voice = cast[coach]; u.lang = u.voice.lang; u.rate = speed; u.pitch = pitch; u.volume = volume; u.onstart = () => this.mouth(text, text.length * 66 / speed); u.onend = u.onerror = ok; this.u = u; speechSynthesis.speak(u); setTimeout(ok, 3500 + text.length * 140 / rate); }); return id === this.id;
+      await new Promise(ok => { const u = new SpeechSynthesisUtterance(text), cast = this.casts[lang] || (this.casts[lang] = castVoices(vs, v => v.name + ' ' + v.lang)); u.voice = cast[coach]; u.lang = u.voice.lang; u.rate = speed; u.pitch = own ? pitchFor(cast, coach, v => v.name + ' ' + v.lang) : 1; u.volume = volume; u.onstart = () => this.mouth(text, text.length * 66 / speed); u.onend = u.onerror = ok; this.u = u; speechSynthesis.speak(u); setTimeout(ok, 3500 + text.length * 140 / rate); }); return id === this.id;
     } finally { if (id === this.id) { this.speaking = false; this.now = null; Music.duck(false); } }
   },
   hush() { if (this.speaking) Native.hush(); this.id++; this.speaking = false; this.now = null; try { this.src && this.src.stop(); } catch { } this.src = null; try { this.t && this.t.stop && this.t.stop(); } catch { } try { window.speechSynthesis && speechSynthesis.cancel(); } catch { } Music.duck(false); },

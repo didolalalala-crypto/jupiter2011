@@ -18,7 +18,8 @@ To run it: `python3 -m http.server` in the repository root, then `http://localho
 | `js/steps.js`, `js/player.js` | The morning steps and breaks, and what plays them |
 | `js/face.js`, `mp/` | Camera and face map (MediaPipe, on the device) |
 | `js/brain.js` | The AI coach (on claude.ai) and the offline answers |
-| `js/native.js` | Phone voice, reminders and back button in the installed app |
+| `js/native.js` | Phone voice, reminders, widget and back button in the installed app |
+| `js/backup.js` | One file with everything: saved, checked and read back |
 | `js/onboard.js`, `js/screens.js` | Set-up and scans; Today, Horizon, My coach, Settings, preparing tomorrow, editing the morning |
 
 A new morning starts with four steps; the rest wait in `QUEUE` (`js/screens.js`) and are offered one at a time after every second or third finished morning. A person's own steps and order live in `S.own` and `S.order`.

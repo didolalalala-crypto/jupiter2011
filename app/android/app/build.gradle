@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "app.didit.morning"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 4
-        versionName "1.3"
+        versionCode 5
+        versionName "1.4"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -31,6 +31,7 @@ android {
             keyPassword "android"
         }
     }
+    testOptions { unitTests { includeAndroidResources = true } }
     buildTypes {
         release {
             minifyEnabled true
@@ -46,6 +47,7 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
+    testImplementation "org.robolectric:robolectric:4.16.1"          // draws the widget without a phone
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
 }

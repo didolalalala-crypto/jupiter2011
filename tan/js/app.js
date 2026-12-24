@@ -19,7 +19,7 @@ const Remind = {
 
 Store.load(); Sky.init(); Native.init(); Voice.init(); Brain.init();
 document.fonts && document.fonts.load('700 20px Gabarito').catch(() => { });
-go('bugun'); setInterval(() => Remind.tick(), 15000); Remind.tick();
+go('bugun'); Backup.hello(); setInterval(() => Remind.tick(), 15000); Remind.tick();
 Store.connect().then(r => { if (r === 'newer' && !$('.play')) go(route || 'bugun'); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.ready && route === 'bugun' && $('.home') && !$('.sheet')) go('bugun'); });
+document.addEventListener('visibilitychange', async () => { if (!document.hidden) await Native.taken(); if (!document.hidden && S.ready && route === 'bugun' && $('.home') && !$('.sheet')) go('bugun'); });
 if ('serviceWorker' in navigator && !window.claude && !Native.on && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { }));

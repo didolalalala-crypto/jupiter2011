@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_name">Ufkum</string>
+    <string name="widget_about">Ufkun, haftan, sıradaki ve dokununca sayılan bir bardak su.</string>
+    <string name="widget_raise">Güneşi kaldır</string>
+    <string name="widget_begin">Başlamak için DidIt!\'i aç</string>
+</resources>

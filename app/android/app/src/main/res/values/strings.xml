@@ -4,4 +4,8 @@
     <string name="title_activity_main">DidIt!</string>
     <string name="package_name">app.didit.morning</string>
     <string name="custom_url_scheme">app.didit.morning</string>
+    <string name="widget_name">My horizon</string>
+    <string name="widget_about">Your horizon, your week, what comes next, and a glass of water to tap.</string>
+    <string name="widget_raise">Raise the sun</string>
+    <string name="widget_begin">Open DidIt! to begin</string>
 </resources>
