@@ -210,3 +210,5 @@ const LOAD = { diz: ['jumpsquat', 'jack', 'highknee', 'butt', 'skater', 'lunge',
 const PLACES = { diz: _t('knees'), bel: _t('lower back'), omuz: _t('shoulders'), bilek: _t('wrists') };
 // when their own list runs dry, every coach can fall back on these
 const POOL = ['march', 'bridge', 'sidelift', 'step2', 'deadbug', 'walk', 'kalk', 'sway', 'balance', 'parmak', 'wall', 'birddog'];
+// what a move works on, so that the one that takes its place works on the same
+const KIND = { leg: ['hinge', 'bridge', 'sidelift', 'kickback', 'parmak', 'kalk', 'balance', 'squat', 'lunge', 'sumo', 'curtsy', 'jumpsquat', 'lowlunge'], arm: ['curl', 'press', 'pushup', 'dip', 'wall', 'kol', 'box'], core: ['deadbug', 'birddog', 'plank', 'climber', 'bridge', 'catcow'], fast: ['box', 'march', 'step2', 'walk', 'sway', 'clap', 'jack', 'highknee', 'skater', 'butt', 'jumpsquat', 'climber', 'sicra'], long: ['catcow', 'fold', 'dog', 'cobra', 'child', 'lowlunge', 'karin', 'uzan', 'balance', 'sway'] };

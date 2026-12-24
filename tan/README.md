@@ -10,7 +10,7 @@ To run it: `python3 -m http.server` in the repository root, then `http://localho
 | `js/data.js` | Affirmations, prayers, movements, face massage paths, breathing, shower, the steps of a morning and their times |
 | `js/phrases.js` | Daily language lessons in six languages |
 | `js/coaches.js` | The six coaches: character, lines, AI instructions, and how each slowly changes with the person (`Bond`) |
-| `js/sound.js`, `voice/` | Sounds, endless music, and the voices: one MP3 of recorded lines per coach, in English and Turkish, plus the lessons. The phone app carries only `intro*.mp3`, everyone's first words, and fetches the rest when a coach is chosen |
+| `js/sound.js`, `voice/` | Sounds, endless music, and the voices: one MP3 of recorded lines per coach, in English and Turkish, plus the lessons. The phone app carries only the small packs (`ask*` the first questions, `intro*` everyone's first words, `swap*` moves shown in place of others) and fetches the rest when a coach is chosen |
 | `js/live.js`, `js/live-worker.js` | The coaches' own voices for what the AI writes, made on the device: an optional download on claude.ai |
 | `js/streak.js` | Mornings in a row by the person's own promise, and what a streak lets the coach wear |
 | `js/sculpt.js` | The coaches in three dimensions: bodies made of quads, dressed from the start, and faces that look, blink and talk |

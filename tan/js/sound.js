@@ -123,7 +123,7 @@ const Voice = {
     // every sentence is unpacked first and then lined up on the sound card's own clock, so that nothing the page is busy with can put a hole between them
     const B = await Promise.all(parts.map(([[off, len]]) => c.decodeAudioData(file.slice(off, off + len)))); if (id !== this.id) return true; const t0 = c.currentTime; let at = t0 + .03; const Q = B.map((b, i) => { const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(an); s.start(at); const q = { s, from: at, ms: b.duration * 1000 / rate, text: parts[i][1] }; at += b.duration / rate + .10; return q; }); const src = this.src = { stop() { for (const q of Q) try { q.s.stop(); } catch { } } };
     // some phones call the sound running while its clock stands still: then the plain player takes over
-    if (!Snd.sure) { await sleep(450); if (id !== this.id) return true; if (c.currentTime === t0) { src.stop(); Snd.stuck = true; return this.tape(file, parts, id, volume, rate); } Snd.sure = true; }
+    if (!Snd.sure) { if (volume > .5) this.mouth(Q[0].text, Q[0].ms, an); await sleep(450); if (id !== this.id) return true; if (c.currentTime === t0) { src.stop(); Snd.stuck = true; return this.tape(file, parts, id, volume, rate); } Snd.sure = true; }
     for (const q of Q) { const wait = (q.from - c.currentTime) * 1000; if (wait > 4) await sleep(wait); if (id !== this.id) return true; const late = (c.currentTime - q.from) * 1000; if (volume > .5) { this.mouth(q.text, q.ms, an); this.now.t0 = performance.now() - late; } if (late < q.ms) await Promise.race([new Promise(ok => q.s.onended = ok), sleep(q.ms - late + 700)]); if (id !== this.id) return true; }
     this.why = ''; return true;
   },

@@ -7,8 +7,9 @@ function sessionOf(date = new Date()) { const D = trainDays(), i = D.indexOf(dat
 function nextSession() { for (let i = 1; i < 8; i++) { const d = addDays(new Date(), i), n = sessionOf(d); if (n !== null) return [n, d]; } return [0, new Date()]; }
 // the moves of a session: more of them when there is more time, and none that load a place someone wants to go easy on
 function movesOf(n, c = S.coach) {
-  const R = PROGRAM[c], M = R.days[n][1], bad = new Set((P().sore || []).flatMap(k => LOAD[k] || [])), turn = (a, k) => a.map((_, i) => a[(i + k) % a.length]), own = [...new Set([...R.warm, ...R.days.flatMap(d => d[1])])].filter(k => !['yana', 'uzan', 'salla', 'omuz', 'kol'].includes(k) && !bad.has(k) && !M.includes(k)), pool = POOL.filter(k => !bad.has(k)), spare = [...turn(own, n), ...turn(pool, n * 4)].filter(k => !M.includes(k)), out = [];
-  const more = () => { const k = spare.find(x => !out.includes(x)); if (k) out.push(k); }; for (const k of M) bad.has(k) ? more() : out.push(k); for (let i = { 15: 1, 20: 2, 30: 4 }[P().mins] || 0; i; i--) more(); return out;
+  const R = PROGRAM[c], M = R.days[n][1], bad = new Set((P().sore || []).flatMap(k => LOAD[k] || [])), turn = (a, k) => a.map((_, i) => a[(i + k) % a.length]), own = [...new Set([...R.warm, ...R.days.flatMap(d => d[1])])].filter(k => !['yana', 'uzan', 'salla', 'omuz', 'kol'].includes(k)), spare = [...turn(own, n), ...turn(POOL, n * 4)].filter(k => !bad.has(k) && !M.includes(k)), out = [];
+  const like = k => Object.values(KIND).filter(L => L.includes(k)).flat(), more = k => { const L = like(k), f = spare.filter(x => !out.includes(x)), x = f.find(x => L.includes(x)) || f[0]; if (x) out.push(x); };
+  for (const k of M) bad.has(k) ? more(k) : out.push(k); for (let i = 0, e = { 15: 1, 20: 2, 30: 4 }[P().mins] || 0; i < e; i++) more(M[i % M.length]); return out;
 }
 const roundsOf = (n, c) => { const [work, rest, r] = level(); return P().mins ? clamp(Math.round((P().mins * 60 - 80) / (movesOf(n, c).length * (work + rest))), 1, 6) : r; };
 // warm-up, the rounds with a breather after every move, and one long stretch at the end
