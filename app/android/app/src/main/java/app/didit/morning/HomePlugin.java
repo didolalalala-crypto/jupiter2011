@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.media.AudioManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.util.Base64;
@@ -27,6 +28,15 @@ import java.util.Iterator;
 public class HomePlugin extends Plugin {
 
     private File waiting() { return new File(getContext().getCacheDir(), "save.tmp"); }
+
+    // how loud the phone plays media, 0 to 1: at 0 nobody hears a coach
+    @PluginMethod
+    public void volume(PluginCall call) {
+        AudioManager a = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        JSObject r = new JSObject();
+        r.put("level", a.getStreamVolume(AudioManager.STREAM_MUSIC) / (double) Math.max(1, a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)));
+        call.resolve(r);
+    }
 
     @PluginMethod
     public void saveFile(PluginCall call) {

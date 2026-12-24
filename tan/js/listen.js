@@ -8,10 +8,10 @@ const Ear = {
   async open() {
     if (this.stream) return true; if (!this.can()) { this.failed = true; return false; } Snd.wake(); const c = Snd.ctx; if (!c) return false;
     // no echo cancelling: it would push the coach's voice into the phone's call volume, and we only listen when the coach is quiet
-    try { this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch { this.failed = true; return false; }
+    Snd.session('play-and-record'); try { this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch { Snd.session(); this.failed = true; return false; }
     if (c.state !== 'running') await c.resume().catch(() => { }); const s = this.src = c.createMediaStreamSource(this.stream), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), an = this.an = c.createAnalyser(); hp.type = 'highpass'; hp.frequency.value = 160; lp.type = 'lowpass'; lp.frequency.value = 2600; an.fftSize = 1024; s.connect(hp).connect(lp).connect(an); this.data = new Float32Array(an.fftSize); this.floor = .004; this.failed = false; return true;
   },
-  close() { this.cancel(); if (this.stream) for (const t of this.stream.getTracks()) t.stop(); try { this.src && this.src.disconnect(); } catch { } this.stream = this.an = this.src = null; this.level = 0; },
+  close() { this.cancel(); if (this.stream) { for (const t of this.stream.getTracks()) t.stop(); Snd.session(); } try { this.src && this.src.disconnect(); } catch { } this.stream = this.an = this.src = null; this.level = 0; },
   cancel() { const j = this.job; this.job = null; j && j('stopped'); },
   loud() { this.an.getFloatTimeDomainData(this.data); let e = 0; for (const x of this.data) e += x * x; return Math.sqrt(e / this.data.length); },
   // walks through the words; onWord(n) says how many are spoken. Ends as 'done', or as 'quiet' when nobody speaks for `quiet` ms or after `max` ms

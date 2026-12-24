@@ -30,11 +30,11 @@ CAST = {
 }
 lines, model, out = json.load(open(sys.argv[1])), sys.argv[2].rstrip('/') + '/', sys.argv[3]
 os.makedirs(out, exist_ok=True)
-names = sys.argv[4:] or [n for n in lines if n in CAST]; threads = int(os.environ.get('THREADS', 1)); kokoro = tonic = None
-if any(isinstance(CAST[n][0], str) for n in names):
+names = sys.argv[4:] or [n for n in lines if n.rstrip('+') in CAST]; threads = int(os.environ.get('THREADS', 1)); kokoro = tonic = None
+if any(isinstance(CAST[n.rstrip('+')][0], str) for n in names):
     opt = ort.SessionOptions(); opt.intra_op_num_threads = threads
     kokoro = Kokoro.from_session(ort.InferenceSession(model + 'kokoro-v1.0.onnx', opt, providers=['CPUExecutionProvider']), model + 'voices-v1.0.bin')
-if any(isinstance(CAST[n][0], int) for n in names):
+if any(isinstance(CAST[n.rstrip('+')][0], int) for n in names):
     import sherpa_onnx as so; m = model + 'supertonic/'
     tonic = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(num_threads=threads, supertonic=so.OfflineTtsSupertonicModelConfig(duration_predictor=m + 'duration_predictor.int8.onnx', text_encoder=m + 'text_encoder.int8.onnx', vector_estimator=m + 'vector_estimator.int8.onnx', vocoder=m + 'vocoder.int8.onnx', tts_json=m + 'tts.json', unicode_indexer=m + 'unicode_indexer.bin', voice_style=m + 'voice.bin'))))
 
@@ -63,7 +63,7 @@ def clip(say, text, voice, speed, pitch, lang):
     return p.stdout, len(x) / sr
 
 for name in names:
-    voice, speed, pitch, lang = CAST[name]; say = speaker(lang)
+    voice, speed, pitch, lang = CAST[name.rstrip('+')]; say = speaker(lang)
     data, index, secs = b'', {}, 0; old = os.environ.get('OLD'); had = json.load(open(f'{old}/{name}.json')) if old else {}; was = open(f'{old}/{name}.mp3', 'rb').read() if old else b''
     todo = [(t, t, speed) for t in lines[name]] + ([(t + '~', t, .66) for t in lines[name]] if name.startswith('lesson') else [])
     for i, (key, text, v) in enumerate(todo):

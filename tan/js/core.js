@@ -58,7 +58,7 @@ function sheet(title, body, opt = {}) {
 const KEY = 'tan-v1';
 const FRESH = () => ({
   v: 1, at: 0, ready: false, coach: 'nil',
-  profile: { name: '', sex: '', h: 165, w: 62, act: 1, desk: true, wake: '06:30', leave: '08:00', start: '09:00', end: '18:00', sleep: '23:00', commute: 'araba', train: '', days: [1, 2, 3, 4, 5], faith: 'ikisi', goal: 5, lang: UI === 'en' ? 'es' : 'en', mood: 'sakin', need: ['enerji'], tone: { sert: 0, coskun: 0, bilgi: 0, saka: 0 } },
+  profile: { name: '', sex: '', h: 165, w: 62, act: 1, desk: true, wake: '06:30', leave: '08:00', start: '09:00', end: '18:00', sleep: '23:00', commute: 'araba', train: '', days: [1, 2, 3, 4, 5], faith: 'ikisi', goal: 5, lang: UI === 'en' ? 'es' : 'en', mood: 'sakin', need: ['enerji'], mins: 0, sore: [], focus: {}, also: '', tone: { sert: 0, coskun: 0, bilgi: 0, saka: 0 } },
   scans: {}, bond: {}, supps: [], meals: [], program: [], closet: null, aff: [], dua: [], playlist: '',
   bag: [_t('Phone'), _t('Wallet'), _t('Keys'), _t('Lunch box'), _t('Water bottle')], tomorrow: null, off: {}, order: [], own: [], len: 'normal', grow: null, wear: '', best: 0, days: {}, chat: [],
   settings: { voice: true, sfx: true, hands: true, haptic: true, hidden: true, remind: true, ui: UI, units: /^en-US/i.test(navigator.language || '') ? 'us' : 'metric' }

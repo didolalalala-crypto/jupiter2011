@@ -2,7 +2,9 @@
 // ---- sounds made on the spot: no audio files
 const Snd = {
   ctx: null, out: null,
-  wake() { try { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.ctx = new C({ latencyHint: 'balanced' }); this.out = c.createGain(); this.out.gain.value = .9; const k = c.createDynamicsCompressor(); this.out.connect(k).connect(c.destination); const n = c.sampleRate * 2.6, b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); } this.rev = c.createConvolver(); this.rev.buffer = b; const rg = c.createGain(); rg.gain.value = .5; this.rev.connect(rg).connect(this.out); } if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => { }); } catch { } },
+  wake() { try { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; this.session(); const c = this.ctx = new C({ latencyHint: 'balanced' }); this.out = c.createGain(); this.out.gain.value = .9; const k = c.createDynamicsCompressor(); this.out.connect(k).connect(c.destination); const n = c.sampleRate * 2.6, b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); } this.rev = c.createConvolver(); this.rev.buffer = b; const rg = c.createGain(); rg.gain.value = .5; this.rev.connect(rg).connect(this.out); } if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => { }); } catch { } },
+  // on an iPhone sound made by a page is muted by the silent switch unless the page says it plays something; with the microphone open it has to say that instead
+  session(t = 'playback') { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch { } },
   tone(f, t = 0, dur = .5, type = 'sine', vol = .2, wet = .3, to = this.out) { const c = this.ctx; if (!c) return; const at = c.currentTime + t, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .008); g.gain.exponentialRampToValueAtTime(.0001, at + dur); o.connect(g).connect(to); if (wet) { const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(this.rev); } o.start(at); o.stop(at + dur + .05); return o; },
   fx(n) {
     if (!S.settings.sfx || !this.ctx) return;
@@ -17,7 +19,8 @@ const Snd = {
     else if (n === 'spin') this.tone(500 + Math.random() * 90, 0, .04, 'triangle', .08, 0);
   }
 };
-addEventListener('pointerdown', () => Snd.wake(), true); addEventListener('keydown', () => Snd.wake(), true);
+// browsers only let sound start on a touch, and they disagree on which part of it counts
+for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => Snd.wake(), true); document.addEventListener('visibilitychange', () => { if (!document.hidden && Snd.ctx) Snd.wake(); });
 
 // ---- endless music: two moods, composed as it plays
 const Music = {
@@ -59,17 +62,18 @@ const Music = {
 // What is not recorded (AI replies, the person's own sentences) is read by Claude's voices on claude.ai or by the device.
 const Pack = {
   idx: null, buf: {}, name: { nil: 'river', ates: 'blaze', defne: 'daphne', mujgan: 'marge', chad: 'chad', bestie: 'bestie' },
-  async init() { try { const r = await fetch('voice/index.json'); if (r.ok) this.idx = await r.json(); } catch { } if (this.idx) this.load(S.ready ? this.of(S.coach, UI) : this.small()).catch(() => { }); addEventListener('online', () => { if (S.ready && !this.ready[this.of(S.coach, UI)]) { this.buf = {}; this.soon(S.coach); } }); },
+  async init() { try { const r = await fetch('voice/index.json'); if (r.ok) this.idx = await r.json(); } catch { } if (this.idx) (S.ready ? this.load(this.of(S.coach, UI)) : this.first()).catch(() => { }); addEventListener('online', () => { if (S.ready && !this.ready[this.of(S.coach, UI)]) { this.buf = {}; this.soon(S.coach); } }); },
   // the whole voice of one coach, ahead of time; before someone has chosen, the small pack with everyone's first words is enough
   soon(c) { if (this.idx) this.load(this.of(c, UI)).catch(() => { }); },
-  small() { const n = 'intro' + (UI === 'tr' ? '-tr' : ''); return this.idx && this.idx[n] ? n : null; },
+  small(L = ['ask', 'intro']) { return L.map(n => n + (UI === 'tr' ? '-tr' : '')).filter(n => this.idx && this.idx[n]); },
+  async first() { for (const n of this.small()) await this.load(n); },
   // On a web page the packs lie beside it. The phone app fetches a coach's voice from the internet the first time it is needed and keeps it;
   // until then the first words of every coach come from a small pack inside the app.
   got: {},
   load(n) { if (!n) return Promise.reject(new Error('no pack')); return this.ready[n] ? Promise.resolve(this.ready[n]) : this.buf[n] || (this.buf[n] = this.fetch(n).then(b => { this.ready[n] = b; delete this.got[n]; this.tell(); return b; }).catch(e => { delete this.got[n]; this.tell(n); setTimeout(() => delete this.buf[n], 20000); throw e; })); },
   ready: {}, tell(bad) { document.dispatchEvent(new CustomEvent('pack', { detail: bad })); },
   async fetch(n) {
-    const src = Native.on && this.idx._from && !n.startsWith('intro') ? this.idx._from : null, key = src && src.v + '/' + n; if (src) { const k = await this.kept(key).catch(() => null); if (k) return k; }
+    const src = Native.on && this.idx._from && !/^(ask|intro|swap)/.test(n) ? this.idx._from : null, key = src && src.v + '/' + n; if (src) { const k = await this.kept(key).catch(() => null); if (k) return k; }
     const r = await fetch((src ? src.url : 'voice/') + n + '.mp3'); if (!r.ok) throw new Error(r.status); if (!src) return r.arrayBuffer();
     const size = Object.values(this.idx[n]).reduce((a, [o, l]) => Math.max(a, o + l), 0), c = [], rd = r.body.getReader(); let have = 0; for (; ;) { const { done, value } = await rd.read(); if (done) break; c.push(value); have += value.length; this.got[n] = Math.min(.99, have / size); this.tell(); }
     if (have < size) throw new Error('short'); const b = await new Blob(c).arrayBuffer(); this.kept(key, b.slice(0)).then(() => this.tidy(src.v)).catch(() => { }); return b;
@@ -110,14 +114,30 @@ const Voice = {
     if (n.an) { n.an.getFloatTimeDomainData(n.d); let e = 0; for (const x of n.d) e += x * x; e = Math.sqrt(e / n.d.length); m.o = e < .012 ? 0 : Math.max(m.o * .85, .1) * clamp(.5 + e * 5, .5, 1.3); } return m;
   },
   mouth(text, ms, an) { this.now = { text: text.toLocaleLowerCase(LOC), t0: performance.now(), dur: ms, an, d: an ? new Float32Array(an.fftSize) : null }; },
+  // why nothing was heard the last time: 'blocked' by the browser, 'net' when the recording could not be fetched
+  why: '',
   async play(n, parts, id, { volume = 1, rate = 1 } = {}) {
-    Snd.wake(); const c = Snd.ctx; if (!c) return false; const file = Pack.ready[n] || await Promise.race([Pack.load(n), sleep(Native.on ? 2500 : 15000).then(() => null)]); if (id !== this.id) return true; if (!file) return false; if (c.state !== 'running') { await Promise.race([c.resume().catch(() => { }), sleep(300)]); if (c.state !== 'running') return false; }
+    Snd.wake(); const c = Snd.ctx, file = Pack.ready[n] || await Promise.race([Pack.load(n).catch(() => null), sleep(Native.on ? 2500 : 15000).then(() => null)]); if (id !== this.id) return true; if (!file) { this.why = 'net'; return false; }
+    if (c && c.state !== 'running') { await Promise.race([c.resume().catch(() => { }), sleep(Snd.held ? 60 : 1200)]); if (id !== this.id) return true; Snd.held = c.state !== 'running'; } if (!c || c.state !== 'running' || Snd.stuck) return this.tape(file, parts, id, volume, rate);
     const an = c.createAnalyser(); an.fftSize = 512; const g = c.createGain(); g.gain.value = volume; an.connect(g).connect(c.destination);
-// every sentence is unpacked first and then lined up on the sound card's own clock, so that nothing the page is busy with can put a hole between them
-    const B = await Promise.all(parts.map(([[off, len]]) => c.decodeAudioData(file.slice(off, off + len)))); if (id !== this.id) return true; let at = c.currentTime + .03; const Q = B.map((b, i) => { const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(an); s.start(at); const q = { s, from: at, ms: b.duration * 1000 / rate, text: parts[i][1] }; at += b.duration / rate + .10; return q; }); this.src = { stop() { for (const q of Q) try { q.s.stop(); } catch { } } };
-    for (const q of Q) { const wait = (q.from - c.currentTime) * 1000; if (wait > 4) await sleep(wait); if (id !== this.id) return true; if (volume > .5) { this.mouth(q.text, q.ms, an); this.now.t0 = performance.now() - (c.currentTime - q.from) * 1000; } await Promise.race([new Promise(ok => q.s.onended = ok), sleep(q.ms + 700)]); if (id !== this.id) return true; }
-    return true;
+    // every sentence is unpacked first and then lined up on the sound card's own clock, so that nothing the page is busy with can put a hole between them
+    const B = await Promise.all(parts.map(([[off, len]]) => c.decodeAudioData(file.slice(off, off + len)))); if (id !== this.id) return true; const t0 = c.currentTime; let at = t0 + .03; const Q = B.map((b, i) => { const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(an); s.start(at); const q = { s, from: at, ms: b.duration * 1000 / rate, text: parts[i][1] }; at += b.duration / rate + .10; return q; }); const src = this.src = { stop() { for (const q of Q) try { q.s.stop(); } catch { } } };
+    // some phones call the sound running while its clock stands still: then the plain player takes over
+    if (!Snd.sure) { await sleep(450); if (id !== this.id) return true; if (c.currentTime === t0) { src.stop(); Snd.stuck = true; return this.tape(file, parts, id, volume, rate); } Snd.sure = true; }
+    for (const q of Q) { const wait = (q.from - c.currentTime) * 1000; if (wait > 4) await sleep(wait); if (id !== this.id) return true; const late = (c.currentTime - q.from) * 1000; if (volume > .5) { this.mouth(q.text, q.ms, an); this.now.t0 = performance.now() - late; } if (late < q.ms) await Promise.race([new Promise(ok => q.s.onended = ok), sleep(q.ms - late + 700)]); if (id !== this.id) return true; }
+    this.why = ''; return true;
   },
+  // the same recording through an ordinary audio player, for when the page's sound engine is held back
+  async tape(file, parts, id, volume, rate) {
+    for (const [[off, len], text] of parts) {
+      const a = new Audio(URL.createObjectURL(new Blob([file.slice(off, off + len)], { type: 'audio/mpeg' }))); a.volume = volume; a.playbackRate = rate; this.src = { stop() { a.pause(); } }; try { await a.play(); } catch (e) { URL.revokeObjectURL(a.src); if (id !== this.id) return true; this.why = 'blocked'; return false; }
+      const ms = len / 6 / rate; if (volume > .5) this.mouth(text, ms); await Promise.race([new Promise(ok => a.onended = a.onpause = ok), sleep(ms + 1500)]); URL.revokeObjectURL(a.src); if (id !== this.id) return true;
+    }
+    this.why = ''; return true;
+  },
+  // someone tapped to hear it again. A second tap soon after means they hear nothing, so say where to look
+  check(el) { const t = performance.now(), again = t - (el.tapped || -1e9) < 12000; el.tapped = t; Native.volume().then(v => { if (v === 0) toast(_t('Your phone\'s media volume is at zero. Turn it up to hear your coach.'), 5000); else if (again && !this.why) toast(_t('Can\'t hear me? Turn up the media volume and check that no headphones are connected.'), 5000); }); },
+  explain() { if (this.why) toast(this.why === 'blocked' ? _t('The browser is holding the sound back. Tap once more.') : _t('The voice could not be loaded. Check your internet.'), 5000); },
   // resolves when the words are over: true if they were heard to the end
   async speak(text, { coach = S.coach, lang = UI, rate = 1, volume = 1, force = false } = {}) {
     this.hush(); const id = ++this.id, C = COACH[coach]; if (!text) return true;
@@ -126,8 +146,9 @@ const Voice = {
     this.speaking = true; this.t0 = performance.now(); Music.duck(true);
     try {
       if (lang === 'tr' && UI === 'tr' && Live.idx && P().name && text.includes(P().name)) { try { if (await Live.recall(text, coach, id)) return id === this.id; if (id !== this.id) return false; if (Live.state === 'ready' && await Live.say(text, coach, lang, id)) return id === this.id; } catch { } if (id !== this.id) return false; this.speaking = true; }
-      const n = Pack.of(coach, lang), slow = n && lang !== UI && rate < .8 && Pack.idx[n][text + '~'], parts = slow ? [[slow, text]] : n && Pack.cut(n, text);
-      if (parts) { const small = Pack.small(), first = !Pack.ready[n] && lang === UI && small && Pack.cut(small, text, coach + ':'); if (first && S.ready && coach === S.coach) Pack.soon(coach); try { if (await (first ? this.play(small, first, id) : this.play(n, parts, id))) return id === this.id; } catch { } if (id !== this.id) return false; }
+      // the recording: from whichever pack is here already, else from the smallest that has these words
+      const n = Pack.of(coach, lang), slow = n && lang !== UI && rate < .8 && Pack.idx[n][text + '~'], has = (slow ? [[n, [[slow, text]]]] : [...(lang === UI ? Pack.small().map(k => [k, Pack.cut(k, text, coach + ':')]) : []), [n, n && Pack.cut(n, text)], ...(lang === UI ? Pack.small(['swap']).map(k => [k, Pack.cut(k, text, coach + ':')]) : [])]).filter(x => x[1]).sort((a, b) => !!Pack.ready[b[0]] - !!Pack.ready[a[0]]); this.why = '';
+      if (has.length) { if (S.ready && coach === S.coach && lang === UI) Pack.soon(coach); for (const [k, parts] of has) { try { if (await this.play(k, parts, id, slow ? {} : { rate: lang !== UI && rate < .8 ? rate : 1 })) return id === this.id; } catch { } if (id !== this.id) return false; if (this.why === 'blocked') { this.speaking = false; await quiet(); return id === this.id; } } }
       if (Live.w && ['en', 'tr'].includes(lang)) { try { if (await Live.say(text, coach, lang, id)) return id === this.id; } catch { } if (id !== this.id) return false; this.speaking = true; }
       // Claude's four voices are only told apart in English; in other languages the device's voice, pitched per coach, keeps the characters distinct
       if (this.t && (lang === 'en' || !this.find(lang).length)) { try { this.mouth(text, text.length * 64 / (C.rate * rate)); await this.t.speak(text, { voice: C.voice, rate: clamp(C.rate * rate, .7, 1.5), language: lang }); return id === this.id; } catch (e) { if (id !== this.id) return false; if (e && e.code === 'not_granted') this.t = null; } }

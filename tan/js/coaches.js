@@ -103,4 +103,4 @@ function voiceNote(c) { const e = h('p', { class: 'hint vnote', 'aria-live': 'po
 const named = s => s.replace(/\s?\{ad\}/g, P().name ? ' ' + P().name : '').replace(/^\s+/, '');
 const say = (coach, line, key = '') => named(rota(line, coach + key) || '');
 // today's visitor: once each morning another coach takes over one step
-function guestOf(key = dayKey()) { const r = rng('konuk' + key), o = COACH_IDS.filter(c => c !== S.coach); return { coach: pick(o, r()), step: pick(['lenf', 'dis', 'yuz', 'sukur', 'krem', 'canta'], r()) }; }
+function guestOf(key = dayKey()) { const r = rng('konuk' + key), o = COACH_IDS.filter(c => c !== S.coach), any = pick(o, r()), also = P().also; return { coach: also && also !== S.coach && +key.slice(-2) % 2 ? also : any, step: pick(['lenf', 'dis', 'yuz', 'sukur', 'krem', 'canta'], r()) }; }

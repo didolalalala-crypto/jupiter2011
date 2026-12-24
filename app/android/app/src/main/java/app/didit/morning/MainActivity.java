@@ -1,6 +1,7 @@
 package app.didit.morning;
 
 import android.content.Intent;
+import android.media.AudioManager;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -13,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(HomePlugin.class);
         keep(getIntent());
         super.onCreate(savedInstanceState);
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);          // the volume keys turn the coach up, not the ringer
         EdgeToEdge.enable(this);
         // the web app decides what "back" closes; when there is nothing left to close, DidIt! steps into the background
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {

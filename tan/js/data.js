@@ -181,3 +181,32 @@ function garment(k, c) {
   };
   return `<svg viewBox="0 0 100 118" aria-hidden="true">${G[k] || G.yok}</svg>`;
 }
+
+// The introduction. Every question belongs to the coach who knows most about it: c asks, says a line first, and the answers speak for the coaches they fit.
+// goal decides among the coaches someone asked for; the other answers choose between them, and set how long, how hard and how careful the program is.
+const QUIZ = [
+  { k: 'goal', c: 'mujgan', say: _t('Come, sit. Tell Marge everything.'), q: _t('What do you want more of?'), hint: _t('Pick one or two.'), max: 2, a: [[_t('Calm'), { nil: 3 }, 'nil'], [_t('Energy'), { ates: 3 }, 'ates'], [_t('Strength'), { chad: 3 }, 'chad'], [_t('Glutes and core'), { bestie: 3 }, 'bestie'], [_t('Good posture'), { defne: 3 }, 'defne'], [_t('Gentle and fun'), { mujgan: 3 }, 'mujgan']] },
+  { k: 'style', c: 'bestie', say: _t('Okay, be honest with me.'), q: _t('What gets you moving?'), a: [[_t('A kind word'), { nil: 1.4, bestie: .5 }, 0], [_t('A challenge'), { ates: 1.4, chad: 1 }, 1], [_t('A good reason'), { defne: 1.4 }, 2], [_t('A cheeky remark'), { mujgan: 1.4, bestie: .7 }, 3], [_t('Someone doing it with me'), { chad: 1.4, bestie: 1.3 }, 4]] },
+  { k: 'act', c: 'ates', say: _t('No bluffing, I\'ll find out!'), q: _t('How much do you move now?'), a: [[_t('Mostly sitting'), { mujgan: .8, nil: .6 }, 0], [_t('A walk or two a week'), { defne: .7, bestie: .5 }, 1], [_t('Three or four workouts a week'), { bestie: .7, ates: .7 }, 2], [_t('Almost every day'), { chad: .9, ates: .8 }, 3]] },
+  { k: 'mins', c: 'chad', say: _t('Short and done beats long and skipped, bro.'), q: _t('How long should a workout be?'), a: [[_t('10 minutes'), { mujgan: .5, nil: .4 }, 10], [_t('15 minutes'), { bestie: .4, defne: .4 }, 15], [_t('20 minutes'), { chad: .5, ates: .3 }, 20], [_t('30 minutes'), { chad: .6, ates: .5 }, 30]] },
+  { k: 'sore', c: 'defne', say: _t('I\'ll take out the moves that load it.'), q: _t('Anything to go easy on?'), hint: _t('If something hurts right now, see a doctor first.'), max: 4, a: [[_t('Knees'), { mujgan: .6, nil: .4, ates: -.8 }, 'diz'], [_t('Lower back'), { defne: .8, nil: .3, chad: -.3 }, 'bel'], [_t('Shoulders'), { defne: .5, nil: .4, chad: -.4 }, 'omuz'], [_t('Wrists'), { mujgan: .4, ates: .3, chad: -.3 }, 'bilek'], [_t('No, all good'), {}, '']] }
+];
+// what each coach asks about their own field once chosen: the answer is the session that comes first and most often
+const AREA = {
+  nil: [_t('Let\'s loosen one place first.'), _t('Where do you feel tight?'), [_t('My hips'), _t('My back'), _t('My sides and chest')]],
+  ates: [_t('Pick your first round!'), _t('How do you like to sweat?'), [_t('Fast feet'), _t('Boxing'), _t('A bit of everything')]],
+  defne: [_t('We start where it pays off most.'), _t('What needs the most help?'), [_t('My upper back'), _t('My balance'), _t('My core')]],
+  mujgan: [_t('The music is ready, darling.'), _t('What sounds like fun?'), [_t('Dancing in the kitchen'), _t('Stronger knees'), _t('Loose shoulders')]],
+  chad: [_t('The first plate goes on here.'), _t('What do we build first?'), [_t('Chest and arms'), _t('Legs'), _t('Everything')]],
+  bestie: [_t('This is my favorite part.'), _t('What are we working on?'), [_t('Glutes'), _t('Core and posture'), _t('Feeling like the main character')]]
+};
+// the rest is asked by the coach they chose
+const TALK = {
+  name: [_t('Hi, I\'m River. No hurry.'), _t('What should we call you?')], hours: [_t('I count back from the time you leave.'), _t('When does your day start?')], mirror: [_t('Pick the words you need most.'), _t('What should the mirror tell you?')],
+  weight: [_t('This is only for your water.'), _t('How much do you weigh?')], scans: [_t('Under a minute each, and both are up to you.'), _t('Want to be measured?')], deal: [_t('Pick what you could keep even in a bad week.'), _t('Here\'s the deal.')]
+};
+// moves that load a place someone wants to go easy on; their coach swaps them for others of their own
+const LOAD = { diz: ['jumpsquat', 'jack', 'highknee', 'butt', 'skater', 'lunge', 'lowlunge', 'curtsy', 'squat', 'sumo', 'sicra', 'climber', 'child'], bel: ['hinge', 'fold', 'cobra', 'jumpsquat', 'climber', 'press', 'plank'], omuz: ['pushup', 'press', 'dip', 'dog', 'plank', 'box', 'climber', 'kol', 'jack', 'wall', 'clap'], bilek: ['pushup', 'plank', 'dog', 'climber', 'dip', 'birddog', 'cobra', 'catcow', 'kickback'] };
+const PLACES = { diz: _t('knees'), bel: _t('lower back'), omuz: _t('shoulders'), bilek: _t('wrists') };
+// when their own list runs dry, every coach can fall back on these
+const POOL = ['march', 'bridge', 'sidelift', 'step2', 'deadbug', 'walk', 'kalk', 'sway', 'balance', 'parmak', 'wall', 'birddog'];

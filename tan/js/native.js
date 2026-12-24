@@ -17,6 +17,7 @@ const Native = {
   voice(coach, l) { const c = this.cast(l); return c ? c[coach].i : -1; },
   pitch(coach, l) { const c = this.cast(l); return c ? pitchFor(c, coach, x => x.voiceURI || x.name) : SPLIT[coach].any; },
   say(text, l, rate, pitch, volume, coach) { return this.call('TextToSpeech', 'speak', { text, lang: this.tag(l), rate, pitch, volume, voice: this.voice(coach, l), queueStrategy: 0 }); },
+  async volume() { if (!this.on) return null; try { return (await this.call('Home', 'volume')).level; } catch { return null; } },
   hush() { if (this.on) this.call('TextToSpeech', 'stop').catch(() => { }); },
   awake(v) { if (this.on) this.call('KeepAwake', v ? 'keepAwake' : 'allowSleep').catch(() => { }); },
   async ask() { if (!this.on) return false; try { this.allowed = (await this.call('LocalNotifications', 'requestPermissions')).display === 'granted'; } catch { } this.plan(100); return this.allowed; },
