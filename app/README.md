@@ -11,4 +11,4 @@ Needs Node 24, JDK 21 and the Android SDK.
     npm install
     npm run apk      # android/app/build/outputs/apk/debug/app-debug.apk
 
-`android/debug.keystore` signs test builds only, so that a new test build can be installed over the old one. A store release needs its own key, which must never be committed.
+`android/debug.keystore` signs test builds only, so that a new test build can be installed over the old one. A store release needs its own key: put it beside `android/upload.properties` (both are ignored by git) and run `./gradlew bundleRelease`.

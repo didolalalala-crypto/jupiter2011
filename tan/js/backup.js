@@ -4,7 +4,7 @@
 const Backup = {
   name: () => `didit-${dayKey()}.json`,
   // the face map and the favorite song stay behind: one is a face, the other can be large
-  text() { const s = JSON.parse(JSON.stringify(S)); delete s.scans.face; delete s.run; delete s.votes; delete s.onb; return JSON.stringify({ app: 'didit', v: 1, saved: new Date().toISOString(), state: s }); },
+  text() { const s = JSON.parse(JSON.stringify(S)); delete s.scans.face; delete s.run; delete s.votes; delete s.onb; delete s.settings.live; return JSON.stringify({ app: 'didit', v: 1, saved: new Date().toISOString(), state: s }); },
   async save() { const ok = await saveFile(this.name(), this.text(), 'application/json'); if (ok) { S.saved = Date.now(); Store.save(); toast(_t('Backup saved. Keep it somewhere outside this phone.')); } return ok; },
   pick() { const f = h('input', { type: 'file', accept: '.json,application/json', onchange: () => f.files[0] && Backup.read(f.files[0]) }); f.click(); },
   async read(file) {
@@ -26,7 +26,7 @@ const Backup = {
     }
     const sc = obj(raw.scans), br = obj(sc.breath), re = obj(sc.react), scans = {}; if (br.in > 0 && br.ex > 0) scans.breath = { in: num(br.in, .3, 20, 3), ex: num(br.ex, .3, 20, 4), bpm: num(br.bpm, 1, 60, 12), at: num(br.at, 0, 1e14, 0) }; if (re.base > 0) scans.react = { base: num(re.base, 80, 5000, 400), at: num(re.at, 0, 1e14, 0) };
     const bond = {}; for (const c of COACH_IDS) if (obj(raw.bond)[c]) { const b = obj(raw.bond[c]); bond[c] = { day: '', moved: {} }; for (const t of TRAITS) bond[c][t] = num(b[t], -1, 1, 0); }
-    const st = obj(raw.settings), settings = {}; for (const k of ['voice', 'sfx', 'hands', 'haptic', 'hidden', 'remind', 'mic', 'lset', 'wid']) if (k in st) settings[k] = !!st[k]; settings.ui = one(st.ui, ['en', 'tr'], UI); settings.units = one(st.units, ['us', 'metric'], F.settings.units); settings.gap = one(st.gap, [60, 120], 60); settings.face = one(st.face, ['guasha', 'yoga'], 'guasha'); if (/^\w{1,12}$/.test(st.breath)) settings.breath = st.breath;
+    const st = obj(raw.settings), settings = {}; for (const k of ['voice', 'sfx', 'hands', 'haptic', 'hidden', 'remind', 'mic', 'lset', 'wid', 'nolive']) if (k in st) settings[k] = !!st[k]; settings.ui = one(st.ui, ['en', 'tr'], UI); settings.units = one(st.units, ['us', 'metric'], F.settings.units); settings.gap = one(st.gap, [60, 120], 60); settings.face = one(st.face, ['guasha', 'yoga'], 'guasha'); if (/^\w{1,12}$/.test(st.breath)) settings.breath = st.breath;
     const tm = obj(raw.tomorrow), g = obj(raw.grow), fit = outfit(obj(tm.outfit)), tone = obj(p.tone);
     return {
       v: 1, coach: one(raw.coach, COACH_IDS, 'nil'), profile: { name: str(p.name, 24), sex: one(p.sex, ['kadin', 'erkek', '-'], ''), h: num(p.h, 130, 210, f.h), w: num(p.w, 35, 160, f.w), act: num(p.act, 0, 3, 1), desk: p.desk !== false, wake: time(p.wake, f.wake), leave: time(p.leave, f.leave), start: time(p.start, f.start), end: time(p.end, f.end), sleep: time(p.sleep, f.sleep), commute: one(p.commute, LEAVES.map(l => l[0]), f.commute), days: list(p.days, 7, d => num(d, 0, 6, null)), faith: one(p.faith, ['dua', 'sukur', 'ikisi'], 'ikisi'), goal: num(p.goal, 1, 7, 5), lang: one(p.lang, Object.keys(LANGS), f.lang), mood: one(p.mood, ['sakin', 'enerji'], 'sakin'), need: list(p.need, 9, n => one(n, Object.keys(NEEDS), null)), tone: { sert: num(tone.sert, 0, 9, 0), coskun: num(tone.coskun, 0, 9, 0), bilgi: num(tone.bilgi, 0, 9, 0), saka: num(tone.saka, 0, 9, 0) } },

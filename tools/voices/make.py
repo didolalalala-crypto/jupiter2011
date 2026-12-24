@@ -19,7 +19,7 @@ CAST = {
     'marge': ('af_bella', 1.0, .88, 'en-us'),     # lower and older
     'river-tr': (4, .94, 1, 'tr'),                # F5, gentle and soothing
     'blaze-tr': (5, 1.08, 1, 'tr'),               # M1, lively
-    'daphne-tr': (2, 1.02, 1, 'tr'),              # F3, a clear announcer
+    'daphne-tr': (3, 1.02, 1, 'tr'),              # F4, crisp and sure; F3 came too close to F5
     'marge-tr': (1, 1.0, .88, 'tr'),              # F2, cheerful, made lower and older
     'lesson-de': (2, .9, 1, 'de'), 'lesson-tr': (2, .9, 1, 'tr'), 'lesson-en': ('bf_emma', .88, 1, 'en-gb'),
     'lesson-es': ('ef_dora', .9, 1, 'es'), 'lesson-it': ('if_sara', .9, 1, 'it'), 'lesson-fr': ('ff_siwis', .9, 1, 'fr-fr'),

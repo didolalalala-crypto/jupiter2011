@@ -17,7 +17,7 @@ const Remind = {
   banner(e) { noBan(); const b = h('div', { class: 'ban', role: 'alert' }, h('div', { class: 'av', style: { '--c': COACH[S.coach].color } }, new Bust(S.coach).svg), h('div', {}, h('b', {}, e.name), h('small', {}, this.line(e))), h('button', { type: 'button', class: 'mini', onclick: () => { b.remove(); doEvent(e); } }, ['ogun', 'program', 'takviye'].includes(e.kind) ? _t('OK') : e.kind === 'aksam' ? _t('Prepare') : _t('Start')), iconBtn('x', _t('Later'), () => { Bond.learn({ push: -.02 }); b.remove(); })); $('#layer').append(b); setTimeout(() => b.remove(), 45000); }
 };
 
-Store.load(); Sky.init(); Native.init(); Voice.init(); Brain.init();
+Store.load(); Sky.init(); Native.init(); Voice.init(); Brain.init(); Live.init();
 document.fonts && document.fonts.load('700 20px Gabarito').catch(() => { });
 go('bugun'); Backup.hello(); setInterval(() => Remind.tick(), 15000); Remind.tick();
 Store.connect().then(r => { if (r === 'newer' && !$('.play')) go(route || 'bugun'); });

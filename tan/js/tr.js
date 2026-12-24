@@ -1,6 +1,7 @@
 'use strict';
 // Turkish text for every English string of the app (see i18n.js)
 const TRD = {
+ "Try again": "Tekrar dene",
  "The coaches are drawn characters, and their voices are made by a computer.": "Koçlar çizim karakterlerdir, sesleri bilgisayarda üretilmiştir.",
  "That makes about {0} of water a day.": "Bu, günde yaklaşık {0} su demek.",
  "Stop following my voice": "Sesimi takip etmeyi bırak",
@@ -1239,5 +1240,16 @@ const TRD = {
  "Your horizon, on your home screen": "Ufkun ana ekranında",
  "See your week, what comes next and your water without opening the app.": "Haftanı, sıradakini ve suyunu uygulamayı açmadan gör.",
  "No thanks": "İstemiyorum",
- "Add the home screen widget": "Ana ekran widget'ını ekle"
+ "Add the home screen widget": "Ana ekran widget'ını ekle",
+ "Your coaches have their own voices now.": "Koçların artık kendi sesleriyle konuşuyor.",
+ "Get the voices": "Sesleri indir",
+ "Getting the voices, {0}%": "Sesler iniyor, %{0}",
+ "Warming up their voices…": "Seslerini açıyorlar…",
+ "This device has no room for the voices": "Bu cihazda seslere yer yok",
+ "The download stopped": "İndirme yarıda kaldı",
+ "Give every coach their own voice here": "Burada her koç kendi sesiyle konuşsun",
+ "You can keep chatting meanwhile.": "Bu sırada sohbete devam edebilirsin.",
+ "The chat goes on with the voices of your device.": "Sohbet cihazının sesleriyle devam ediyor.",
+ "One download of about {0} MB, kept on this device. Best on Wi-Fi.": "Tek seferlik, yaklaşık {0} MB, bu cihazda kalır. Wi-Fi ile indir.",
+ "Coaches' own voices in the AI chat ({0} MB)": "Yapay zekâ sohbetinde koçların kendi sesi ({0} MB)"
 };

@@ -32,8 +32,15 @@ android {
         }
     }
     testOptions { unitTests { includeAndroidResources = true } }
+    // the store key stays outside git: app/android/upload.properties with storeFile, storePassword, keyAlias, keyPassword
+    def store = rootProject.file('upload.properties')
+    if (store.exists()) {
+        def u = new Properties(); store.withInputStream { u.load(it) }
+        signingConfigs { upload { storeFile rootProject.file(u.storeFile); storePassword u.storePassword; keyAlias u.keyAlias; keyPassword u.keyPassword } }
+    }
     buildTypes {
         release {
+            if (store.exists()) signingConfig signingConfigs.upload
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

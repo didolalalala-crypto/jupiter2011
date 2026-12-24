@@ -91,6 +91,8 @@ input,textarea,select{font:500 16px Figtree,sans-serif;color:var(--ink);backgrou
 @media(max-height:700px){.pics{display:none}.gateway .stage{flex-basis:150px}.gateway .pull{margin-bottom:34px}.onb.tall .stage{min-height:0}.deal .picks{grid-template-columns:repeat(2,minmax(0,1fr))}.deal .pick{padding:10px 12px;align-content:start}}
 .gsvg{border-radius:14px;overflow:hidden;background:linear-gradient(#7cc8ea,#d9f0ee)}.gsvg svg{width:54px;height:54px;display:block}
 
+.live[hidden],.live [hidden]{display:none}.live i{height:7px;border-radius:9px;margin-top:7px;background:linear-gradient(var(--sun),var(--sun)) 0/calc(var(--v)*100%) 100% no-repeat color-mix(in srgb,var(--ink) 10%,transparent)}
+
 /* home */
 .home{overflow-y:auto;overflow-x:clip;display:flex;flex-direction:column;scrollbar-width:none}.home::-webkit-scrollbar,.page::-webkit-scrollbar{display:none}
 .htop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:calc(18px + var(--safet)) 14px 4px 20px;color:var(--sky);z-index:3;transition:color .8s}.htop p{margin-top:4px;font-weight:500}
