@@ -13,9 +13,10 @@ To run it: `python3 -m http.server` in the repository root, then `http://localho
 | `js/sound.js`, `voice/` | Sounds, endless music, and the voices: one MP3 of recorded lines per coach, in English and Turkish, plus the lessons. The phone app carries only `intro*.mp3`, everyone's first words, and fetches the rest when a coach is chosen |
 | `js/live.js`, `js/live-worker.js` | The coaches' own voices for what the AI writes, made on the device: an optional download on claude.ai |
 | `js/streak.js` | Mornings in a row by the person's own promise, and what a streak lets the coach wear |
-| `js/actor.js`, `js/three.js`, `coach/` | The coaches in three dimensions: loads their bodies, turns `MOVES` into joints, draws them with three.js; made by `tools/coaches` |
+| `js/sculpt.js` | The coaches in three dimensions: bodies made of quads, dressed from the start, and faces that look, blink and talk |
+| `js/actor.js`, `js/three.js` | Turns `MOVES` into joints and draws the coaches with three.js |
 | `js/moves.js` | What the coaches do (`MOVES`), written flat as seen from the front or the side |
-| `js/figure.js`, `js/body.js` | The same coaches as drawings, for browsers without WebGL (`?no3d` shows them) |
+| `js/figure.js`, `js/body.js` | The same coaches as drawings: every small icon, the widgets, and browsers without WebGL (`?no3d` shows them) |
 | `js/train.js` | Workouts: each coach's three sessions (`PROGRAM` in `js/data.js`), their days, rounds and rests |
 | `js/sky.js` | The sky, the sun and each day's own sunrise |
 | `js/listen.js` | Follows a voice through a known sentence with the microphone, on the device: loudness only, no words recognised, nothing stored or sent |
