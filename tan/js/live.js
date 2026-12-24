@@ -36,7 +36,7 @@ const Live = {
       await this.play(r.wave, L[i], pitch, an); if (id !== Voice.id) return true; Voice.speaking = false; Voice.now = null;
     } return true;
   },
-  ears(c) { const an = c.createAnalyser(); an.fftSize = 512; const g = c.createGain(); g.gain.value = 1.15; an.connect(g).connect(c.destination); return an; },
+  ears(c) { const an = c.createAnalyser(); an.fftSize = 512; an.connect(c.destination); return an; },
   play(wave, text, pitch, an) { const c = Snd.ctx, b = c.createBuffer(1, wave.length, 44100), ms = wave.length / 44.1 / pitch; b.copyToChannel(wave, 0); Voice.speaking = true; return new Promise(ok => { const s = Voice.src = c.createBufferSource(); s.buffer = b; s.playbackRate.value = pitch; s.connect(an); s.onended = ok; s.start(); Voice.mouth(text, ms, an); setTimeout(ok, ms + 900); }); },
   // The Turkish coaches are the same people live and recorded, so they can say the person's name. Lines with the name are made ahead,
   // in quiet moments while the voices are awake, and kept on the device: later they come at once, without waking anything.

@@ -23,6 +23,7 @@ const goBtn = (t, f, wait) => h('button', { class: 'go' + (wait ? ' wait' : ''),
 // a scan is finished: the button appears, Skip leaves
 const scanDone = el => { el.querySelector('.go').classList.remove('wait'); const s = el.querySelector('.skip'); s && s.remove(); };
 function onboard(i = 0) {
+  if (S.votes && S.votes.length > QUIZ.length) { S.votes = []; i = Math.min(i, 2); }          // a set-up left half way in 1.5 asked other questions
   const p = P(), save = () => Store.save(), votes = S.votes || (S.votes = []);
   const L = [
     { splash: true },
@@ -33,7 +34,7 @@ function onboard(i = 0) {
     { t: _t('How much do you weigh?'), s: _t('Only to work out how much water you need.'), body: () => { const m = measures(null, 'kilo'); return [h('div', { class: 'wbox' }, m[1], m[0]), m[2], toggle(_t('I work at a desk'), p.desk, v => { p.desk = v; save(); })]; } },
     { scans: true }, { goal: true }
   ];
-  const st = L[i]; if (!st) return; const next = () => { if (st.ok) { const r = st.ok(); if (r !== true) return toast(r); } st.leave && st.leave(); S.onb = i + 1; save(); if (i > QUIZ.length + 2) Voice.speak(fresh(COACH[S.coach].grow.brief)); onboard(i + 1); }, back = () => { st.leave && st.leave(); onboard(i - 1); }, k = i / (L.length - 1);
+  i = clamp(i, 0, L.length - 1); const st = L[i], next = () => { if (st.ok) { const r = st.ok(); if (r !== true) return toast(r); } st.leave && st.leave(); S.onb = i + 1; save(); if (i > QUIZ.length + 2) Voice.speak(fresh(COACH[S.coach].grow.brief)); onboard(i + 1); }, back = () => { st.leave && st.leave(); onboard(i - 1); }, k = i / (L.length - 1);
   shade(.3); Sky.go({ t: lerp(.06, .42, k), alt: lerp(-.42, .05, k), x: .5, r: .3 }, 700);
   if (st.splash) {
     const L0 = { t: .1, alt: -.24, x: .5, r: .34 }, pull = h('div', { class: 'pull', 'aria-hidden': 'true' }, h('span', {}, icon('back', 30)), h('p', {}, _t('Pull the sun up'))), sky = h('div', { class: 'logo gate' }, h('div', {}, h('h1', {}, 'DidIt!'), h('p', {}, _t('Six coaches. One sunrise. A morning that runs itself.'))), pull), begin = () => { if (begin.x) return; begin.x = 1; Snd.wake(); Snd.fx('done'); buzz([30, 50, 60]); Sky.go({ t: .42, alt: .3 }, 900).then(next); };
