@@ -37,7 +37,7 @@ const ICON = {
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.500"/>', drop: '<path d="M12 3.500c3.500 4.500 5.500 7.300 5.500 10a5.500 5.500 0 0 1-11 0c0-2.700 2-5.500 5.500-10Z"/>', pill: '<rect x="3.500" y="8" width="17" height="8" rx="4"/><path d="M12 8v8"/>',
   fork: '<path d="M7 3v7a2.500 2.500 0 0 0 5 0V3M9.500 12.500V21M17 21v-8c-2 0-2.500-2-2.500-5s1-5 2.500-5Z"/>', wind: '<path d="M3 9h11a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7"/>', walk: '<circle cx="13" cy="4.500" r="1.800"/><path d="m9 21 2.500-6-2-3 1.500-5 3.500 3 2.500.500M11.500 15l3 2 .5 4M11 7 7.500 9.500 7 13"/>',
   bag: '<path d="M5 8h14l1 12H4ZM9 8V6.500a3 3 0 0 1 6 0V8"/>', hanger: '<path d="M12 9V7.500a2 2 0 1 1 2-2M12 9 3 16.500c-1 .8-.5 2 .7 2h16.600c1.200 0 1.700-1.200.7-2Z"/>', brush: '<path d="M4 14h9v5H4ZM5 14v-3M8 14v-3M11 14v-3M13 16.500h8"/>', face: '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 14.500c1.800 2 5.200 2 7 0M9 9.500v.5M15 9.500v.5"/>', heart: '<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20Z"/>', road: '<path d="M8 4 4 20M16 4l4 16M12 5v2.500M12 11v3M12 17.500V20"/>', mirror: '<ellipse cx="12" cy="10" rx="6" ry="7.500"/><path d="M12 17.500V21M8.500 21h7M9.500 8l2.500-2.500"/>', shower: '<path d="M4 21V7a4 4 0 0 1 8 0M8 11a4 4 0 0 1 8 0ZM9 14.500v1.500M12 14.500V18M15 14.500v1.500"/>',
-  shuffle: '<path d="M3 7h4l9 10h5M3 17h4l2.500-2.800M13 9.500 16 7h5M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/>', back: '<path d="m14 6-6 6 6 6"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M9 21h6"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15ZM10 20.500h4"/>', note: '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>', list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', swap: '<path d="M7 4 4 7l3 3M4 7h13M17 14l3 3-3 3M20 17H7"/>'
+  grip: '<path d="M5 9h14M5 15h14"/>', shuffle: '<path d="M3 7h4l9 10h5M3 17h4l2.500-2.800M13 9.500 16 7h5M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/>', back: '<path d="m14 6-6 6 6 6"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M9 21h6"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15ZM10 20.500h4"/>', note: '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>', list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', swap: '<path d="M7 4 4 7l3 3M4 7h13M17 14l3 3-3 3M20 17H7"/>'
 };
 const icon = (n, s = 24) => h('span', { class: 'ic', 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>` });
 const iconBtn = (n, label, onclick, p = {}) => h('button', { class: 'ib', type: 'button', 'aria-label': label, title: label, onclick, ...p }, icon(n));
@@ -46,6 +46,7 @@ function toast(t, ms = 3200) { const e = $('#toast'); e.textContent = t; e.class
 
 // a panel that slides up; returns a close function
 function sheet(title, body, opt = {}) {
+  const tst = $('#toast'); tst && tst.classList.remove('on');
   const prev = document.activeElement, box = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('header', {}, h('h2', {}, title), iconBtn('x', _t('Close'), () => close())), h('div', { class: 'sbody' }, body));
   const back = h('div', { class: 'back', onclick: e => e.target === back && close() }, box); $('#layer').append(back); requestAnimationFrame(() => back.classList.add('on'));
   const key = e => e.key === 'Escape' && close(); addEventListener('keydown', key); box.querySelector('button').focus({ preventScroll: true });
@@ -59,7 +60,7 @@ const FRESH = () => ({
   v: 1, at: 0, ready: false, coach: 'nil',
   profile: { name: '', sex: '', h: 165, w: 62, act: 1, desk: true, wake: '06:30', leave: '08:00', start: '09:00', end: '18:00', sleep: '23:00', commute: 'araba', days: [1, 2, 3, 4, 5], faith: 'ikisi', goal: 5, lang: UI === 'en' ? 'es' : 'en', mood: 'sakin', need: ['enerji'], tone: { sert: 0, coskun: 0, bilgi: 0, saka: 0 } },
   scans: {}, bond: {}, supps: [], meals: [], program: [], closet: null, aff: [], dua: [], playlist: '',
-  bag: [_t('Phone'), _t('Wallet'), _t('Keys'), _t('Lunch box'), _t('Water bottle')], tomorrow: null, off: {}, days: {}, chat: [],
+  bag: [_t('Phone'), _t('Wallet'), _t('Keys'), _t('Lunch box'), _t('Water bottle')], tomorrow: null, off: {}, order: [], own: [], len: 'normal', grow: null, days: {}, chat: [],
   settings: { voice: true, sfx: true, hands: true, haptic: true, hidden: true, remind: true, ui: UI, units: /^en-US/i.test(navigator.language || '') ? 'us' : 'metric' }
 });
 let S = FRESH();

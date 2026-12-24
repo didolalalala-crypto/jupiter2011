@@ -28,8 +28,8 @@ class Player {
     const visit = this.guest && this.guest.step === st.id && this.guest.coach !== S.coach; this.coach = visit ? this.guest.coach : S.coach; this.bust = new Bust(this.coach); this.av.replaceChildren(this.bust.svg); this.av.style.display = ''; this.av.style.setProperty('--c', COACH[this.coach].color);
     [...this.dots.children].forEach((d, k) => d.className = k < i ? 'on' : k === i ? 'now' : ''); this.dots.setAttribute('aria-valuenow', i); this.left(); this.pbIcon();
     const l = this.light(); shade(l.t); Sky.go(l, 900); this.title(STEPS[st.id] ? STEPS[st.id].t : ''); this.main(_t('Did it!'), () => this.finish());
-    const line = visit ? COACH[this.coach].guest + ' ' + say(this.coach, COACH[this.coach].step[st.id], st.id) : COACH[this.coach].step ? say(this.coach, COACH[this.coach].step[st.id] || '', st.id) : '';
-    const r = RUN[st.id](this, line) || {}; this.ticker = r.tick; this.end = () => { r.end && r.end(); this.ticker = null; }; this.el.classList.toggle('still', !this.seqd && st.id !== 'araba');
+    const line = visit ? COACH[this.coach].guest : COACH[this.coach].step ? say(this.coach, COACH[this.coach].step[st.id] || '', st.id) : '';
+    const r = (RUN[st.id] || RUN.kendi)(this, line) || {}; this.ticker = r.tick; this.end = () => { r.end && r.end(); this.ticker = null; }; this.el.classList.toggle('still', !this.seqd && st.id !== 'araba');
     if (visit) toast(_t('Guest coach: {0}', COACH[this.coach].name));
   }
   title(t) { this.h1.textContent = t; }

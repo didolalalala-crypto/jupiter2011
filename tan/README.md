@@ -19,7 +19,9 @@ To run it: `python3 -m http.server` in the repository root, then `http://localho
 | `js/face.js`, `mp/` | Camera and face map (MediaPipe, on the device) |
 | `js/brain.js` | The AI coach (on claude.ai) and the offline answers |
 | `js/native.js` | Phone voice, reminders and back button in the installed app |
-| `js/onboard.js`, `js/screens.js` | Set-up and scans; Today, Tomorrow, Sunrises, My coach, Settings |
+| `js/onboard.js`, `js/screens.js` | Set-up and scans; Today, Horizon, My coach, Settings, preparing tomorrow, editing the morning |
+
+A new morning starts with four steps; the rest wait in `QUEUE` (`js/screens.js`) and are offered one at a time after every second or third finished morning. A person's own steps and order live in `S.own` and `S.order`.
 
 A new script also goes into the list in `sw.js`, with `V` raised by one.
 
