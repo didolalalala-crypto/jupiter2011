@@ -93,7 +93,7 @@ const DEEP = {
   press: m => ({ ...m, keys: m.keys.map((k, i) => ({ ...k, l: i ? [-34, -106] : [-52, -8], r: i ? [34, -106] : [52, -8], lz: 10, rz: 10 })) }),
   box: m => ({ ...m, stance: 1, keys: [{ d: 300, l: [-15, 10], r: [15, 4], lz: 34, rz: 42, sh: 1, turn: -.35 }, { d: 120, l: [-15, 8], r: [6, 6], lz: 32, rz: 112, turn: -.9, lean: 2, x: 4, y: 8 }, { d: 220, l: [-15, 10], r: [15, 4], lz: 34, rz: 42, turn: -.35 }, { d: 130, l: [-4, 4], r: [15, 6], lz: 114, rz: 34, turn: .75, lean: -2, x: -4, y: 8 }] }),
   selam: m => ({ ...m, base: { open5: 1 }, keys: [{ d: 330, r: [70, -62], rz: 14, tilt: 5, smile: 1.15, x: -3 }, { d: 330, r: [104, -44], rz: 14, tilt: 5, smile: 1.15, x: -3 }] }),
-  boyun: m => m
+  kurek: m => ({ ...m, keys: m.keys.map((k, i) => i ? k : { ...k, l: [-30, 26], r: [30, 26], lz: 46, rz: 46 }) })
 };
 class Moves3 {
   // body: whose joints; name and move: from MOVES
