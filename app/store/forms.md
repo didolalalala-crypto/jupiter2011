@@ -12,6 +12,7 @@ True for the phone app in this folder as it is now. Go through them again if an 
 | News app, government app, financial features | No |
 | Health apps | Yes: sleep, stress and activity support / nutrition and weight management only for the reminders the person types in. Not a medical device |
 | Data safety: does the app collect or share user data | No. Everything is processed and kept on the device and nothing is sent to us or anyone else |
+| Data safety: downloads | The app fetches recorded voices from GitHub; no personal data goes with the request |
 | Data safety: backup | The person can save a file themselves, to a place they choose |
 | Advertising ID | Not used |
 | Permissions | Camera: mirror and face map, on the device. Microphone: following the spoken line, on the device, loudness only. Notifications: reminders the person turned on |

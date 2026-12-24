@@ -3,9 +3,9 @@
 // Without it the chat speaks with whatever voices the device has (see castVoices).
 // In the phone app they are part of the app: they wake when a sentence was never recorded, such as a line or a prayer of the person's own, and sleep again after a while.
 const Live = {
-  idx: null, state: '', k: 0, w: null, n: 0, jobs: {}, steps: 4,
+  idx: null, state: '', k: 0, w: null, n: 0, jobs: {}, steps: 8,
   // which of the model's voices each coach has, how fast, and how much lower: the same people as in the Turkish recordings
-  cast: { nil: [4, .94, 1], ates: [5, 1.08, 1], defne: [3, 1.02, 1], mujgan: [1, 1, .88] },
+  cast: { nil: [4, .94, 1], ates: [5, 1.08, 1], defne: [3, 1.02, 1], mujgan: [0, 1, 1], chad: [6, 1.06, 1], bestie: [1, 1.08, 1] },
   get mb() { return Math.round(this.idx.size / 1e6); },
   async init() { if (!Native.on && !window.claude || !window.indexedDB || !window.Worker || navigator.deviceMemory < 3) return; try { const r = await fetch('live/index.json'); if (r.ok) this.idx = await r.json(); } catch { } this.tell(); if (this.idx && !Native.on && S.settings.live) this.start(); },
   // in the app: ready before it is needed, gone from memory when it has not been for three minutes
@@ -35,7 +35,7 @@ const Live = {
     this.w.postMessage({ type: 'drop', before: this.n + 1 }); const [voice, sp, pitch] = this.cast[coach], L = this.split(text); if (!L.length) return true; const make = t => { const j = this.ask({ type: 'say', text: t, lang, voice, speed: sp / pitch, steps: this.steps }); j.catch(() => { }); return j; };
     const an = this.ears(c); let next = make(L[0]);
     for (let i = 0; i < L.length; i++) {
-      const r = await next; if (id !== Voice.id) return true; if (!r.wave) return false; const secs = r.wave.length / 44100, pace = r.ms / 1000 / secs; this.steps = clamp(this.steps + (pace > 1.1 ? -1 : pace < .55 ? 1 : 0), 3, 8); next = i + 1 < L.length ? make(L[i + 1]) : null;
+      const r = await next; if (id !== Voice.id) return true; if (!r.wave) return false; const secs = r.wave.length / 44100, pace = r.ms / 1000 / secs; this.steps = clamp(this.steps + (pace > 1.1 ? -1 : pace < .55 ? 1 : 0), 7, 10); next = i + 1 < L.length ? make(L[i + 1]) : null;
 await this.play(r.wave, L[i], pitch, an); if (id !== Voice.id) return true; Voice.speaking = false; Voice.now = null;
     } return true;
   },
@@ -48,7 +48,7 @@ await this.play(r.wave, L[i], pitch, an); if (id !== Voice.id) return true; Voic
     try {
       for (const t of [C.wake, C.end, C.eve, C.night, Object.values(C.step), C.praise, C.skip, C.brk].flat(9).filter(x => typeof x === 'string' && x.includes('{ad}')).map(named)) {
         const key = `say/${who}/${t}`; if (await this.kept(key).catch(() => 1)) continue; let still = 0; while (this.state === 'ready' && still < 3) { await sleep(500); still = Voice.speaking || Object.keys(this.jobs).length ? 0 : still + 1; } if (this.state !== 'ready' || S.coach !== who) break;
-        const r = await this.ask({ type: 'say', text: t, lang: 'tr', voice, speed: sp / pitch, steps: 6 }); if (r.wave) await this.kept(key, Int16Array.from(r.wave, x => Math.max(-1, Math.min(1, x)) * 32767));
+        const r = await this.ask({ type: 'say', text: t, lang: 'tr', voice, speed: sp / pitch, steps: 10 }); if (r.wave) await this.kept(key, Int16Array.from(r.wave, x => Math.max(-1, Math.min(1, x)) * 32767));
       }
     } catch { } this.learning = false;
   },

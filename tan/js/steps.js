@@ -75,7 +75,8 @@ RUN.takviye = (p, line) => {
 
 // ---- movement with the coach
 RUN.lenf = (p, line) => {
-  const f = new Figure(p.coach, { label: _t('Your coach showing the movement') }), n = [4, 6, 9][LEVEL(p)], r = rng('lenf' + dayKey()), pool = LYMPH.slice(1, -1).sort(() => r() - .5), list = [LYMPH[0], ...pool.slice(0, n - 2), LYMPH[LYMPH.length - 1]]; p.stage.append(f.svg); p.av.style.display = 'none'; Music.start('enerji');
+  // the collarbone pump opens and a belly breath closes; what lies between is the coach's own warm-up, a little different every day
+  const f = new Figure(p.coach, { label: _t('Your coach showing the movement') }), n = [4, 6, 9][LEVEL(p)], W = PROGRAM[p.coach].warm, d0 = dayNo() * 3, own = [...Array(Math.min(n - 2, W.length))].map((_, i) => W[(d0 + i) % W.length]).map(k => [k, WORK[k][0], 38, WORK[k][1]]), list = [LYMPH[0], ...own, LYMPH[LYMPH.length - 1]]; p.stage.append(f.svg); p.av.style.display = 'none'; Music.start('enerji');
   p.seq(list.map((m, i) => ({ secs: m[2], title: m[1], cue: m[3], lead: i ? '' : line, enter() { f.setMove(MOVES[m[0]]); } })));
   p.onpause = v => { f.paused = v; Music.duck(v); }; return { tick(dt, talk) { f.tick(dt, talk); }, end() { Music.stop(); } };
 };

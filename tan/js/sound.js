@@ -58,28 +58,41 @@ const Music = {
 // ---- the coach's voice. First choice: recorded lines, one real voice per coach (voice/*.mp3, made with Kokoro; see tools/voices).
 // What is not recorded (AI replies, the person's own sentences, Turkish) is read by Claude's voices on claude.ai or by the device.
 const Pack = {
-  idx: null, buf: {}, name: { nil: 'river', ates: 'blaze', defne: 'daphne', mujgan: 'marge' },
+  idx: null, buf: {}, name: { nil: 'river', ates: 'blaze', defne: 'daphne', mujgan: 'marge', chad: 'chad', bestie: 'bestie' },
   async init() { try { const r = await fetch('voice/index.json'); if (r.ok) this.idx = await r.json(); } catch { } if (this.idx) this.load(this.of(S.coach, UI)).catch(() => { }); },
-  load(n) { if (!n) return Promise.reject(new Error('no pack')); return this.buf[n] || (this.buf[n] = fetch(`voice/${n}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(e => { delete this.buf[n]; throw e; })); },
+  soon(c) { if (this.idx) this.load(this.of(c, UI)).catch(() => { }); },
+  // On a web page the packs lie beside it. The phone app fetches a coach's voice from the internet the first time it is needed and keeps it;
+  // until then the first words of every coach come from a small pack inside the app.
+  got: {}, got0: {},
+  load(n) { if (!n) return Promise.reject(new Error('no pack')); return this.buf[n] || (this.buf[n] = this.fetch(n).then(b => { this.ready[n] = b; delete this.got[n]; this.tell(); return b; }).catch(e => { delete this.got[n]; this.tell(n); setTimeout(() => delete this.buf[n], 20000); throw e; })); },
+  ready: {}, tell(bad) { document.dispatchEvent(new CustomEvent('pack', { detail: bad })); },
+  async fetch(n) {
+    const src = Native.on && this.idx._from && !n.startsWith('intro') ? this.idx._from : null, key = src && src.v + '/' + n; if (src) { const k = await this.kept(key).catch(() => null); if (k) return k; }
+    const r = await fetch((src ? src.url : 'voice/') + n + '.mp3'); if (!r.ok) throw new Error(r.status); if (!src || !r.body) return r.arrayBuffer();
+    const size = Object.values(this.idx[n]).reduce((a, [o, l]) => Math.max(a, o + l), 0), c = [], rd = r.body.getReader(); let have = 0; for (; ;) { const { done, value } = await rd.read(); if (done) break; c.push(value); have += value.length; this.got[n] = Math.min(.99, have / size); this.tell(); }
+    if (have < size) throw new Error('short'); const b = await new Blob(c).arrayBuffer(); this.kept(key, b.slice(0)).catch(() => { }); return b;
+  },
+  db() { return new Promise((ok, no) => { const r = indexedDB.open('didit-voice', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = no; }); },
+  async kept(name, put) { const d = await this.db(); return new Promise((ok, no) => { const s = d.transaction('p', put ? 'readwrite' : 'readonly').objectStore('p'), r = put ? s.put(put, name) : s.get(name); r.onsuccess = () => ok(r.result); r.onerror = no; }); },
   of(coach, lang) { const n = lang !== UI ? 'lesson-' + lang : this.name[coach] + (UI === 'tr' ? '-tr' : ''); return this.idx && this.idx[n] ? n : null; },
   // cut a text into recorded pieces; a sentence that only carries a number may stay silent (the caption shows it)
-  cut(n, text) {
-    const I = this.idx[n]; let s = text.trim(); if (S.profile.name) s = s.replace(new RegExp(' ' + S.profile.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\d])', 'gu'), ''); const out = []; let miss = 0;
+  cut(n, text, who = '') {
+    const I = who ? new Proxy(this.idx[n], { get: (o, k) => o[who + k] }) : this.idx[n]; let s = text.trim(); if (S.profile.name) s = s.replace(new RegExp(' ' + S.profile.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\d])', 'gu'), ''); const out = []; let miss = 0;
     while (s) { let hit = null; const ends = [...s.matchAll(/[.!?…:](?=\s|$)|$/g)].map(m => m.index + (m[0] ? 1 : 0)).reverse(); for (const e of ends) { const k = s.slice(0, e).trim(); if (I[k] || I[k + '.']) { hit = [I[k] || I[k + '.'], k, e]; break; } } if (hit) { out.push(hit); s = s.slice(hit[2]).trim(); continue; } const e = ends[ends.length - 1] || s.length; if (!/\d/.test(s.slice(0, e))) return null; miss++; s = s.slice(e).trim(); }
     return out.length ? out : null;
   }
 };
 // system voices that suit each character, where the device has them
-const LIKE = { nil: /samantha|uk english female|sonia|libby|karen|yelda|x-(sfg|iob|efu)/i, ates: /daniel|alex\b|aaron|uk english male|ryan|guy|david|tolga|cem|x-(iom|tpd|iol|ama)/i, defne: /serena|martha|zira|jenny|google us english|filiz|x-(tpf|iog|cfs)/i, mujgan: /grandma|moira|tessa|susan|hazel|catherine|emel|x-(tpc|mfm)/i };
+const LIKE = { nil: /samantha|uk english female|sonia|libby|karen|yelda|x-(sfg|iob|efu)/i, ates: /daniel|alex\b|aaron|uk english male|ryan|guy|david|tolga|cem|x-(iom|tpd|iol|ama)/i, defne: /serena|martha|zira|jenny|google us english|filiz|x-(tpf|iog|cfs)/i, mujgan: /grandma|moira|tessa|susan|hazel|catherine|emel|x-(tpc|mfm)/i, chad: /alex\b|gordon|arthur|aaron|david|mark|ahmet|x-(tpd|iol|tmc)/i, bestie: /zoe|ava\b|allison|nicky|aria|libby|x-(iob|sfg|efu)/i };
 const ODD = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo\b|grandpa|reed|rocko|sandy|shelley/i;
 // which of the device's voices are a man's, as far as the names tell
 const MAN = /\b(male|man|erkek|daniel|alex|aaron|arthur|gordon|oliver|thomas|fred|ryan|guy|david|mark|george|james|tolga|ahmet|cem|x-(iom|tpd|iol|rjs|gbd|gbb|aub|aud|ama|tmc))\b/i;
 // With too few voices to go round, pitch makes the difference: Blaze goes down to a man's range, Marge a little lower and Daphne in between, River above.
-const SPLIT = { ates: { man: .85, any: .55 }, nil: { man: 1.5, any: 1.25 }, defne: { man: 1.3, any: .98 }, mujgan: { man: 1.15, any: .8 } };
+const MEN = ['ates', 'chad'], SPLIT = { ates: { man: .85, any: .55 }, nil: { man: 1.5, any: 1.25 }, defne: { man: 1.3, any: .98 }, mujgan: { man: 1.15, any: .8 }, chad: { man: .7, any: .45 }, bestie: { man: 1.6, any: 1.45 } };
 const isMan = me => MAN.test(me) && !/female|woman|kadın/i.test(me);
-function pitchFor(cast, coach, id) { const me = id(cast[coach]), shared = Object.keys(cast).some(c => c !== coach && id(cast[c]) === me), man = isMan(me); if (!shared && LIKE[coach].test(me) && man === (coach === 'ates')) return coach === 'ates' ? .95 : COACH[coach].pitch; return SPLIT[coach][man ? 'man' : 'any']; }
-// four coaches, four different voices of this device as long as it has them
-function castVoices(list, id) { const used = new Set(), out = {}, ok = list.filter(v => !ODD.test(id(v))), all = ok.length ? ok : list; for (const c of ['ates', 'nil', 'defne', 'mujgan']) { const fit = v => isMan(id(v)) === (c === 'ates'), free = all.filter(v => !used.has(id(v))), v = list.find(v => !used.has(id(v)) && LIKE[c].test(id(v)) && fit(v)) || free.find(fit) || all.find(fit) || free[0] || all[0]; if (v) { used.add(id(v)); out[c] = v; } } return out; }
+function pitchFor(cast, coach, id) { const me = id(cast[coach]), shared = Object.keys(cast).some(c => c !== coach && id(cast[c]) === me), man = isMan(me); if (!shared && LIKE[coach].test(me) && man === MEN.includes(coach)) return MEN.includes(coach) ? .95 : COACH[coach].pitch; return SPLIT[coach][man ? 'man' : 'any']; }
+// six coaches, six different voices of this device as long as it has them
+function castVoices(list, id) { const used = new Set(), out = {}, ok = list.filter(v => !ODD.test(id(v))), all = ok.length ? ok : list; for (const c of ['ates', 'nil', 'defne', 'mujgan', 'chad', 'bestie']) { const fit = v => isMan(id(v)) === MEN.includes(c), free = all.filter(v => !used.has(id(v))), v = list.find(v => !used.has(id(v)) && LIKE[c].test(id(v)) && fit(v)) || free.find(fit) || all.find(fit) || free[0] || all[0]; if (v) { used.add(id(v)); out[c] = v; } } return out; }
 // the shape of the mouth for each letter: o open, w half width, r rounding, s extra smile
 const SOUND = (() => { const m = {}, set = (l, v) => { for (const c of l) m[c] = v; }; set('aâ', { o: .82, w: 11, r: 0, s: 0 }); set('eêé', { o: .5, w: 11.6, r: 0, s: .15 }); set('iıîíy', { o: .3, w: 12.2, r: 0, s: .35 }); set('oóô', { o: .62, w: 9.6, r: .8, s: 0 }); set('uüöúûw', { o: .36, w: 8.8, r: 1, s: 0 }); set('mbp', { o: 0, w: 10.4, r: 0, s: .1 }); set('fv', { o: .09, w: 10.6, r: 0, s: .1 }); set('szcçjxşt', { o: .2, w: 11.4, r: 0, s: .2 }); set('lndrkgğhq', { o: .3, w: 10.9, r: 0, s: .1 }); set(' ', { o: .12, w: 10.5, r: 0, s: .2 }); set('.,!?;:…', { o: 0, w: 10.5, r: 0, s: .4 }); return m; })();
 const Voice = {
@@ -94,7 +107,7 @@ const Voice = {
   },
   mouth(text, ms, an) { this.now = { text: text.toLocaleLowerCase(LOC), t0: performance.now(), dur: ms, an, d: an ? new Float32Array(an.fftSize) : null }; },
   async play(n, parts, id, { volume = 1, rate = 1 } = {}) {
-    Snd.wake(); const c = Snd.ctx; if (!c) return false; const file = await Pack.load(n); if (id !== this.id) return true; if (c.state !== 'running') { await Promise.race([c.resume().catch(() => { }), sleep(300)]); if (c.state !== 'running') return false; }
+    Snd.wake(); const c = Snd.ctx; if (!c) return false; const file = Pack.ready[n] || await Promise.race([Pack.load(n), sleep(Native.on ? 4000 : 15000).then(() => null)]); if (id !== this.id) return true; if (!file) return false; if (c.state !== 'running') { await Promise.race([c.resume().catch(() => { }), sleep(300)]); if (c.state !== 'running') return false; }
     const an = c.createAnalyser(); an.fftSize = 512; const g = c.createGain(); g.gain.value = volume * 1.15; an.connect(g).connect(c.destination);
     for (const [[off, len], text] of parts) { const b = await c.decodeAudioData(file.slice(off, off + len)); if (id !== this.id) return true; await new Promise(ok => { const s = this.src = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(an); s.onended = ok; s.start(); if (volume > .5) this.mouth(text, b.duration * 1000 / rate, an); setTimeout(ok, b.duration * 1000 / rate + 900); }); if (id !== this.id) return true; if (parts.length > 1) await sleep(90); }
     return true;
@@ -107,7 +120,8 @@ const Voice = {
     this.speaking = true; this.t0 = performance.now(); Music.duck(true);
     try {
       if (lang === 'tr' && UI === 'tr' && Live.idx && P().name && text.includes(P().name)) { try { if (await Live.recall(text, coach, id)) return id === this.id; if (id !== this.id) return false; if (Live.state === 'ready' && await Live.say(text, coach, lang, id)) return id === this.id; } catch { } if (id !== this.id) return false; this.speaking = true; }
-      const n = Pack.of(coach, lang), slow = n && lang !== UI && rate < .8 && Pack.idx[n][text + '~'], parts = slow ? [[slow, text]] : n && Pack.cut(n, text); if (parts) { try { if (await this.play(n, parts, id)) return id === this.id; } catch { } if (id !== this.id) return false; }
+      const n = Pack.of(coach, lang), slow = n && lang !== UI && rate < .8 && Pack.idx[n][text + '~'], parts = slow ? [[slow, text]] : n && Pack.cut(n, text);
+      if (parts) { const small = 'intro' + (UI === 'tr' ? '-tr' : ''), first = !Pack.ready[n] && lang === UI && Pack.idx[small] && Pack.cut(small, text, coach + ':'); if (first) Pack.load(n).catch(() => { }); try { if (await (first ? this.play(small, first, id) : this.play(n, parts, id))) return id === this.id; } catch { } if (id !== this.id) return false; }
       if ((Live.w || Native.on && Live.idx && S.settings.live !== false) && ['en', 'tr'].includes(lang)) { try { if (await Live.say(text, coach, lang, id)) return id === this.id; } catch { } if (id !== this.id) return false; this.speaking = true; }
       // Claude's four voices are only told apart in English; in other languages the device's voice, pitched per coach, keeps the characters distinct
       if (this.t && (lang === 'en' || !this.find(lang).length)) { try { this.mouth(text, text.length * 64 / (C.rate * rate)); await this.t.speak(text, { voice: C.voice, rate: clamp(C.rate * rate, .7, 1.5), language: lang }); return id === this.id; } catch (e) { if (id !== this.id) return false; if (e && e.code === 'not_granted') this.t = null; } }

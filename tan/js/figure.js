@@ -1,12 +1,13 @@
 'use strict';
-// The coaches as drawn, jointed figures: one head per coach, one body with arms and legs solved from hand and foot targets.
-// Everything is SVG built once and moved every frame, so a movement looks like a small film.
+// The coaches' faces and shoulders, all in SVG. Their bodies are in body.js, what they do in moves.js.
 
 const LOOKS = {
-  nil: { skin: '#f0c3a0', shade: '#dca37d', lip: '#d9776f', line: '#9c4742', top: '#2f9a94', topD: '#247c78', pants: '#17505c', pantsD: '#0f3b45', shoe: '#ffffff', hair: '#2a1c1a', hairL: '#4a302b' },
-  ates: { skin: '#cd9064', shade: '#b3764c', lip: '#b0665a', line: '#6b332b', top: '#ff6b47', topD: '#dc5030', pants: '#22384a', pantsD: '#172938', shoe: '#ffffff', hair: '#1d1512', hairL: '#3a2a22' },
-  defne: { skin: '#94603f', shade: '#784a2e', lip: '#a8514f', line: '#5d2325', top: '#f6f7f4', topD: '#d5dcda', pants: '#3f74b5', pantsD: '#2f5b92', shoe: '#ffcf3f', hair: '#1a1416', hairL: '#3b2b2e' },
-  mujgan: { skin: '#f4cfb2', shade: '#e0ad8b', lip: '#d8234a', line: '#8c0f2c', top: '#e0457b', topD: '#bb2f61', pants: '#5a2d68', pantsD: '#43204e', shoe: '#ffcf3f', hair: '#a63a26', hairL: '#c9583c' }
+  nil: { skin: '#f0c3a0', shade: '#dca37d', lip: '#d9776f', line: '#9c4742', top: '#2f9a94', topD: '#247c78', pants: '#17505c', pantsD: '#0f3b45', shoe: '#f0c3a0', hair: '#2a1c1a', hairL: '#4a302b', iris: '#2b6b63', mat: '#7fc4bd' },
+  ates: { skin: '#cd9064', shade: '#b3764c', lip: '#b0665a', line: '#6b332b', top: '#ff6b47', topD: '#dc5030', pants: '#22384a', pantsD: '#172938', shoe: '#ffffff', hair: '#1d1512', hairL: '#3a2a22', iris: '#4a2a18', mat: '#ffc2a8' },
+  defne: { skin: '#94603f', shade: '#784a2e', lip: '#a8514f', line: '#5d2325', top: '#f6f7f4', topD: '#d5dcda', pants: '#3f74b5', pantsD: '#2f5b92', shoe: '#ffcf3f', hair: '#1a1416', hairL: '#3b2b2e', iris: '#3a2014', mat: '#a9c6ea' },
+  mujgan: { skin: '#f4cfb2', shade: '#e0ad8b', lip: '#d8234a', line: '#8c0f2c', top: '#e0457b', topD: '#bb2f61', pants: '#e0457b', pantsD: '#bb2f61', shoe: '#ffd0dd', hair: '#a63a26', hairL: '#c9583c', iris: '#3d6b46', mat: '#ffc4d6' },
+  chad: { skin: '#e3ab80', shade: '#c78b60', lip: '#c47a68', line: '#7d4236', top: '#3f9b57', topD: '#2f7a43', pants: '#262c33', pantsD: '#181c21', shoe: '#ffffff', hair: '#7d5230', hairL: '#a8763f', iris: '#2f6fb0', mat: '#a9dcb6' },
+  bestie: { skin: '#cb8d66', shade: '#ae714d', lip: '#d4557a', line: '#7d2340', top: '#a47be0', topD: '#8659c6', pants: '#a47be0', pantsD: '#8659c6', shoe: '#ffffff', hair: '#43261d', hairL: '#8a5236', iris: '#6b4a1e', mat: '#d9c8f5' }
 };
 
 // ---- heads: drawn around (0,0), about 80 units tall
@@ -37,12 +38,26 @@ const HEAD = {
       return `<path fill="${c.hair}" d="M-34 4C-42-48 42-48 34 4C32-12 24-24 0-25C-24-24-32-12-34 4Z"/>` + roll(-27, -28, -48) + roll(27, -28, 48) + roll(0, -52, 0) + roll(-17, -41, -20) + roll(17, -41, 20);
     },
     extra: () => `<g fill="none" stroke="#ffcf3f" stroke-width="3"><circle cx="-34" cy="24" r="7"/><circle cx="34" cy="24" r="7"/></g><circle cx="13" cy="17" r="1.500" fill="#6a2b22"/>`
+  },
+  chad: {
+    face: 'M-33-8C-33-45 33-45 33-8C33 9 29 28 18 37C10 43.500-10 43.500-18 37C-29 28-33 9-33-8Z',
+    back: c => `<path fill="${c.topD}" d="M-34-6C-46 6-40 26-22 26H22C40 26 46 6 34-6Z"/><path fill="${c.hair}" d="M-35 2C-41-46 41-46 35 2L31 14L-31 14Z"/>`,
+    beard: c => `<path fill="${c.hair}" opacity=".3" d="M-33 0C-32 20-26 32-18 37C-10 43.500 10 43.500 18 37C26 32 32 20 33 0C30 12 24 18 17 18C9 14-9 14-17 18C-24 18-30 12-33 0Z"/>`,
+    front: c => `<path fill="${c.hair}" d="M-35-4C-37-16-35-24-32-28L-29-10ZM35-4C37-16 35-24 32-28L29-10Z"/>
+      <path fill="${c.top}" d="M-37-17C-38-68 38-68 37-17C18-26-18-26-37-17Z"/><path fill="${c.topD}" d="M10-54.500C34-50 38-30 37-17C31-20 25-21.700 18-22.700C22-36 20-48 10-54.500Z"/>
+      <path fill="${c.hair}" d="M-15-23.500C-13-39 13-39 15-23.500C6-25-6-25-15-23.500Z"/><path fill="${c.hairL}" d="M-9-25C-8-33 0-35 4-34C0-31-3-28-3-25.200Z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M-15.500-21.500C-6-24 6-24 15.500-21.500"/><circle cy="-55" r="3" fill="${c.topD}"/>`
+  },
+  bestie: {
+    back: c => `<g class="tail"><path fill="${c.hair}" d="M2-46C18-84 70-74 66-24C64 8 50 30 58 62C38 52 32 22 35-4C36-28 22-38 2-46Z"/><path fill="${c.hairL}" d="M24-60C52-64 60-36 54-10C50 10 46 26 50 46C40 34 40 14 43-6C46-30 42-48 24-60Z"/></g><path fill="${c.hair}" d="M-36 2C-43-52 43-52 36 2L32 12L-32 12Z"/>`,
+    front: c => `<path fill="${c.hair}" d="M-35 3C-42-52 42-52 35 3C34-13 26-29 4-33C-16-30-32-16-35 3Z"/><path fill="none" stroke="${c.hairL}" stroke-width="2.200" stroke-linecap="round" d="M-29-14C-24-30-10-42 4-45M-20-26C-14-35-4-41 6-44M28-14C25-28 17-38 9-44"/>
+      <ellipse cx="9" cy="-49" rx="13" ry="8.500" fill="#ffd0f0"/><path fill="none" stroke="#e79fd0" stroke-width="2" stroke-linecap="round" d="M1-52Q3-47 1-44M9-56V-42M17-53Q15-48 18-45"/>`,
+    extra: () => `<g fill="none" stroke="#ffcf3f" stroke-width="2.600"><circle cx="-34" cy="20" r="6"/><circle cx="34" cy="20" r="6"/></g><g fill="#8a4c30" opacity=".5"><circle cx="-17" cy="11" r="1"/><circle cx="-22" cy="13.500" r="1"/><circle cx="-13" cy="14.500" r="1"/><circle cx="17" cy="11" r="1"/><circle cx="22" cy="13.500" r="1"/><circle cx="13" cy="14.500" r="1"/></g>`
   }
 };
 
 // One mouth for every sound. o: how far open, w: half width, r: rounding (oh, oo), s: smile. Drawn around (0,0).
 // Returns the lips, the opening, the teeth and the tongue; all of them stay soft and round at any value.
-const LIPS = { nil: [2.3, 3.2], ates: [1.1, 2], defne: [2.7, 3.6], mujgan: [2.6, 3.4] };          // upper and lower lip thickness
+const LIPS = { nil: [2.3, 3.2], ates: [1.1, 2], defne: [2.7, 3.6], mujgan: [2.6, 3.4], chad: [1.3, 2.3], bestie: [2.8, 3.8] };          // upper and lower lip thickness
 function mouthShape(id, o, w, r, s) {
   const [U, T] = LIPS[id], W = w * (1 - .4 * r), c = -s * 2.5 * (1 - r * .7), u = s * 1.15 * (1 - r) - r * o * 3.4 - o * 1.2, b = u + .3 + o * 10.6, k = W * .56, f = n => +n.toFixed(2);
   const low = (B, E) => `C${f(W + E)} ${f(c + (B - c) * .6)} ${f(W * .66 + E * .5)} ${f(B)} 0 ${f(B)}C${f(-W * .66 - E * .5)} ${f(B)} ${f(-W - E)} ${f(c + (B - c) * .6)} ${f(-W - E)} ${f(c)}Z`;
@@ -53,23 +68,24 @@ let headNo = 0;
 
 class Head {
   constructor(id) {
-    this.id = id; const c = LOOKS[id], H = HEAD[id], old = id === 'mujgan', lash = id !== 'ates';
+    this.id = id; const c = LOOKS[id], H = HEAD[id], old = id === 'mujgan', lash = !['ates', 'chad'].includes(id), brow = lash ? 2.8 : 4;
     this.back = svg('g'); this.front = svg('g');
     this.back.innerHTML = H.back(c);
-    const eye = s => `<g class="eye" transform="translate(${13.5 * s} 2)"><ellipse rx="6.400" ry="5.200" fill="#fff"/><circle class="iris" r="4.100" fill="${id === 'nil' ? '#2b6b63' : '#2a1a14'}"/><circle class="iris" cx="1.300" cy="-1.400" r="1.300" fill="#fff"/><path class="lid" fill="${id === 'mujgan' ? '#5bb5c9' : c.shade}" d="M-7.200 1C-6-7.500 6-7.500 7.200 1C4-3.600-4-3.600-7.200 1Z"/><path fill="none" stroke="#1d1310" stroke-width="${lash ? 1.9 : 1.4}" stroke-linecap="round" d="M-6.800 0C-4-5.600 4-5.600 6.800 0${lash ? `M${6.6 * s} -.5l${3 * s}-2.600` : ''}"/></g>
+    const eye = s => `<g class="eye" transform="translate(${13.5 * s} 2)"><ellipse rx="6.400" ry="5.200" fill="#fff"/><g class="iris"><circle r="4.300" fill="${c.iris}"/><circle r="2.500" fill="#130d0b"/><circle cx="1.500" cy="-1.600" r="1.500" fill="#fff"/><circle cx="-1.600" cy="1.600" r=".8" fill="#fff" opacity=".7"/></g><path class="lid" fill="${id === 'mujgan' ? '#5bb5c9' : c.shade}" d="M-7.200 1C-6-7.500 6-7.500 7.200 1C4-3.600-4-3.600-7.200 1Z"/><path fill="none" stroke="#1d1310" stroke-width="${lash ? 1.9 : 1.4}" stroke-linecap="round" d="M-6.800 0C-4-5.600 4-5.600 6.800 0${lash ? `M${6.6 * s} -.5l${3 * s}-2.600` : ''}"/></g>
       <path class="shut" fill="none" stroke="#1d1310" stroke-width="2" stroke-linecap="round" opacity="0" d="M${13.5 * s - 6.5} 2q6.500 4.500 13 0"/>`;
     this.front.innerHTML = `<g fill="${c.shade}"><ellipse cx="-32.500" cy="5" rx="5" ry="8"/><ellipse cx="32.500" cy="5" rx="5" ry="8"/></g>
-      <path fill="${c.skin}" d="M-32-8C-32-44 32-44 32-8C32 20 17 42 0 42C-17 42-32 20-32-8Z"/>
+      <path fill="${c.skin}" d="${H.face || 'M-32-8C-32-44 32-44 32-8C32 20 17 42 0 42C-17 42-32 20-32-8Z'}"/>
+      <path fill="${c.shade}" opacity=".42" d="M20-33C36-22 36 12 19 32C12 40 6 42 0 42C17 34 25 14 25-6C25-17 23-26 20-33Z"/><path fill="${c.shade}" opacity=".38" d="M-31-14C-28-34 28-34 31-14C20-25-20-25-31-14Z"/>
       ${H.beard ? H.beard(c) : ''}
       <g class="feat"><g class="cheeks" fill="${old ? '#ee7f7a' : c.lip}" opacity="${old ? .42 : .2}"><ellipse cx="-20" cy="15" rx="7" ry="4.500"/><ellipse cx="20" cy="15" rx="7" ry="4.500"/></g>
       ${eye(-1)}${eye(1)}
-      <g class="brows" fill="none" stroke="${id === 'mujgan' ? '#7c2a1c' : c.hair}" stroke-width="${id === 'ates' ? 4 : 2.8}" stroke-linecap="round"><path class="bl" d="M-21-9Q-14-13.500-6.500-9.500"/><path class="br" d="M21-9Q14-13.500 6.500-9.500"/></g>
+      <g class="brows" fill="none" stroke="${id === 'mujgan' ? '#7c2a1c' : c.hair}" stroke-width="${brow}" stroke-linecap="round"><path class="bl" d="M-21-9Q-14-13.500-6.500-9.500"/><path class="br" d="M21-9Q14-13.500 6.500-9.500"/></g>
       <path fill="none" stroke="${c.shade}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M1.500 3Q4.500 11 3 13.500Q.5 15.500-2.500 14"/>
-      <g class="mouth" transform="translate(0 25.500)"><clipPath id="${this.mid = 'mo' + ++headNo}"><path class="cp"/></clipPath><path class="m" fill="${c.lip}"/><path class="mi" fill="#571a24"/><g clip-path="url(#${this.mid})"><ellipse class="tg" fill="#e0727a"/><rect class="dn" x="-16" width="32" rx="2.500" fill="#fffdf8"/></g><path class="ln" fill="none" stroke="${c.line}" stroke-width="1.500" stroke-linecap="round"/><path class="sh" fill="none" stroke="#fff" stroke-opacity="${id === 'ates' ? 0 : .3}" stroke-width="1.100" stroke-linecap="round"/></g></g>
+      <g class="mouth" transform="translate(0 25.500)"><clipPath id="${this.mid = 'mo' + ++headNo}"><path class="cp"/></clipPath><path class="m" fill="${c.lip}"/><path class="mi" fill="#571a24"/><g clip-path="url(#${this.mid})"><ellipse class="tg" fill="#e0727a"/><rect class="dn" x="-16" width="32" rx="2.500" fill="#fffdf8"/></g><path class="ln" fill="none" stroke="${c.line}" stroke-width="1.500" stroke-linecap="round"/><path class="sh" fill="none" stroke="#fff" stroke-opacity="${lash ? .3 : 0}" stroke-width="1.100" stroke-linecap="round"/></g></g>
       <g class="hf">${H.front(c)}</g>${H.extra ? `<g class="ex">${H.extra(c)}</g>` : ''}<g class="wear">${typeof WEAR !== 'undefined' ? wearArt(S.wear, id) : ''}</g>`;
     if (S.wear === 'shades' && id === 'defne') this.front.querySelector('.ex').style.display = 'none';
     const q = s => this.front.querySelector(s), qa = s => [...this.front.querySelectorAll(s)];
-    this.el = { feat: q('.feat'), eyes: qa('.eye'), shut: qa('.shut'), iris: qa('.iris'), m: q('.m'), mi: q('.mi'), cp: q('.cp'), tg: q('.tg'), t: q('.dn'), ln: q('.ln'), sh: q('.sh'), mouth: q('.mouth'), bl: q('.bl'), br: q('.br'), ex: q('.ex'), hf: q('.hf'), wear: q('.wear') };
+    this.el = { feat: q('.feat'), eyes: qa('.eye'), shut: qa('.shut'), iris: qa('.iris'), m: q('.m'), mi: q('.mi'), cp: q('.cp'), tg: q('.tg'), t: q('.dn'), ln: q('.ln'), sh: q('.sh'), tail: this.back.querySelector('.tail'), mouth: q('.mouth'), bl: q('.bl'), br: q('.br'), ex: q('.ex'), hf: q('.hf'), wear: q('.wear') };
     this.s = { open: 0, smile: .8, w: 11, turn: 0, up: 0, look: 0, brow: 0, blink: 0, close: 0 };
     this.nextBlink = 1200; this.talk = 0; this.mood = typeof Bond !== 'undefined' ? Bond.of(id).warm * .35 : 0;       // a closer coach smiles a little more
   }
@@ -87,6 +103,7 @@ class Head {
     for (const i of e.eyes) { i.style.opacity = close > .75 ? 0 : 1; i.style.transform = ''; i.lastScale = 1 - close * .85; }
     e.eyes.forEach((i, k) => i.setAttribute('transform', `translate(${k ? 13.5 : -13.5} 2) scale(1 ${(1 - close * .85) * (1 + (x.wide || 0) * .28)})`));
     for (const i of e.shut) i.setAttribute('opacity', close > .75 ? 1 : 0);
+    if (e.tail) e.tail.setAttribute('transform', `rotate(${(x.sway || 0) + Math.sin(t / 900) * 1.6} 9 -48)`);
     for (const i of e.iris) i.setAttribute('transform', `translate(${(x.look ?? 0) * 2.4} ${-(x.lookUp || 0) * 2})`);
     const br = -(x.brow ?? (this.talk * (.12 + M.o * .5) + (this.id === 'ates' ? 0 : 0))) * 4;
     e.bl.setAttribute('transform', `translate(0 ${br})`); e.br.setAttribute('transform', `translate(0 ${br})`);
@@ -97,107 +114,24 @@ class Head {
   }
 }
 
-// ---- two-bone reach: where the elbow or knee goes for a hand or foot target
-function reach(ax, ay, tx, ty, l1, l2, dir) {
-  let dx = tx - ax, dy = ty - ay, d = Math.hypot(dx, dy) || 1; const max = l1 + l2 - .5;
-  if (d > max) { tx = ax + dx / d * max; ty = ay + dy / d * max; dx = tx - ax; dy = ty - ay; d = max; }
-  const min = Math.abs(l1 - l2) + 1; if (d < min) d = min;
-  const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, l1 * l1 - a * a)), ux = dx / d, uy = dy / d;
-  return [ax + ux * a - uy * hh * dir, ay + uy * a + ux * hh * dir, tx, ty];
-}
-
-// a pose: x,y pelvis shift · lean/tilt degrees · sh shoulder lift · turn -1..1 · l,r hands (from the chest) · fl,fr feet (from the ground)
-// kl,kr knee positions when the leg points at the viewer · heel lifted heels · belly breath
-const REST = { x: 0, y: 0, lean: 0, tilt: 0, sh: 0, shx: 0, turn: 0, up: 0, l: [-55, 116], r: [55, 116], el: 1, er: -1, fl: [-23, 0], fr: [23, 0], kl: null, kr: null, heel: 0, belly: 0, jump: 0, smile: .9, open: null, close: 0, look: 0 };
-const mix = (a, b, k) => typeof a === 'number' && typeof b === 'number' ? a + (b - a) * k : Array.isArray(a) && Array.isArray(b) ? a.map((v, i) => v + (b[i] - v) * k) : (k < .5 ? a : b);
-const mixPose = (a, b, k) => { const o = {}; for (const i in REST) o[i] = mix(a[i], b[i], k); return o; };
-const ease = k => .5 - Math.cos(Math.PI * Math.min(1, Math.max(0, k))) / 2;
-
-class Figure {
-  constructor(coach, opt = {}) {
-    this.coach = coach; const c = this.c = LOOKS[coach];
-    const s = this.svg = svg('svg', { viewBox: opt.view || '0 0 300 520', class: 'figure', role: 'img', 'aria-label': opt.label || _t('Your coach showing the movement') });
-    s.innerHTML = `<ellipse class="shadow" cx="150" cy="503" rx="70" ry="8" fill="#000" opacity=".18"/><g class="root" transform="translate(150 500)"><g class="chair"></g><g class="legs"></g><g class="body"></g><g class="legsF"></g></g>`;
-    this.root = s.querySelector('.root'); this.legs = s.querySelector('.legs'); this.legsF = s.querySelector('.legsF'); this.body = s.querySelector('.body'); this.chair = s.querySelector('.chair'); this.shadow = s.querySelector('.shadow');
-    this.head = new Head(coach);
-    const limb = (parent, col, w, w2, col2) => { const u = svg('path', { fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }), d = svg('path', { fill: 'none', stroke: col2 || col, 'stroke-width': w2, 'stroke-linecap': 'round' }); parent.append(d, u); return { u, d }; };
-    const leg = (p, col) => { const g = svg('g'); p.append(g); const shoe = svg('path', { fill: c.shoe }), sole = svg('path', { fill: 'none', stroke: 'rgba(0,0,0,.18)', 'stroke-width': 3, 'stroke-linecap': 'round' }), skin = svg('path', { fill: 'none', stroke: c.skin, 'stroke-width': 13, 'stroke-linecap': 'round' }); g.append(skin); const L = limb(g, col, 33, 25); g.append(shoe, sole); return { ...L, shoe, sole, skin, g }; };
-    this.L = leg(this.legs, c.pantsD); this.R = leg(this.legs, c.pants);
-    this.body.append(this.head.back);
-    this.neck = svg('path', { stroke: c.shade, 'stroke-width': 21, 'stroke-linecap': 'round' }); this.body.append(this.neck);
-    this.torso = svg('path', { fill: c.top }); this.fold = svg('path', { fill: c.topD }); this.body.append(this.torso, this.fold);
-    this.deco = svg('g'); this.body.append(this.deco);
-    this.body.append(this.head.front);
-    const arm = () => { const g = svg('g'); this.body.append(g); const a = limb(g, c.skin, 18, 15.5, c.skin), sl = svg('path', { fill: 'none', stroke: c.top, 'stroke-width': 23.5, 'stroke-linecap': 'round' }), h = svg('g'); h.innerHTML = `<ellipse rx="8.500" ry="10.500" cy="4" fill="${c.skin}"/><ellipse class="th" rx="3.400" ry="6.500" fill="${c.skin}"/>`; g.append(h); g.append(sl); return { ...a, sl, h, g, th: h.querySelector('.th') }; };
-    this.al = arm(); this.ar = arm();
-    this.pose = { ...REST }; this.move = null; this.clock = 0; this.moveT = 0; this.from = null; this.speed = 1; this.paused = false;
-    if (opt.crop) s.setAttribute('viewBox', opt.crop);
-    this.draw(0);
-  }
-  setMove(m) {
-    this.from = { ...this.pose }; this.blend = 0; this.move = m; this.moveT = 0;
-    this.chair.innerHTML = m && m.seat ? `<rect x="-46" y="-250" width="92" height="16" rx="8" fill="#e9b872"/><path stroke="#c98f4b" stroke-width="9" stroke-linecap="round" d="M-38-240V-4M38-240V-4M-44-108L-52-3M44-108L52-3"/><rect x="-52" y="-122" width="104" height="18" rx="9" fill="#e9b872"/>` : '';
-    const front = m && m.legsFront; (front ? this.legsF : this.legs).append(this.L.g, this.R.g);
-  }
-  at(ms) {                                         // pose of the current movement at a time
-    const m = this.move; if (!m) return { ...REST, belly: Math.sin(ms / 900) * 1.2, sh: Math.sin(ms / 900) * -1 };
-    const base = { ...REST, ...(m.base || {}) }, K = m.keys, tot = K.reduce((a, k) => a + k.d, 0); let t = ms % tot, i = 0;
-    while (t > K[i].d) { t -= K[i].d; i = (i + 1) % K.length; }
-    const a = { ...base, ...K[i] }, b = { ...base, ...K[(i + 1) % K.length] };
-    this.key = i; return mixPose(a, b, m.linear ? t / K[i].d : ease(t / K[i].d));
-  }
-  tick(dt, talking) {
-    if (!this.paused) { this.clock += dt; this.moveT += dt * this.speed; }
-    let p = this.at(this.moveT);
-    if (this.from) { this.blend += dt / 450; if (this.blend >= 1) this.from = null; else p = mixPose(this.from, p, ease(this.blend)); }
-    this.pose = p; this.draw(this.clock, talking);
-  }
-  draw(t, talking) {
-    const p = this.pose, breathe = Math.sin(t / 1100), seat = this.move && this.move.seat;
-    const px = p.x, py = -208 + p.y + p.jump - p.heel, H = 122;
-    this.body.setAttribute('transform', `translate(${px} ${py}) rotate(${p.lean}) translate(0 ${-H})`);
-    const rad = p.lean * Math.PI / 180, hip = s => [px + Math.cos(rad) * 21 * s, py + Math.sin(rad) * 21 * s];
-    // legs
-    for (const [L, s, f, k] of [[this.L, -1, p.fl, p.kl], [this.R, 1, p.fr, p.kr]]) {
-      const [hx, hy] = hip(s), toeY = f[1] + p.jump, ax = f[0], ay = toeY - 16 - p.heel; let kx, ky, fx = ax, fy = ay;
-      if (k) { kx = k[0]; ky = k[1] + p.jump; } else [kx, ky, fx, fy] = reach(hx, hy, ax, ay, 98, 95, s > 0 ? -1 : 1);
-      L.u.setAttribute('d', `M${hx} ${hy}L${kx} ${ky}`); L.d.setAttribute('d', `M${kx} ${ky}L${fx + (kx - fx) * .12} ${fy + (ky - fy) * .12}`);
-      L.skin.setAttribute('d', `M${kx} ${ky}L${fx} ${fy}`);
-      const lift = p.heel, o = s * 5;
-      L.shoe.setAttribute('d', `M${fx - 9} ${fy - 3}Q${fx} ${fy - 9} ${fx + 9} ${fy - 3}L${fx + 11 + o} ${fy + 9 + lift * .8}Q${fx + 13 + o} ${fy + 17 + lift} ${fx + 4 + o} ${fy + 17 + lift}L${fx - 4 + o} ${fy + 17 + lift}Q${fx - 13 + o} ${fy + 17 + lift} ${fx - 11 + o} ${fy + 9 + lift * .8}Z`);
-      L.sole.setAttribute('d', `M${fx - 9 + o} ${fy + 16 + lift}H${fx + 9 + o}`);
-    }
-    // torso
-    const sh = p.sh + breathe * -.6, w = 27 + p.belly * .9 + breathe * .4, tn = p.turn * 7, sL = -34 + tn * .5 + p.shx * .5, sR = 34 + tn * .5 - p.shx * .5;
-    this.torso.setAttribute('d', `M-11 ${-9 + sh * .3}C-22 ${-7 + sh} ${sL - 6} ${-7 + sh} ${sL - 9} ${8 + sh}C${sL - 3} 30-29 42 ${-w} 64C${-w - 1} 86-34 98-34 124Q0 134 34 124C34 98 ${w + 1} 86 ${w} 64C29 42 ${sR + 3} 30 ${sR + 9} ${8 + sh}C${sR + 6} ${-7 + sh} 22 ${-7 + sh} 11 ${-9 + sh * .3}Q0 2-11 ${-9 + sh * .3}Z`);
-    this.fold.setAttribute('d', `M34 124C34 98 ${w + 1} 86 ${w} 64C29 42 ${sR + 3} 30 ${sR + 9} ${8 + sh}C${sR - 6} 34 ${w - 11} 48 ${w - 11} 68C${w - 11} 92 18 104 18 128Q28 127 34 124Z`);
-    this.neck.setAttribute('d', `M0-4L${Math.sin(p.tilt * Math.PI / 180) * 16} -24`);
-    if (this.coach === 'mujgan') this.deco.innerHTML = `<path fill="#ffd0dd" d="M-11 ${-9 + sh * .3}L0 58L11 ${-9 + sh * .3}L18-6L2 78L-2 78L-18-6Z"/><path stroke="#ffcf3f" stroke-width="7" stroke-linecap="round" d="M${-w + 2} 70Q0 80 ${w - 2} 70"/>`;
-    else if (this.coach === 'defne') this.deco.innerHTML = `<path fill="#3f74b5" d="M-6 40a6 6 0 0 1 12 0c0 5-6 9-6 9s-6-4-6-9Z"/>`;
-    else if (this.coach === 'ates') this.deco.innerHTML = `<path fill="none" stroke="#ffcf3f" stroke-width="2.600" d="M-11-7Q0 26 11-7"/><circle cx="0" cy="13" r="5.500" fill="#ffcf3f"/>`;
-    else this.deco.innerHTML = `<path fill="none" stroke="#bfeae2" stroke-width="3" stroke-linecap="round" d="M-15 34Q0 44 15 34"/>`;
-    // head
-    const hs = .92, tr = `translate(${Math.sin(p.tilt * Math.PI / 180) * 34} ${-51 + sh * .25 + (1 - Math.cos(p.tilt * Math.PI / 180)) * 18}) rotate(${p.tilt}) scale(${hs})`;
-    this.head.back.setAttribute('transform', tr); this.head.front.setAttribute('transform', tr);
-    this.head.draw(t, talking, { turn: p.turn, up: p.up, smile: p.smile, open: p.open ?? undefined, close: p.close, look: p.look, brow: p.up > .3 ? .6 : undefined });
-    // arms
-    for (const [A, ax, tg, dir, s] of [[this.al, sL, p.l, p.el, -1], [this.ar, sR, p.r, p.er, 1]]) {
-      const ay = 7 + sh, [ex, ey, hx, hy] = reach(ax, ay, tg[0], tg[1], 64, 60, dir);
-      A.u.setAttribute('d', `M${ax} ${ay}L${ex} ${ey}`); A.d.setAttribute('d', `M${ex} ${ey}L${hx} ${hy}`);
-      A.sl.setAttribute('d', `M${ax} ${ay}L${ax + (ex - ax) * .5} ${ay + (ey - ay) * .5}`);
-      const an = Math.atan2(hy - ey, hx - ex) * 180 / Math.PI - 90; A.h.setAttribute('transform', `translate(${hx} ${hy}) rotate(${an})`);
-      A.th.setAttribute('transform', `translate(${s * -7.500} 1) rotate(${s * 28})`);
-    }
-    const lift = Math.max(0, -p.jump); this.shadow.setAttribute('rx', (seat ? 78 : 66) - lift); this.shadow.setAttribute('cx', 150 + px * .6); this.shadow.setAttribute('opacity', .2 - lift * .004);
-  }
-}
-
 // ---- close-up of a coach for talking and for face exercises
+// neck, shoulders and what they wear; the lower edge is cut by the frame
+function chest(id) {
+  const c = LOOKS[id], W = { nil: 66, ates: 76, defne: 70, mujgan: 75, chad: 92, bestie: 67 }[id], n = { nil: 11.5, ates: 14.5, defne: 12, mujgan: 12.5, chad: 20, bestie: 11.5 }[id], y = id === 'chad' ? 47 : 53;
+  const body = (g = 0) => `M${-n} 30L${-n - 1} ${y - 8}C${-n - 4} ${y}${-W * .55} ${y + 1}${-W * .78} ${y + 8 - g}C${-W} ${y + 14}${-W - 2} 76${-W - 3} 92H${W + 3}C${W + 2} 76 ${W} ${y + 14} ${W * .78} ${y + 8 - g}C${W * .55} ${y + 1} ${n + 4} ${y} ${n + 1} ${y - 8}L${n} 30Z`;
+  const skin = `<path fill="${c.skin}" d="${body()}"/><path fill="${c.shade}" opacity=".5" d="M${W * .5} ${y + 3}C${W} ${y + 14} ${W + 2} 76 ${W + 3} 92H${W * .62}C${W * .66} 74 ${W * .62} ${y + 14} ${W * .5} ${y + 3}Z"/><path fill="${c.shade}" d="M${-n} 30Q0 58 ${n} 30L${n + 1} ${y - 10}Q0 ${y + 14}${-n - 1} ${y - 10}Z"/>`, dark = `<path fill="${c.topD}" d="M${W + 3} 92C${W + 2} 76 ${W} ${y + 14} ${W * .78} ${y + 8}L${W * .5} ${y + 2.500}C${W * .62} ${y + 14} ${W * .66} 78 ${W * .64} 92Z"/>`;
+  const neckline = (w, d) => `M${-w} ${y + 1}Q0 ${y + d}${w} ${y + 1}`;
+  if (id === 'ates' || id === 'defne') { const w = n + 6; return skin + `<path fill="${c.top}" d="M${-w} ${y - 1}Q0 ${y + 20} ${w} ${y - 1}C${W * .55} ${y} ${W * .6} ${y + 2} ${W * .78} ${y + 7}C${W} ${y + 14} ${W + 2} 76 ${W + 3} 92H${-W - 3}C${-W - 2} 76${-W} ${y + 14}${-W * .78} ${y + 7}C${-W * .6} ${y + 2}${-W * .55} ${y}${-w} ${y - 1}Z"/>` + dark + `<path fill="none" stroke="${c.topD}" stroke-width="3.500" d="M${-w + 1} ${y}Q0 ${y + 22} ${w - 1} ${y}"/>` + (id === 'ates' ? `<path fill="none" stroke="#ffcf3f" stroke-width="3" d="M${-w + 3} ${y + 2}Q0 97 ${w - 3} ${y + 2}"/>` : ''); }
+  if (id === 'mujgan') return skin + `<path fill="#fff6ef" d="M-20 ${y - 2}Q0 ${y + 12} 20 ${y - 2}L18 92H-18Z"/><path fill="${c.top}" d="M-19 ${y - 6}C-24 ${y + 8}-14 76-9 92H${-W - 3}C${-W - 2} 76${-W} ${y + 14}${-W * .78} ${y + 7}C${-W * .6} ${y + 2}-26 ${y - 1}-19 ${y - 6}ZM19 ${y - 6}C24 ${y + 8} 14 76 9 92H${W + 3}C${W + 2} 76 ${W} ${y + 14} ${W * .78} ${y + 7}C${W * .6} ${y + 2} 26 ${y - 1} 19 ${y - 6}Z"/>` + dark + `<path fill="none" stroke="#fff" stroke-width="4" d="M${-W * .8} ${y + 7}C${-W * .72} ${y + 20}${-W * .74} 82${-W * .76} 92M${W * .8} ${y + 7}C${W * .72} ${y + 20} ${W * .74} 82 ${W * .76} 92"/><path fill="${c.topD}" d="M-19 ${y - 6}C-24 ${y + 8}-14 76-9 92L-3 92C-8 76-13 ${y + 10}-13 ${y - 1}ZM19 ${y - 6}C24 ${y + 8} 14 76 9 92L3 92C8 76 13 ${y + 10} 13 ${y - 1}Z"/>`;
+  // straps and a low neckline
+  const s0 = W * (id === 'chad' ? .4 : .5), s1 = W * (id === 'chad' ? .56 : .66), low = id === 'chad' ? 92 : id === 'nil' ? 78 : 80;
+  return skin + `<path fill="none" stroke="${c.shade}" stroke-width="2.400" stroke-linecap="round" opacity=".8" d="M-9 ${y + 13}Q-22 ${y + 8}-34 ${y + 9}M9 ${y + 13}Q22 ${y + 8} 34 ${y + 9}"/><path fill="${c.top}" d="M${-s1} ${y + 3}C${-s1 + 5} ${y + 24}${-W * .8} 84${-W * .84} 92H${W * .84}C${W * .8} 84 ${s1 - 5} ${y + 24} ${s1} ${y + 3}L${s0} ${y + .5}C${s0 - 3} ${low - 6} 14 ${low} 0 ${low}C-14 ${low}${-s0 + 3} ${low - 6}${-s0} ${y + .5}Z"/><path fill="${c.topD}" d="M${W * .84} 92C${W * .8} 84 ${s1 - 5} ${y + 24} ${s1} ${y + 3}L${s1 - 6} ${y + 2}C${s1 - 14} ${y + 26} ${W * .58} 84 ${W * .56} 92Z"/>`;
+}
 class Bust {
   constructor(coach, opt = {}) {
     const c = LOOKS[coach]; this.head = new Head(coach); this.t = 0; this.x = {}; this.cur = {};
     const s = this.svg = svg('svg', { viewBox: opt.view || '-80 -74 160 164', class: 'bust', role: 'img', 'aria-label': COACH[coach].name });
-    const sh = svg('g'); sh.innerHTML = `<path fill="${c.shade}" d="M-13 26H13V58Q0 70-13 58Z"/><path fill="${c.top}" d="M-15 50C-40 55-66 60-72 92H72C66 60 40 55 15 50Q0 66-15 50Z"/><path fill="${c.topD}" d="M72 92C66 60 40 55 15 50Q42 64 44 92Z"/>${coach === 'mujgan' ? '<path fill="#ffd0dd" d="M-15 50L-2 92H2L15 50L24 53L10 92H-10L-24 53Z"/>' : coach === 'ates' ? '<path fill="none" stroke="#ffcf3f" stroke-width="3" d="M-14 52Q0 90 14 52"/>' : ''}`;
+    const sh = svg('g'); sh.innerHTML = chest(coach);
     this.g = svg('g'); this.g.append(this.head.back, sh, this.head.front); s.append(this.g);
     this.head.draw(0, false);
   }
@@ -210,32 +144,3 @@ class Bust {
     this.head.front.setAttribute('transform', tr); this.head.back.setAttribute('transform', tr);
   }
 }
-
-// ---- the movements themselves
-const flip = p => { const o = { ...p }, m = a => a && [-a[0], a[1]]; if (p.l || p.r) { o.l = m(p.r) || [-REST.r[0], REST.r[1]]; o.r = m(p.l) || [-REST.l[0], REST.l[1]]; } if (p.fl || p.fr) { o.fl = m(p.fr) || REST.fl; o.fr = m(p.fl) || REST.fr; } if (p.kl || p.kr) { o.kl = m(p.kr) || null; o.kr = m(p.kl) || null; } for (const k of ['lean', 'tilt', 'turn', 'x', 'look']) if (p[k]) o[k] = -p[k]; if (p.el || p.er) { o.el = p.er ? -p.er : REST.el; o.er = p.el ? -p.el : REST.er; } return o; };
-const SEAT = { y: 90, fl: [-26, 0], fr: [26, 0], kl: [-28, -104], kr: [28, -104], l: [-33, 114], r: [33, 114] };
-const MOVES = {
-  kopru: { base: { l: [14, 8], r: [-14, 8], el: 1, er: -1 }, keys: [{ d: 420 }, { d: 420, l: [15, 15], r: [-15, 15], sh: -1 }] },
-  kol: { base: { smile: 1 }, keys: [{ d: 700, l: [-30, -112], r: [30, -112], el: -1, er: 1, up: .4 }, { d: 180, l: [-30, -112], r: [30, -112], el: -1, er: 1, up: .4 }, { d: 700, l: [-60, 26], r: [60, 26], el: 1, er: -1 }] },
-  omuz: { keys: [{ d: 420, sh: 0, shx: 0 }, { d: 420, sh: -13, shx: 4 }, { d: 420, sh: -8, shx: -8 }, { d: 420, sh: 5, shx: -5 }] },
-  capraz: { legsFront: true, keys: [{ d: 520, l: [-52, 20], r: [52, 20] }, (() => { const a = { d: 520, y: -2, lean: 5, turn: .5, kl: [-10, -226], fl: [-16, -112], l: [-64, 30], el: 1, r: [-8, 78], er: -1 }; return a; })(), { d: 520, l: [-52, 20], r: [52, 20] }, flip({ d: 520, y: -2, lean: 5, turn: .5, kl: [-10, -226], fl: [-16, -112], l: [-64, 30], el: 1, r: [-8, 78], er: -1 })] },
-  parmak: { base: { l: [-40, 78], r: [40, 78], el: 1, er: -1 }, keys: [{ d: 800, heel: 0 }, { d: 350, heel: 17, up: .3 }, { d: 700, heel: 17, up: .3 }] },
-  sicra: { base: { l: [-52, 92], r: [52, 92] }, keys: [{ d: 190, y: 12, jump: 0 }, { d: 190, y: 0, jump: -12, heel: 6, l: [-58, 80], r: [58, 80] }] },
-  salla: { base: { fl: [-32, 0], fr: [32, 0] }, keys: [{ d: 800, turn: -.9, x: -9, l: [-88, 62], r: [-14, 66], er: 1, lean: -3 }, { d: 800, turn: .9, x: 9, l: [14, 66], el: -1, r: [88, 62], lean: 3 }] },
-  yana: { base: { fl: [-34, 0], fr: [34, 0] }, keys: [{ d: 1100, l: [-50, 100], r: [50, 100] }, { d: 900, lean: 17, tilt: 8, x: -10, l: [2, -88], el: -1, r: [44, 92], close: .2 }, { d: 1100, l: [-50, 100], r: [50, 100] }, flip({ d: 900, lean: 17, tilt: 8, x: -10, l: [2, -88], el: -1, r: [44, 92], close: .2 })] },
-  karin: { base: { l: [-10, 84], r: [10, 84], el: 1, er: -1, close: 1, smile: .5 }, keys: [{ d: 4000, belly: 0, sh: 1 }, { d: 5500, belly: 13, sh: -2 }] },
-  // desk
-  boyun: { seat: true, legsFront: true, base: { ...SEAT, close: 1 }, keys: [{ d: 1500 }, { d: 3600, tilt: 26, r: [22, -76], er: 1 }, { d: 1500 }, flip({ d: 3600, tilt: 26, r: [22, -76], er: 1 })].map(k => ({ l: SEAT.l, r: SEAT.r, ...k })) },
-  kurek: { seat: true, legsFront: true, base: { ...SEAT }, keys: [{ d: 1100, l: [-26, -14], r: [26, -14], el: 1, er: -1 }, { d: 1100, l: [-76, -34], r: [76, -34], el: -1, er: 1, shx: -7, sh: 2, up: .4 }, { d: 900, l: [-76, -34], r: [76, -34], el: -1, er: 1, shx: -7, sh: 2, up: .4 }].map(k => ({ ...k, el: -1, er: 1 })) },
-  donus: { seat: true, legsFront: true, base: { ...SEAT }, keys: [{ d: 1200 }, { d: 2600, turn: 1, look: 1, l: [38, 74], el: -1, r: [56, 86], shx: 6 }, { d: 1200 }, { d: 2600, turn: -1, look: -1, r: [-38, 74], er: 1, l: [-56, 86], shx: 6 }] },
-  bilek: { seat: true, legsFront: true, base: { ...SEAT }, keys: [{ d: 260, l: [-46, 66], r: [46, 66] }, { d: 260, l: [-37, 57], r: [37, 57] }, { d: 260, l: [-28, 66], r: [28, 66] }, { d: 260, l: [-37, 75], r: [37, 75] }] },
-  kalk: { legsFront: true, base: {}, keys: [{ d: 1000, l: [-20, 34], r: [20, 34] }, { d: 500, y: 78, lean: 0, l: [-14, 26], r: [14, 26], kl: [-34, -104], kr: [34, -104] }, { d: 1000, y: 82, l: [-14, 26], r: [14, 26], kl: [-34, -102], kr: [34, -102] }].map(k => ({ kl: [-24, -112], kr: [24, -112], ...k })) },
-  uzan: { base: {}, keys: [{ d: 1300, l: [-46, 90], r: [46, 90] }, { d: 1500, l: [-24, -106], r: [24, -106], el: -1, er: 1, heel: 9, up: .6, sh: -5 }, { d: 1200, l: [-24, -106], r: [24, -106], el: -1, er: 1, heel: 9, up: .6, sh: -5 }] },
-  goz: { seat: true, legsFront: true, base: { ...SEAT }, keys: [{ d: 1800, look: 0 }, { d: 2600, turn: .7, look: 1 }, { d: 2600, turn: -.7, look: -1 }, { d: 2200, close: 1 }, { d: 600, close: 1 }] },
-  // cream
-  kremKol: { base: {}, keys: [{ d: 900, l: [-58, 108], r: [-54, 84], er: -1 }, { d: 450, l: [-58, 108], r: [-38, 12], er: -1 }, { d: 900, l: [-58, 108], r: [-54, 84], er: -1 }, { d: 700, l: [-58, 108], r: [-38, 12], er: -1 }, { d: 900, l: [54, 84], el: 1, r: [58, 108] }, { d: 450, l: [38, 12], el: 1, r: [58, 108] }, { d: 900, l: [54, 84], el: 1, r: [58, 108] }, { d: 700, l: [38, 12], el: 1, r: [58, 108] }] },
-  kremKarin: { keys: [{ d: 450, l: [-44, 100], r: [16, 76] }, { d: 450, l: [-44, 100], r: [4, 64] }, { d: 450, l: [-44, 100], r: [-10, 76] }, { d: 450, l: [-44, 100], r: [4, 90] }] },
-  kremBacak: { seat: true, legsFront: true, base: { ...SEAT, lean: -4, up: -.6, kl: [-62, -108], fl: [14, -100], l: [-34, 92] }, keys: [{ d: 1100, r: [10, 84] }, { d: 500, r: [-38, 80] }] },
-  selam: { keys: [{ d: 380, r: [62, -58], er: 1, tilt: 4, smile: 1 }, { d: 380, r: [88, -44], er: 1, tilt: 4, smile: 1 }] },
-  dur: null
-};

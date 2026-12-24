@@ -45,6 +45,61 @@ const DESK = [
 ];
 const EYES = ['goz', _t('Eye break'), 60, _t('Look at least six meters (20 feet) away. Then right, then left, then close your eyes.')];
 
+// ---- movements: name and what to do, always with an easier way where one is needed
+const WORK = {
+  jack: [_t('Jumping jacks'), _t('Arms and legs out, then in. Too much? Step out one side at a time.')],
+  highknee: [_t('High knees'), _t('Knees up to hip height, quick feet. Easier: march on the spot.')],
+  box: [_t('Shadow boxing'), _t('Hands by your chin, twist your hips into every punch.')],
+  skater: [_t('Skater hops'), _t('Hop side to side and land softly on one leg. Easier: step instead of hop.')],
+  butt: [_t('Heel kicks'), _t('Jog in place and send your heels toward your seat.')],
+  jumpsquat: [_t('Jump squats'), _t('Sit back, then jump. Land quietly. Easier: rise onto your toes.')],
+  climber: [_t('Mountain climbers'), _t('Hands under your shoulders, run your knees in. Slow is fine, still hips matter more.')],
+  squat: [_t('Squat'), _t('Sit back like there is a chair. Heels down, chest up.')],
+  lunge: [_t('Reverse lunge'), _t('Step back and lower straight down. Hold a wall if you wobble.')],
+  hinge: [_t('Hip hinge'), _t('Push your hips back with a long, flat back. Feel the back of your legs.')],
+  pushup: [_t('Push-ups'), _t('Body in one line, elbows close. Easier: knees on the mat.')],
+  plank: [_t('Plank'), _t('One long line from head to heels. Squeeze your belly and breathe.')],
+  dip: [_t('Chair dips'), _t('A steady chair, elbows pointing back. Lower only as far as feels good.')],
+  curl: [_t('Bottle curls'), _t('Two full water bottles. Up fast, down slow. The slow part is the magic.')],
+  press: [_t('Overhead press'), _t('Bottles from your shoulders to the ceiling. Ribs down, no leaning back.')],
+  bridge: [_t('Glute bridge'), _t('Press through your heels and lift. Squeeze at the top, then lower slowly.')],
+  kickback: [_t('Donkey kicks'), _t('On hands and knees, send one heel to the ceiling. Keep your back quiet.')],
+  sumo: [_t('Sumo pulses'), _t('Wide feet, toes out. Stay low and make small bounces.')],
+  sidelift: [_t('Side leg lifts'), _t('Lift one leg to the side without leaning. Slow both ways.')],
+  curtsy: [_t('Curtsy lunge'), _t('Step one leg behind the other, like a small bow. Stay tall.')],
+  walk: [_t('Main character walk'), _t('Walk in place, tall, arms swinging, as if the music is about you.')],
+  deadbug: [_t('Dead bug'), _t('On your back, lower the opposite arm and leg. Keep your lower back on the mat.')],
+  birddog: [_t('Bird dog'), _t('Reach one arm forward and the other leg back. Imagine a cup of tea on your back.')],
+  wall: [_t('Wall angels'), _t('Slide your arms up and down as if they were on a wall. Ribs stay down.')],
+  balance: [_t('One leg balance'), _t('Stand on one leg and look at one point. Touch a wall whenever you like.')],
+  catcow: [_t('Cat and cow'), _t('Round your back as you breathe out, open your chest as you breathe in.')],
+  dog: [_t('Downward dog'), _t('Hips to the sky, heels heavy. Bend your knees as much as you want.')],
+  cobra: [_t('Cobra'), _t('Lift your chest gently, elbows soft, shoulders away from your ears.')],
+  child: [_t('Child\'s pose'), _t('Sit back on your heels, reach forward and let your forehead rest.')],
+  fold: [_t('Forward fold'), _t('Reach up, then fold from your hips. Soft knees, heavy head.')],
+  lowlunge: [_t('Low lunge'), _t('Back knee down, hips forward, arms up. Feel the front of your hip open.')],
+  march: [_t('Kitchen march'), _t('Lift your knees one after the other. Hold the counter if you like.')],
+  step2: [_t('Step and touch'), _t('Step to the side and bring your feet together. Clap on the beat.')],
+  sway: [_t('Hip sway'), _t('Let your hips go side to side. Nobody is watching, and if they are, good.')],
+  clap: [_t('Overhead claps'), _t('Open your arms wide, then clap over your head. Applause for you.')]
+};
+for (const [k, t, , c] of [...LYMPH, ...DESK]) if (!WORK[k]) WORK[k] = [t, c];
+// What each coach trains, and why they would be the one for you. days: three sessions, taken in turn; warm: their wake-up moves; desk: their favorite breaks
+const PROGRAM = {
+  nil: { focus: _t('Stretch and breathe'), fit: _t('You want more calm, so we stretch slowly and breathe long. Nothing here will make you sweat.'), warm: ['uzan', 'yana', 'catcow', 'fold', 'lowlunge', 'dog', 'cobra', 'child'], desk: ['boyun', 'uzan', 'donus'],
+    days: [[_t('Open hips'), ['lowlunge', 'fold', 'dog', 'child']], [_t('Long spine'), ['catcow', 'cobra', 'dog', 'child']], [_t('Side body and breath'), ['uzan', 'yana', 'lowlunge', 'karin']]] },
+  ates: { focus: _t('Cardio and energy'), fit: _t('You want energy, so we get your heart going in short, fast rounds.'), warm: ['sicra', 'jack', 'box', 'highknee', 'skater', 'butt', 'omuz', 'salla'], desk: ['kalk', 'uzan', 'parmak'],
+    days: [[_t('Fast feet'), ['jack', 'highknee', 'butt', 'skater']], [_t('Ring round'), ['box', 'jumpsquat', 'climber', 'highknee']], [_t('Full engine'), ['jack', 'squat', 'skater', 'box']]] },
+  defne: { focus: _t('Posture and balance'), fit: _t('You want a body that works without aches, so we train your back, balance and deep core.'), warm: ['omuz', 'wall', 'catcow', 'hinge', 'balance', 'birddog', 'parmak', 'salla'], desk: ['kurek', 'donus', 'bilek'],
+    days: [[_t('Strong back'), ['birddog', 'hinge', 'wall', 'plank']], [_t('Balance and ankles'), ['balance', 'parmak', 'lunge', 'sidelift']], [_t('Deep core'), ['deadbug', 'bridge', 'birddog', 'catcow']]] },
+  mujgan: { focus: _t('Gentle and dancing'), fit: _t('You want something kind to your knees and good for your mood, so we mostly dance.'), warm: ['march', 'omuz', 'sway', 'step2', 'clap', 'yana', 'parmak', 'salla'], desk: ['omuz', 'uzan', 'kalk'],
+    days: [[_t('Kitchen disco'), ['step2', 'sway', 'clap', 'march']], [_t('Good knees club'), ['kalk', 'parmak', 'sidelift', 'march']], [_t('Loose shoulders'), ['omuz', 'kol', 'yana', 'sway']]] },
+  chad: { focus: _t('Strength'), fit: _t('You want to get stronger, so we push, squat and add a little every week. I\'ll keep your form clean.'), warm: ['omuz', 'squat', 'pushup', 'hinge', 'lunge', 'plank', 'kol', 'salla'], desk: ['kurek', 'kalk', 'omuz'],
+    days: [[_t('Push day'), ['pushup', 'press', 'dip', 'plank']], [_t('Leg day'), ['squat', 'lunge', 'hinge', 'parmak']], [_t('Whole body'), ['squat', 'pushup', 'curl', 'deadbug']]] },
+  bestie: { focus: _t('Glutes, core and glow'), fit: _t('You want strong glutes and a steady core, so we do small moves, big burn and good music.'), warm: ['walk', 'sumo', 'bridge', 'sidelift', 'kickback', 'curtsy', 'uzan', 'yana'], desk: ['parmak', 'kalk', 'kurek'],
+    days: [[_t('Glute day'), ['bridge', 'kickback', 'sumo', 'curtsy']], [_t('Core and posture'), ['deadbug', 'plank', 'birddog', 'sidelift']], [_t('Main character day'), ['walk', 'lunge', 'sidelift', 'curtsy']]] }
+};
+
 // breathing: phases are [what, seconds, size of the sun 0..1]
 const BREATH = {
   kutu: { name: _t('Box breathing'), why: _t('For when you feel scattered. Four equal sides, one focus.'), ph: [[_t('Breathe in'), 4, 1], [_t('Hold##breath'), 4, 1], [_t('Breathe out'), 4, 0], [_t('Hold##breath'), 4, 0]] },
