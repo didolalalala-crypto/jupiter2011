@@ -56,7 +56,7 @@ const mix = (a, b, k) => typeof a === 'number' && typeof b === 'number' ? a + (b
 const mixPose = (a, b, k) => { const o = {}; for (const i in b) o[i] = i in a ? mix(a[i], b[i], k) : b[i]; return o; };
 const ease = k => .5 - Math.cos(Math.PI * Math.min(1, Math.max(0, k))) / 2;
 
-class Figure {
+class FlatFigure {
   constructor(coach, opt = {}) {
     this.coach = coach; this.c = LOOKS[coach]; this.b = BODY[coach]; this.fit = FIT[coach]; this.opt = opt; this.el = {}; this.sway = 0; this.swayV = 0; this.lastX = 0;
     const s = this.svg = svg('svg', { class: 'figure', role: 'img', preserveAspectRatio: 'xMidYMax meet', 'aria-label': opt.label || _t('Your coach showing the movement') });

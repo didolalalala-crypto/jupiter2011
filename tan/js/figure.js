@@ -129,7 +129,7 @@ function chest(id) {
   const s0 = W * (id === 'chad' ? .4 : .5), s1 = W * (id === 'chad' ? .56 : .66), low = id === 'chad' ? 92 : id === 'nil' ? 78 : 80;
   return skin + `<path fill="none" stroke="${c.shade}" stroke-width="2.400" stroke-linecap="round" opacity=".8" d="M-9 ${y + 13}Q-22 ${y + 8}-34 ${y + 9}M9 ${y + 13}Q22 ${y + 8} 34 ${y + 9}"/><path fill="${c.top}" d="M${-s1} ${y + 3}C${-s1 + 5} ${y + 24}${-W * .8} 84${-W * .84} 92H${W * .84}C${W * .8} 84 ${s1 - 5} ${y + 24} ${s1} ${y + 3}L${s0} ${y + .5}C${s0 - 3} ${low - 6} 14 ${low} 0 ${low}C-14 ${low}${-s0 + 3} ${low - 6}${-s0} ${y + .5}Z"/><path fill="${c.topD}" d="M${W * .84} 92C${W * .8} 84 ${s1 - 5} ${y + 24} ${s1} ${y + 3}L${s1 - 6} ${y + 2}C${s1 - 14} ${y + 26} ${W * .58} 84 ${W * .56} 92Z"/>`;
 }
-class Bust {
+class FlatBust {
   constructor(coach, opt = {}) {
     const c = LOOKS[coach]; this.head = new Head(coach); this.t = 0; this.x = {}; this.cur = {};
     const s = this.svg = svg('svg', { viewBox: opt.view || '-80 -74 160 164', class: 'bust', role: 'img', 'aria-label': COACH[coach].name });

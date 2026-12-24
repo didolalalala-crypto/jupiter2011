@@ -52,10 +52,15 @@ function widgetArt() {
 }
 // any drawing as a picture, for the widgets, which cannot draw SVG
 const toPng = (svgText, w, h2) => new Promise(ok => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = h2; c.getContext('2d').drawImage(i, 0, 0, w, h2); ok(c.toDataURL('image/png').split(',')[1]); }; i.onerror = () => ok(''); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText); });
+// a coach with one face, as a picture of its own
+async function coachShot(c, x, view, w, h2) {
+  if (Room.can()) try { await Room.load(c); const b = new Bust3(c, { view }), v = b.svg; await sleep(0); b.set(x); b.t = 1300; b.blink = 1e9; for (let i = 0; i < 12; i++) for (const k in x) b.cur[k] = x[k]; v.width = w; v.height = h2; b.fixed = true; return b.draw(false) ? v.toDataURL('image/png').split(',')[1] : ''; } catch { }
+  const b = new FlatBust(c, { view }); b.set(x); b.t = 100; b.head.nextBlink = 1e9; for (let i = 0; i < 40; i++) b.tick(16, false); b.svg.setAttribute('width', w); b.svg.setAttribute('height', h2); return toPng(new XMLSerializer().serializeToString(b.svg), w, h2);
+}
 // the coach in the moods a day can bring, wearing what the streak has won
 async function coachArt() {
   const M = { ask: { smile: .9, brow: 1, lookUp: .7 }, joy: { smile: 1.7, w: 14, open: .5, brow: .5 }, wink: { smile: 1.7, w: 14, open: .5, close: 1 }, worry: { smile: -.7, w: 8.5, brow: 1.6, lookUp: .3 }, sleep: { smile: .5, close: 1 } }, out = {};
-  for (const [k, x] of Object.entries(M)) { const b = new Bust(S.coach, { view: '-82 -104 164 196' }); b.set(x); b.t = 100; b.head.nextBlink = 1e9; for (let i = 0; i < 40; i++) b.tick(16, false); b.svg.setAttribute('width', 410); b.svg.setAttribute('height', 490); out['coach-' + k] = await toPng(new XMLSerializer().serializeToString(b.svg), 410, 490); } return out;
+  for (const [k, x] of Object.entries(M)) { out['coach-' + k] = await coachShot(S.coach, x, '-82 -104 164 196', 410, 490); } return out;
 }
 // four weeks of sunrises, seven to a row, today last
 function albumArt() {
