@@ -37,7 +37,7 @@ function events(date = new Date()) {
   return E.sort((x, y) => x.m - y.m);
 }
 const EVI = { antrenman: 'dumb', hareket: 'walk', su: 'drop', nefes: 'wind', goz: 'face', soz: 'chat', ogun: 'fork', program: 'list', takviye: 'pill', aksam: 'moon' };
-function doEvent(e) { if (e.kind === 'aksam') return go('aksam'); if (e.kind === 'antrenman') return workoutSheet(e.arg, e.key); if (['ogun', 'program', 'takviye'].includes(e.kind)) { const d = today(); d.log[e.key] = d.log[e.key] ? 0 : 1; Snd.fx(d.log[e.key] ? 'pop' : 'tick'); buzz(12); Store.save(); return go('bugun', true); } startBreak(e.kind, { arg: e.arg, key: e.key }); }
+function doEvent(e) { if (e.kind === 'aksam') return go('aksam'); if (e.kind === 'antrenman') return workoutSheet(e.arg); if (['ogun', 'program', 'takviye'].includes(e.kind)) { const d = today(); d.log[e.key] = d.log[e.key] ? 0 : 1; Snd.fx(d.log[e.key] ? 'pop' : 'tick'); buzz(12); Store.save(); return go('bugun', true); } startBreak(e.kind, { arg: e.arg, key: e.key }); }
 
 const nav = cur => h('nav', { class: 'tabs', 'aria-label': _t('Sections') }, [['bugun', 'sun', _t('Today')], ['safak', 'grid', _t('Horizon')], ['koc', 'chat', _t('My coach')]].map(([k, i, t]) => h('button', { type: 'button', 'aria-current': k === cur ? 'page' : null, onclick: () => go(k) }, icon(i), h('span', {}, t))));
 const DAYS = () => [_t('Mo'), _t('Tu'), _t('We'), _t('Th'), _t('Fr'), _t('Sa'), _t('Su')];
