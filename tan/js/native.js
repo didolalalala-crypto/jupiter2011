@@ -12,7 +12,7 @@ const Native = {
   },
   tag: l => l === UI ? (UI === 'tr' ? 'tr-TR' : /^en/i.test(navigator.language || '') ? navigator.language : 'en-US') : LANGS[l][1],
   speaks(l) { return this.langs.some(x => x.toLowerCase().startsWith(l)); },
-  // the four coaches get four different voices of the phone, where it has that many
+  // the six coaches get six different voices of the phone, where it has that many
   cast(l) { const v = this.voices.map((x, i) => ({ ...x, i })).filter(x => x.lang.toLowerCase().startsWith(l) && x.localService !== false && !/-language$/.test(x.voiceURI)); return v.length ? castVoices(v, x => x.voiceURI || x.name) : null; },
   voice(coach, l) { const c = this.cast(l); return c ? c[coach].i : -1; },
   pitch(coach, l) { const c = this.cast(l); return c ? pitchFor(c, coach, x => x.voiceURI || x.name) : SPLIT[coach].any; },

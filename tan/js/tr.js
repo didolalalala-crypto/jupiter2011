@@ -1279,7 +1279,6 @@ const TRD = {
  "Skipping today ends it. Eight minutes don't.": "Bugünü atlamak bitirir. Sekiz dakika bitirmez.",
  "Don't you dare, we've got a run going!": "Sakın ha, ne güzel gidiyorduk!",
  "Put one foot out of bed, for my sake.": "Bir ayağını yataktan çıkar, hatırım için.",
- "My coach says my own lines too": "Koçum kendi yazdıklarımı da söylesin",
  "Chad": "Chad",
  "Strength##coach": "Güç",
  "Lift the day. I'll spot you.": "Günü kaldır. Ben tutuyorum.",
@@ -1618,5 +1617,6 @@ const TRD = {
  "How much do you weigh?": "Kaç kilosun?",
  "Only to work out how much water you need.": "Yalnızca ne kadar su içmen gerektiğini bulmak için.",
  "Getting {0}'s voice, {1}%": "{0} sesi iniyor, %{1}",
- "{0}'s voice needs the internet once. I'll try again.": "{0} sesi bir kez internet istiyor. Yeniden deneyeceğim."
+ "{0}'s voice needs the internet once. I'll try again.": "{0} sesi bir kez internet istiyor. Yeniden deneyeceğim.",
+ "Which one fits me?": "Hangisi bana uyar?"
 };

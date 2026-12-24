@@ -9,11 +9,12 @@ To run it: `python3 -m http.server` in the repository root, then `http://localho
 | `js/i18n.js`, `js/tr.js` | English is the source language (`_t('…')`); `tr.js` holds the Turkish for each English text |
 | `js/data.js` | Affirmations, prayers, movements, face massage paths, breathing, shower, the steps of a morning and their times |
 | `js/phrases.js` | Daily language lessons in six languages |
-| `js/coaches.js` | The four coaches: character, lines, AI instructions, and how each slowly changes with the person (`Bond`) |
-| `js/sound.js`, `voice/` | Sounds, endless music, and the voices: one MP3 of recorded lines per coach, in English and Turkish, plus the lessons |
-| `js/live.js`, `js/live-worker.js` | The coaches' own voices for what nobody recorded, made on the device: part of the phone app, an optional download on claude.ai |
+| `js/coaches.js` | The six coaches: character, lines, AI instructions, and how each slowly changes with the person (`Bond`) |
+| `js/sound.js`, `voice/` | Sounds, endless music, and the voices: one MP3 of recorded lines per coach, in English and Turkish, plus the lessons. The phone app carries only `intro*.mp3`, everyone's first words, and fetches the rest when a coach is chosen |
+| `js/live.js`, `js/live-worker.js` | The coaches' own voices for what the AI writes, made on the device: an optional download on claude.ai |
 | `js/streak.js` | Mornings in a row by the person's own promise, and what a streak lets the coach wear |
-| `js/figure.js` | The coaches as drawn, jointed figures and their movements (`MOVES`) |
+| `js/figure.js`, `js/body.js`, `js/moves.js` | The drawn coaches: faces, bodies with joints seen from the front and the side, and what they do (`MOVES`) |
+| `js/train.js` | Workouts: each coach's three sessions (`PROGRAM` in `js/data.js`), their days, rounds and rests |
 | `js/sky.js` | The sky, the sun and each day's own sunrise |
 | `js/listen.js` | Follows a voice through a known sentence with the microphone, on the device: loudness only, no words recognised, nothing stored or sent |
 | `js/horizon.js` | Your horizon: what each finished morning adds to the land under the sky |
@@ -28,4 +29,4 @@ A new morning starts with four steps; the rest wait in `QUEUE` (`js/screens.js`)
 
 A new script also goes into the list in `sw.js`, with `V` raised by one.
 
-After changing anything a coach says in English, record again: `node tools/voices/lines.mjs > lines.json`, then `tools/voices/make.py` and `tools/voices/index.py` (their first lines say how). A line without a recording is read by the device's own voice.
+After changing anything a coach says in English, record again: `node tools/voices/lines.mjs > lines.json`, then `tools/voices/make.py` and `tools/voices/index.py` (their first lines say how). Push the MP3s, then run `index.py` again with that commit, so that the phone app knows where to fetch them. A line without a recording is read by the device's own voice.

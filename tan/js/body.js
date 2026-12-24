@@ -72,7 +72,7 @@ class Figure {
   // which side we see, how much of the room, and what stands on the floor
   place() {
     const m = this.move, side = !!m && m.view === 'side', c = this.c; this.side = side; this.g.front.style.display = side ? 'none' : ''; this.g.side.style.display = side ? '' : 'none';
-    this.svg.classList.toggle('low', !!(m && m.floor)); this.svg.setAttribute('viewBox', this.opt.view || (m && m.box) || (side ? m.floor ? '-232 -262 464 286' : '-150 -496 300 518' : '-150 -500 300 522'));
+    this.svg.classList.toggle('low', !!(m && m.floor)); const tied = this.head.back.querySelector('.tied'); if (tied) { tied.style.display = this.side ? '' : 'none'; tied.previousElementSibling.style.display = this.side ? 'none' : ''; } this.svg.setAttribute('viewBox', this.opt.view || (m && m.box) || (side ? m.floor ? '-232 -262 464 286' : '-150 -496 300 518' : '-150 -500 300 522'));
     const mat = m && m.floor ? `<path fill="${c.mat}" d="M-214 3L-196-10H192L212 3Q216 13 204 13H-206Q-218 13-214 3Z"/><path fill="#000" opacity=".13" d="M-216 5Q-214 13-206 13H204Q214 13 212 5Z"/>` : '';
     const seat = m && m.prop === 'bench' ? '<g><path stroke="#c98f4b" stroke-width="9" stroke-linecap="round" d="M-150-104L-158-3M-78-104L-72-3"/><rect x="-164" y="-116" width="98" height="16" rx="8" fill="#e9b872"/><rect x="-168" y="-236" width="14" height="128" rx="7" fill="#dca45c"/></g>' : '';
     this.g.floor.innerHTML = mat + '<ellipse class="shadow" cx="0" cy="3" rx="70" ry="8" fill="#000" opacity=".18"/>' + seat; this.shadow = this.g.floor.querySelector('.shadow');
@@ -191,7 +191,7 @@ class Figure {
     legS('Pn', 'nearLeg', false, p.fn, p.kn, p.tn);
     const hs = .9, tr = `translate(${pt(hc)}) rotate(${n1(p.hd)}) scale(${hs})`; if (this.head.front.parentNode !== this.g.face) { this.g.trunk.insertBefore(this.head.back, this.g.trunk.firstChild); this.g.face.append(this.head.front); }
     this.path('Tnk', 'trunk', limb([S[0] - u[0] * 6, S[1] - u[1] * 6], hb, b.nk * 1.1, b.nk * .95), c.shade);
-    this.head.back.setAttribute('transform', this.coach === 'nil' ? `translate(${pt(hc)}) rotate(${n1(p.hd * .4)}) scale(${hs})` : tr); this.head.front.setAttribute('transform', tr); this.head.draw(t, talking, { turn: .75, up: p.up, smile: p.smile, open: p.open ?? undefined, close: p.close, look: p.look, sway: this.sway - p.hd * .7 });
+    this.head.back.setAttribute('transform', tr); this.head.front.setAttribute('transform', tr); this.head.draw(t, talking, { turn: .75, up: p.up, smile: p.smile, open: p.open ?? undefined, close: p.close, look: p.look, sway: this.sway - p.hd * .7 });
     armS('Sn', 'nearArm', false, p.hn, p.en);
     const floor = this.move && this.move.floor; this.shadow.setAttribute('rx', floor ? 128 : 58); this.shadow.setAttribute('cx', n1(floor ? H[0] * .4 : H[0] * .5 + p.fn[0] * .25 + p.ff[0] * .25)); this.shadow.setAttribute('opacity', floor ? .12 : .18);
   }

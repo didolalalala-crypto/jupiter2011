@@ -1,6 +1,6 @@
 # DidIt!, the phone app
 
-The web app in [`../tan`](../tan) packed as an Android app with [Capacitor](https://capacitorjs.com). The phone's own voice speaks for the coaches, and reminders ring while the app is closed (`../tan/js/native.js`).
+The web app in [`../tan`](../tan) packed as an Android app with [Capacitor](https://capacitorjs.com). Each coach's recorded voice is fetched from this repository the first time that coach is chosen and kept on the phone; reminders ring while the app is closed (`../tan/js/native.js`).
 
 `HomePlugin.java` saves a backup where the person says and feeds the four home screen widgets (`Tile.java` holds what they share, `WidgetState.java` what they show at a given moment). `./gradlew testDebugUnitTest` draws them at every hour of a day into `android/app/build/widget` and checks that streaks are counted as in the app.
 

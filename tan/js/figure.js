@@ -13,8 +13,10 @@ const LOOKS = {
 // ---- heads: drawn around (0,0), about 80 units tall
 const HEAD = {
   nil: {
-    back: c => `<path fill="${c.hair}" d="M-39-10C-47-62 47-62 39-10C43 16 56 44 46 84C24 100-24 100-46 84C-56 44-43 16-39-10Z"/>
-      <path fill="${c.hairL}" d="M-40 30C-50 52-46 70-40 84C-34 78-36 50-32 30Z"/>`,
+    // loose, and tied up for moves seen from the side, where it would hang on the mat (see Figure.place)
+    back: c => `<g class="loose"><path fill="${c.hair}" d="M-39-10C-47-62 47-62 39-10C43 16 56 44 46 84C24 100-24 100-46 84C-56 44-43 16-39-10Z"/>
+      <path fill="${c.hairL}" d="M-40 30C-50 52-46 70-40 84C-34 78-36 50-32 30Z"/></g>
+      <g class="tied" style="display:none"><path fill="${c.hair}" d="M-37-4C-46-58 45-58 37-4C36 8 33 16 30 20L-31 22C-35 14-37 6-37-4Z"/><circle cx="-37" cy="-37" r="18" fill="${c.hair}"/><path fill="none" stroke="${c.hairL}" stroke-width="3" stroke-linecap="round" d="M-49-42C-46-51-34-53-27-46M-48-33C-42-41-32-41-26-34"/><path fill="none" stroke="#7fc4bd" stroke-width="5" stroke-linecap="round" d="M-33-20C-28-22-23-26-21-31"/></g>`,
     front: c => `<path fill="${c.hair}" d="M2-42C-16-40-31-24-33 10C-43-6-42-50 0-52C42-50 43-6 33 10C31-20 18-38 2-42Z"/>
       <path fill="${c.hairL}" d="M2-46C-14-46-27-36-32-18C-28-32-14-41 2-42Z"/>`
   },

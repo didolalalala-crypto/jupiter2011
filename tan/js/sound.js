@@ -56,24 +56,28 @@ const Music = {
 };
 
 // ---- the coach's voice. First choice: recorded lines, one real voice per coach (voice/*.mp3, made with Kokoro; see tools/voices).
-// What is not recorded (AI replies, the person's own sentences, Turkish) is read by Claude's voices on claude.ai or by the device.
+// What is not recorded (AI replies, the person's own sentences) is read by Claude's voices on claude.ai or by the device.
 const Pack = {
   idx: null, buf: {}, name: { nil: 'river', ates: 'blaze', defne: 'daphne', mujgan: 'marge', chad: 'chad', bestie: 'bestie' },
-  async init() { try { const r = await fetch('voice/index.json'); if (r.ok) this.idx = await r.json(); } catch { } if (this.idx) this.load(this.of(S.coach, UI)).catch(() => { }); },
+  async init() { try { const r = await fetch('voice/index.json'); if (r.ok) this.idx = await r.json(); } catch { } if (this.idx) this.load(S.ready ? this.of(S.coach, UI) : this.small()).catch(() => { }); addEventListener('online', () => { if (S.ready && !this.ready[this.of(S.coach, UI)]) { this.buf = {}; this.soon(S.coach); } }); },
+  // the whole voice of one coach, ahead of time; before someone has chosen, the small pack with everyone's first words is enough
   soon(c) { if (this.idx) this.load(this.of(c, UI)).catch(() => { }); },
+  small() { const n = 'intro' + (UI === 'tr' ? '-tr' : ''); return this.idx && this.idx[n] ? n : null; },
   // On a web page the packs lie beside it. The phone app fetches a coach's voice from the internet the first time it is needed and keeps it;
   // until then the first words of every coach come from a small pack inside the app.
-  got: {}, got0: {},
-  load(n) { if (!n) return Promise.reject(new Error('no pack')); return this.buf[n] || (this.buf[n] = this.fetch(n).then(b => { this.ready[n] = b; delete this.got[n]; this.tell(); return b; }).catch(e => { delete this.got[n]; this.tell(n); setTimeout(() => delete this.buf[n], 20000); throw e; })); },
+  got: {},
+  load(n) { if (!n) return Promise.reject(new Error('no pack')); return this.ready[n] ? Promise.resolve(this.ready[n]) : this.buf[n] || (this.buf[n] = this.fetch(n).then(b => { this.ready[n] = b; delete this.got[n]; this.tell(); return b; }).catch(e => { delete this.got[n]; this.tell(n); setTimeout(() => delete this.buf[n], 20000); throw e; })); },
   ready: {}, tell(bad) { document.dispatchEvent(new CustomEvent('pack', { detail: bad })); },
   async fetch(n) {
     const src = Native.on && this.idx._from && !n.startsWith('intro') ? this.idx._from : null, key = src && src.v + '/' + n; if (src) { const k = await this.kept(key).catch(() => null); if (k) return k; }
-    const r = await fetch((src ? src.url : 'voice/') + n + '.mp3'); if (!r.ok) throw new Error(r.status); if (!src || !r.body) return r.arrayBuffer();
+    const r = await fetch((src ? src.url : 'voice/') + n + '.mp3'); if (!r.ok) throw new Error(r.status); if (!src) return r.arrayBuffer();
     const size = Object.values(this.idx[n]).reduce((a, [o, l]) => Math.max(a, o + l), 0), c = [], rd = r.body.getReader(); let have = 0; for (; ;) { const { done, value } = await rd.read(); if (done) break; c.push(value); have += value.length; this.got[n] = Math.min(.99, have / size); this.tell(); }
-    if (have < size) throw new Error('short'); const b = await new Blob(c).arrayBuffer(); this.kept(key, b.slice(0)).catch(() => { }); return b;
+    if (have < size) throw new Error('short'); const b = await new Blob(c).arrayBuffer(); this.kept(key, b.slice(0)).then(() => this.tidy(src.v)).catch(() => { }); return b;
   },
   db() { return new Promise((ok, no) => { const r = indexedDB.open('didit-voice', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = no; }); },
   async kept(name, put) { const d = await this.db(); return new Promise((ok, no) => { const s = d.transaction('p', put ? 'readwrite' : 'readonly').objectStore('p'), r = put ? s.put(put, name) : s.get(name); r.onsuccess = () => ok(r.result); r.onerror = no; }); },
+  // recordings of an earlier version of the app are of no use any more
+  async tidy(v) { const d = await this.db(), s = d.transaction('p', 'readwrite').objectStore('p'), r = s.getAllKeys(); r.onsuccess = () => r.result.filter(k => !k.startsWith(v + '/')).forEach(k => s.delete(k)); },
   of(coach, lang) { const n = lang !== UI ? 'lesson-' + lang : this.name[coach] + (UI === 'tr' ? '-tr' : ''); return this.idx && this.idx[n] ? n : null; },
   // cut a text into recorded pieces; a sentence that only carries a number may stay silent (the caption shows it)
   cut(n, text, who = '') {
@@ -107,7 +111,7 @@ const Voice = {
   },
   mouth(text, ms, an) { this.now = { text: text.toLocaleLowerCase(LOC), t0: performance.now(), dur: ms, an, d: an ? new Float32Array(an.fftSize) : null }; },
   async play(n, parts, id, { volume = 1, rate = 1 } = {}) {
-    Snd.wake(); const c = Snd.ctx; if (!c) return false; const file = Pack.ready[n] || await Promise.race([Pack.load(n), sleep(Native.on ? 4000 : 15000).then(() => null)]); if (id !== this.id) return true; if (!file) return false; if (c.state !== 'running') { await Promise.race([c.resume().catch(() => { }), sleep(300)]); if (c.state !== 'running') return false; }
+    Snd.wake(); const c = Snd.ctx; if (!c) return false; const file = Pack.ready[n] || await Promise.race([Pack.load(n), sleep(Native.on ? 2500 : 15000).then(() => null)]); if (id !== this.id) return true; if (!file) return false; if (c.state !== 'running') { await Promise.race([c.resume().catch(() => { }), sleep(300)]); if (c.state !== 'running') return false; }
     const an = c.createAnalyser(); an.fftSize = 512; const g = c.createGain(); g.gain.value = volume * 1.15; an.connect(g).connect(c.destination);
     for (const [[off, len], text] of parts) { const b = await c.decodeAudioData(file.slice(off, off + len)); if (id !== this.id) return true; await new Promise(ok => { const s = this.src = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(an); s.onended = ok; s.start(); if (volume > .5) this.mouth(text, b.duration * 1000 / rate, an); setTimeout(ok, b.duration * 1000 / rate + 900); }); if (id !== this.id) return true; if (parts.length > 1) await sleep(90); }
     return true;
@@ -121,8 +125,8 @@ const Voice = {
     try {
       if (lang === 'tr' && UI === 'tr' && Live.idx && P().name && text.includes(P().name)) { try { if (await Live.recall(text, coach, id)) return id === this.id; if (id !== this.id) return false; if (Live.state === 'ready' && await Live.say(text, coach, lang, id)) return id === this.id; } catch { } if (id !== this.id) return false; this.speaking = true; }
       const n = Pack.of(coach, lang), slow = n && lang !== UI && rate < .8 && Pack.idx[n][text + '~'], parts = slow ? [[slow, text]] : n && Pack.cut(n, text);
-      if (parts) { const small = 'intro' + (UI === 'tr' ? '-tr' : ''), first = !Pack.ready[n] && lang === UI && Pack.idx[small] && Pack.cut(small, text, coach + ':'); if (first) Pack.load(n).catch(() => { }); try { if (await (first ? this.play(small, first, id) : this.play(n, parts, id))) return id === this.id; } catch { } if (id !== this.id) return false; }
-      if ((Live.w || Native.on && Live.idx && S.settings.live !== false) && ['en', 'tr'].includes(lang)) { try { if (await Live.say(text, coach, lang, id)) return id === this.id; } catch { } if (id !== this.id) return false; this.speaking = true; }
+      if (parts) { const small = Pack.small(), first = !Pack.ready[n] && lang === UI && small && Pack.cut(small, text, coach + ':'); if (first && S.ready && coach === S.coach) Pack.soon(coach); try { if (await (first ? this.play(small, first, id) : this.play(n, parts, id))) return id === this.id; } catch { } if (id !== this.id) return false; }
+      if (Live.w && ['en', 'tr'].includes(lang)) { try { if (await Live.say(text, coach, lang, id)) return id === this.id; } catch { } if (id !== this.id) return false; this.speaking = true; }
       // Claude's four voices are only told apart in English; in other languages the device's voice, pitched per coach, keeps the characters distinct
       if (this.t && (lang === 'en' || !this.find(lang).length)) { try { this.mouth(text, text.length * 64 / (C.rate * rate)); await this.t.speak(text, { voice: C.voice, rate: clamp(C.rate * rate, .7, 1.5), language: lang }); return id === this.id; } catch (e) { if (id !== this.id) return false; if (e && e.code === 'not_granted') this.t = null; } }
       const speed = C.rate * rate, own = lang === UI; this.mouth(text, text.length * 66 / speed);
