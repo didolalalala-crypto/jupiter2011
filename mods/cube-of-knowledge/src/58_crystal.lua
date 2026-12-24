@@ -92,24 +92,12 @@ function BL.start(x, y)
   for i = 0, 27 do piece({kind = "ring", an = i * math.pi / 14, n = 28, late = 0, z = 75, c = {0.95, 0.98, 1}}) end
   for i = 0, 23 do piece({kind = "ring", an = i * 2 * math.pi / 24, n = 24, late = 0.16, z = 74, c = {0.8, 0.7, 1}}) end
 end
-function BL.shake(dt)                            -- small steps that add up to nothing
-  if not CFG.SHAKE then return end
-  local want = BL.t < 1.1 and 0.35 * (1 - BL.t / 1.1) or 0
-  local sx, sy = want * sin(BL.t * 71), want * sin(BL.t * 57 + 1)
-  local ox, oy = BL.sx or 0, BL.sy or 0
-  if sx ~= ox or sy ~= oy then
-    local x, y = xy(A.m("campos"))
-    if x then A.m("camset", x + sx - ox, y + sy - oy) end
-    BL.sx, BL.sy = sx, sy
-  end
-end
 local function radius(t) return min(BL.max, CFG.WAVE * t * (0.7 + 0.3 * min(1, t))) end
 function BL.tick(dt)
   if not BL.on then return end
   BL.t = BL.t + dt
   local t = BL.t
   BL.r = radius(t)
-  BL.shake(dt)
   for i = #BL.list, 1, -1 do
     local p = BL.list[i]
     local k, x, y, w, h, rot, a, done = p.kind, BL.x, BL.y, 1, 1, p.rot, 0, nil

@@ -25,15 +25,9 @@ local CFG = {
   RISE       = 2.4,   -- how many meters the crystal rises
   RISE_TIME  = 2.6,   -- seconds until the symbols shoot into it
   WAVE       = 20,    -- speed of the shock wave (meters per second)
-  SHAKE      = true,  -- the camera trembles during the burst of light
   WALK       = 2.2,   -- walking speed (m/s)
-  TPS        = 20,    -- ticks per second if no clock can be read
-  BAR_UP     = 7,     -- height of the bar above ground if the camera can't be read
-  SALVAGE    = true,  -- may they collect and use materials lying around
   NIGHT      = true,  -- windows and lamps light up at night
   WARS       = true,  -- can wars happen
-  AUTOSAVE   = 20,    -- seconds between automatic memory saves
-  SPEEDS     = {0, 0.5, 1, 2, 3, 5, 10, 20, 40},
 }
 
 ---------------------------------------------------------------- helpers
@@ -73,7 +67,7 @@ function U.fill(s, v) return (s:gsub("{(%w+)}", function(k) return tostring(v[k]
 -- tries the possible names in order, remembers the one that works, or returns nil.
 local A = {
   ent = {}, mod = {}, q = {}, wait = {}, early = {}, alias = {}, mine = {},
-  ticks = 0, now = 0, order = {"block", "human", "mat_nice"}, step = 1 / CFG.TPS
+  ticks = 0, now = 0, order = {"block", "human", "mat_nice"}, step = 0.04
 }
 
 local ENT_NAMES = {
@@ -84,7 +78,7 @@ local ENT_NAMES = {
 }
 local MOD_NAMES = {
   create = {"spawn", {"create"}}, clone = {"spawn", {"clone"}}, gone = {"spawn", {"destroy", "remove", "delete", "despawn"}}, items = {"spawn", {"getItems"}},
-  dt = {"env", {"getDeltaTime", "deltaTime"}}, campos = {"camera", {"getPosition"}}, camset = {"camera", {"setPosition"}}, camsize = {"camera", {"getZoom"}},
+  dt = {"env", {"getDeltaTime", "deltaTime"}}, campos = {"camera", {"getPosition"}}, camsize = {"camera", {"getZoom"}},
   all = {"entity", {"all"}}, find = {"entity", {"find"}}, chippos = {"chip", {"getPosition"}}, chipent = {"chip", {"getEntity", "getSelf", "getEntityId", "getId"}},
 }
 local function try(f, ...)
@@ -225,9 +219,6 @@ function A.log(s) pcall(function() print(s) end) end
 local ALIAS = {
   human = U.split("human|Human|melon|Melon|living_human|living_melon|pumpkin|corn"),
   block = U.split("crate_wood|crate|Crate|crate_metal|brick|barrel|box|wooden_box"), mat_nice = U.split("plastic_plate|snow_block|block_snow|plastic_block|block_plastic|block_concrete"),
-  axe = {"axe", "Axe"}, hammer = {"hammer", "Hammer"}, sword = {"sword", "Sword", "katana"},
-  spear = {"spear", "Spear"}, pickaxe = {"pickaxe", "Pickaxe"}, bow = {"bow", "Bow", "crossbow"},
-  cannon = {"cannon", "Cannon"},
 }
 function A.spawn(kind, x, y, cb, arg, src)
   local rq = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0, src = src}
@@ -384,15 +375,6 @@ function A.clock()
   if type(d) == "number" and d > 0.001 and d < 0.5 then A.step = d end
   A.now = A.now + A.step
   return A.step
-end
-
----- diagnostics: which game functions were found and which are missing
-function A.report()
-  local no = {}
-  for _, q in ipairs({A.ent, A.mod}) do for k, st in pairs(q) do if not st.ok then no[#no + 1] = k end end end
-  for k, st in pairs(A.alias) do if st.dead then no[#no + 1] = "spawn " .. k end end
-  table.sort(no)
-  return concat(no, " ")
 end
 
 ---------------------------------------------------------------- world
@@ -574,14 +556,11 @@ local PICK = {                                   -- wanted words, best first / w
   glass = "glass panel|panel glass|glass pane|glass block|window|glass/bottle|cup|sun|hour",
   leaf = "leaves|leaf|bush|grass/", wheel = "wheel|tire/chair|steer|saw", tree = "tree|palm/", barrel = "barrel/gun|explos|red|oil",
   chair = "chair|stool|bench/electric|wheel", table = "table|desk/", lamp = "lamp|lantern/", flower = "flower/",
-  axe = "axe|hatchet/pick", pickaxe = "pickaxe/", hammer = "hammer/jack", sword = "sword|katana|machete|knife/laser",
-  spear = "spear|lance/", bow = "crossbow|bow|pistol|rifle/elbow", cannon = "cannon|bazooka|launcher/ball",
 }
-local TOOLKIND = {axe = 1, pickaxe = 1, hammer = 1, sword = 1, spear = 1, bow = 1, cannon = 1}
 local GUESS = {wood = {"plank_wood", "wood_plank", "plank"}, brick = {"brick", "brick_wall"}, stone = {"stone", "stone_block"}, metal = {"plate_metal", "metal_plate"}, glass = {"glass_panel", "glass"},
   wheel = {"wheel"}, barrel = {"barrel"}, chair = {"chair"}, table = {"table"}}        -- if the game gives no list: names in the style of "crate_wood"
 local function norm(s) return " " .. (s:lower():gsub("[^%a%d]+", " ")) .. " " end
-local ORDER = U.split("plain|wood|brick|stone|metal|glass|leaf|wheel|tree|barrel|chair|table|lamp|flower|axe|pickaxe|hammer|sword|spear|bow|cannon")
+local ORDER = U.split("plain|wood|brick|stone|metal|glass|leaf|wheel|tree|barrel|chair|table|lamp|flower")
 function IT.load()                               -- ask for the list; it is read bit by bit, so the game doesn't stutter
   if IT.step then return end
   IT.names, IT.low, IT.step = {}, {}, 0
@@ -612,15 +591,13 @@ function IT.work()                               -- a little on every tick
       for i = #l, 1, -1 do insert(ALIAS.human, 1, l[i]) end
     end
     IT.done = true
-    for _, k in ipairs(ORDER) do if k ~= "plain" then A.order[#A.order + 1] = TOOLKIND[k] and k or "mat_" .. k end end
+    for _, k in ipairs(ORDER) do if k ~= "plain" then A.order[#A.order + 1] = "mat_" .. k end end
     return
   end
   local good, bad = PICK[k]:match("(.*)/(.*)")
   local l = IT.match(U.split(good), U.split(bad))
   if #l == 0 and not IT.ok then l = GUESS[k] or {} end
-  if TOOLKIND[k] then
-    if #l > 0 then ALIAS[k] = l elseif IT.ok then ALIAS[k] = nil end
-  elseif k == "plain" then
+  if k == "plain" then
     for i = min(#l, 4), 1, -1 do insert(ALIAS.mat_nice, 1, l[i]) end
     for _, n in ipairs(IT.match(U.split("crate|box|wall|plate|block"), {})) do ALIAS.block[#ALIAS.block + 1] = n end
   elseif #l > 0 then ALIAS["mat_" .. k] = l end
@@ -641,13 +618,6 @@ function IT.match(want, bad)                     -- up to five names: exact word
   return out
 end
 function IT.has(k) return P.nat[k] ~= nil end
-function IT.report()
-  local o = {}
-  for k, st in pairs(A.alias) do if st.ok then o[#o + 1] = k .. "=" .. ALIAS[k][st.i] end end
-  table.sort(o)
-  return #IT.names .. " items, " .. concat(o, " ")
-end
-
 ---------------------------------------------------------------- who is alive?
 -- An NPC is a body made of limbs. That is how every kind is recognized: melons, humans, corn, robots,
 -- and NPCs from mods, whatever their name is.
@@ -709,8 +679,6 @@ function A.body(e)                               -- the whole body an object bel
   b = {top = top, key = key, core = core or top, parts = parts, keys = seen, name = A.name(top)}
   A.bodies[key] = b
   A.seed(key)
-  A.kinds = A.kinds or {}
-  A.kinds[b.name ~= "" and b.name or "npc"] = true
   return b, key
 end
 
@@ -1711,14 +1679,6 @@ function B.drive(n, dt)
   -- the tool in hand
   if n.ride then VH.move(n, dt) end
   if n.toolParts then TL.move(n, dt) end
-  local t = n.toolEnt
-  if t then
-    if A.valid(t) then
-      n.swing = max(0, (n.swing or 0) - dt * 4)
-      A.setPos(t, n.x + n.dir * (0.5 + 0.3 * n.swing), n.y + 0.15 + 0.35 * n.swing)
-      A.e(t, "rot", n.dir * (25 - 80 * n.swing))
-    else n.toolEnt = nil end
-  end
 end
 function B.walk(n, x, tol)                    -- true on arrival
   tol = tol or 0.7
@@ -1741,37 +1701,12 @@ function B.walk(n, x, tol)                    -- true on arrival
   end
   return false
 end
-function B.release(n)                            -- put the tool away
-  if n.toolEnt then if n.toolOwn then A.destroy(n.toolEnt) else P.give(n.toolEnt) end n.toolEnt = nil end
-  TL.drop(n)
-  n.holding = nil
-end
+function B.release(n) TL.drop(n) n.holding = nil end
 -- show the tool in hand
 function B.hold(n, tool)
   if n.holding == tool then return end
   B.release(n)
-  n.holding = tool
-  local kind = tool.kind
-  if tool.own or not A.state(kind).ok then n.toolParts, n.toolKey = TL.make(n, tool), nil return end
-  local m = tool.m
-  local tone = m and U.shade(K.color(m.hk, m.hv), 0.2) or {0.7, 0.7, 0.75}
-  local function got(e, own)
-    if not e then return end
-    if n.dead or n.holding ~= tool then if own then A.destroy(e) else P.give(e) end return end
-    A.e(e, "collide", false) A.e(e, "freeze", true)
-    A.color(e, own and U.shade(tone, 0.5) or tone)
-    if own then                      -- a handy size
-      A.e(e, "scale", 1, 1)
-      local w, h = A.size(e)
-      if w and max(w, h) > 0.05 then local f = U.clamp(1.15 / max(w, h), 0.2, 2) A.e(e, "scale", f, f) end
-    end
-    n.toolEnt, n.toolOwn = e, own
-  end
-  local function block()
-    P.take(n.x, n.y, tone, function(e) if e then P.size(e, 0.25, 0.9) end got(e, false) end)
-  end
-  if A.dead(kind) or not ALIAS[kind] then return block() end
-  A.spawn(kind, n.x, n.y + 0.4, function(l) if l and l[1] then got(l[1], true) else block() end end)
+  n.holding, n.toolKey, n.toolParts = tool, nil, TL.make(n, tool)
 end
 
 ---------------------------------------------------------------- resources
@@ -3028,24 +2963,12 @@ function BL.start(x, y)
   for i = 0, 27 do piece({kind = "ring", an = i * math.pi / 14, n = 28, late = 0, z = 75, c = {0.95, 0.98, 1}}) end
   for i = 0, 23 do piece({kind = "ring", an = i * 2 * math.pi / 24, n = 24, late = 0.16, z = 74, c = {0.8, 0.7, 1}}) end
 end
-function BL.shake(dt)                            -- small steps that add up to nothing
-  if not CFG.SHAKE then return end
-  local want = BL.t < 1.1 and 0.35 * (1 - BL.t / 1.1) or 0
-  local sx, sy = want * sin(BL.t * 71), want * sin(BL.t * 57 + 1)
-  local ox, oy = BL.sx or 0, BL.sy or 0
-  if sx ~= ox or sy ~= oy then
-    local x, y = xy(A.m("campos"))
-    if x then A.m("camset", x + sx - ox, y + sy - oy) end
-    BL.sx, BL.sy = sx, sy
-  end
-end
 local function radius(t) return min(BL.max, CFG.WAVE * t * (0.7 + 0.3 * min(1, t))) end
 function BL.tick(dt)
   if not BL.on then return end
   BL.t = BL.t + dt
   local t = BL.t
   BL.r = radius(t)
-  BL.shake(dt)
   for i = #BL.list, 1, -1 do
     local p = BL.list[i]
     local k, x, y, w, h, rot, a, done = p.kind, BL.x, BL.y, 1, 1, p.rot, 0, nil
@@ -3366,11 +3289,6 @@ function W.tick(dt)
   S.anim(dt)
   P.sweep()
   if A.now - (W.scanT or -9) > 3 then W.scanT = A.now W.discover() W.settle() end
-  if not W.debug and A.now - W.wokeT > 15 then
-    W.debug = "NPCs: " .. #W.npcs .. " (" .. concat(U.keys(A.kinds or {}), ", ") .. "), found by " .. (A.how or "?") .. ", walking by " .. (B.WAYS[W.wayKnown and W.way] or "?") ..
-      " | OBJECTS: " .. IT.report() .. " | MISSING: " .. A.report() .. (W.err and " | ERROR: " .. W.err or "")
-    A.log("[bridge] " .. W.debug)
-  end
 end
 function W.settle()                              -- put resources and buildings on the ground as the terrain is learned
   local function fit(o, x, list)
@@ -3391,7 +3309,6 @@ local function emit()
   outputs.string.chat = W.chat
   outputs.string.event = W.event
   if A.ticks % 10 > 0 then return end
-  outputs.string.debug = W.debug or ""
   local c, iq = 0, 0
   for _, n in ipairs(W.npcs) do if not n.dead then c, iq = c + 1, iq + M.iq(n) end end
   iq = floor(iq / max(1, c))

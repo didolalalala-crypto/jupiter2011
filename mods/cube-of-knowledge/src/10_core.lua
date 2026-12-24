@@ -25,15 +25,9 @@ local CFG = {
   RISE       = 2.4,   -- how many meters the crystal rises
   RISE_TIME  = 2.6,   -- seconds until the symbols shoot into it
   WAVE       = 20,    -- speed of the shock wave (meters per second)
-  SHAKE      = true,  -- the camera trembles during the burst of light
   WALK       = 2.2,   -- walking speed (m/s)
-  TPS        = 20,    -- ticks per second if no clock can be read
-  BAR_UP     = 7,     -- height of the bar above ground if the camera can't be read
-  SALVAGE    = true,  -- may they collect and use materials lying around
   NIGHT      = true,  -- windows and lamps light up at night
   WARS       = true,  -- can wars happen
-  AUTOSAVE   = 20,    -- seconds between automatic memory saves
-  SPEEDS     = {0, 0.5, 1, 2, 3, 5, 10, 20, 40},
 }
 
 ---------------------------------------------------------------- helpers
@@ -73,7 +67,7 @@ function U.fill(s, v) return (s:gsub("{(%w+)}", function(k) return tostring(v[k]
 -- tries the possible names in order, remembers the one that works, or returns nil.
 local A = {
   ent = {}, mod = {}, q = {}, wait = {}, early = {}, alias = {}, mine = {},
-  ticks = 0, now = 0, order = {"block", "human", "mat_nice"}, step = 1 / CFG.TPS
+  ticks = 0, now = 0, order = {"block", "human", "mat_nice"}, step = 0.04
 }
 
 local ENT_NAMES = {
@@ -84,7 +78,7 @@ local ENT_NAMES = {
 }
 local MOD_NAMES = {
   create = {"spawn", {"create"}}, clone = {"spawn", {"clone"}}, gone = {"spawn", {"destroy", "remove", "delete", "despawn"}}, items = {"spawn", {"getItems"}},
-  dt = {"env", {"getDeltaTime", "deltaTime"}}, campos = {"camera", {"getPosition"}}, camset = {"camera", {"setPosition"}}, camsize = {"camera", {"getZoom"}},
+  dt = {"env", {"getDeltaTime", "deltaTime"}}, campos = {"camera", {"getPosition"}}, camsize = {"camera", {"getZoom"}},
   all = {"entity", {"all"}}, find = {"entity", {"find"}}, chippos = {"chip", {"getPosition"}}, chipent = {"chip", {"getEntity", "getSelf", "getEntityId", "getId"}},
 }
 local function try(f, ...)
@@ -225,9 +219,6 @@ function A.log(s) pcall(function() print(s) end) end
 local ALIAS = {
   human = U.split("human|Human|melon|Melon|living_human|living_melon|pumpkin|corn"),
   block = U.split("crate_wood|crate|Crate|crate_metal|brick|barrel|box|wooden_box"), mat_nice = U.split("plastic_plate|snow_block|block_snow|plastic_block|block_plastic|block_concrete"),
-  axe = {"axe", "Axe"}, hammer = {"hammer", "Hammer"}, sword = {"sword", "Sword", "katana"},
-  spear = {"spear", "Spear"}, pickaxe = {"pickaxe", "Pickaxe"}, bow = {"bow", "Bow", "crossbow"},
-  cannon = {"cannon", "Cannon"},
 }
 function A.spawn(kind, x, y, cb, arg, src)
   local rq = {kind = kind, x = x, y = y, cb = cb, arg = arg, n = 0, src = src}
@@ -384,15 +375,6 @@ function A.clock()
   if type(d) == "number" and d > 0.001 and d < 0.5 then A.step = d end
   A.now = A.now + A.step
   return A.step
-end
-
----- diagnostics: which game functions were found and which are missing
-function A.report()
-  local no = {}
-  for _, q in ipairs({A.ent, A.mod}) do for k, st in pairs(q) do if not st.ok then no[#no + 1] = k end end end
-  for k, st in pairs(A.alias) do if st.dead then no[#no + 1] = "spawn " .. k end end
-  table.sort(no)
-  return concat(no, " ")
 end
 
 ---------------------------------------------------------------- world

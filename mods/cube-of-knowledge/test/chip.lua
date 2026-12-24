@@ -10,7 +10,7 @@ local _, lines = src:gsub("\n", "")
 local longest, text = 0, 0
 for l in src:gmatch("[^\n]+") do longest = math.max(longest, #l) end
 for t in src:gmatch('"([^"\n]*)"') do text = math.max(text, #t) end
-check(#src < 99800, #src .. " characters in " .. lines .. " lines: fits into a chip")
+check(#src + lines <= 98000 and src:sub(-6) == "--END\n", #src .. " characters in " .. lines .. " lines: fits into a chip")
 check(not src:find("[\128-\255]") and not src:find("[[", 1, true) and longest < 700 and text < 600, "plain text, nothing packed (longest line " .. longest .. ", longest text " .. text .. ")")
 local WORDS = {}                                 -- every word the readable script knows
 f = io.open("CubeOfKnowledge.lua") for w in f:read("*a"):gmatch("%a+") do WORDS[w:lower()] = true end f:close()

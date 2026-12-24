@@ -11,14 +11,15 @@ They learn, remember, talk, invent, build villages that grow into cities, found 
 
 ## Setup
 
-1. Open a **Lua Chip**, delete everything in it and paste **`CubeOfKnowledge_CHIP.txt`** (one paste, 920 lines).
+1. Open a **Lua Chip**, delete everything in it and paste **`CubeOfKnowledge_CHIP.txt`** (one paste, 763 lines).
+   The last line must be `--END`. If it is missing, the chip was not empty before or the code was cut off.
 2. Put the NPCs you like into the scene. With fewer than six, the chip adds copies of them.
 3. Run the game. After three to five seconds the crystal appears. Activate the chip, or grab and move the crystal.
    If nobody touches it for 25 seconds, it starts by itself.
 
 Nothing has to be wired.
 
-**Why does the code look so short?** A Lua Chip reads only the first 100,000 characters and ignores the rest. The readable script
+**Why does the code look so short?** A Lua Chip reads only the first 100,000 characters (a line end seems to count as two) and ignores the rest. The readable script
 (`CubeOfKnowledge.lua`) is twice as long, so `tools/chip.py` shortens the names inside. It is still plain Lua. Packed code is no way
 out: it freezes the game when the chip is saved.
 
@@ -38,7 +39,6 @@ red in the sky.
 |---|---|
 | `string.chat`, `string.event`, `string.status` | Last thing said, last event, status line |
 | `num.population`, `num.iq`, `num.speed_now` | Numbers |
-| `string.debug` | Diagnostic report |
 
 ## Speed bar
 
@@ -68,7 +68,7 @@ Activating the chip again also goes one step up. Up to x3 NPCs walk with physics
 ## Everything looks like what it is made of
 
 The chip asks the game for the list of its objects and picks real ones by name: planks for wood, bricks, metal plates, glass panels,
-wheels, and the game's own axes, hammers and swords. Barrels, chairs, tables and lamps stand around the houses. Only what the game has no
+and wheels. Barrels, chairs, tables and lamps stand around the houses. Only what the game has no
 object for is made from a plain plate in the right color. Crates are the last resort.
 
 Each world has four of these six lands, and every town takes its colors and style from the land around it:
@@ -97,8 +97,7 @@ likely names. A feature that isn't found is skipped and the mod keeps running.
 - **Finding NPCs:** a body is anything with at least two limbs (head, arm, leg...), so the name doesn't matter. If the game gives no
   list of objects, the chip tries out their numbers one after another, which takes a few seconds.
 
-15 seconds after the burst of light the console (and `string.debug`) shows `[bridge] NPCs: ... | OBJECTS: ... | MISSING: ...`: how many NPCs were
-found, how they walk, which objects are used and which functions are missing. Function names are in `src/10_core.lua` (`ENT_NAMES`, `MOD_NAMES`).
+Function names are in `src/10_core.lua` (`ENT_NAMES`, `MOD_NAMES`).
 
 ## Development
 

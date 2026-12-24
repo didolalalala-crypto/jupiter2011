@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Makes CubeOfKnowledge_CHIP.txt, the file that is pasted into the Lua Chip.
-   A chip reads only the first 100000 characters, so names are shortened and lines are filled up. It stays plain Lua:
+   A chip reads only the first 100000 characters (a line end counts as two), so names are shortened and lines are filled up. It stays plain Lua:
    nothing is packed, because packed text freezes the game when the chip is saved.
    LUAMIN_DIR=<folder where "npm install luamin" was run> python3 tools/chip.py      (after tools/build.py)"""
 import collections, itertools, pathlib, re, string, subprocess
-LIMIT, WIDTH = 99700, 110
+LIMIT, WIDTH = 98000, 120        # in the game 99800 characters with their line ends still ran and 100270 did not; stay well below
 root = pathlib.Path(__file__).resolve().parent.parent
 src = (root / "CubeOfKnowledge.lua").read_text()
 src = re.sub(r"\ntry\(function\(\) CUBE_TEST.*", "\n", src)          # only for the test scene
@@ -77,7 +77,7 @@ for t in tokens:
     line += s
     if t in ",;{(" and len(line) >= WIDTH: lines.append(line); line = ""
 lines.append(line)
-code = "\n".join(lines) + "\n"
+code = "\n".join(lines) + "\n--END\n"               # the last line shows the player that nothing was cut off
 print(len(new), "fields renamed,", len(code), "characters,", len(lines), "lines, limit", LIMIT)
-assert len(code) <= LIMIT, "too long for a chip"
+assert len(code) + len(lines) <= LIMIT, "too long for a chip"
 (root / "CubeOfKnowledge_CHIP.txt").write_text(code)

@@ -277,11 +277,6 @@ function W.tick(dt)
   S.anim(dt)
   P.sweep()
   if A.now - (W.scanT or -9) > 3 then W.scanT = A.now W.discover() W.settle() end
-  if not W.debug and A.now - W.wokeT > 15 then
-    W.debug = "NPCs: " .. #W.npcs .. " (" .. concat(U.keys(A.kinds or {}), ", ") .. "), found by " .. (A.how or "?") .. ", walking by " .. (B.WAYS[W.wayKnown and W.way] or "?") ..
-      " | OBJECTS: " .. IT.report() .. " | MISSING: " .. A.report() .. (W.err and " | ERROR: " .. W.err or "")
-    A.log("[bridge] " .. W.debug)
-  end
 end
 function W.settle()                              -- put resources and buildings on the ground as the terrain is learned
   local function fit(o, x, list)
@@ -302,7 +297,6 @@ local function emit()
   outputs.string.chat = W.chat
   outputs.string.event = W.event
   if A.ticks % 10 > 0 then return end
-  outputs.string.debug = W.debug or ""
   local c, iq = 0, 0
   for _, n in ipairs(W.npcs) do if not n.dead then c, iq = c + 1, iq + M.iq(n) end end
   iq = floor(iq / max(1, c))

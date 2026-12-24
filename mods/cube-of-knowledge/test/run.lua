@@ -58,7 +58,6 @@ if part(1, "1) The crystal, the explosion and the wave") then
   check(top - y0 > 2 and boom, ("it rose %.1f meters"):format(top - y0))
   check(boom and boom - t0 < 3.5, ("the explosion comes after %.1f seconds"):format((boom or 99) - t0))
   check(#o.CR.parts == 0, "the crystal is gone")
-  check(m.shaken and math.abs(m.camx) < 0.01 and math.abs(m.camy - 5) < 0.01, "the camera trembled and is back in its place")
   check(m.env.outputs.num.population == 6, "every NPC woke up, whatever its kind: " .. tostring(m.env.outputs.num.population))
   check(wrong == 0, "each of them at the moment the wave passed through them")
   check(hurt == 0 and thrown == 0, "nobody was hurt or thrown by the light and the wave")
@@ -147,7 +146,6 @@ if part(6, "6) The player's hand") then
   local felt
   for _, n in ipairs(W.npcs) do for _, x in ipairs(n.mem) do if x.k == "hand" then felt = n.name end end end
   check(felt, "the lifted NPC remembers it: " .. tostring(felt))
-  check(has(m, "[bridge] NPCs:"), "the diagnostic report was written")
   noErr(m)
 end
 if part(7, "7) Smart from the start, and IQ only goes up") then
@@ -198,7 +196,7 @@ if part(8, "8) Everything in the game is in English") then
     m.load(FILE) m.run(3) look(m.env.outputs.string.status) m.env.OnActivated() m.run(20)
     m.env.inputs.num.speed = 20 m.run(80)
     for _, l in ipairs(m.log) do look(l[2]) end
-    for _, k in ipairs({"chat", "event", "status", "debug"}) do look(m.env.outputs.string[k]) end
+    for _, k in ipairs({"chat", "event", "status"}) do look(m.env.outputs.string[k]) end
     for _, n in ipairs(W.npcs) do
       look(n.name)
       for _, x in ipairs(n.mem) do look(x.s) end

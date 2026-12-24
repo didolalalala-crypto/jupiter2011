@@ -214,14 +214,6 @@ function B.drive(n, dt)
   -- the tool in hand
   if n.ride then VH.move(n, dt) end
   if n.toolParts then TL.move(n, dt) end
-  local t = n.toolEnt
-  if t then
-    if A.valid(t) then
-      n.swing = max(0, (n.swing or 0) - dt * 4)
-      A.setPos(t, n.x + n.dir * (0.5 + 0.3 * n.swing), n.y + 0.15 + 0.35 * n.swing)
-      A.e(t, "rot", n.dir * (25 - 80 * n.swing))
-    else n.toolEnt = nil end
-  end
 end
 function B.walk(n, x, tol)                    -- true on arrival
   tol = tol or 0.7
@@ -244,37 +236,12 @@ function B.walk(n, x, tol)                    -- true on arrival
   end
   return false
 end
-function B.release(n)                            -- put the tool away
-  if n.toolEnt then if n.toolOwn then A.destroy(n.toolEnt) else P.give(n.toolEnt) end n.toolEnt = nil end
-  TL.drop(n)
-  n.holding = nil
-end
+function B.release(n) TL.drop(n) n.holding = nil end
 -- show the tool in hand
 function B.hold(n, tool)
   if n.holding == tool then return end
   B.release(n)
-  n.holding = tool
-  local kind = tool.kind
-  if tool.own or not A.state(kind).ok then n.toolParts, n.toolKey = TL.make(n, tool), nil return end
-  local m = tool.m
-  local tone = m and U.shade(K.color(m.hk, m.hv), 0.2) or {0.7, 0.7, 0.75}
-  local function got(e, own)
-    if not e then return end
-    if n.dead or n.holding ~= tool then if own then A.destroy(e) else P.give(e) end return end
-    A.e(e, "collide", false) A.e(e, "freeze", true)
-    A.color(e, own and U.shade(tone, 0.5) or tone)
-    if own then                      -- a handy size
-      A.e(e, "scale", 1, 1)
-      local w, h = A.size(e)
-      if w and max(w, h) > 0.05 then local f = U.clamp(1.15 / max(w, h), 0.2, 2) A.e(e, "scale", f, f) end
-    end
-    n.toolEnt, n.toolOwn = e, own
-  end
-  local function block()
-    P.take(n.x, n.y, tone, function(e) if e then P.size(e, 0.25, 0.9) end got(e, false) end)
-  end
-  if A.dead(kind) or not ALIAS[kind] then return block() end
-  A.spawn(kind, n.x, n.y + 0.4, function(l) if l and l[1] then got(l[1], true) else block() end end)
+  n.holding, n.toolKey, n.toolParts = tool, nil, TL.make(n, tool)
 end
 
 ---------------------------------------------------------------- resources

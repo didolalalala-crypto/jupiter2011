@@ -10,14 +10,11 @@ local PICK = {                                   -- wanted words, best first / w
   glass = "glass panel|panel glass|glass pane|glass block|window|glass/bottle|cup|sun|hour",
   leaf = "leaves|leaf|bush|grass/", wheel = "wheel|tire/chair|steer|saw", tree = "tree|palm/", barrel = "barrel/gun|explos|red|oil",
   chair = "chair|stool|bench/electric|wheel", table = "table|desk/", lamp = "lamp|lantern/", flower = "flower/",
-  axe = "axe|hatchet/pick", pickaxe = "pickaxe/", hammer = "hammer/jack", sword = "sword|katana|machete|knife/laser",
-  spear = "spear|lance/", bow = "crossbow|bow|pistol|rifle/elbow", cannon = "cannon|bazooka|launcher/ball",
 }
-local TOOLKIND = {axe = 1, pickaxe = 1, hammer = 1, sword = 1, spear = 1, bow = 1, cannon = 1}
 local GUESS = {wood = {"plank_wood", "wood_plank", "plank"}, brick = {"brick", "brick_wall"}, stone = {"stone", "stone_block"}, metal = {"plate_metal", "metal_plate"}, glass = {"glass_panel", "glass"},
   wheel = {"wheel"}, barrel = {"barrel"}, chair = {"chair"}, table = {"table"}}        -- if the game gives no list: names in the style of "crate_wood"
 local function norm(s) return " " .. (s:lower():gsub("[^%a%d]+", " ")) .. " " end
-local ORDER = U.split("plain|wood|brick|stone|metal|glass|leaf|wheel|tree|barrel|chair|table|lamp|flower|axe|pickaxe|hammer|sword|spear|bow|cannon")
+local ORDER = U.split("plain|wood|brick|stone|metal|glass|leaf|wheel|tree|barrel|chair|table|lamp|flower")
 function IT.load()                               -- ask for the list; it is read bit by bit, so the game doesn't stutter
   if IT.step then return end
   IT.names, IT.low, IT.step = {}, {}, 0
@@ -48,15 +45,13 @@ function IT.work()                               -- a little on every tick
       for i = #l, 1, -1 do insert(ALIAS.human, 1, l[i]) end
     end
     IT.done = true
-    for _, k in ipairs(ORDER) do if k ~= "plain" then A.order[#A.order + 1] = TOOLKIND[k] and k or "mat_" .. k end end
+    for _, k in ipairs(ORDER) do if k ~= "plain" then A.order[#A.order + 1] = "mat_" .. k end end
     return
   end
   local good, bad = PICK[k]:match("(.*)/(.*)")
   local l = IT.match(U.split(good), U.split(bad))
   if #l == 0 and not IT.ok then l = GUESS[k] or {} end
-  if TOOLKIND[k] then
-    if #l > 0 then ALIAS[k] = l elseif IT.ok then ALIAS[k] = nil end
-  elseif k == "plain" then
+  if k == "plain" then
     for i = min(#l, 4), 1, -1 do insert(ALIAS.mat_nice, 1, l[i]) end
     for _, n in ipairs(IT.match(U.split("crate|box|wall|plate|block"), {})) do ALIAS.block[#ALIAS.block + 1] = n end
   elseif #l > 0 then ALIAS["mat_" .. k] = l end
@@ -77,13 +72,6 @@ function IT.match(want, bad)                     -- up to five names: exact word
   return out
 end
 function IT.has(k) return P.nat[k] ~= nil end
-function IT.report()
-  local o = {}
-  for k, st in pairs(A.alias) do if st.ok then o[#o + 1] = k .. "=" .. ALIAS[k][st.i] end end
-  table.sort(o)
-  return #IT.names .. " items, " .. concat(o, " ")
-end
-
 ---------------------------------------------------------------- who is alive?
 -- An NPC is a body made of limbs. That is how every kind is recognized: melons, humans, corn, robots,
 -- and NPCs from mods, whatever their name is.
@@ -145,8 +133,6 @@ function A.body(e)                               -- the whole body an object bel
   b = {top = top, key = key, core = core or top, parts = parts, keys = seen, name = A.name(top)}
   A.bodies[key] = b
   A.seed(key)
-  A.kinds = A.kinds or {}
-  A.kinds[b.name ~= "" and b.name or "npc"] = true
   return b, key
 end
 
