@@ -143,7 +143,12 @@ const mixView = (a, b, k) => { const o = {}; for (const i in b) o[i] = a[i] + (b
 const Sharp = {
   k: Math.min(2, window.devicePixelRatio || 1), t: 0, n: 0, next: 0, bad: 0,
   // never more than about half of the time goes into drawing; the rest is for touches, sounds and the sky
-  free() { return performance.now() >= this.next; },
+  // with several pictures on the page the one that has waited longest goes first, and what lies behind an open panel keeps still
+  all: new Set,
+  free(who) {
+    const t = performance.now(); who.asked3 = t; this.all.add(who); if (who.drew && document.querySelector('.back.on') && !who.svg.closest('.sheet')) { this.all.delete(who); return false; } if (t < this.next) return false;
+    for (const o of this.all) if (o !== who) { if (t - o.asked3 > 400 || !o.svg.isConnected) this.all.delete(o); else if ((o.drew || 0) < (who.drew || 0)) return false; } who.drew = t; return true;
+  },
   took(ms) { this.next = performance.now() + (ms > 14 ? ms * .6 : 0); this.t += ms; if (++this.n < 40) return; const a = this.t / this.n; this.t = this.n = 0; if (a > 12 && this.k > 1) this.k = Math.max(1, this.k - .35); else if (a > 70 && !window.FORCE3D && ++this.bad > 1) Room.ok = false; }          // hopeless: the next coach is a drawing
 };
 function canvas3(cls, label) { const c = document.createElement('canvas'); c.className = cls + ' g3'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', label); c.width = c.height = 2; return c; }
@@ -165,7 +170,7 @@ class Figure3 {
     if (this.flat) { this.move = m; return this.flat.setMove(m); } const n = m ? Object.keys(MOVES).find(k => MOVES[k] === m) || '' : ''; this.move = m; if (!this.b) return; const was = this.m3, v = viewOf(this.b, m); this.m3 = new Moves3(this.b, n, m || null); this.room = roomFor(this.b, m); if (was && !first && this.last) { this.m3.from = { ...this.last, k: 0 }; this.v0 = this.view || v; this.blend = 0; } else this.view = v; this.v1 = v; this.moveT = 0;
   }
   tick(dt, talking) {
-    if (this.flat) { this.flat.paused = this.paused; this.flat.speed = this.speed; return this.flat.tick(dt, talking); } if (!this.paused) { this.clock += dt; this.moveT += dt * this.speed; } this.due = (this.due || 0) + dt; if (!this.b || !Sharp.free() || !this.svg.isConnected || !fit3(this.svg)) return; dt = this.due; this.due = 0; const b = this.b, m = this.m3, t0 = performance.now();
+    if (this.flat) { this.flat.paused = this.paused; this.flat.speed = this.speed; return this.flat.tick(dt, talking); } if (!this.paused) { this.clock += dt; this.moveT += dt * this.speed; } this.due = (this.due || 0) + dt; if (!this.b || !this.svg.isConnected || !fit3(this.svg) || !Sharp.free(this)) return; dt = this.due; this.due = 0; const b = this.b, m = this.m3, t0 = performance.now();
     if (this.blend < 1) { this.blend = Math.min(1, this.blend + dt / 620); const k = step01(0, 1, this.blend); this.view = mixView(this.v0, this.v1, k); m.from.k = k; if (this.blend >= 1) m.from = null; }
     if ((this.blink -= dt) < -170) this.blink = 1500 + Math.random() * 3200; const shut = this.blink < 0 ? Math.sin(-this.blink / 170 * Math.PI) : 0; dressFor(b, this.room, S.wear, this.move && this.move.hold); const f = m.apply(this.moveT, this.clock, { lookX: Math.sin(this.clock / 2300) * .25, pitch: talking ? Math.sin(this.clock / 210) * 1.6 : 0 }), a = this.moveT; this.last = { trunk: m.mixed('trunk', m.trunk.at(a)), head: m.mixed('head', m.head.at(a)), mood: f, legL: m.mixed('legL', m.legs.L.at(a)), legR: m.mixed('legR', m.legs.R.at(a)), armL: m.mixed('armL', m.arms.L.at(a)), armR: m.mixed('armR', m.arms.R.at(a)) };
     const w = faceOf({ smile: f[0], open: f[4], up: f[3], close: Math.max(f[1], shut) }, talking); b.face(w, dt); const v = this.view, A = this.svg.width / this.svg.height, h = Math.max(v.h, v.w / A); Room.shoot(b, { x: v.x, y: v.low + h / 2, z: v.z, h, az: v.az, el: v.el }, this.svg, this.svg.width, this.svg.height); if (this.on < 1) { this.since = this.since || t0; this.on = Math.min(1, (performance.now() - this.since) / 240 + .1); this.svg.style.opacity = this.on; } Sharp.took(performance.now() - t0);
@@ -178,7 +183,7 @@ class Bust3 {
   set(x) { this.x = x || {}; if (this.flat) this.flat.set(x); }
   tick(dt, talking) {
     if (this.flat) return this.flat.tick(dt, talking); this.t += dt; for (const k of new Set([...Object.keys(this.x), ...Object.keys(this.cur)])) { const to = this.x[k], from = this.cur[k] ?? (k === 'smile' ? .8 : k === 'w' ? 11 : 0); if (to === undefined) { delete this.cur[k]; continue; } this.cur[k] = from + (to - from) * Math.min(1, dt / 160); } if ((this.blink -= dt) < -170) this.blink = 1400 + Math.random() * 3200;
-    if (!this.svg.isConnected) return; if (this.b && Sharp.free()) this.draw(talking);
+    if (!this.svg.isConnected) return; if (this.b && Sharp.free(this)) this.draw(talking);
   }
   draw(talking) {
     if (!this.b || !this.fixed && !fit3(this.svg)) return false; const t0 = performance.now(), c = this.cur, shut = this.blink < 0 ? Math.sin(-this.blink / 170 * Math.PI) : 0, b = this.b, sway = Math.sin(this.t / 1300); dressFor(b, null, S.wear, false);

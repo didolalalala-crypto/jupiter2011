@@ -1688,5 +1688,6 @@ const TRD = {
  "Your phone's media volume is at zero. Turn it up to hear your coach.": "Telefonunun medya sesi kapalı. Koçunu duymak için sesi aç.",
  "Can't hear me? Turn up the media volume and check that no headphones are connected.": "Duymuyor musun? Medya sesini aç, bağlı bir kulaklık var mı diye bak.",
  "The browser is holding the sound back. Tap once more.": "Tarayıcı sesi tutuyor. Bir kez daha dokun.",
- "The voice could not be loaded. Check your internet.": "Ses yüklenemedi. İnternetine bak."
+ "The voice could not be loaded. Check your internet.": "Ses yüklenemedi. İnternetine bak.",
+ "Transit": "Toplu taşıma"
 };
