@@ -163,7 +163,7 @@ function wearing(b, id) {
 
 // where the camera stands: half turned, so that depth can be read, and wide enough for the whole move
 function viewOf(b, m) {
-  const k = b.k, side = m && m.view === 'side', B = (m && m.box || (side ? m.floor ? '-232 -262 464 286' : '-150 -496 300 518' : '-150 -500 300 522')).split(' ').map(Number), cx = (B[0] + B[2] / 2) * k; return { x: side ? 0 : cx, z: side ? cx : 0, low: -(B[1] + B[3]) * k, w: B[2] * k * (side ? .95 : 1), h: B[3] * k * 1.02, az: (side ? m.floor ? -58 : -52 : 16) * rad, el: (m && m.floor ? 13 : 5) * rad };
+  const k = b.k, side = m && m.view === 'side', B = (m && m.box || (side ? m.floor ? '-232 -262 464 286' : '-150 -496 300 518' : '-150 -500 300 522')).split(' ').map(Number), cx = (B[0] + B[2] / 2) * k; return { x: side ? 0 : cx, z: side ? cx : 0, low: -(B[1] + B[3] + (m && m.floor ? 24 : 0)) * k, w: B[2] * k * (side ? .95 : 1), h: (B[3] + (m && m.floor ? 24 : 0)) * k * 1.02, az: (side ? m.floor ? -58 : -52 : 16) * rad, el: (m && m.floor ? 13 : 5) * rad };
 }
 const mixView = (a, b, k) => { const o = {}; for (const i in b) o[i] = a[i] + (b[i] - a[i]) * k; return o; };
 // what a canvas shows: its real size on the page, a little less sharp where the device is slow
