@@ -251,9 +251,12 @@ body.tcl .tcAct button{right:auto;left:calc(var(--x)*var(--u))}
 .w.ws .tcAct .b-wpn{display:grid;--x:144;--y:96;--w:80;--h:54}
 .tcAct .b-wpn s{display:none}
 body.tc:not(.cine):has(#tcl.tray) #skip{display:none}
-/* low-resolution lettering (js/tcpx.js) covers the real text */
+/* drawn in the game's own pixels by js/tcpx.js; the outline's colour is handed over as outline-color */
+#tcl button,#skip{outline:0 solid rgba(242,243,244,.2)}
+#tcl button.px,#skip.px{background:none;border-color:transparent!important}
 #tcl button.px>*,#skip.px>*{opacity:0}
-#tcl button.px>.pxc,#skip.px>.pxc{opacity:1;position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none}
+#tcl button.px>.pxc,#skip.px>.pxc{opacity:1;position:absolute;margin:-2px 0 0 -2px;image-rendering:pixelated;pointer-events:none}
+#tcl.can .tcAct .b-use{outline-color:rgba(242,201,76,.6)}
 #tcl .b-fire em{font-size:calc(21*var(--u))}
 #tcl .b-wpn em{font-size:calc(12*var(--u));line-height:1.15;padding:0 calc(5*var(--u));box-sizing:border-box;max-width:100%;overflow:visible;white-space:normal;text-align:center}
 .nj .tcAct .b-jump,.c-ov .tcAct .b-jump,.c-ov .tcAct .b-light,.c-ov .tcAct .b-fire,.c-ov .tcAct .b-reload,.c-ov .tcAct .b-wpn{display:none!important}
