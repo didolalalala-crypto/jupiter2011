@@ -251,6 +251,9 @@ body.tcl .tcAct button{right:auto;left:calc(var(--x)*var(--u))}
 .w.ws .tcAct .b-wpn{display:grid;--x:144;--y:96;--w:80;--h:54}
 .tcAct .b-wpn s{display:none}
 body.tc:not(.cine):has(#tcl.tray) #skip{display:none}
+/* low-resolution lettering (js/tcpx.js) covers the real text */
+#tcl button.px>*,#skip.px>*{opacity:0}
+#tcl button.px>.pxc,#skip.px>.pxc{opacity:1;position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none}
 #tcl .b-fire em{font-size:calc(21*var(--u))}
 #tcl .b-wpn em{font-size:calc(12*var(--u));line-height:1.15;padding:0 calc(5*var(--u));box-sizing:border-box;max-width:100%;overflow:visible;white-space:normal;text-align:center}
 .nj .tcAct .b-jump,.c-ov .tcAct .b-jump,.c-ov .tcAct .b-light,.c-ov .tcAct .b-fire,.c-ov .tcAct .b-reload,.c-ov .tcAct .b-wpn{display:none!important}
@@ -511,6 +514,7 @@ body.tv .menu nav,body.tv .menu.panel,body.tv #choice nav{zoom:1.18}
 <script src="js/ext4.js"></script>
 <script src="js/main.js"></script>
 <script src="js/touch.js"></script>
+<script src="js/tcpx.js"></script>
 <script src="js/pad.js"></script>
 <script src="js/vr.js"></script>
 <script>if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,once=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!once++)location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script>
